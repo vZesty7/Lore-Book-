@@ -1,0 +1,42 @@
+# Lore Book
+
+Home for V's party RPG: a campaign picker plus one folder per campaign. Separate from Crucible Legends and Toybox Worlds.
+
+"Lore Book" is the repo name used as a working title.
+
+## Links
+
+- Campaign picker: https://vzesty7.github.io/Lore-Book-/
+- Thornmarch demo: https://vzesty7.github.io/Lore-Book-/thornmarch/
+- Test builds: https://vzesty7.github.io/Lore-Book-/test/
+
+The links work once GitHub Pages is turned on for this repo (Settings > Pages > Deploy from a branch > main).
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | Campaign picker. A plain list for now; the roamable hub replaces it at the same address later |
+| `thornmarch/index.html` | The Thornmarch demo, copied unchanged from the Claude artifact "Thornmarch Demo" |
+| `test/` | Where new versions land first, using the same folder names (`test/thornmarch/`, and so on) |
+| `manifest.webmanifest`, `icons/` | Lets the picker be added to a phone Home Screen as an app |
+| `.nojekyll` | Tells GitHub Pages to serve the files as they are |
+
+## How an update works
+
+1. The new version of a campaign is saved under `test/` (for example `test/thornmarch/index.html`).
+2. V plays it from the Test builds link.
+3. When V approves it, the same file replaces the playable one (for example `thornmarch/index.html`).
+
+Adding a campaign means adding one folder and one entry on the picker.
+
+## Saves
+
+- Each game saves into the browser's storage on the device it is played on. GitHub Pages serves files only, so there are no accounts and no cross-device sync here.
+- Everything under this repo shares one storage area in the browser. A test build therefore reads and writes the same saves as the playable build unless it is given its own save names.
+- The Thornmarch demo also has account saves and a fight log that only work inside claude.ai. Here it falls back to device saves, and fights are not uploaded to that log.
+
+## Thornmarch build on file
+
+- Source: Claude artifact "Thornmarch Demo", version `1797043478-3794` (last changed 12 Dec 2026)
+- SHA-256: `3d223f63d2c7c506adc987cdc7246a125967727798a7c9832b018d5cf30f04d8`
