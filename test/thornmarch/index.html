@@ -33919,6 +33919,34 @@ function southPaint(cx) {
     const [, f0] = Q(0, SOUTH_D.fadeZ[0]), [, f1] = Q(0, SOUTH_D.fadeZ[1]), [a0] = Q(-8.4, 0), [a1] = Q(-3.6, 0); const g = cx.createLinearGradient(0, f0, 0, f1); g.addColorStop(0, 'rgba(10,14,12,0)'); g.addColorStop(1, 'rgba(10,14,12,.96)'); cx.fillStyle = g; cx.fillRect(a0, f0, a1 - a0, cx.canvas.height - f0); }
 }
 
+// ---------- hidden chests in the south land (20 Dec, V: "since map expanded we should have a few more of those random generated chests,
+// with some of the new locations even having a random ambush by bandits"). PLACEHOLDER numbers. ----------
+// Eight new hiding places; each run puts a chest in 3 of them, on top of the 6 the old map already gets (those are picked exactly as
+// before, so a run in progress keeps its chests). A chest down here has a 1 in 3 chance of being bandits' bait (chests2.js chestBait).
+const SOUTH_CHESTS = { pick: 3, gap: 3.2, bait: 1 / 3 };
+// Each place is 1.8 or more from the wanderers' camps and the south land's encounter places, on open, reachable ground (tools/dump_south.js).
+const SOUTH_CHEST_SPOTS = [
+  { id: 's_hollins', x: -0.9, z: 17.5, say: 'In a hollow under the oldest holly in the Hollins, wrapped in sacking, a chest.' },
+  { id: 's_rick', x: 9.45, z: 15.05, say: 'In the lee of the lone hay rick, pushed deep into the straw, a chest.' },
+  { id: 's_milestone', x: 4.25, z: 16.6, say: 'Behind the last milestone on the south road, under a tumble of stones, a chest.' },
+  { id: 's_copse', x: 12.7, z: 16.85, say: 'Deep in the east copse, where brambles close over an old badger sett, a chest.' },
+  { id: 's_crag', x: 17.7, z: 17.3, say: 'On the south hills, in the cleft of a split boulder, out of the wind, a chest.' },
+  { id: 's_wall', x: 21.7, z: 14.3, say: 'At the foot of the mountain wall, behind a fallen slab, a chest.' },
+  { id: 's_bank', x: -4.5, z: 17.7, say: 'On the river bank across from the thorn hedge, under a drift of dead reeds, a chest.' },
+  { id: 's_fence', x: 0.9, z: 14.0, say: 'Where two fence lines meet in the nettles at the corner of the south fields, a chest.' },
+];
+for (const c of SOUTH_CHEST_SPOTS) { c.south = true; CHEST_SPOTS.world.push(c); }
+{ const _cl = chestList; chestList = function (G) {
+  const W = CHEST_SPOTS.world; CHEST_SPOTS.world = W.filter((c) => !c.south); let out; try { out = _cl(G); } finally { CHEST_SPOTS.world = W; } // the old map's chests, picked exactly as before
+  if (!G) return out;
+  const Rr = rng((Math.imul((G.seed | 0) || 7, 0x2C1B3C6D) ^ 0x51ED) >>> 0), order = SOUTH_CHEST_SPOTS.map((c) => [Rr(), c]).sort((a, b) => a[0] - b[0]).map((a) => a[1]), picks = [];
+  for (const c of order) if (picks.length < SOUTH_CHESTS.pick && picks.every((p) => D2(p.x - c.x, p.z - c.z) >= SOUTH_CHESTS.gap)) picks.push(c);
+  for (const c of order) if (picks.length < SOUTH_CHESTS.pick && !picks.includes(c)) picks.push(c);
+  for (const c of SOUTH_CHEST_SPOTS) if (picks.includes(c)) out.push({ key: 'world:' + c.id, map: 'world', x: +(c.x * WS).toFixed(3), z: +(c.z * WS).toFixed(3), hub: false, south: true });
+  return out; }; }
+{ const _ck = chestKind; chestKind = function (G, key) { const st = G && G.chestState && G.chestState[key]; if (st && st.kind) return st.kind;
+  return /^world:s_/.test(String(key)) && chestRoll(G, key, 'bait') < SOUTH_CHESTS.bait ? 'bait' : _ck(G, key); }; } // bait passes for a plain chest (chestLook falls back to the plain look)
+
 // ---------- props: woods, meadow trees, hills, the hedge and the crags ----------
 function southLayout(add, free) {
   const Rr = rng(2020); const put = (type, x, z, v, k, lean) => { add(type, x, z, v, k, lean); const p = PLACE[PLACE.length - 1]; p.south = true; if (PROP[type] && /^gthorn_/.test(type)) p.want = true; return p; };
@@ -33938,6 +33966,16 @@ function southLayout(add, free) {
   { let n = 0; for (let z = 14.9; z < 21.4; z += 0.8 * DEN) { n++; put(n % 4 === 2 ? 'gthorn_spire' : 'gthorn_tangle', SOUTH_D.hedgeX + (Rr() - 0.5) * 0.3, z + (Rr() - 0.5) * 0.2, Math.floor(Rr() * 2), n % 4 === 2 ? 0.8 + Rr() * 0.2 : 1.0 + Rr() * 0.3, 0.14); } }
   // a few touches by the road: a waymark, fences along the fields, a lone hay rick
   put('signpost', 5.9, 15.6, 0, 1); put('fence', 6.0, 13.8, 0, 1.0, 0.05); put('fence', 2.8, 13.7, 0, 1.0, 0.05); put('hay', 8.9, 15.5, 1, 1.0);
+  // (20 Dec) the chests' hiding places: clear the ground at each (after the fact, so every other tree stands where it stood), then the
+  // thing its line talks about: the old holly, the milestone, the split boulder, the slab, the fence corner, the brambles, the reeds.
+  for (let i = PLACE.length - 1; i >= 0; i--) { const p = PLACE[i]; if (p.south && ['pine', 'oak', 'bush', 'boulder', 'rock'].includes(p.type) && SOUTH_CHEST_SPOTS.some((c) => D2(p.x - c.x, p.z - c.z) < 0.8)) PLACE.splice(i, 1); }
+  put('oak', -1.1, 16.75, 4, 1.3);                                              // s_hollins
+  put('milestone', 4.62, 16.82, 0, 1.0, 0.06); put('rock', 3.85, 16.35, 2, 0.7); // s_milestone
+  put('stump', 12.3, 16.6, 0, 1.0); put('bush', 13.25, 16.75, 3, 1.0);          // s_copse
+  put('boulder', 17.15, 17.0, 0, 1.1); put('boulder', 18.25, 16.98, 0, 0.95);   // s_crag
+  put('boulder', 21.3, 14.9, 0, 1.0);                                           // s_wall
+  put('reeds', -4.85, 17.8, 1, 1.0); put('reeds', -4.2, 17.95, 0, 0.9);         // s_bank
+  put('fence', 0.4, 13.75, 0, 1.0, 0.05); put('post', 1.4, 13.8, 0, 1.0);       // s_fence
 }
 { const _ml = marchLayout; marchLayout = function (add, Rr, free) { _ml(add, Rr, free); southLayout(add, free); }; }
 
@@ -34402,12 +34440,7 @@ function jinFx(e) {
   await infoModal(WANDER.warrior.name, '<p>He steps back and lowers the great blade before it can fall. "Enough. You fought well, and you are still standing, more or less." He helps the last of you up. "Rest. Come back tomorrow, if your pride insists."</p><p class="dim">Your heroes are back on their feet with at least 1 HP. No one was injured.</p>');
 }; }
 // his wares (placeholder): a few pieces the party doesn't own, fixed for the run
-function ninefoldStock(G) {
-  const w = wanderG(G); if (!w.stock) { const own = new Set(); for (const h of G.party) for (const k of ['weapon', 'weapon2', 'gear', 'trinket']) if (h[k]) own.add(h[k]); for (const b of G.bag) if (b.item) own.add(b.item);
-    const pool = [...new Set(MARKET_GUILD.concat(DWARF_STOCK, MERCHANT_POOL))].filter((id) => ITEMS[id] && ITEMS[id].price > 0 && !own.has(id)); const R = rng((Math.imul((G.seed | 0) || 7, 0x51ED27) ^ 0x9f) >>> 0);
-    w.stock = []; while (pool.length && w.stock.length < WANDER.warrior.stock) w.stock.push(pool.splice(Math.floor(R() * pool.length), 1)[0]); }
-  return w.stock.filter((id) => !(w.sold && w.sold[id]));
-}
+function ninefoldStock(G) { const w = wanderG(G); return JIN_GEAR.filter((id) => ITEMS[id] && !(w.sold && w.sold[id])); } // (20 Dec, V: "new and distinct") his own pieces, one of each (it was 4 random pieces from the market's pool)
 async function ninefoldShop() { await new Promise((res) => { UI.shopDone = res; openShop('ninefold'); }); }
 HUB_SCENES.wd_warrior = async (s) => {
   const G = UI.G, w = wanderG(G), W = WANDER.warrior, T = W.name;
@@ -34418,7 +34451,7 @@ HUB_SCENES.wd_warrior = async (s) => {
     : `<p>Jin Haoran looks up from sharpening the great blade. "Back again. Good. The road is dull."</p>`;
   const opts = [];
   if (!w.wParty) opts.push({ v: 'duel', label: 'Duel him (the whole party)', text: `Win: ${W.party.gold} gold, ${W.party.xp} XP, +${W.party.momentum} Momentum. Lose: you walk away with 1 HP, no one injured.`, off: w.wPartyLost === G.day ? 'Tomorrow: he wants you rested' : null });
-  if (!w.wSolo) opts.push({ v: 'solo', label: 'Face him one on one', text: `One hero alone against him. Far harder. Win: ${W.solo.gold} gold, ${W.solo.xp} XP, +${W.solo.momentum} Momentum and your pick of his wares.`, off: w.wSoloLost === G.day ? 'Tomorrow' : null });
+  if (!w.wSolo) opts.push({ v: 'solo', label: 'Face him one on one', text: `One hero alone against him. Far harder. Win: ${W.solo.gold} gold, ${W.solo.xp} XP, +${W.solo.momentum} Momentum and his spare blade, the Sunforged Dadao.`, off: w.wSoloLost === G.day ? 'Tomorrow' : null });
   opts.push({ v: 'shop', label: 'See what he carries' }, { v: 'city', label: 'Ask about the lost city' }, { v: 'leave', label: 'Be on your way' });
   const v = await pickModal(T, intro, opts);
   if (v === 'city') { await infoModal(T, '<p>"Ninefold is nine for the eight realms and the one between them," he says. "My grandfather’s grandfather told it like this: our people went west along the steppe, built a city of red towers where the rivers run north, and kept it until the empire’s war of the realms broke everything. Some came home. The city did not."</p><p>He shrugs. "Maybe it is dust. Maybe it is still there, under the grass. Either way, I will have walked a long way and fought some good fighters."</p>'); return HUB_SCENES.wd_warrior(s); }
@@ -34428,18 +34461,85 @@ HUB_SCENES.wd_warrior = async (s) => {
   if (solo) { only = await wanderPickHero(G, 'Who faces him?', 'One hero, alone. The others stand aside.'); if (only == null) return; }
   const npc = WD_NPC.figs.warrior; const ctx = { arena: [s.x, s.z + 0.6 * WS], duel: true,
     onWin: (G2, sum, notes) => { const w2 = wanderG(G2), R = solo ? W.solo : W.party; sum.gold += R.gold; sum.xp += R.xp; sum.momentum += R.momentum; if (solo) { w2.wSolo = true; w2.freePick = true; } else w2.wParty = true;
-      notes.push(solo ? `Jin Haoran laughs and bows deeply to ${esc(G2.party[only].name)}. "Alone! Ninefold will hear of this." (+${R.gold} gold, +${R.xp} XP, +${R.momentum} Momentum; take your pick of his wares)` : `Jin Haoran bows to each of you in turn. "A good contest. Here, you have earned this." (+${R.gold} gold, +${R.xp} XP, +${R.momentum} Momentum)`); },
+      notes.push(solo ? `Jin Haoran laughs and bows deeply to ${esc(G2.party[only].name)}. "Alone! Ninefold will hear of this." (+${R.gold} gold, +${R.xp} XP, +${R.momentum} Momentum, and his spare blade: the Sunforged Dadao)` : `Jin Haoran bows to each of you in turn. "A good contest. Here, you have earned this." (+${R.gold} gold, +${R.xp} XP, +${R.momentum} Momentum)`); },
     onDuelLose: (G2) => { const w2 = wanderG(G2); if (solo) w2.wSoloLost = G2.day; else w2.wPartyLost = G2.day; } };
   if (!solo && npc && FIGS.includes(npc)) ctx.post = { figs: [npc] }; else if (npc) npc.hidden = true; // the figure on the road steps into the fight
   const enc = { title: solo ? 'One on one with Jin Haoran' : 'A duel with Jin Haoran', terrain: zoneAt(s.x, s.z) === 'woodsS' ? 'woods' : 'plains', enemies: [solo ? 'ninefold_solo' : 'ninefold'], kind: 'elite', duel: true, noScale: true };
   if (solo) enc.only = only;
   EX.busy = false; return startFight3(enc, ctx);
 };
-// after the one-on-one: his pick, free
+// after the one-on-one: his spare blade (20 Dec, V: the prizes should be his own; it was a free pick of his wares)
 { const _ef = endFight3; endFight3 = async function () {
   const r = await _ef.apply(this, arguments); const G = UI.G; const w = G && G.wander;
-  if (w && w.freePick && MODE === 'map') { delete w.freePick; const stock = ninefoldStock(G);
-    if (stock.length) { const v = await pickModal(WANDER.warrior.name, '"Take whichever you like. A gift, for the one who beat me."', stock.map((id) => ({ v: id, label: ITEMS[id].name, text: itemLine(id) }))); if (v) { addToBag(G, { item: v }); w.sold = Object.assign(w.sold || {}, { [v]: true }); save(); toast(`${ITEMS[v].name} is in your bag.`); } } }
+  if (w && w.freePick && MODE === 'map') { delete w.freePick; addToBag(G, { item: 'sunforged' }); save();
+    await infoModal(WANDER.warrior.name, `<p>He unslings a second blade from his pack, as broad as the one he fights with, and holds it out hilt first.</p><p>"My spare. It has wanted a better hand than mine. Take it."</p><p class="dim">${esc(ITEMS.sunforged.name)}: ${esc(itemLine('sunforged'))}</p>`, 'Take it'); toast(`${ITEMS.sunforged.name} is in your bag.`); }
+  return r; }; }
+
+// ================= Jin's own wares and prizes (20 Dec, V) =================
+// V: "the items jin had and awards they should be new and distinct". All numbers are placeholders until V's OK.
+//   Sunforged Dadao (weapon)   the one-on-one prize. +2 damage to Burning enemies; its first hit each fight applies Burn.
+//   Rising Sun Sash (trinket)  +1 Rising Sun at the end of each round (up to 4); the next basic or weapon attack spends them, +2 each
+//                              (V: "it adds to basic or weapon attack").
+//   Phoenix Plume (trinket)    at the end of each round the wearer heals 1 per Burning enemy, up to 3.
+//   Phoenix Ash (consumable)   V: "converts any burns to a heal of two hp in addition to the base heal one also removes the burns and
+//                              makes you immune to burn for two turns". Read as: heal 1, +2 per Burn stack on that hero.
+//   teas (consumables)         V: "sells various tea ... fill in a few names and effects that don't really repeat yet in game". Mine:
+//                              Red Tower Tea (Haste 2 rounds; sheds Chill and Slow), Sunrise Tea (Sunfire), Nine Walls Tea (1 Guard + 1 Ward).
+//   Ninth House Reserve        V: "a strong consumable more rare type of tea that can reset your next basic attack even if used a main
+//                              action". Read as: drink it (a secondary action, like any item) and you may make one more basic attack
+//                              this turn, whether or not your main action is already spent.
+const JINW = { sashMax: 4, sashDmg: 2, plumeMax: 3, dadaoBurning: 2, ashBase: 1, ashPerBurn: 2, ashImmune: 2 };
+const JIN_GEAR = ['sunsash', 'phoenixplume'], JIN_CONS = ['phoenixash', 'redtower', 'sunrise', 'ninewalls', 'reserve'];
+Object.assign(ITEMS, {
+  sunforged: { slot: 'weapon', name: 'Sunforged Dadao', named: true, cat: 'Heavy', dmg: 4, dt: 'phys', range: 'melee', req: { might: 6 }, price: 0, elem: 'fire', sunforged: JINW.dadaoBurning, burnFirst: true,
+    text: `Jin Haoran’s spare blade. +${JINW.dadaoBurning} damage to Burning enemies. Once each fight, a hit applies Burn (if Tenacity stops it, the next hit tries again). (Placeholder)` },
+  sunsash: { slot: 'trinket', name: 'Rising Sun Sash', named: true, price: 110, sunSash: true, text: `At the end of each round you gain 1 Rising Sun (up to ${JINW.sashMax}). Your next basic or weapon attack spends them all: +${JINW.sashDmg} damage each. From Ninefold. (Placeholder)` },
+  phoenixplume: { slot: 'trinket', name: 'Phoenix Plume', named: true, price: 100, plume: true, text: `At the end of each round you heal 1 for each Burning enemy (up to ${JINW.plumeMax}). From Ninefold. (Placeholder)` },
+});
+Object.assign(CONSUMABLES, {
+  phoenixash: { name: 'Phoenix Ash', max: 2, tgt: 'ally', noRest: true, price: 30, text: `An ally heals ${JINW.ashBase}, plus ${JINW.ashPerBurn} for each Burn stack on them. Their Burn is put out and they can’t be Burned for ${JINW.ashImmune} rounds. Not refilled by resting. (Placeholder)`, use: { heal: JINW.ashBase, ash: true } },
+  redtower: { name: 'Red Tower Tea', max: 2, tgt: 'ally', noRest: true, price: 30, text: 'An ally gains Haste for 2 rounds and sheds Chill and Slow. Not refilled by resting. (Placeholder)', use: { tea: 'haste' } },
+  sunrise: { name: 'Sunrise Tea', max: 2, tgt: 'ally', noRest: true, price: 30, text: 'An ally gains Sunfire: their next attack deals +2, applies Burn and heals them 1. Not refilled by resting. (Placeholder)', use: { tea: 'sunfire' } },
+  ninewalls: { name: 'Nine Walls Tea', max: 2, tgt: 'ally', noRest: true, price: 30, text: 'An ally gains 1 Guard and 1 Ward at once. Not refilled by resting. (Placeholder)', use: { tea: 'walls' } },
+  reserve: { name: 'Ninth House Reserve', max: 1, tgt: 'party', noRest: true, price: 90, text: 'Rare. Drink it and you may make one more basic attack this turn, even if your main action is already spent. One charge; not refilled by resting. (Placeholder)', use: { tea: 'reserve' } },
+});
+STATUS.sunsash = { name: 'Rising Sun', icon: 'sun', color: '#ffd66b', kind: 'buff', text: `From the Rising Sun Sash: +1 at the end of each round (up to ${JINW.sashMax}). Your next basic or weapon attack spends them all for +${JINW.sashDmg} damage each.` };
+STATUS.ashen = { name: 'Phoenix Ash', icon: 'sun', color: '#ffb43a', kind: 'buff', text: 'Can’t be Burned.' };
+if (typeof BUFFS !== 'undefined') { BUFFS.add('sunsash'); BUFFS.add('ashen'); }
+// the Sash: its stacks ride on the next basic or weapon attack
+{ const _co = coreO; coreO = function (C, u, extra, consume) { const o = _co(C, u, extra, consume), s = u && u.st && u.st.sunsash;
+  if (s && s.n > 0) { o.bonus = (o.bonus || 0) + s.n * JINW.sashDmg; if (consume && C && C.units) { delete u.st.sunsash; emit(C, { t: 'callout', target: u.uid, text: `Rising Sun: +${s.n * JINW.sashDmg}`, cls: 'gold' }); emit(C, { t: 'status', target: u.uid }); } }
+  return o; }; }
+// the Dadao: more against a Burning enemy; its first hit each fight sets one alight
+{ const _hit = hit; hit = function (C, src, tgt, o) { if (o && o.weapon && src && isHero(src) && tgt && tgt.st && tgt.st.burn) { const w = wpn(src); if (w && w.sunforged) o = Object.assign({}, o, { bonus: (o.bonus || 0) + w.sunforged }); } return _hit(C, src, tgt, o); }; }
+{ const _wr = weaponRiders; weaponRiders = function (C, src, tgt, o) { _wr(C, src, tgt, o); if (!isHero(src)) return; const w = wpn(src); if (w && w.burnFirst && !src.burnFirstDone && tgt && up(tgt) && addSt(C, src, tgt, 'burn', {})) src.burnFirstDone = true; }; } // if Tenacity eats it, the next hit tries again
+// the Sash and the Plume, at the end of each round
+{ const _er = endRound; endRound = function (C) { _er(C); if (C.result) return;
+  for (const h of C.units) { if (!isHero(h) || !up(h) || !h.h) continue; const tr = h.h.trinket && ITEMS[h.h.trinket]; if (!tr) continue;
+    if (tr.sunSash) { const n = Math.min(JINW.sashMax, ((h.st.sunsash && h.st.sunsash.n) || 0) + 1); h.st.sunsash = { n, d: 99 }; emit(C, { t: 'status', target: h.uid }); }
+    if (tr.plume) { const n = Math.min(JINW.plumeMax, C.units.filter((e) => isEnemy(e) && up(e) && e.st.burn).length); if (n > 0 && h.hp < h.maxHp) { emit(C, { t: 'callout', target: h.uid, text: 'Phoenix Plume', cls: 'heal' }); healU(C, h, h, n); } } } }; }
+// Phoenix Ash's ward against Burn
+{ const _as = addSt; addSt = function (C, src, tgt, k, o) { if (k === 'burn' && tgt && tgt.st && tgt.st.ashen && !tgt.dead) { emit(C, { t: 'callout', target: tgt.uid, text: 'Phoenix Ash: no Burn', cls: 'ward' }); return false; } return _as(C, src, tgt, k, o); }; }
+// the ash and the teas
+{ const _uc = useConsumable; useConsumable = function (C, u, t, slotIdx, replicate) { const s0 = C.G.slots[slotIdx], e = s0 && CONSUMABLES[s0.id] && CONSUMABLES[s0.id].use;
+  if (e && e.ash && t && up(t)) { const b = t.st.burn, p = b ? Math.max(1, b.p || 1) : 0; _uc(C, u, t, slotIdx, replicate); // the base heal first
+    if (b) { delete t.st.burn; emit(C, { t: 'callout', target: t.uid, text: p > 1 ? `Burn ×${p} to ash` : 'Burn to ash', cls: 'heal' }); healU(C, u, t, p * JINW.ashPerBurn); }
+    t.st.ashen = { d: JINW.ashImmune }; emit(C, { t: 'status', target: t.uid }); return; }
+  _uc(C, u, t, slotIdx, replicate); if (!e || !e.tea) return;
+  if (e.tea === 'reserve') { u.teaAtk = C.round; if (u.acted && u.acted.main) { u.acted.main = false; u.teaOnly = true; } emit(C, { t: 'callout', target: u.uid, text: 'Basic attack ready', cls: 'gold' }); return; }
+  if (!t || !up(t)) return; emit(C, { t: 'cast', who: u.uid, targets: [t.uid] });
+  if (e.tea === 'haste') { for (const k of ['chill', 'slow']) if (t.st[k]) delete t.st[k]; addSt(C, u, t, 'haste', { d: 2 }); recalcCaps(C, t); emit(C, { t: 'status', target: t.uid }); }
+  else if (e.tea === 'sunfire') addSt(C, u, t, 'sunfire', { d: 3 });
+  else if (e.tea === 'walls') { gainGuard(C, t, 1); gainWard(C, t, 1, true); } }; }
+// Ninth House Reserve: one more basic attack this turn. If the main action was already spent it comes back for a basic attack only; if
+// not, the hero's ordinary main action is followed by the basic attack.
+const teaLive = (C, u) => { if (u.teaAtk != null && u.teaAtk !== C.round) { u.teaAtk = null; u.teaOnly = false; } return u.teaAtk != null; };
+{ const _ab = abilBlock; abilBlock = function (C, u, ab) { const r = _ab(C, u, ab); if (r) return r; if (teaLive(C, u) && u.teaOnly && abilAct(u, ab) === 'main' && ab.id !== 'attack') return 'The tea readied a basic attack only'; return null; }; }
+{ const _hd = heroDo; heroDo = function (C, uid, abId, targetUid, opt) { const u = byUid(C, uid), ab = u && ABIL[abId];
+  if (!u || !ab || !teaLive(C, u) || abilAct(u, ab) !== 'main' || abilBlock(C, u, ab)) return _hd(C, uid, abId, targetUid, opt);
+  if (u.teaOnly) { const r = _hd(C, uid, abId, targetUid, opt); if (!(r && r.err)) { u.teaAtk = null; u.teaOnly = false; } return r; } // the readied basic attack, used
+  const sec0 = u.acted.sec; u.acted.sec = false; const r = _hd(C, uid, abId, targetUid, opt); u.acted.sec = sec0; // the ordinary main action: the turn doesn't end on it
+  if (!(r && r.err) && u.acted.main && !u.acted.done && up(u) && !C.result) { u.acted.main = false; u.teaOnly = true; }
   return r; }; }
 
 // ---------- the inn's talk: where the wanderers were last seen (reveals the place on your map) ----------
@@ -36051,7 +36151,7 @@ function openShop(kind, tab) {
   const title = { market: 'Market', merchant: 'Travelling Merchant', bench: 'Workbench', alley: 'Back alley', dwarves: tab === 'cons' ? 'Quartermaster' : 'Firebeard Machinist', crow: 'The Veil Crow', smith: 'Dorran’s smithy', ninefold: 'Jin Haoran’s wares' }[kind]; UI.lastShop = kind;
   s += `<h2>${title}</h2><div class="dim">${icon('gold', '', 'color:var(--gold)')} ${G.gold} gold · bag ${G.bag.length}/${BAG_MAX}${G.bag.length > BAG_MAX ? ' (over-full: make room before buying)' : ''}</div>`;
   const t = tab || 'buy';
-  if (kind === 'market' || kind === 'merchant' || kind === 'dwarves' || kind === 'crow' || kind === 'smith' || kind === 'ninefold') s += `<div class="tabs"><button class="pill ${t === 'buy' ? 'on' : ''}" data-act="shopTab" data-k="${kind}" data-t="buy">Buy</button><button class="pill ${t === 'sell' ? 'on' : ''}" data-act="shopTab" data-k="${kind}" data-t="sell">Sell</button>${kind === 'market' || kind === 'merchant' || kind === 'dwarves' || kind === 'crow' ? `<button class="pill ${t === 'cons' ? 'on' : ''}" data-act="shopTab" data-k="${kind}" data-t="cons">Consumables</button>` : ''}${kind === 'market' ? `<button class="pill ${t === 'herald' ? 'on' : ''}" data-act="shopTab" data-k="${kind}" data-t="herald">Heraldry</button>` : ''}</div>`;
+  if (kind === 'market' || kind === 'merchant' || kind === 'dwarves' || kind === 'crow' || kind === 'smith' || kind === 'ninefold') s += `<div class="tabs"><button class="pill ${t === 'buy' ? 'on' : ''}" data-act="shopTab" data-k="${kind}" data-t="buy">Buy</button><button class="pill ${t === 'sell' ? 'on' : ''}" data-act="shopTab" data-k="${kind}" data-t="sell">Sell</button>${kind === 'market' || kind === 'merchant' || kind === 'dwarves' || kind === 'crow' || kind === 'ninefold' ? `<button class="pill ${t === 'cons' ? 'on' : ''}" data-act="shopTab" data-k="${kind}" data-t="cons">${kind === 'ninefold' ? 'Teas and ash' : 'Consumables'}</button>` : ''}${kind === 'market' ? `<button class="pill ${t === 'herald' ? 'on' : ''}" data-act="shopTab" data-k="${kind}" data-t="herald">Heraldry</button>` : ''}</div>`;
   const row = (name, sub, price, act, data, dis) => `<div class="shop-row"><span class="tx">${name}<small>${sub}</small></span><button class="btn small" data-act="${act}" ${data} ${dis ? 'disabled' : ''}>${price}</button></div>`;
   if (kind === 'bench') {
     const art = partyAlive(G).find((h) => h.cls === 'artificer');
@@ -36085,8 +36185,8 @@ function openShop(kind, tab) {
   } else if (t === 'herald') {
     s += heraldShopHtml(G, row);
   } else if (t === 'cons') {
-    s += `<p class="dim" style="font-size:13.5px">The party shares ${G.slots.length} consumable slots. Each holds one kind with charges; ${kind === 'crow' ? 'the crow’s wares hold 1 charge: buy them again here' : 'resting doesn’t restock them: refill them here'}${kind === 'merchant' ? ' (road prices: half again what the market asks)' : ''}. A new kind goes into an empty slot or replaces one (the old one goes to the bag).</p>`;
-    for (const id of (kind === 'crow' ? CROW_CONS : consShop(G))) {
+    s += `<p class="dim" style="font-size:13.5px">The party shares ${G.slots.length} consumable slots. Each holds one kind with charges; ${kind === 'crow' ? 'the crow’s wares hold 1 charge: buy them again here' : kind === 'ninefold' ? 'his teas and ash are not restocked by resting: buy them again here' : 'resting doesn’t restock them: refill them here'}${kind === 'merchant' ? ' (road prices: half again what the market asks)' : ''}. A new kind goes into an empty slot or replaces one (the old one goes to the bag).</p>`;
+    for (const id of (kind === 'crow' ? CROW_CONS : kind === 'ninefold' ? JIN_CONS /* (20 Dec) his teas and Phoenix Ash (wanderers.js) */ : consShop(G))) {
       const has = G.slots.find((x) => x && x.id === id);
       s += row(esc(CONSUMABLES[id].name), `${CONSUMABLES[id].max} charge${CONSUMABLES[id].max === 1 ? '' : 's'}. ${CONSUMABLES[id].text}`, has ? (has.charges < CONSUMABLES[id].max ? `Refill ${consCost(G, kind, refillCost(id))}g` : 'Full') : consCost(G, kind, CONSUMABLES[id].price) + 'g', has ? 'refillCons' : 'buyCons', `data-id="${id}"`, has ? (has.charges >= CONSUMABLES[id].max || G.gold < consCost(G, kind, refillCost(id))) : G.gold < consCost(G, kind, CONSUMABLES[id].price));
     }
@@ -36761,6 +36861,7 @@ const CHEST_SAY = {
 openChest = async function (s) {
   const G = UI.G; if (!G || chestOpened(G, s.key)) return;
   const st = chestSt(G, s.key), kind = chestKind(G, s.key);
+  if (kind === 'bait') return chestBait(G, s); // (20 Dec) a chest the bandits are watching
   // the first time here: the best Wits in the party may spot a trap or a mimic (one silent roll per chest)
   if (st.spot == null && (chestTrap(G, s.key) || kind === 'mimic')) { const sa = kind === 'mimic' ? 'spotMimic' : 'spotTrap', b = chestBest(G, 'wits', sa); st.spot = b && R() * 100 < heroCheckChance(G, b, 'wits', CHEST_DC[sa] + chestBonus(b, sa)) ? G.party.indexOf(b) : -1; save(); } // (1 Nov) chestBonus: gear's edge at spotting (gear2.js: Sapper's Leathers)
   const spotter = st.spot >= 0 ? G.party[st.spot] : null, said = [];
@@ -36823,6 +36924,27 @@ openChest = async function (s) {
     return chestDone(G, s, kind === 'warded' ? 'The runes are dark now. The lid comes up.' : 'The lid creaks up.', pre, { rich: kind === 'strongbox', dmg: st.spoiled, title: CHEST_TITLE[kind] });
   }
 };
+// the bandits' bait (20 Dec, V: "some of the new locations even having a random ambush by bandits"): a chest in the south land that a crew
+// is watching. PLACEHOLDER numbers. The party's best Wits rolls once to spot them (-15). Spotted: call them out and fight on even terms,
+// or leave it. Not spotted: they jump the party as the lid comes up (they act first, like any ambush). Win: the chest's real loot,
+// and the gold in their purses. Run, and it is still there (and now you know).
+const BAIT = { dc: -15, purse: [14, 10] };
+function baitCrew(G) { const L = (G && G.level) || 1; return L >= 7 ? ['cutthroat', 'archer', 'cutthroat', 'archer', 'thug'] : L >= 4 ? ['cutthroat', 'archer', 'thug', 'thug'] : ['cutthroat', 'thug', 'thug']; }
+async function chestBait(G, s) {
+  const st = chestSt(G, s.key);
+  if (st.spot == null) { const b = chestBest(G, 'wits', 'spotMimic'); st.spot = b && R() * 100 < heroCheckChance(G, b, 'wits', BAIT.dc + chestBonus(b, 'spotMimic')) ? G.party.indexOf(b) : -1; save(); }
+  const spotter = st.spot >= 0 ? G.party[st.spot] : null, ambush = !spotter;
+  if (spotter) { const v = await pickModal('Something is wrong', `${esc(s.say)}<br><br>${esc(spotter.name)} catches your arm. Fresh boot prints all round it, the grass trodden flat, and somebody is breathing in the gorse.`,
+      [{ v: 'fight', label: 'Call them out', text: 'Fight the bandits on even terms.' }, { v: 'leave', label: 'Leave it', text: 'It will still be here. So will they.' }], { noClose: true }); if (v !== 'fight') return; }
+  else { const v = await pickModal(CHEST_TITLE.plain, esc(s.say), [{ v: 'open', label: 'Open it' }, { v: 'leave', label: 'Leave it', text: 'It will still be here.' }], { noClose: true }); if (v !== 'open') return;
+    st.spot = G.party.indexOf(partyAlive(G)[0]); save(); // they know now
+    await infoModal('Ambush!', scenePara('The lid comes up on stones and an old boot. A whistle, behind you. They were waiting for someone to kneel down.'), 'Fight'); }
+  EX.busy = false;
+  return startFight3({ title: 'Bandit ambush', terrain: 'plains', enemies: baitCrew(G), kind: 'normal', ambush }, { arena: [s.x, s.z], onWin: (G2, sum, notes) => {
+    const purse = BAIT.purse[0] + Math.floor(R() * BAIT.purse[1]); sum.gold += purse; const lines = chestLoot(G2, s.key, s.hub, {});
+    notes.push(`Their real takings were buried a pace away: ${lines.join(', ')}. And ${purse} gold from their purses.`); } });
+}
+
 // the mimic: a fight where it stood. Win, and its gut holds a rich haul. Flee, and it is still there (and now you know).
 async function chestMimic(G, s, ambush) {
   const st = chestSt(G, s.key); if (st.spot == null || st.spot < 0) st.spot = G.party.indexOf(partyAlive(G)[0]); save();
