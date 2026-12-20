@@ -38465,6 +38465,55 @@ function r4Eye(e) {
   else if (e.t === 'death' && !e.hero && R4_LAST && R4_LAST.targets.includes(e.target)) burst(R4_LAST.who);
 }
 { const _le = logEvent; logEvent = function (e, prev) { try { r4Eye(e); } catch (x) { /* never break the log */ } return _le.apply(this, arguments); }; }
+// ---- preview.js ----
+// ================= MOVE PREVIEW (20 Dec, V: "if I want to see the animations play out like for Jin without loading the whole game and
+// reaching that part of the game") =================
+// The page opened with ?preview=<name> skips the title, starts a throwaway run, and goes straight into one fight with a bar of buttons,
+// one per move. A button plays the move from the same events the fight would send, so it looks exactly as it does in play, but no rules
+// run and nothing is saved (storage writes are switched off for the whole visit, so neither the test save nor the playable one changes).
+// More previews can be added to PREVIEWS; "jin" is the first.
+const PREVIEW = (() => { try { const m = /[?&]preview=([a-z0-9_-]+)/i.exec(location.search || ''); return m ? m[1].toLowerCase() : null; } catch (e) { return null; } })();
+if (PREVIEW) { try { const SP = Storage.prototype; SP.setItem = function () {}; SP.removeItem = function () {}; SP.clear = function () {}; } catch (e) { /* storage blocked anyway */ } }
+const PREVIEWS = {
+  jin: { title: 'Jin Haoran: his moves', party: ['warden', 'zealot', 'druid'], foe: 'ninefold', spot: 'wd_warrior2',
+    moves: (J, H) => { const cut = (name, kind, tg, v) => [{ t: 'eact', who: J, name, kind }, { t: 'attack', who: J, targets: tg, melee: true, dt: 'phys' }, ...tg.map((h) => ({ t: 'dmg', target: h, v, dt: 'phys' }))];
+      return [
+        { label: 'Overhead cut', ev: [cut('Searing Cut', 'debuff', [H[0]], 6)] },
+        { label: 'Sunfire Crescent', ev: [cut('Sunfire Crescent', 'phys', H, 4)] },
+        { label: 'Phoenix Dive', ev: [[{ t: 'eact', who: J, name: 'Phoenix Dive', kind: 'charge' }, { t: 'callout', target: J, text: 'Takes wing', cls: 'gold' }],
+          [{ t: 'eact', who: J, name: 'Phoenix Dive', kind: 'phys' }, { t: 'attack', who: J, targets: [H[0]], melee: true, dt: 'phys' }, { t: 'dmg', target: H[0], v: 12, dt: 'phys' }, { t: 'dmg', target: H[0], v: 5, dt: 'magic' }, { t: 'callout', target: J, text: 'Phoenix’s ashes: +9', cls: 'heal' }]], gap: 1.1 },
+        { label: 'Blazing Lotus', ev: [[{ t: 'callout', target: J, text: 'Blazing Lotus', cls: 'break' }, ...H.slice(0, 2).map((h) => ({ t: 'callout', target: h, text: 'Burn ×2', cls: 'break' }))]] },
+        { label: 'Salute the Sun', ev: [[{ t: 'eact', who: J, name: 'Salute the Sun', kind: 'buff' }, { t: 'callout', target: J, text: 'Rising Sun ×2', cls: 'gold' }]], gap: 0.9 },
+      ]; } },
+};
+async function previewRun(P) {
+  const say = (t) => { const L = $('#load2'); if (L) { L.hidden = false; L.textContent = t; } };
+  hideScreen(); say('Opening ' + P.title + '…');
+  const seed = 20261220; seedRng(seed); UI.picks = P.party.slice(); UI.cfg = {}; for (const id of UI.picks) UI.cfg[id] = defaultCfg(id);
+  const G = UI.G = newRun(seed, UI.picks.map((id) => UI.cfg[id])); G.wander = { scout: -1, shrine: -1, warrior: -1 }; G.level = 5; G.tod = 'day';
+  await enterWorld(); todSync();
+  const s = SPOTS.find((x) => x.id === P.spot) || { x: G.pos.x, z: G.pos.z }; stopWalk(); regroup(s.x, s.z + 1.6); fogReveal(s.x, s.z, 10); EX.suppress = {};
+  await wait(0.4);
+  await startFight3({ title: P.title, terrain: 'plains', enemies: [P.foe], kind: 'elite', duel: true, noScale: true }, { arena: [s.x, s.z + 0.6 * WS], duel: true, onWin: () => {}, onDuelLose: () => {} });
+  const C = UI.C, j = C.units.find(isEnemy), J = j.uid, H = C.units.filter((u) => u.side === 'H' && !u.dead && FIGHT.figs[u.uid] && !FIGHT.figs[u.uid].hidden).map((u) => u.uid);
+  UI.busy = true; UI.sel = null; UI.mode = null; const tray = $('#tray'); if (tray) { tray.style.visibility = 'hidden'; tray.style.pointerEvents = 'none'; } // no turns are taken here (it keeps its place, so the camera frames the fight as usual)
+  const moves = P.moves(J, H);
+  document.head.insertAdjacentHTML('beforeend', `<style>#pvbar{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,rgba(12,10,16,0),rgba(12,10,16,.92) 26%);font:600 15px/1.2 system-ui,sans-serif;color:#efe6cc}
+#pvbar h3{margin:0 0 8px;font:700 14px/1.2 system-ui,sans-serif;color:#e8c46a;letter-spacing:.02em}#pvbar .row{display:flex;flex-wrap:wrap;gap:8px}
+#pvbar button{flex:1 1 30%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid #6a5630;background:#2a2230;color:#f3ead2;font:inherit}
+#pvbar button[disabled]{opacity:.45}#pvbar button.on{background:#e8c46a;color:#1c1620;border-color:#e8c46a}#pvbar p{margin:8px 0 0;font:500 12px/1.35 system-ui,sans-serif;color:#b9b0a0}#pvbar a{color:#e8c46a}</style>`);
+  const bar = document.createElement('div'); bar.id = 'pvbar';
+  bar.innerHTML = `<h3>${esc(P.title)}</h3><div class="row">${moves.map((m, i) => `<button data-pv="${i}">${esc(m.label)}</button>`).join('')}<button data-pv="slow">Slow motion: off</button></div><p>Tap a move to watch it. Looks only: no turns, no damage, nothing saved. <a href="../">Back to the test page</a></p>`;
+  document.body.appendChild(bar);
+  let playing = false; const set = () => { for (const b of bar.querySelectorAll('button[data-pv]')) if (b.dataset.pv !== 'slow') b.disabled = playing; };
+  bar.addEventListener('click', async (e) => { const b = e.target.closest('button[data-pv]'); if (!b) return;
+    if (b.dataset.pv === 'slow') { const on = (UI.speed || 1) >= 1; UI.speed = on ? 0.5 : 1; b.textContent = 'Slow motion: ' + (on ? 'on' : 'off'); b.classList.toggle('on', on); return; }
+    if (playing) return; const m = moves[+b.dataset.pv]; if (!m) return; playing = true; set();
+    try { for (let i = 0; i < m.ev.length; i++) { await playEvents3(m.ev[i].map((x) => Object.assign({}, x))); if (m.gap && (i < m.ev.length - 1 || m.ev.length === 1)) await waitS(m.gap); } } catch (x) { console.warn('preview', x); }
+    playing = false; set(); });
+  $('#load2').hidden = true;
+}
+if (PREVIEW) { const P = PREVIEWS[PREVIEW]; let tries = 0; const go = () => { if (typeof MODE !== 'undefined' && MODE === 'title' && typeof GL !== 'undefined' && GL) { if (P) previewRun(P).catch((e) => { console.error(e); const L = $('#load2'); if (L) { L.hidden = false; L.textContent = 'The preview could not start. Reload to try again.'; } }); } else if (tries++ < 600) setTimeout(go, 100); }; setTimeout(go, 100); }
 </script>
 
 

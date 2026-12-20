@@ -21,6 +21,7 @@ The links work once GitHub Pages is turned on for this repo (Settings > Pages > 
 | `thornmarch/index.html` | The Thornmarch demo, copied unchanged from the Claude artifact "Thornmarch Demo" |
 | `test/` | Where new versions land first, using the same folder names (`test/thornmarch/`, and so on) |
 | `test/thornmarch/index.html` | The Thornmarch test build (20 Dec 2026): set prices, the bigger map and the south land, the three random encounters, Jin's dadao and his fight animations |
+| `test/thornmarch/?preview=jin` | The same test build opened as a move preview: straight into Jin's duel with a button per move. Looks only; it writes nothing to storage |
 | `codex/index.html` | The Thornmarch Codex: art gallery, bestiary, armory, props and change notes. One self-contained page |
 | `manifest.webmanifest`, `icons/` | Lets the picker be added to a phone Home Screen as an app |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
