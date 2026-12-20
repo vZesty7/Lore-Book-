@@ -26379,7 +26379,7 @@ let art43Props = null; // the props, made once PROP and OBR exist (wanderers.js 
 const NF43 = { swing: null }; // Jin's scripted swing (set below; used by wanderers.js)
 const ART43_LIN = lin; // the plain gradient helper (V2K.lin prefixes ids with v_): the props carry their own <defs>
 (() => {
-  const K = V2K, { OL, RIM, f2, pt, D, U, P, Pt, Pn, Sn, El, En, Ci, Cn, L2, addv, unit, dirv, lin, clothG, metalG, def, limb, plate, face, beard, armG, handAt, fullArm, plateArm, plateLegs, cop, fist2, fistEnd, SH, rigPup, pup, TORSO, CAPE, clothArm, clothLegs } = K;
+  const K = V2K, { OL, RIM, f2, pt, D, U, P, Pt, Pn, Sn, El, En, Ci, Cn, L2, addv, unit, dirv, lin, clothG, metalG, def, limb, plate, face, beard, armG, handAt, fullArm, plateArm, plateLegs, cop, fist2, fistEnd, SH, rigPup, pup, TORSO, CAPE, clothArm, clothLegs, smooth, crv } = K;
   const fr = (x) => { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
   def(
     metalG('nf43Gold', '#c8a04a'), metalG('nf43GoldD', '#8e6a28'), lin('nf43GoldL', [[0, '#fff2c0'], [0.5, '#e0bc68'], [1, '#9a7430']], 0, 0, 1, 1),
@@ -26396,71 +26396,186 @@ const ART43_LIN = lin; // the plain gradient helper (V2K.lin prefixes ids with v
   const scales = (x0, x1, y, w, fill) => { let s = ''; for (let x = x0; x < x1 - 0.4; x += w) { const xe = Math.min(x1, x + w); s += Pt(D`M${x} ${y} L${xe} ${y} L${xe} ${y + 2.4} Q${(x + xe) / 2} ${y + 4} ${x} ${y + 2.4} Z`, fill, 0.55); } return s; };
   const swirl = (cx, cy, r, c, w) => Sn(D`M${cx} ${cy} q${r * 0.5} ${-r * 0.1} ${r * 0.4} ${r * 0.5} q${-r * 0.2} ${r * 0.6} ${-r * 0.9} ${r * 0.3} q${-r * 0.7} ${-r * 0.5} ${-r * 0.3} ${-r * 1.2} q${r * 0.6} ${-r * 0.7} ${r * 1.4} ${-r * 0.2}`, c, w);
   const furRun = (pts, len, sd) => { let d = `M${pt(pts[0])}`; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; for (let j = 0; j < 3; j++) { const m = L2(a, b, (j + 0.5) / 3); d += ` L${pt(addv(m, [(fr(sd + i * 3 + j) - 0.5) * 1.6, -len * (0.5 + 0.7 * fr(sd + i * 7 + j))], 1))} L${pt(L2(a, b, (j + 1) / 3))}`; } } return Pt(d + ' Z', FUR, 0.8); };
-  const ARM_L = armG(SH.L, [40.4, 60.2], [41.6, 74.6]), ARM_R = armG(SH.R, [83.4, 54.6], [88.6, 60.2]), H = handAt(ARM_R, 1.8);
-  // ---------- the great blade, planted point-down beside him: along u from the near fist (k along, m across) ----------
-  const BDEG = 92, bu = dirv(BDEG), bn = [-bu[1], bu[0]], at = (k, m) => addv(addv(H, bu, k), bn, m);
-  // (20 Dec, V: "looks more like a bar than the heavy type of sword ... chiselled inscription or runes") a heavy cleaving blade: it flares
-  // toward a slanted tip, with a bright bevelled edge on its outer side, a dark thick spine, a sunken panel of chiselled runes that glow
-  // faintly gold (his house keeps the Zenith), a gold collar with a sun at the root, and a heavy guard.
-  const B0 = 11.4, B1 = 62, bw = (k) => 6.3 + 1.7 * Math.max(0, (k - B0) / (B1 - B0)); // half-width; m < 0 is the edge (outer) side
-  const rune = (i, segs) => { const kc = B0 + 15.2 + i * 5.1, mc = 0.9; const d = segs.map((L) => 'M' + L.map(([dk, dm]) => pt(at(kc + dk, mc + dm))).join(' L')).join(' ');
-    return Sn(d, '#ff8a1a', 1.7, 'opacity=".38"') + Sn(d, '#2a1c08', 1.05) + Sn(d, '#ffe08a', 0.6); };
+  // ================= Jin Haoran: his dadao, his jointed arms, and the fire of his house =================
+  // (20 Dec, V: "sword upside down idle between turns is fine as he rests it, for the swings and attacks should be upright and dual
+  // wielding and animation need to make sense"; "still too much of a slab ... more like that [a dadao] with a bit of a curve perhaps and
+  // sharp curved top edge"; "the flight into the air with flash of fire wings and a fire bird behind him ... a flash of a fiery lotus")
+  // Each arm is an upper arm and a forearm, the sword is a part of its own and so is the far fist, so he can haul the blade off the
+  // ground, roll it over, and take it upright in both hands. Every one of those pieces is placed outright each frame from a "stance"
+  // (where the near hand is, the blade's angle, how far the far hand has closed on the grip): NF43.solve() works out the joints, and
+  // wanderers.js hands the result to the figure code. Angles here are the art's own: degrees, clockwise, 0 = toward +x (his sword side,
+  // which is the side the heroes stand on once the fight has turned him round).
+  const DEG = 57.29578, ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * DEG, dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const lerp = (a, b, t) => a + (b - a) * t, lerp2 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+  const S_R = SH.R, S_L = SH.L, LU = 15.5, LF = 14, GRIP2 = 8, BDEG = 87, FISTDEG = 96;
+  const H0 = [89.6, 57.6], LH0 = [40, 71]; // where his hands rest: the near fist on the planted blade's grip, the far one at his side
+  // two bones from a shoulder to a hand. b (-1..1) is how far the elbow stands off the line, and to which side; between the two the
+  // bones are drawn shorter, which is what an elbow swinging toward or away from the eye looks like from the front.
+  const reach = (S, T, b) => { const dx = T[0] - S[0], dy = T[1] - S[1], d0 = Math.hypot(dx, dy) || 0.001, ux = dx / d0, uy = dy / d0, d = Math.min(d0, (LU + LF) * 1.1), dd = Math.min(d, LU + LF - 0.02);
+    const al = (LU * LU - LF * LF + dd * dd) / (2 * dd), h = Math.sqrt(Math.max(0, LU * LU - al * al)), k = d / dd;
+    return { E: [S[0] + ux * al * k - uy * h * b, S[1] + uy * al * k + ux * h * b], W: [S[0] + ux * d, S[1] + uy * d] }; };
+  const E0R = reach(S_R, H0, -0.6).E, E0L = reach(S_L, LH0, 0.7).E;
+  const bone = (A0, B0, A, B) => ({ p: A, r: ang(A, B) - ang(A0, B0), ax: ang(A0, B0), sa: dist(A, B) / dist(A0, B0), sb: 1 });
+  // ---------- the dadao: a long two-hand grip, a small disc guard, and a blade that starts narrow, broadens toward its end and curves
+  // back, with a full belly on the edge and a hooked, sharpened clip sweeping down from the spine to the point. Drawn as it rests:
+  // point down beside him, edge outward. k runs along it from the near fist, m across it (m < 0 is the edge).
+  const bu = dirv(BDEG), bn = [-bu[1], bu[0]], B0 = 8.2, B1 = 63, BL = B1 - B0, bendK = (k) => { const t = Math.max(0, (k - B0) / BL); return 4.2 * t * t; };
+  const at = (k, m) => addv(addv(H0, bu, k), bn, m + bendK(k)), bt = (t, m) => at(B0 + t * BL, m);
+  const rgU = (id, c, r, st) => `<radialGradient id="v_${id}" gradientUnits="userSpaceOnUse" cx="${f2(c[0])}" cy="${f2(c[1])}" r="${r}">${st.map(([o, col]) => `<stop offset="${o}" stop-color="${col}"/>`).join('')}</radialGradient>`;
+  const lgU = (id, p0, p1, st) => `<linearGradient id="v_${id}" gradientUnits="userSpaceOnUse" x1="${f2(p0[0])}" y1="${f2(p0[1])}" x2="${f2(p1[0])}" y2="${f2(p1[1])}">${st.map(([o, col]) => `<stop offset="${o}" stop-color="${col}"/>`).join('')}</linearGradient>`;
+  const WP = [60, 42], LC = [60, 60], FO = '#7a1408'; // where the fire wings root, the lotus's heart, and the dark red that outlines flame
+  def(lgU('nf43Dao', bt(0.6, -9.4), bt(0.6, 4.3), [[0, '#f8fbfc'], [0.2, '#cfd8de'], [0.6, '#9aa6b0'], [1, '#56606a']]),
+    rgU('nf43Fire', WP, 100, [[0, '#ffe680'], [0.2, '#ffbe3a'], [0.46, '#ff7a1a'], [0.78, '#e0300c'], [1, '#9a1208']]),
+    rgU('nf43FireIn', WP, 78, [[0, '#fff3b0'], [0.35, '#ffd24a'], [0.75, '#ff9e2a'], [1, '#ff6a18']]),
+    rgU('nf43Bird', [60, 24], 118, [[0, '#fff0a8'], [0.16, '#ffcf4a'], [0.42, '#ff8a1e'], [0.76, '#e4340e'], [1, '#9a1208']]),
+    rgU('nf43Lot', LC, 62, [[0, '#fff0a8'], [0.22, '#ffd24a'], [0.5, '#ff8a22'], [0.82, '#e83a14'], [1, '#a8160c']]),
+    rgU('nf43LotIn', LC, 42, [[0, '#fffbe0'], [0.3, '#ffe27a'], [0.7, '#ffb43a'], [1, '#ff7a1e']]));
   const RUNES = [
     [[[-1.5, -1.6], [-1.5, 1.6]], [[1.3, -1.6], [-0.3, 0], [1.3, 1.6]]],
     [[[0, -1.7], [1.4, 0], [0, 1.7], [-1.4, 0], [0, -1.7]]],
     [[[0, -1.7], [0, 1.7]], [[-1.4, -0.5], [0, 0.9], [1.4, -0.5]]],
     [[[-1.5, -1.5], [1.3, -0.5], [-1.3, 0.5], [1.5, 1.5]]],
     [[[-1.4, -1.4], [1.4, -1.4], [1.4, 1.4], [-0.6, 1.4], [-0.6, -0.2], [0.5, -0.2]]],
-    [[[-1.3, -1.6], [-1.3, 1.6]], [[1.3, -1.6], [1.3, 1.6]], [[-1.3, 0], [1.3, 0]]],
     [[[0, -1.7], [0, 1.7]], [[-1.5, 0], [1.5, 0]], [[-1, -1.1], [1, 1.1]], [[-1, 1.1], [1, -1.1]]],
   ];
   const sunMark = (c, r, col, w) => { let d = ''; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; d += `M${f2(c[0] + Math.cos(a) * r * 1.35)} ${f2(c[1] + Math.sin(a) * r * 1.35)} L${f2(c[0] + Math.cos(a) * r * 2.05)} ${f2(c[1] + Math.sin(a) * r * 2.05)} `; } return Sn(d, OL, w + 1) + Sn(d, col, w); };
-  const blade = () => { let s = '';
-    // the long two-hand grip (red cord over dark wood), a ringed pommel and its red tassel
-    s += limb([at(-13, 0), at(6, 0)], [1.7, 1.7], U('nf43Grip'), 1.2) + Sn([-11, -8, -5, -2, 2].map((k) => `M${pt(at(k, -1.6))} L${pt(at(k + 1.6, 1.6))}`).join(' '), '#c4202a', 0.8, 'opacity=".9"');
-    s += Pt(`M${pt(at(-13, -2.4))} L${pt(at(-15.8, -2.9))} Q${pt(at(-18.8, 0))} ${pt(at(-15.8, 2.9))} L${pt(at(-13, 2.4))} Z`, GO, 1) + Ci(...at(-16.6, 0), 1.3, GL, 0.6);
-    s += Sn(`M${pt(at(-17.4, 0.6))} Q${pt(at(-13, 7.4))} ${pt(at(-5, 6.8))} Q${pt(at(-2, 8.8))} ${pt(at(1, 7.6))}`, OL, 2.2) + Sn(`M${pt(at(-17.4, 0.6))} Q${pt(at(-13, 7.4))} ${pt(at(-5, 6.8))} Q${pt(at(-2, 8.8))} ${pt(at(1, 7.6))}`, RE, 1.2);
+  const EM = [[0, -3.4], [0.2, -4.3], [0.44, -6.3], [0.66, -8.6], [0.82, -9.8], [0.92, -8.9], [0.985, -5.3]], spineM = (t) => 3.1 + 0.75 * t;
+  const dao = () => { let s = '';
+    // the grip: dark wood under a red cord, a fluted gold pommel
+    s += limb([at(-16, 0), at(B0 - 2.8, 0)], [1.75, 1.75], U('nf43Grip'), 1.2); { let d = ''; for (let k = -14.4; k < 4.6; k += 2.7) d += `M${pt(at(k, -1.7))} L${pt(at(k + 1.5, 1.7))} `; s += Sn(d, '#c4202a', 0.8, 'opacity=".9"'); }
+    s += Ci(...at(-18.4, 0), 2.7, GO, 1.1) + Sn(`M${pt(at(-20.5, -1))} Q${pt(at(-18.4, -1.9))} ${pt(at(-16.3, -1))} M${pt(at(-20.5, 1))} Q${pt(at(-18.4, 1.9))} ${pt(at(-16.3, 1))}`, GD, 0.7) + Cn(...at(-19.2, -0.7), 0.6, '#fff6d0');
     // the blade
-    const e0 = bw(B0), e1 = bw(B1), body = `M${pt(at(B0, -e0))} L${pt(at(B1 + 3, -e1))} L${pt(at(B1 - 6.5, e1))} L${pt(at(B0, e0))} Z`;
-    s += P(body, U('nf43Blade'));
-    s += Pn(`M${pt(at(B0, e0))} L${pt(at(B1 - 6.5, e1))} L${pt(at(B1 - 4.6, e1 - 1.9))} L${pt(at(B0, e0 - 1.9))} Z`, '#2c343c', 'opacity=".75"'); // the thick spine
-    s += Sn(`M${pt(at(B0 + 0.6, -e0 + 2.3))} L${pt(at(B1 + 0.4, -e1 + 2.5))}`, '#5a646e', 0.5, 'opacity=".8"') + Sn(`M${pt(at(B0 + 0.6, -e0 + 1.9))} L${pt(at(B1 + 1, -e1 + 2.1))}`, '#ffffff', 0.6, 'opacity=".9"'); // the bevel
-    s += Sn(`M${pt(at(B1 + 0.4, -e1 + 2.5))} L${pt(at(B1 - 5.6, e1 - 1.2))}`, '#5a646e', 0.5, 'opacity=".7"');
-    for (const k of [B0 + 21, B0 + 36.5]) s += Pn(`M${pt(at(k, -bw(k) - 0.2))} L${pt(at(k + 0.9, -bw(k) + 1.1))} L${pt(at(k + 1.9, -bw(k + 1.9) - 0.2))} Z`, '#170f13'); // nicks in the edge
-    // the sunken rune panel
-    const p0 = B0 + 11.6, p1 = B1 - 10.5;
-    s += Pt(`M${pt(at(p0 + 1.2, -1.6))} L${pt(at(p1 - 1.2, -1.6))} L${pt(at(p1, -0.4))} L${pt(at(p1, 2.2))} L${pt(at(p1 - 1.2, 3.4))} L${pt(at(p0 + 1.2, 3.4))} L${pt(at(p0, 2.2))} L${pt(at(p0, -0.4))} Z`, '#3c4650', 0.7);
-    s += Sn(`M${pt(at(p0 + 1.2, 2.9))} L${pt(at(p1 - 1.2, 2.9))}`, '#14181c', 0.5, 'opacity=".8"') + Sn(`M${pt(at(p0 + 1.2, -1.15))} L${pt(at(p1 - 1.2, -1.15))}`, '#e6eef4', 0.4, 'opacity=".55"');
-    RUNES.forEach((g, i) => { s += rune(i, g); });
-    // the gold collar at the root, with a sun
-    s += Pt(`M${pt(at(B0 - 0.4, -e0 - 0.5))} L${pt(at(B0 + 8.6, -bw(B0 + 8.6) - 0.3))} L${pt(at(B0 + 10.4, 0.9))} L${pt(at(B0 + 8.6, bw(B0 + 8.6) + 0.3))} L${pt(at(B0 - 0.4, e0 + 0.5))} Z`, GO, 1.1);
-    s += sunMark(at(B0 + 4.4, 0.4), 1.5, '#fff2c0', 0.6) + Ci(...at(B0 + 4.4, 0.4), 1.6, GL, 0.6) + Cn(...at(B0 + 1.2, -4.4), 0.5, '#fff6d0') + Cn(...at(B0 + 1.2, 4.4), 0.5, '#fff6d0');
-    // the guard: a heavy gold bar with flared ends
-    s += Pt(`M${pt(at(5.4, -9.4))} L${pt(at(8.2, -10.4))} L${pt(at(11.6, -8.2))} Q${pt(at(10.4, 0))} ${pt(at(11.6, 8.2))} L${pt(at(8.2, 10.4))} L${pt(at(5.4, 9.4))} Q${pt(at(6.6, 0))} ${pt(at(5.4, -9.4))} Z`, GO, 1.4);
-    s += Sn(`M${pt(at(6.6, -8.4))} Q${pt(at(7.6, 0))} ${pt(at(6.6, 8.4))}`, '#fff6d0', 0.7, 'opacity=".7"') + Sn(`M${pt(at(9.9, -7.4))} Q${pt(at(9.1, 0))} ${pt(at(9.9, 7.4))}`, GD, 0.9);
+    const EDGE = EM.map(([t, m]) => bt(t, m)), TIP = at(B1 + 2.2, -1.7), SPINE = [[0.83, 5.8], [0.78, 4.3], [0.6, 3.6], [0.32, 3.3], [0, 3.1]].map(([t, m]) => bt(t, m)), CLIPC = bt(0.95, 0.5);
+    s += Pt(smooth([...EDGE, TIP]) + ` Q${pt(CLIPC)} ${pt(SPINE[0])}` + crv(SPINE) + ' Z', U('nf43Dao'), 1.5);
+    const EDGEI = EM.map(([t, m], i) => bt(t - (i > 4 ? 0.03 : 0), m + (i > 4 ? 2.0 : 2.6))); // the ground edge: a bright bevel all along the belly
+    s += Pn(smooth([...EDGE, TIP]) + ` L${pt(EDGEI[EDGEI.length - 1])}` + crv(EDGEI.slice().reverse()) + ' Z', '#ffffff', 'opacity=".78"') + Sn(smooth(EDGEI), '#66707a', 0.5, 'opacity=".85"');
+    s += Pn(`M${pt(TIP)} Q${pt(CLIPC)} ${pt(SPINE[0])} L${pt(bt(0.795, 3.1))} Q${pt(bt(0.93, -1.5))} ${pt(TIP)} Z`, '#eef4f7', 'opacity=".9"') + Sn(`M${pt(bt(0.795, 3.1))} Q${pt(bt(0.93, -1.5))} ${pt(TIP)}`, '#66707a', 0.5, 'opacity=".8"'); // the sharpened clip
+    s += Sn(smooth([0.79, 0.6, 0.32, 0.02].map((t) => bt(t, spineM(t) - 0.8))), '#2c343c', 1.3, 'opacity=".6"'); // the thick spine
+    for (const o of [2.1, 3.4]) { const L = [0.07, 0.28, 0.5, 0.71].map((t) => bt(t, spineM(t) - o)); s += Sn(smooth(L), '#3a444e', 0.7, 'opacity=".9"') + Sn(smooth(L.map((p) => addv(p, bn, -0.45))), '#f2f6f8', 0.35, 'opacity=".7"'); } // two fullers under the spine
+    s += Pn(`M${pt(bt(0.5, -7.2))} L${pt(bt(0.514, -5.7))} L${pt(bt(0.53, -7.5))} Z`, '#170f13'); // a nick in the edge
+    // chiselled runes down the blade, growing as it broadens; they glow faintly gold (his house keeps the Zenith)
+    RUNES.forEach((segs, i) => { const f = i / (RUNES.length - 1), kc = B0 + (0.3 + i * 0.088) * BL, mc = lerp(-1.3, -3.4, f), z = lerp(0.82, 1.3, f);
+      const d = segs.map((L) => 'M' + L.map(([dk, dm]) => pt(at(kc + dk * z, mc + dm * z))).join(' L')).join(' '); s += Sn(d, '#ff8a1a', 1.7 * z, 'opacity=".4"') + Sn(d, '#2a1c08', 1.05 * z) + Sn(d, '#ffe08a', 0.6 * z); });
+    // the collar at the root with a little sun, and the disc guard seen edge-on
+    s += Pt(`M${pt(at(B0 - 0.3, -3.9))} L${pt(at(B0 + 3.6, -4.3))} L${pt(at(B0 + 3.6, 3.7))} L${pt(at(B0 - 0.3, 3.6))} Z`, GO, 1) + Sn(`M${pt(at(B0 + 2.7, -3.6))} L${pt(at(B0 + 2.7, 3.1))}`, GD, 0.6);
+    { const c = bt(0.15, -0.5); s += sunMark(c, 1.15, '#fff2c0', 0.5) + Ci(c[0], c[1], 1.3, GL, 0.5); }
+    s += limb([at(B0 - 1.7, -6.7), at(B0 - 1.7, 6.3)], [1.5, 1.5], GO, 1.2) + Sn(`M${pt(at(B0 - 2.3, -5.9))} L${pt(at(B0 - 2.3, 5.5))}`, '#fff6d0', 0.6, 'opacity=".7"');
     return s; };
-  // his swing (20 Dec, V: "a strong coming down slice from over head" / "a sweep of the blade"): scripted over the swing's seconds and laid
-  // over the pose in the fight (wanderers.js). k = seconds since the swing began. Positive armR turns the blade out and up (overhead at ~2.8).
-  const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  NF43.swing = (k, kind) => {
-    if (kind === 'sweep') { const back = ss(0, 0.07, k), cut = ss(0.07, 0.17, k); // draws back and out, then cuts level across the front
-      return { armR: 0.95 * back - 2.85 * cut * cut, lean: 0.07 * back - 0.2 * cut, head: 0.04 * back - 0.08 * cut, armL: -0.25 * back + 0.5 * cut, cloak: -0.05 * back + 0.2 * cut }; }
-    const up_ = ss(0, 0.11, k), down = ss(0.11, 0.2, k), rec = ss(0.2, 0.32, k); // heaves the blade overhead, then brings it down hard (it lands with the hit, ~0.2s in)
-    return { armR: 2.8 * up_ - 3.62 * down * down + 0.14 * rec, lean: 0.13 * up_ - 0.4 * down + 0.06 * rec, head: 0.09 * up_ - 0.2 * down + 0.04 * rec, armL: -0.5 * up_ + 0.85 * down, cloak: -0.08 * up_ + 0.26 * down };
+  // ---------- his arms: gold plate over a dark padded sleeve ----------
+  const UND = U('nf43Under');
+  const upperArt = (S, E) => { const d = unit(S, E), n = [-d[1], d[0]], b = L2(S, E, 0.62); let s = limb([S, L2(S, E, 0.5), E], [4.9, 4.6, 4], UND);
+    s += plate([L2(S, E, 0.3), L2(S, E, 0.6), L2(S, E, 0.92)], [4.6, 4.4, 3.9], GO);
+    return s + Sn(`M${pt(addv(b, n, 4.2))} L${pt(addv(b, n, -4.2))}`, GD, 1.2); };
+  const foreArt = (E, W) => { const d = unit(E, W), n = [-d[1], d[0]], c = L2(E, W, 0.7); let s = limb([E, L2(E, W, 0.4), L2(E, W, 0.82)], [3.9, 4.1, 3.2], UND);
+    s += plate([L2(E, W, 0.16), L2(E, W, 0.45), L2(E, W, 0.76)], [3.8, 4.2, 3.5], GO);
+    s += Sn(`M${pt(addv(c, n, 3.6))} L${pt(addv(c, n, -3.6))}`, OL, 2.8) + Sn(`M${pt(addv(c, n, 3.5))} L${pt(addv(c, n, -3.5))}`, '#c4202a', 1.7); // a red band at the wrist
+    return s + Ci(E[0], E[1], 3.6, GO, 1.3) + `<circle cx="${f2(E[0])}" cy="${f2(E[1])}" r="2.1" fill="none" stroke="${GD}" stroke-width=".7"/>` + Cn(E[0] - 0.7, E[1] - 0.8, 0.7, '#fff6d0'); }; // the elbow cop
+  // ---------- the fire of his house: a phoenix's wings and the bird itself (Phoenix Dive), and a burning lotus (Blazing Lotus). These
+  // parts sit behind everything, lit from within, and show only while wanderers.js opens them. ----------
+  const flameD = (B, T, w, c) => { const d = unit(B, T), n = [-d[1], d[0]], L = dist(B, T), m = addv(B, d, L * 0.42); return `M${pt(addv(B, n, w * 0.45))} Q${pt(addv(m, n, c + w))} ${pt(T)} Q${pt(addv(m, n, c - w))} ${pt(addv(B, n, -w * 0.45))} Z`; };
+  const flame = (B, T, w, c, fill, sw) => `<path d="${flameD(B, T, w, c)}" fill="${fill}"${sw === 0 ? '' : ` stroke="${FO}" stroke-width="${sw || 0.9}" stroke-linejoin="round"`}/>`;
+  const wingArt = () => { const J0 = WP, J1 = [82, 16], J2 = [108, -8], J3 = [128, -19]; let s = '';
+    const F = [[J3, [143.5, -13], 9, -2], [L2(J2, J3, 0.7), [143, 4], 11, -3], [L2(J2, J3, 0.3), [140, 22], 12, -4], [J2, [133, 39], 13, -5], [L2(J1, J2, 0.75), [123, 53], 13, -5],
+      [L2(J1, J2, 0.5), [111, 63], 13, -5], [L2(J1, J2, 0.25), [99, 69], 12, -4], [J1, [88, 70], 12, -3], [L2(J0, J1, 0.65), [79, 66], 11, -2], [L2(J0, J1, 0.35), [72, 58], 9, -1]];
+    for (const [B, T, w, c] of F) s += flame(B, T, w, c, U('nf43Fire'));
+    for (const [B, T, w, c] of F) s += flame(B, L2(B, T, 0.64), w * 0.6, c * 0.6, U('nf43FireIn'), 0);
+    const arm = [J0, J1, J2, J3], seg = (t) => { const x = t * 3, i = Math.min(2, Math.floor(x)); return L2(arm[i], arm[i + 1], x - i); };
+    for (let i = 0; i < 9; i++) { const t = 0.12 + i * 0.1, p = seg(t); s += flame(p, [p[0] - 3 + fr(i * 3.1) * 3, Math.max(-26.5, p[1] - 8 - fr(i * 1.7) * 5)], 5.4, 1.2, U('nf43Fire'), 0.8); } // licks of flame along its top
+    s += `<path d="${K.limbD(arm, [5.6, 4.6, 3.3, 1.5])}" fill="#ffeaa0" stroke="${FO}" stroke-width=".8"/>` + Sn(smooth(arm.map((p) => [p[0] - 0.6, p[1] - 1])), '#ffffff', 1.4, 'opacity=".8"');
+    return s; };
+  const phxArt = () => { let s = '';
+    for (const [T, c] of [[[33, 130], -9], [[47, 135], -5], [[60, 135.5], 0], [[73, 135], 5], [[87, 130], 9]]) s += flame([60, 66], T, 10, c, U('nf43Bird')); // the tail streams below
+    for (const [T, c] of [[[41, 122], -7], [[60, 124], 0], [[79, 122], 7]]) s += flame([60, 66], T, 6, c, U('nf43FireIn'), 0);
+    s += `<path d="M43 60 Q38 40 51 28 Q60 21 69 28 Q82 40 77 60 Q60 76 43 60 Z" fill="${U('nf43Bird')}" stroke="${FO}" stroke-width=".9"/>`; // the burning breast (behind his shoulders)
+    s += `<path d="M52 32 Q44 14 51 2 Q54 -6 60 -9 L67 -3 Q61 2 61 10 Q62 22 68 32 Z" fill="${U('nf43Bird')}" stroke="${FO}" stroke-width=".9"/>`; // the neck, rising behind his helm
+    for (const [B, T, w] of [[[60, -19], [39, -26], 6.5], [[58, -16], [36, -17], 6.5], [[57, -12], [40, -7], 5.5]]) s += flame(B, T, w, 1.6, U('nf43Bird')); // the crest, swept back
+    s += `<path d="M55 -10 Q52 -20 61 -23.5 Q70 -25.5 76 -19.5 L87 -14.5 Q82 -12.4 80 -9.4 L76.6 -11.6 Q72 -5.6 63 -6 Q57 -6.4 55 -10 Z" fill="#ffd24a" stroke="${FO}" stroke-width=".9" stroke-linejoin="round"/>`; // the head and its hooked beak
+    s += Sn('M76.4 -14.4 L84.6 -13.6', FO, 0.7) + `<path d="M66 -18.4 Q69.6 -20.4 72.4 -17.6 Q69.4 -15.6 66 -18.4 Z" fill="#ffffff" stroke="${FO}" stroke-width=".7"/>` + Cn(69.6, -17.9, 0.9, '#b01a10') + Sn('M58 -14 Q61 -18.6 66.4 -20.6', '#ffffff', 0.9, 'opacity=".8"');
+    return s; };
+  const petalD = (a, L, w) => { const d = dirv(a), n = [-d[1], d[0]], p = (k, m) => addv(addv(LC, d, L * k), n, w * m); return `M${pt(p(0.1, 0))} C${pt(p(0.2, 0.62))} ${pt(p(0.62, 0.74))} ${pt(p(1, 0))} C${pt(p(0.62, -0.74))} ${pt(p(0.2, -0.62))} ${pt(p(0.1, 0))} Z`; };
+  const petal = (a, L, w, fill) => `<path d="${petalD(a, L, w)}" fill="${fill}" stroke="${FO}" stroke-width=".9" stroke-linejoin="round"/>` + `<path d="${petalD(a, L * 0.74, w * 0.4)}" fill="#fff2b0" opacity=".5"/>`;
+  const lotArtA = () => [[168, 42], [12, 42], [-167, 49], [-13, 49], [-142, 54], [-38, 54], [-116, 58], [-64, 58], [-90, 61]].map(([a, L]) => petal(a, L, 20, U('nf43Lot'))).join('');
+  const lotArtB = () => { let s = [[174, 27], [6, 27], [-154, 33], [-26, 33], [-122, 38], [-58, 38], [-90, 41]].map(([a, L]) => petal(a, L, 15, U('nf43LotIn'))).join('');
+    s += `<circle cx="${LC[0]}" cy="${LC[1]}" r="7.4" fill="#fff8d8" stroke="${FO}" stroke-width=".9"/>`; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.3; s += Cn(LC[0] + Math.cos(a) * 4.4, LC[1] + Math.sin(a) * 4.4, 0.9, '#ffb03a'); }
+    return s + Cn(LC[0], LC[1], 2.2, '#ffffff'); };
+  // ---------- stances: a hand, a blade angle, and the rest ----------
+  //   h the near hand; a the blade's angle; bR, bL the elbows; lh where the far hand goes when it is free; two 0..1 the far hand on the
+  //   grip; turn 0..1 the blade rolled over (0 as it rests, edge outward; 1 edge forward for a downward cut); hf 1 puts his head in front
+  //   of his arms (the blade raised behind it); drop lowers him (a crouch); lean, head, cloak as in any pose.
+  const REST = { h: H0, a: BDEG, bR: -0.6, lh: LH0, bL: 0.7, two: 0, turn: 0, lean: 0, head: 0, cloak: 0, hf: 0, drop: 0 }, ST = (o) => Object.assign({}, REST, o);
+  const STN = { rest: REST,
+    // the overhead cut
+    lift: ST({ h: [86, 50], a: 30, bR: -0.9, turn: 0.35, lean: 0.02 }),
+    guard: ST({ h: [68, 54], a: -74, bR: -1, two: 1, bL: 1, turn: 1, lean: 0.03 }),
+    high: ST({ h: [64, 20], a: -112, bR: 1, two: 1, bL: 1, turn: 1, hf: 1, lean: 0.1, head: 0.05, cloak: -0.1 }),
+    high2: ST({ h: [63, 21], a: -152, bR: 1, two: 1, bL: 1, turn: 1, hf: 1, lean: 0.15, head: 0.07, cloak: -0.14 }),
+    cutMid: ST({ h: [78, 33], a: -52, bR: 0.5, two: 1, bL: 1, turn: 1, lean: -0.08, cloak: 0.1 }),
+    cutEnd: ST({ h: [74, 60], a: 24, bR: -1, two: 1, bL: 1, turn: 1, lean: -0.3, head: -0.08, cloak: 0.26 }),
+    cutFollow: ST({ h: [73, 62], a: 33, bR: -1, two: 1, bL: 1, turn: 1, lean: -0.25, head: -0.06, cloak: 0.16 }),
+    replant: ST({ h: [85, 56], a: 62, bR: -0.8, two: 0.3, bL: 0.9, turn: 0.5, lean: -0.06 }),
+    // the rising sweep (Sunfire Crescent): edge outward as it rests, so no roll
+    swLift: ST({ h: [77, 56], a: 116, bR: -1, two: 0.4, bL: 1, lean: 0.02 }),
+    swBack0: ST({ h: [56, 60], a: 142, bR: -1, two: 1, bL: 1, lean: 0.06, head: 0.03 }),
+    swBack: ST({ h: [54, 62], a: 153, bR: -1, two: 1, bL: 1, lean: 0.11, head: 0.05, cloak: -0.12 }),
+    swLow: ST({ h: [62, 60], a: 95, bR: -1, two: 1, bL: 1, lean: 0, cloak: 0.05 }),
+    swFwd: ST({ h: [70, 54], a: 25, bR: -1, two: 1, bL: 1, lean: -0.15, head: -0.04, cloak: 0.2 }),
+    swEnd: ST({ h: [72, 30], a: -45, bR: -0.4, two: 1, bL: 1, lean: -0.12, head: -0.02, cloak: 0.24 }),
+    swFollow: ST({ h: [71, 28], a: -60, bR: -0.2, two: 1, bL: 1, lean: -0.08, cloak: 0.14 }),
+    swDown: ST({ h: [84, 50], a: 22, bR: -0.9, two: 0.3, bL: 0.9, lean: -0.04 }),
+    // Phoenix Dive
+    crouch: ST({ h: [88.9, 52.4], a: BDEG, bR: -0.9, lh: [38, 66], drop: 5.5, lean: -0.07, head: -0.06 }),
+    leap: ST({ h: [84, 32], a: -40, bR: 0.6, turn: 0.7, lh: [32, 58], bL: 0.2, lean: 0.03, head: 0.04, cloak: 0.3 }),
+    peak: ST({ h: [86, 20], a: -82, bR: 1, turn: 1, lh: [22, 36], bL: -1, lean: 0.1, head: 0.09, cloak: 0.22 }),
+    hover: ST({ h: [69, 53], a: -78, bR: -1, two: 1, bL: 1, turn: 1, lean: 0.02, cloak: 0.12 }),
+    dive: ST({ h: [98, 42], a: -8, bR: 1, turn: 1, lh: [26, 60], bL: 0.4, lean: -1.0, head: -0.25, cloak: 0.5 }),
+    diveLow: ST({ h: [92, 52], a: 30, bR: 0.4, turn: 1, lh: [30, 60], bL: 0.6, lean: -0.5, head: -0.15, cloak: 0.4 }),
+    crash: ST({ h: [88, 58], a: 58, bR: -1, turn: 1, lh: [36, 62], bL: 1, lean: -0.3, head: -0.1, drop: 6, cloak: 0.3 }),
+    // Blazing Lotus
+    lotChan: ST({ lh: [60, 53], bL: 1, head: -0.07 }),
+    lotChan2: ST({ lh: [61, 46], bL: 1, head: -0.03, lean: 0.02 }),
+    lotRise: ST({ h: [88, 32], a: -86, bR: 0.8, turn: 1, lh: [56, 48], bL: 1, lean: 0.04, head: 0.05 }),
+    lotBloom: ST({ h: [86, 20], a: -93, bR: 1, turn: 1, lh: [24, 34], bL: -1, lean: 0.09, head: 0.1, cloak: 0.18 }),
+    lotRelease: ST({ h: [91, 50], a: 34, bR: -0.9, turn: 1, lh: [34, 62], bL: 0.6, lean: -0.1, head: -0.04, cloak: 0.2 }),
+    // Salute the Sun: the blade upright before him
+    salute: ST({ h: [70, 51], a: -90, bR: -1, two: 1, bL: 1, head: 0.05 }),
+    salute2: ST({ h: [70, 47], a: -90, bR: -1, two: 1, bL: 1, head: 0.09, lean: 0.03 }),
   };
+  const EASE = { io: (t) => t * t * (3 - 2 * t), in: (t) => t * t, out: (t) => 1 - (1 - t) * (1 - t), lin: (t) => t };
+  const mixS = (A, B, t) => { const o = {}; for (const k in REST) { const a = A[k], b = B[k]; o[k] = Array.isArray(a) ? lerp2(a, b, t) : k === 'hf' ? (t < 0.5 ? a : b) : lerp(a, b, t); } return o; };
+  // a track is [[time, stance, ease into it], ...] starting from `from` at 0; sampled at k
+  const track = (from, T, k) => { let t0 = 0, s0 = from; for (const [t1, s1, e] of T) { if (k <= t1) return mixS(s0, s1, (EASE[e] || EASE.io)(Math.max(0, (k - t0) / Math.max(1e-6, t1 - t0)))); t0 = t1; s0 = s1; } return s0; };
+  const FX0 = { wg: 0, ws: 0, wf: 0, ph: 0, l1: 0, l2: 0, lr: 0 };
+  NF43.P = STN; NF43.REST = REST; NF43.FX0 = FX0; NF43.track = track; NF43.mix = mixS; NF43.FXPARTS = ['fwL', 'fwR', 'phx', 'lotA', 'lotB']; NF43.geo = { WP, LC, H0, BDEG, at, bt, B0, B1, S_R, S_L, E0R, E0L, LH0, GRIP2, FISTDEG };
+  // the pieces' places for a stance (and the fire's, for fx): { part: { p pivot's place, r turn, ax + sa + sb a stretch along an axis, z } }
+  NF43.solve = (st, fx) => { const X = {}, u = dirv(st.a), R = reach(S_R, st.h, st.bR);
+    X.uarmR = bone(S_R, E0R, S_R, R.E); X.farmR = bone(E0R, H0, R.E, R.W);
+    const tn = Math.cos(Math.PI * st.turn); X.sword = { p: R.W, r: st.a - BDEG, ax: BDEG, sa: 1, sb: (tn < 0 ? -1 : 1) * Math.max(0.3, Math.sqrt(Math.abs(tn))) }; // rolling over: it passes edge-on quickly
+    const L = reach(S_L, lerp2(st.lh, addv(R.W, u, -GRIP2), st.two), st.bL); X.uarmL = bone(S_L, E0L, S_L, L.E); X.farmL = bone(E0L, LH0, L.E, L.W);
+    const fr0 = ang(L.E, L.W) - ang(E0L, LH0); let gr = st.a - FISTDEG - fr0; gr = ((gr % 180) + 270) % 180 - 90; // the far fist turns to lie along the grip (the nearer way round)
+    X.fistL = { p: L.W, r: fr0 + gr * st.two, ax: 0, sa: 1, sb: 1 };
+    if (st.hf) X.head = { z: 1 };
+    if (fx) {
+      if (fx.ws > 0.01) { const sp = lerp(80, 0, fx.wg), s = fx.ws * (0.4 + 0.6 * fx.wg); X.fwR = { p: WP, r: sp + fx.wf, ax: 0, sa: s, sb: s }; X.fwL = { p: WP, r: -sp - fx.wf, ax: 0, sa: s, sb: s }; }
+      if (fx.ph > 0.01) X.phx = { p: [WP[0], WP[1] + (1 - Math.min(1, fx.ph)) * 10], r: 0, ax: 0, sa: fx.ph, sb: fx.ph };
+      if (fx.l1 > 0.01) X.lotA = { p: LC, r: fx.lr, ax: 0, sa: fx.l1, sb: fx.l1 };
+      if (fx.l2 > 0.01) X.lotB = { p: LC, r: -fx.lr * 0.6, ax: 0, sa: fx.l2, sb: fx.l2 };
+    }
+    return X; };
   const PO = {
-    idle: (t) => ({ lean: 0, head: Math.sin(t * 0.6) * 0.02, armL: Math.sin(t * 0.9) * 0.025, armR: Math.sin(t * 0.7 + 1) * 0.01, cloak: Math.sin(t * 0.8) * 0.02, breathe: Math.sin(t * 1.4) * 0.012 }),
-    attack: () => ({ lean: -0.21, head: -0.07, armL: 0.35, armR: -0.68, cloak: 0.18, breathe: 0.02 }),
-    hurt: () => ({ lean: 0.12, head: 0.12, armL: -0.2, armR: 0.16, breathe: -0.02 }),
-    cheer: () => ({ lean: 0.02, head: 0.1, armL: -2.3, armR: 0.1, breathe: 0.03 }),
+    idle: (t) => ({ lean: 0, head: Math.sin(t * 0.6) * 0.02, cloak: Math.sin(t * 0.8) * 0.02, breathe: Math.sin(t * 1.4) * 0.012 }),
+    attack: () => ({ breathe: 0.02 }), // the stances carry his attacks (wanderers.js)
+    hurt: () => ({ lean: 0.12, head: 0.12, breathe: -0.02 }),
+    cheer: () => ({ lean: 0.02, head: 0.06, breathe: 0.03 }),
   };
   PUP.e_ninefold = rigPup([
+    ['fwL', WP, () => `<g transform="translate(120 0) scale(-1 1)">${wingArt()}</g>`],
+    ['fwR', WP, () => wingArt()],
+    ['phx', WP, () => phxArt()],
+    ['lotA', LC, () => lotArtA()],
+    ['lotB', LC, () => lotArtB()],
     // a short red cape behind, its hem banded in gold; a red sash tail on each side
     ['cloak', [60, 42], () => P('M46.2 40.6 Q36.6 64 37.6 96 L44 93.6 L50.6 97.4 L57 94 L63 97.4 L69.4 94 L76 97.4 L82.4 94 Q83.4 64 73.8 40.6 Z', RD) +
       Sn('M38.6 95 L44 92.6 L50.6 96.4 L57 93 L63 96.4 L69.4 93 L76 96.4 L81.6 93.2', GO, 1.2, 'opacity=".85"') + Sn('M47.4 54 Q42.6 74 42.4 92 M72.6 54 Q77.4 74 77.6 92', '#2a0408', 1.6, 'opacity=".45"') + Sn('M74.6 42 Q82.6 66 81.8 92', RIM, 1, 'opacity=".35"')],
-    ['armL', SH.L, () => { let s = plateArm(ARM_L, { plate: GO, trim: RE, under: U('nf43Under'), mail: false });
-      s += cop(-1, { plate: GO, trim: RE }) + swirl(44.6, 45.2, 2.4, GD, 0.7) + Sn('M37.6 49.4 Q44 46.4 50.6 47.8', '#fff2c0', 0.6, 'opacity=".6"');
-      return s + fistEnd(handAt(ARM_L, 2.2), 96, SK, 6, 5); }],
     // (20 Dec, V: "heavy armor boots ... not some slippers and cute pants") dark mail under gold plate, broad banded greaves, a red wrap
     // under each knee, and big layered sabatons on thick soles
     ['legs', [60, 76], () => { let s = plateLegs({ plate: GO, greave: GO, trim: GD, under: U('nf43Under'), foot: GD });
@@ -26503,11 +26618,18 @@ const ART43_LIN = lin; // the plain gradient helper (V2K.lin prefixes ids with v
       s += Pt('M51 23.6 L54.6 23.8 L55 31.6 Q53.6 34 51.6 33.2 Z', GO, 1.1) + Pt('M71 23.6 L67.4 23.8 L67 31.6 Q68.4 34 70.4 33.2 Z', GO, 1.1) + Sn('M52.2 25.4 L52.6 31.4', '#fff6d0', 0.5, 'opacity=".6"');
       s += Pt('M59.6 9.4 L60.4 1.6 L61.2 1.6 L62 9.4 Z', GO, 1) + Pt('M58.6 9.8 Q60.8 7 63 9.8 Z', GD, 0.8) + Ci(60.8, 5.6, 1.1, GL, 0.6);
       return s; }],
-    ['armR', SH.R, () => { let s = blade() + plateArm(ARM_R, { plate: GO, trim: RE, under: U('nf43Under'), mail: false });
-      s += cop(1, { plate: GO, trim: RE }) + swirl(75.4, 45.2, 2.4, GD, 0.7) + Sn('M70 47.8 Q76.6 46.2 83 48.8', '#fff2c0', 0.6, 'opacity=".6"');
-      return s + fist2(H, BDEG, SK, 6.8, 5.6); }],
-  ], PO, { glows: () => [['armR', f2(at(37, 0.9)[0]), f2(at(37, 0.9)[1]), '#ffb43a', 0.05, 1], ['body', 60, 50.4, '#ffd66b', 0.022, 0]], tip: () => ['armR', f2(at(58, 0)[0]), f2(at(58, 0)[1]), f2(at(30, 0)[0]), f2(at(30, 0)[1])] });
-  FIG.ninefold = (o) => PUP.e_ninefold.parts.map((p) => p.svg(o || {})).join('');
+    // his arms and the blade, in front (wanderers.js lifts his head over them while the blade is raised behind it)
+    ['uarmL', S_L, () => upperArt(S_L, E0L)],
+    ['uarmR', S_R, () => upperArt(S_R, E0R)],
+    ['pauld', [60, 44], () => cop(-1, { plate: GO, trim: RE }) + swirl(44.6, 45.2, 2.4, GD, 0.7) + Sn('M37.6 49.4 Q44 46.4 50.6 47.8', '#fff2c0', 0.6, 'opacity=".6"') +
+      cop(1, { plate: GO, trim: RE }) + swirl(75.4, 45.2, 2.4, GD, 0.7) + Sn('M70 47.8 Q76.6 46.2 83 48.8', '#fff2c0', 0.6, 'opacity=".6"')],
+    ['farmL', E0L, () => foreArt(E0L, LH0)],
+    ['farmR', E0R, () => foreArt(E0R, H0)],
+    ['sword', H0, () => dao() + fist2(H0, BDEG, SK, 6.8, 5.6)],
+    ['fistL', LH0, () => fist2(LH0, FISTDEG, SK, 6.2, 5.2)],
+  ], PO, { glows: () => [['sword', f2(bt(0.56, -1.6)[0]), f2(bt(0.56, -1.6)[1]), '#ffb43a', 0.05, 1], ['body', 60, 50.4, '#ffd66b', 0.022, 0]], tip: () => ['sword', f2(bt(0.95, -1)[0]), f2(bt(0.95, -1)[1]), f2(bt(0.5, -1)[0]), f2(bt(0.5, -1)[1])] });
+  PUP.e_ninefold.parts.forEach((p) => { if (NF43.FXPARTS.includes(p.id)) p.fx = true; });
+  FIG.ninefold = (o) => PUP.e_ninefold.parts.filter((p) => !p.fx).map((p) => p.svg(o || {})).join('');
   BUST_VB.ninefold = '32 0 58 58';
 
   // ---------- Ser Aldric, the foolhardy young noble (was the Lost Scout; V's reference: a haughty blond adventurer) ----------
@@ -33891,7 +34013,7 @@ function wanderNpcsWanted(G) {
 async function wanderNpcSync(rebuild) {
   const want = wanderNpcsWanted(UI.G);
   for (const [k, f] of Object.entries(WD_NPC.figs)) if (!want[k] || rebuild || !FIGS.includes(f)) { if (FIGS.includes(f)) dropFig(f); delete WD_NPC.figs[k]; }
-  for (const [k, n] of Object.entries(want)) if (!WD_NPC.figs[k]) { const sp = foeSpec(n.art); sp.name = n.name; sp.boss = false; const f = await makeFig(sp, n.x, n.z); f.face = n.face; f.ph = (n.x * 7) % 3; f.wdKey = k; f.lift = f.liftT = n.lift || 0; WD_NPC.figs[k] = f; }
+  for (const [k, n] of Object.entries(want)) if (!WD_NPC.figs[k]) { const sp = foeSpec(n.art); sp.name = n.name; sp.boss = false; const f = await makeFig(sp, n.x, n.z); f.face = n.face; f.ph = (n.x * 7) % 3; f.wdKey = k; f.lift = f.liftT = n.lift || 0; f.hidden = !(CUR_MAP === 'world' && MODE === 'map'); /* made while a fight is on (it had not been drawn yet): it waits out of sight */ WD_NPC.figs[k] = f; }
 }
 function wanderNpcQ(rebuild) { WD_NPC.pend = true; WD_NPC.q = WD_NPC.q.then(() => wanderNpcSync(rebuild)).catch((e) => console.warn('wanderers', e)).then(() => { WD_NPC.pend = false; }); return WD_NPC.q; }
 { const _sp = syncPosts; syncPosts = async function (rebuild) { await _sp(rebuild); await wanderNpcQ(rebuild); }; }
@@ -34081,26 +34203,187 @@ Object.assign(ENEMIES, {
   if (m && m.desc) return m.desc;
   if (m && m.kind === 'charge' && m.charged && m.charged.aerial) return `In the air, out of melee reach. Next round: ${m.charged.desc}`;
   return _dm(m, d); }; }
-// how his swing and his flight look in a fight: the scripted swing (art43.js) laid over his pose, and his figure lifted while he is aloft
+// ================= how he moves and burns in a fight =================
+// (20 Dec, V: "sword upside down idle between turns is fine as he rests it, for the swings and attacks should be upright and dual wielding and
+// animation need to make sense also need to do the Phoenix dive the flight into the air with flash of fire wings and a fire bird behind him
+// and then the dive also the blazing lotus a flash of a fiery lotus", with two concept sheets.) Looks only: nothing here changes a rule.
+//   - his arms, sword and fire are placed each frame from a stance (art43.js NF43.solve); a short "phase" carries him from the stance he
+//     is in to the next ones, either by the clock or by how far a lunge has got, so a cut lands when he arrives
+//   - an ordinary cut: the move's name (he hauls the blade up, rolls it over, takes it in both hands), the warning (he raises it behind
+//     his head), the lunge (it comes down as he closes), the hit, then he plants it again. Sunfire Crescent is a rising sweep instead.
+//   - Phoenix Dive, the wind-up round: he crouches, leaps on a trail of flame, and at the top a phoenix's wings break open behind him
+//     with the bird itself; the fire folds away and he hangs there. The dive: the phoenix flares again, folds into a comet as he
+//     drops blade-first, and bursts where he lands.
+//   - Blazing Lotus: he sets a hand before his chest, rings of fire climb round him, a lotus of flame opens behind him as he lifts the
+//     blade, and it bursts outward; each Burning hero flares as their stack goes up.
 const jinSS = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-{ const _po = poseOf; poseOf = function (u) {
-  const q = _po(u); if (u.P !== PUP.e_ninefold || !NF43.swing) return q;
-  if (u.poseHold === 'attack' && u.nfPh !== 'attack') u.nfT0 = TIME; u.nfPh = u.poseHold;
-  if (u.nfT0 == null) return q; const k = TIME - u.nfT0; if (k < 0 || k > 0.9) { u.nfT0 = null; return q; }
-  const sw = NF43.swing(k, u.nfMove === 'sweep' ? 'sweep' : 'chop'), back = jinSS(0.56, 0.9, k), out = Object.assign({}, q);
-  for (const [key, v] of Object.entries(sw)) out[key] = lerp(v, q[key] || 0, back);
-  if (u.nfMove === 'dive') { u.nfAloft = false; u.lift = Math.min(u.lift || 0, 1.5 * (1 - jinSS(0.02, 0.2, k))); } // he comes down with the blade
-  return out; }; }
-function jinFx(e) {
-  const C = UI.C; if (!C || !e) return; const uid = e.who || e.target; const u = uid && C.units.find((x) => x.uid === uid); if (!u || !u.def || !u.def.zenith) return; const f = FIGHT.figs[uid]; if (!f) return;
-  if (e.t === 'eact') { if (e.kind === 'charge') return; f.nfMove = e.name === 'Phoenix Dive' ? 'dive' : e.name === 'Sunfire Crescent' ? 'sweep' : 'chop';
-    if (f.nfMove === 'dive') { sparks(chest(f), '#ff9a2a', 18, 1.3); flashGlow(chest(f), '#ffd66b', 0.9); } else f.nfAloft = false; return; }
-  if (e.t !== 'callout') return;
-  if (e.text === 'Takes wing') { f.nfAloft = true; ring(chest(f), '#ffd66b', 0.2, 5); sparks(chest(f), '#ffb43a', 14, 1.1); groundRing([f.x, hAt(f.x, f.z), f.z], '#ffb43a'); }
-  else if (e.text === 'Charge broken' || /^Brought down/.test(e.text)) { f.nfAloft = false; }
-  else if (/^Phoenix/.test(e.text)) { ring(chest(f), '#7fdc8a', 0.2, 4); }
+const isJinFig = (u) => !!u && u.P === PUP.e_ninefold;
+const NF_LIFT = 1.5, NF_LT = 21.9, NF_FIRE = '#ff8a3a';
+const NF_EASE = { io: (t) => t * t * (3 - 2 * t), in: (t) => t * t, out: (t) => 1 - (1 - t) * (1 - t), lin: (t) => t, back: (t) => { const s = 1.9, u = t - 1; return 1 + u * u * ((s + 1) * u + s); } };
+const nfSp = () => UI.speed || 1;
+// a phase: from the stance he is in now through `keys` ([[time, stance, ease]...]); o.drive 'mv' runs it by his lunge's progress instead
+// of the clock; o.hold keeps the last stance until something else starts
+function nfPhase(u, name, keys, o) { u.nf = Object.assign({ name, keys, from: u.nfSt || NF43.REST, t0: SIM, end: keys[keys.length - 1][0] }, o || {}); }
+function nfFxTo(u, to, dur, ease) { const cur = u.nfFxNow || NF43.FX0; u.nfFx = { from: Object.assign({}, cur), to: Object.assign({}, cur, to), t0: SIM, dur: Math.max(0.001, dur), ease: ease || 'io' }; }
+function nfLiftTo(u, to, dur, ease) { u.nfLift = { from: u.lift || 0, to, t0: SIM, dur: Math.max(0.001, dur), ease: ease || 'io' }; }
+const NF_SEQ = () => { const P = NF43.P; return {
+  chop: { ready: [[0.14, P.lift, 'in'], [0.32, P.guard, 'out']], wind: [[0.2, P.high, 'io'], [0.36, P.high2, 'out']], strike: [[0.45, P.cutMid, 'lin'], [1, P.cutEnd, 'lin']], follow: [[0.12, P.cutFollow, 'out']], recover: [[0.2, P.replant, 'io'], [0.46, P.rest, 'io']] },
+  sweep: { ready: [[0.16, P.swLift, 'in'], [0.32, P.swBack0, 'out']], wind: [[0.34, P.swBack, 'out']], strike: [[0.35, P.swLow, 'lin'], [0.68, P.swFwd, 'lin'], [1, P.swEnd, 'lin']], follow: [[0.12, P.swFollow, 'out']], recover: [[0.2, P.swDown, 'io'], [0.46, P.rest, 'io']] },
+}; };
+let NF_SQ = null; const nfSeq = (k) => (NF_SQ || (NF_SQ = NF_SEQ()))[k === 'sweep' ? 'sweep' : 'chop'];
+// the stance and fire for this frame
+function jinNow(u) {
+  const sp = nfSp(), P = NF43.P, now = SIM; let nf = u.nf, st;
+  if (nf && (nf.name === 'ready' || nf.name === 'wind')) {
+    if (u.poseHold === 'attack') { nfPhase(u, 'strike', nfSeq(nf.kind).strike, { kind: nf.kind, drive: 'mv', hold: true }); nf = u.nf; }
+    else if ((now - nf.t0) * sp > 1.7) { nfPhase(u, 'recover', nfSeq(nf.kind).recover, {}); nf = u.nf; } // nothing came of it
+  }
+  if (nf && nf.name === 'strike' && !u.mv) { nfPhase(u, 'follow', nfSeq(nf.kind).follow, { kind: nf.kind, hold: true }); nf = u.nf; }
+  if (nf && (nf.name === 'strike' || nf.name === 'follow') && u.poseHold !== 'attack') { nfPhase(u, 'recover', nfSeq(nf.kind).recover, {}); nf = u.nf; }
+  if (nf) { const k = nf.drive === 'mv' ? (u.mv ? u.mv.e : 1) : (now - nf.t0) * sp; st = NF43.track(nf.from, nf.keys, k); if (k >= nf.end && !nf.hold) u.nf = null; }
+  else { const base = u.nfAloft ? P.hover : P.rest, dt = Math.min(0.1, Math.max(0, now - (u.nfT || now))); st = u.nfSt ? NF43.mix(u.nfSt, base, 1 - Math.exp(-dt * sp * 9)) : base; }
+  u.nfT = now; u.nfSt = st;
+  let fx = u.nfFxNow || NF43.FX0;
+  if (u.nfFx) { const F = u.nfFx, t = Math.min(1, (now - F.t0) * sp / F.dur), e = NF_EASE[F.ease](t); fx = {}; for (const k in F.to) fx[k] = F.from[k] + (F.to[k] - F.from[k]) * e; if (t >= 1) { u.nfFx = null; fx = F.to; } }
+  if (fx.ws > 0.01) fx = Object.assign({}, fx, { wf: REDUCED ? 0 : Math.sin(TIME * 7) * 5 * fx.wg });
+  u.nfFxNow = fx;
+  if (u.nfLift) { const L = u.nfLift, t = Math.min(1, (now - L.t0) * sp / L.dur); u.lift = L.from + (L.to - L.from) * NF_EASE[L.ease](t); if (t >= 1) u.nfLift = null; }
+  else if (u.nfDive && u.mv) u.lift = u.nfDive.l0 * (1 - u.mv.e); // he comes down as he closes
+  return { st, fx };
 }
-{ const _le = logEvent; logEvent = function (e, prev) { try { jinFx(e); } catch (x) { /* looks only */ } return _le.apply(this, arguments); }; }
+{ const _po = poseOf; poseOf = function (u) {
+  const q = _po(u); if (!isJinFig(u) || !NF43.solve) return q;
+  const S = jinNow(u), st = S.st, out = Object.assign({}, q);
+  out.lean = (q.lean || 0) + st.lean; out.head = (q.head || 0) + st.head; out.cloak = (q.cloak || 0) + st.cloak;
+  if (st.drop > 0.05) { const a = Math.acos(Math.max(0.2, 1 - st.drop / NF_LT)); out.thighN = (out.thighN || 0) + a; out.shinN = (out.shinN || 0) - a; out.thighF = (out.thighF || 0) - a; out.shinF = (out.shinF || 0) + a; out.nfDrop = st.drop; } // a wide crouch: knees out, feet flat
+  out.nfX = NF43.solve(st, S.fx); return out; }; }
+// the figure code places each part by turning it about its pivot; his arms, sword and fire are placed outright instead
+{ const _pm = partMatrix; partMatrix = function (u, part, q) {
+  if (!isJinFig(u)) return _pm(u, part, q);
+  const e = q && q.nfX && q.nfX[part.def.id]; if (!e) return _pm(u, part, q);
+  if (!e.p) return chain(M4.T(0, 0, e.z ? 0.045 : 0), _pm(u, part, q)); // his head, lifted in front of his arms
+  const pv = part.pv, p2 = toLocal(u, e.p[0], e.p[1]), R = Math.PI / 180;
+  return chain(M4.T(p2[0], p2[1], 0), M4.RZ(-(e.r + e.ax) * R), M4.S(e.sa, e.sb, 1), M4.RZ(e.ax * R), M4.T(-pv[0], -pv[1], 0)); }; }
+{ const _bm = baseMatrix; baseMatrix = function (u, q) { const m = _bm(u, q); return q && q.nfDrop ? chain(m, M4.T(0, -q.nfDrop * PK / u.ppw, 0)) : m; }; }
+// ---------- fire ----------
+const nfTongue = (p, o) => tongue(p, Object.assign({ s: rnd(0.05, 0.085), life: rnd(0.18, 0.34), col: C3(rpick(['#ff8a2a', '#ff6a1a', '#ffa63a', '#f0501a'])), a: 1.05 }, o || {}));
+const nfGlow = (p, s, a, col, life) => pemit({ p: p.slice(), life: life || 0.26, s, grow: -0.45, col: C3(col || '#ff7a1a'), a, type: 0 });
+const nfEmber = (p, o) => pemit(Object.assign({ p: p.slice(), v: [rnd(-0.3, 0.3), rnd(0.3, 0.9), rnd(-0.1, 0.1)], life: rnd(0.6, 1.2), s: rnd(0.016, 0.028), col: C3(rpick(['#ffcf6a', '#ff8a3a', '#ffe8a0'])), a: 1.5, type: 2, g: -0.2, drag: 0.6, fadeIn: true }, o || {}));
+const NF_WING = [[143, 4], [140, 22], [133, 39], [123, 53], [111, 63], [99, 69], [88, 70], [128, -19], [108, -8], [82, 16]];
+const NF_PETAL = [[-90, 61], [-64, 58], [-116, 58], [-38, 54], [-142, 54], [-13, 49], [-167, 49]];
+function nfWingPt(f) { const w = rpick(NF_WING), L = Math.random() < 0.5; return artPoint(f, L ? 'fwL' : 'fwR', L ? 120 - w[0] : w[0], w[1]); }
+function nfPetalPt(f, k) { const w = rpick(NF_PETAL), a = w[0] / 57.29578, r = w[1] * (k == null ? 1 : k); return artPoint(f, 'lotA', 60 + Math.cos(a) * r, 60 + Math.sin(a) * r); }
+function jinFlash(f, k) { const c = chest(f); flashGlow([c[0], c[1] + 0.25, c[2] - 0.05], '#ff8a2a', 0.95 * k, 0.5); flashGlow(c, '#ffe9a8', 0.4 * k, 0.6); ring(c, '#ffd66b', 0.25, 6); sparks(c, '#ffb43a', 28, 2.8); }
+// what the fire sheds, once a frame
+function jinFire(f, dt) {
+  const fx = f.nfFxNow; if (!fx || REDUCED) return; const n = (rate) => { const x = rate * dt, k = Math.floor(x); return k + (Math.random() < x - k ? 1 : 0); }, c = chest(f), c0 = f.nfC0 || c; f.nfC0 = c;
+  const streak = (m, s, a) => { for (let i = 1; i <= m; i++) { const k = i / m; nfGlow([lerp(c0[0], c[0], k) + rnd(-0.08, 0.08), lerp(c0[1], c[1], k) + rnd(-0.25, 0.2), lerp(c0[2], c[2], k)], s * rnd(0.7, 1.1), a, rpick(['#ff7a1a', '#ff5a14', '#ff9a2a'])); } };
+  if (fx.ws * fx.wg > 0.25) { for (let i = n(24); i > 0; i--) nfTongue(nfWingPt(f), { v: [rnd(-0.2, 0.2), rnd(0.5, 1.0), 0] }); for (let i = n(26); i > 0; i--) nfEmber(nfWingPt(f)); }
+  if (fx.ph > 0.4) for (let i = n(10); i > 0; i--) nfTongue(artPoint(f, 'phx', rnd(40, 62), rnd(-24, -8)), { v: [rnd(-0.5, 0.1) * f.sx, rnd(0.3, 0.8), 0] });
+  if (fx.l1 > 0.3) { for (let i = n(22); i > 0; i--) nfTongue(nfPetalPt(f), { v: [rnd(-0.2, 0.2), rnd(0.5, 1.1), 0] }); for (let i = n(18); i > 0; i--) nfEmber(nfPetalPt(f, rnd(0.4, 1))); }
+  if (f.nfTrail && SIM < f.nfTrail) { c[1] -= 0.5; c0[1] -= 0.5; streak(5, 0.2, 0.5); c[1] += 0.5; c0[1] += 0.5; for (let i = n(40); i > 0; i--) nfTongue([c[0] + rnd(-0.18, 0.18), c[1] + rnd(-0.7, -0.2), c[2]], { v: [rnd(-0.2, 0.2), rnd(-1.0, -0.2), 0] }); for (let i = n(60); i > 0; i--) nfEmber([c[0] + rnd(-0.2, 0.2), c[1] + rnd(-0.7, 0), c[2]], { v: [rnd(-0.5, 0.5), rnd(-1.2, 0.2), 0], life: rnd(0.4, 0.8) }); } // the leap: a trail of flame under him
+  if (f.nfDive && f.mv) { const t = artPoint(f, 'sword', ...NF43.geo.bt(0.9, -2)); streak(6, 0.26, 0.55); nfGlow(t, 0.2, 0.6, '#ffb43a', 0.14); // the comet: fire streaming back off him and off the blade
+    for (let i = n(50); i > 0; i--) nfTongue([c[0] + rnd(-0.25, 0.25), c[1] + rnd(-0.3, 0.4), c[2]], { v: [rnd(-0.3, 0.3), rnd(0.2, 0.9), 0] }); for (let i = n(90); i > 0; i--) nfEmber([c[0] + rnd(-0.25, 0.25), c[1] + rnd(-0.3, 0.5), c[2]], { v: [rnd(-0.6, 0.6), rnd(0.2, 1.4), 0], life: rnd(0.3, 0.7) }); }
+  if (f.nfAloft && !f.nf && fx.ws < 0.05) for (let i = n(7); i > 0; i--) nfEmber([f.x + rnd(-0.25, 0.25), figY(f) + rnd(0, 0.5), f.z + 0.03], { v: [rnd(-0.15, 0.15), rnd(-0.5, 0.2), 0] }); // hanging in the air: embers falling off him
+  const nf = f.nf; if (nf && nf.name === 'strike' && f.mv) { const t = artPoint(f, 'sword', ...NF43.geo.bt(0.86, -3)), p0 = f.nfTip || t, col = f.nfHot ? '#ff9a2a' : '#eaf4ff'; // the cut leaves a streak along the blade's path
+    for (let i = 1; i <= 6; i++) { const k = i / 6; nfGlow([lerp(p0[0], t[0], k), lerp(p0[1], t[1], k), lerp(p0[2], t[2], k)], f.nfHot ? 0.11 : 0.08, 0.75, col, 0.16); }
+    if (f.nfHot) for (let i = n(40); i > 0; i--) nfEmber(t, { life: rnd(0.3, 0.6) }); f.nfTip = t; } else f.nfTip = null;
+}
+{ const _pf = placeFigures; let last = 0; placeFigures = function () { _pf.apply(this, arguments); const dt = Math.min(0.05, Math.max(0, SIM - last)); last = SIM;
+  for (const u of FIGS) { if (!isJinFig(u)) continue; const X = (u.q && u.q.nfX) || {};
+    for (const p of u.parts) if (p.def.fx) { p.o.hidden = !!u.hidden || !X[p.def.id]; p.o.flow = 1; p.o.noShadow = true; } // the fire lights itself and casts no shadow
+    if (!u.hidden && dt > 0 && MODE === 'fight') { try { jinFire(u, dt); } catch (x) { /* looks only */ } } } }; }
+// ---------- the camera: close on him (and whoever he is after), with room for the wings and for how high he is ----------
+function jinCamAir(f) { camRegion(); const y = hAt(f.x, f.z) + (f.lift || 0), h = (f.top || 1); const c = fitCam([[f.x, y - 0.35, f.z], [f.x, y + h + 0.5, f.z], [f.x - 1.15, y + h * 0.6, f.z], [f.x + 1.15, y + h * 0.6, f.z]], 0.28, 0.4); c.dist = Math.max(2.6, c.dist); c.k = 6; return c; }
+function jinCam(f, t, lift) { camRegion(); const y = hAt(f.x, f.z), h = (f.top || 1) + (lift || 0) + 0.45, pts = [[f.x, y, f.z], [f.x, y + h, f.z], [f.x - 1.05, y + h * 0.6, f.z], [f.x + 1.05, y + h * 0.6, f.z]];
+  if (t) pts.push([t.x, hAt(t.x, t.z), t.z], [t.x, hAt(t.x, t.z) + (t.top || 1) + 0.2, t.z]); const c = fitCam(pts, 0.28, 0.4); c.dist = Math.max(2.8, c.dist); c.k = 8; return c; }
+const nfCamBack = (tok) => { if (tok === FIGHT.tok) { FIGHT.snap = false; CAM.want = fightCam(); } };
+// ---------- Phoenix Dive, the wind-up round: prepare, ascend, the phoenix at the top ----------
+async function jinAscend(f) {
+  const P = NF43.P, g = [f.x, hAt(f.x, f.z), f.z];
+  if (REDUCED) { f.nfAloft = true; jinFlash(f, 1); return; }
+  const tok = ++FIGHT.tok; CAM.want = jinCam(f, null, NF_LIFT); FIGHT.snap = true;
+  nfPhase(f, 'crouch', [[0.24, P.crouch, 'out']], { hold: true }); groundRing(g, '#ffb43a');
+  for (let i = 0; i < 18; i++) { const a = rnd(0, 6.28), r = rnd(0.5, 0.9); pemit({ p: [g[0] + Math.cos(a) * r, g[1] + rnd(0.05, 0.5), g[2] + Math.sin(a) * r * 0.4], v: [-Math.cos(a) * r * 2.6, rnd(0.2, 0.6), -Math.sin(a) * r], life: 0.34, s: rnd(0.02, 0.035), col: C3('#ffcf6a'), a: 1.5, type: 2, fadeIn: true }); } // embers drawn in to him
+  await waitS(0.32);
+  nfPhase(f, 'leap', [[0.14, P.leap, 'out'], [0.44, P.peak, 'io']], { hold: true }); f.nfAloft = true; nfLiftTo(f, NF_LIFT + 0.14, 0.44, 'out'); f.nfTrail = SIM + 0.46 / nfSp();
+  ring([g[0], g[1] + 0.1, g[2]], '#ffb43a', 0.2, 5); groundRing(g, '#ff7a2a'); sparks([g[0], g[1] + 0.15, g[2]], '#ffb43a', 22, 2.2); for (let i = 0; i < 5; i++) chunk([g[0], g[1] + 0.04, g[2]], { floor: g[1] + 0.01 }); shake(0.05);
+  await waitS(0.44);
+  nfFxTo(f, { wg: 1, ws: 1.16, ph: 1.14 }, 0.24, 'back'); nfLiftTo(f, NF_LIFT, 0.6, 'io'); jinFlash(f, 1.4); hitStop(0.06); shake(0.08); if (tok === FIGHT.tok) CAM.want = jinCamAir(f); // the phoenix
+  for (let i = 0; i < 40; i++) waitS(rnd(0.02, 0.2)).then(() => { if (FIGS.includes(f)) nfEmber(nfWingPt(f), { v: [rnd(-1.4, 1.4), rnd(0.2, 1.6), 0], life: rnd(0.5, 1.0) }); });
+  await waitS(1.05);
+  nfFxTo(f, { wg: 0.2, ws: 0, ph: 0 }, 0.42, 'in'); nfPhase(f, 'settle', [[0.42, P.hover, 'io']], {}); // the fire folds away; he hangs there, blade in both hands
+  for (let i = 0; i < 26; i++) nfEmber(nfWingPt(f), { v: [rnd(-0.5, 0.5), rnd(-0.3, 0.7), 0], life: rnd(0.7, 1.3) });
+  await waitS(0.46); nfCamBack(tok);
+}
+// ---------- the dive itself ----------
+async function jinDive(e, fa) {
+  const C = UI.C, a = byUid(C, e.who), tg = (e.targets || []).map(figU).filter((f) => f && !f.hidden), P = NF43.P; if (!a || !tg.length) return;
+  const prev = FIGHT.ret.get(fa); if (prev) await prev;
+  const t0 = tg[0], tok = ++FIGHT.tok, home = [fa.x, fa.z], sp = [t0.x + FIGHT.A[0] * 0.72, t0.z + FIGHT.A[1] * 0.72 + 0.08];
+  CAM.want = jinCam(fa, t0, fa.lift || 0); FIGHT.snap = true;
+  nfPhase(fa, 'flare', [[0.22, P.peak, 'out']], { hold: true }); nfFxTo(fa, { wg: 1, ws: 1.16, ph: 1.14 }, 0.22, 'back'); jinFlash(fa, 1.3); shake(0.05); // the phoenix wakes
+  await waitS(0.5); telegraph(tg); await waitS(0.3);
+  fa.poseHold = 'attack'; fa.nfAloft = false; fa.nfLift = null; fa.nfDive = { l0: fa.lift || 0 };
+  nfPhase(fa, 'dive', [[0.18, P.dive, 'out'], [0.6, P.dive, 'lin'], [1, P.diveLow, 'in']], { drive: 'mv', hold: true }); nfFxTo(fa, { wg: 0.3, ws: 0.95, ph: 0.6 }, 0.14, 'in'); // it folds into a comet
+  CAM.want = punchCam({ x: sp[0], z: sp[1], top: fa.top }, t0, true);
+  await moveTo(fa, sp[0], sp[1], 0.3, { hh: 0, ease: 'in', hops: 0 });
+  fa.nfDive = null; fa.lift = fa.liftT = 0; fa.nfFx = null; fa.nfFxNow = NF43.FX0; nfPhase(fa, 'crash', [[0.07, P.crash, 'out']], { hold: true });
+  impacts(tg, NF_FIRE, Object.assign({}, e, { heavy: true, color: NF_FIRE }), a, true);
+  { const g = [t0.x, hAt(t0.x, t0.z), t0.z], c = chest(t0); elemBurst('fire', c, g, true); flashGlow(c, '#ff8a2a', 0.8, 0.5); shake(0.14); // the phoenix's crash: fire thrown out along the ground, and debris
+    pemit({ p: [g[0], g[1] + 0.03, g[2]], life: 0.7, s: 0.3, grow: 7, col: C3('#ff9a2a'), a: 1.3, type: 11 }); pemit({ p: [g[0], g[1] + 0.03, g[2]], life: 0.5, s: 0.2, grow: 5, col: C3('#fff0b0'), a: 1.2, type: 11 });
+    for (let i = 0; i < 26; i++) { const th = i / 26 * 6.283, r = rnd(0.15, 0.3); nfTongue([g[0] + Math.cos(th) * r, g[1] + 0.06, g[2] + Math.sin(th) * r * 0.5], { v: [Math.cos(th) * rnd(1.6, 2.8), rnd(0.3, 0.9), Math.sin(th) * rnd(0.6, 1.2)], s: rnd(0.07, 0.11), life: rnd(0.3, 0.5), dl: rnd(0, 0.12) }); }
+    for (let i = 0; i < 12; i++) chunk([g[0], g[1] + 0.04, g[2]], { floor: g[1] + 0.01 }); for (let i = 0; i < 24; i++) nfEmber([g[0] + rnd(-0.3, 0.3), g[1] + rnd(0.1, 0.6), g[2]], { v: [rnd(-1.2, 1.2), rnd(0.6, 2), rnd(-0.3, 0.3)], g: 1.6 }); }
+  FIGHT.ret.set(fa, (async () => { await waitS(0.62); fa.poseHold = null; nfCamBack(tok); nfPhase(fa, 'recover', [[0.22, P.replant, 'io'], [0.5, P.rest, 'io']], {});
+    if (!fa.hidden && !a.dead) await moveTo(fa, home[0], home[1], 0.38, { hh: 0.06, ease: 'out', keepFace: true }); fa.face = -1; FIGHT.ret.delete(fa); })());
+}
+// ---------- Blazing Lotus: channel, ignition, the lotus, the release ----------
+async function jinLotus(f) {
+  const P = NF43.P, g = [f.x, hAt(f.x, f.z), f.z], c = chest(f);
+  if (REDUCED) { jinFlash(f, 1); return; }
+  const tok = ++FIGHT.tok; CAM.want = jinCam(f, null, 0.2); FIGHT.snap = true;
+  nfPhase(f, 'lotus', [[0.22, P.lotChan, 'out'], [0.56, P.lotChan2, 'io']], { hold: true }); groundRing(g, '#ffb43a'); pemit({ p: [g[0], g[1] + 0.03, g[2]], life: 0.9, s: 0.5, grow: 0.6, col: C3('#ff7a2a'), a: 1.0, type: 11 });
+  await waitS(0.3);
+  for (let i = 0; i < 4; i++) pemit({ p: [g[0], g[1] + 0.12 + i * 0.3, g[2] + 0.02], dl: i * 0.07 / nfSp(), life: 0.45, s: 0.42, grow: -0.5, col: C3(i % 2 ? '#ffb43a' : '#ff7a2a'), a: 0.7, type: 1 }); // rings of fire climbing round him
+  for (let i = 0; i < 30; i++) { const th = i * 0.7, y = i / 30 * 1.3; pemit({ p: [g[0] + Math.cos(th) * 0.42, g[1] + 0.1 + y, g[2] + Math.sin(th) * 0.2], dl: i * 0.011 / nfSp(), v: [-Math.sin(th) * 0.8, 0.5, 0], life: 0.4, s: 0.03, col: C3('#ffe08a'), a: 1.5, type: 2 }); }
+  nfFxTo(f, { l2: 0.8, lr: -14 }, 0.3, 'out'); // the bud
+  await waitS(0.34);
+  nfPhase(f, 'lotus2', [[0.18, P.lotRise, 'out'], [0.4, P.lotBloom, 'out']], { hold: true }); nfFxTo(f, { l1: 1.55, l2: 1.45, lr: 0 }, 0.32, 'back'); // full bloom
+  await waitS(0.14); flashGlow([c[0], c[1] + 0.1, c[2] - 0.05], '#ff8a2a', 1.0, 0.5); flashGlow(c, '#ffe9a8', 0.4, 0.55); ring(c, '#ffd66b', 0.25, 6); hitStop(0.05); shake(0.06);
+  await waitS(0.58);
+  nfPhase(f, 'lotus3', [[0.16, P.lotRelease, 'in'], [0.44, P.replant, 'io'], [0.72, P.rest, 'io']], {}); nfFxTo(f, { l1: 2.3, l2: 2.0 }, 0.15, 'in'); // the release
+  await waitS(0.15); f.nfFx = null; f.nfFxNow = NF43.FX0; shake(0.09); flashGlow(c, '#ff8a2a', 0.9, 0.5);
+  pemit({ p: [g[0], g[1] + 0.03, g[2]], life: 0.8, s: 0.3, grow: 9, col: C3('#ff9a2a'), a: 1.3, type: 11 }); ring(c, '#ff8a3a', 0.3, 8);
+  for (let i = 0; i < 34; i++) { const th = i / 34 * 6.283; nfTongue([c[0] + Math.cos(th) * 0.3, c[1] + Math.sin(th) * 0.3, c[2]], { v: [Math.cos(th) * rnd(1.6, 3), Math.sin(th) * rnd(1.2, 2.4) + 0.3, 0], s: rnd(0.07, 0.12), life: rnd(0.3, 0.5), dl: rnd(0, 0.06) }); } // petals of flame flung outward
+  for (let i = 0; i < 20; i++) nfEmber([c[0] + rnd(-0.5, 0.5), c[1] + rnd(-0.3, 0.6), c[2]], { v: [rnd(-1.5, 1.5), rnd(0.2, 1.6), 0] });
+  await waitS(0.4); nfCamBack(tok);
+}
+// the wind-up and the lotus get a moment of their own in the playback: a marker event before the next thing happens
+{ const _pe = playEvents3; playEvents3 = async function (ev) { const C = UI.C, out = [];
+  for (const e of ev || []) { out.push(e); if (!C || !e || e.t !== 'callout' || (e.text !== 'Takes wing' && e.text !== 'Blazing Lotus')) continue; const u = C.units.find((x) => x.uid === e.target); if (u && u.def && u.def.zenith) out.push({ t: 'attack', who: u.uid, nfCine: e.text === 'Takes wing' ? 'ascend' : 'lotus' }); }
+  return _pe.call(this, out); }; }
+{ const _aa = animAttack3; animAttack3 = async function (e) {
+  const f = e && figU(e.who); if (!f || !isJinFig(f)) return _aa.apply(this, arguments);
+  if (e.nfCine) { try { await (e.nfCine === 'ascend' ? jinAscend(f) : jinLotus(f)); } catch (x) { if (e.nfCine === 'ascend') f.nfAloft = true; } return; }
+  if (f.nfMove === 'dive' && !REDUCED) return jinDive(e, f);
+  if (f.nfMove === 'dive') f.nfAloft = false;
+  return _aa.call(this, f.nfHot ? Object.assign({}, e, { color: NF_FIRE }) : e); }; }
+function jinFx(e) {
+  const C = UI.C; if (!C || !e) return;
+  if (e.t === 'callout' && /^Burn ×\d/.test(e.text || '')) { const h = FIGHT.figs[e.target]; if (h) { const c = chest(h), g = [h.x, hAt(h.x, h.z), h.z]; elemBurst('fire', c, g, false); ring(c, '#ffd66b', 0.14, 3.4); } return; } // a Burning hero flares as the Lotus adds a stack
+  const uid = e.who || e.target; const u = uid && C.units.find((x) => x.uid === uid); if (!u || !u.def || !u.def.zenith) return; const f = FIGHT.figs[uid]; if (!f || !isJinFig(f)) return;
+  if (e.t === 'eact') { if (e.kind === 'charge') return;
+    f.nfMove = e.name === 'Phoenix Dive' ? 'dive' : e.name === 'Sunfire Crescent' ? 'sweep' : e.name === 'Salute the Sun' ? 'salute' : e.kind === 'phys' || e.kind === 'debuff' || e.kind === 'magic' ? 'chop' : null; f.nfHot = e.name === 'Sunfire Crescent' || e.name === 'Searing Cut';
+    if (f.nfMove === 'chop' || f.nfMove === 'sweep') { f.nfAloft = false; nfPhase(f, 'ready', nfSeq(f.nfMove).ready, { kind: f.nfMove, hold: true }); }
+    else if (f.nfMove === 'salute') { const P = NF43.P; nfPhase(f, 'salute', [[0.26, P.salute, 'out'], [0.66, P.salute2, 'io'], [1.05, P.rest, 'io']], {});
+      waitS(0.3).then(() => { if (!FIGS.includes(f)) return; const t = artPoint(f, 'sword', ...NF43.geo.bt(0.5, -2)); flashGlow(t, '#ffe9a8', 0.32, 0.7); ring(t, '#ffd66b', 0.12, 4); sparks(t, '#ffd66b', 16, 1.6); for (let i = 0; i < 8; i++) glint([t[0] + rnd(-0.2, 0.2), t[1] + rnd(-0.4, 0.4), t[2]], '#fff6d0', rnd(0.06, 0.11)); }); }
+    return; }
+  if (e.t === 'attack') { if (!e.nfCine && f.nf && f.nf.name === 'ready') nfPhase(f, 'wind', nfSeq(f.nf.kind).wind, { kind: f.nf.kind, hold: true }); return; }
+  if (e.t !== 'callout') return;
+  if (e.text === 'Charge broken' || /^Brought down/.test(e.text)) { if (f.nfAloft) sparks(chest(f), '#ffb43a', 18, 1.6); f.nfAloft = false; f.nfLift = null; f.nfFx = null; f.nfFxNow = NF43.FX0; }
+  else if (/^Phoenix/.test(e.text)) { ring(chest(f), '#7fdc8a', 0.2, 4); for (let i = 0; i < 10; i++) nfEmber([f.x + rnd(-0.3, 0.3), figY(f) + rnd(0.1, 0.9), f.z + 0.03], { v: [rnd(-0.2, 0.2), rnd(0.4, 1), 0] }); }
+}
+{ const _le = logEvent; logEvent = function (e, prev) { if (e && e.nfCine) return; try { jinFx(e); } catch (x) { /* looks only */ } return _le.apply(this, arguments); }; }
 // the one-on-one: the other heroes stand aside (they take no part and come to no harm)
 { const _sc = startCombat; startCombat = function (G, enc) { const C = _sc(G, enc); if (enc && enc.duel) for (const e of C.units.filter(isEnemy)) { e.maxHp = e.hp = Math.round(e.def.hp * WANDER.warrior.hpAt(G.level || 1)); } return C; }; }
 { const _bh = buildHeroUnit; buildHeroUnit = function (C, G, h, i) { const u = _bh(C, G, h, i); if (C.enc && C.enc.only != null && i !== C.enc.only && !u.dead) { u.fled = true; u.benched = true; } return u; }; }

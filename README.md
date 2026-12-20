@@ -20,7 +20,7 @@ The links work once GitHub Pages is turned on for this repo (Settings > Pages > 
 | `index.html` | Campaign picker. A plain list for now; the roamable hub replaces it at the same address later |
 | `thornmarch/index.html` | The Thornmarch demo, copied unchanged from the Claude artifact "Thornmarch Demo" |
 | `test/` | Where new versions land first, using the same folder names (`test/thornmarch/`, and so on) |
-| `test/thornmarch/index.html` | The Thornmarch test build (20 Dec 2026): set prices, the bigger map and the south land, the three random encounters |
+| `test/thornmarch/index.html` | The Thornmarch test build (20 Dec 2026): set prices, the bigger map and the south land, the three random encounters, Jin's dadao and his fight animations |
 | `codex/index.html` | The Thornmarch Codex: art gallery, bestiary, armory, props and change notes. One self-contained page |
 | `manifest.webmanifest`, `icons/` | Lets the picker be added to a phone Home Screen as an app |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
@@ -44,6 +44,7 @@ Adding a campaign means adding one folder and one entry on the picker.
 
 - `codex/index.html` started as the Claude artifact "Thornmarch Codex" (last full rebuild 13 Nov 2026, with change notes to 10 Dec).
 - On 20 Dec 2026 the three wanderers (Jin Haoran, Ser Aldric, the verdant hare), the Wild Shrine props, Jin's bestiary entry and the new set prices were added by hand. Its place lists, screenshots and the fight simulator's rules are still from the last full rebuild.
+- Later on 20 Dec Jin's card was rebuilt for his new figure (the dadao and jointed arms). His card shows the blade at rest and the two-handed stance; the phoenix and lotus fire show only in the game.
 
 ## Thornmarch build on file
 
