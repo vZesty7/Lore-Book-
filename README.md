@@ -9,6 +9,7 @@ Home for V's party RPG: a campaign picker plus one folder per campaign. Separate
 - Campaign picker: https://vzesty7.github.io/Lore-Book-/
 - Thornmarch demo: https://vzesty7.github.io/Lore-Book-/thornmarch/
 - Test builds: https://vzesty7.github.io/Lore-Book-/test/
+- Thornmarch Codex: https://vzesty7.github.io/Lore-Book-/codex/
 
 The links work once GitHub Pages is turned on for this repo (Settings > Pages > Deploy from a branch > main).
 
@@ -20,6 +21,7 @@ The links work once GitHub Pages is turned on for this repo (Settings > Pages > 
 | `thornmarch/index.html` | The Thornmarch demo, copied unchanged from the Claude artifact "Thornmarch Demo" |
 | `test/` | Where new versions land first, using the same folder names (`test/thornmarch/`, and so on) |
 | `test/thornmarch/index.html` | The Thornmarch test build (20 Dec 2026): set prices, the bigger map and the south land, the three random encounters |
+| `codex/index.html` | The Thornmarch Codex: art gallery, bestiary, armory, props and change notes. One self-contained page |
 | `manifest.webmanifest`, `icons/` | Lets the picker be added to a phone Home Screen as an app |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 
@@ -37,6 +39,11 @@ Adding a campaign means adding one folder and one entry on the picker.
 - Everything under this repo shares one storage area in the browser. A test build therefore reads and writes the same saves as the playable build unless it is given its own save names.
 - `test/thornmarch/` has its own save names: a small script at the top of the page stores its saves under `tm-test:` plus the game's name. Until it has written a save of its own it reads the playable build's, so a test can carry on from the current run, but it never writes over or deletes the playable build's saves. The script stays in the test copy only; it comes out when the file is promoted to `thornmarch/`.
 - The Thornmarch demo also has account saves and a fight log that only work inside claude.ai. Here it falls back to device saves, and fights are not uploaded to that log.
+
+## Codex
+
+- `codex/index.html` started as the Claude artifact "Thornmarch Codex" (last full rebuild 13 Nov 2026, with change notes to 10 Dec).
+- On 20 Dec 2026 the three wanderers (Jin Haoran, Ser Aldric, the verdant hare), the Wild Shrine props, Jin's bestiary entry and the new set prices were added by hand. Its place lists, screenshots and the fight simulator's rules are still from the last full rebuild.
 
 ## Thornmarch build on file
 

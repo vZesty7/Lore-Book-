@@ -1795,7 +1795,7 @@ function pickTargets(C, e, m, preview) {
       for (const f of tiers) { const x = hs.filter(f); if (x.length) return x.sort((a, b) => a.hp - b.hp)[0]; }
       return (hs.length ? hs : cands).slice().sort((a, b) => a.hp - b.hp)[0];
     }
-    const pref = { noGuard: (u) => !u.guard, notSlowed: (u) => !u.st.slow, notFrost: (u) => !u.st.frostbite, impaired: (u) => impaired(C, u), slowed: (u) => !!u.st.slow, poisoned: (u) => !!u.st.poison, marked: (u) => !!u.st.hunted }[m.tg];
+    const pref = { noGuard: (u) => !u.guard, notSlowed: (u) => !u.st.slow, notFrost: (u) => !u.st.frostbite, impaired: (u) => impaired(C, u), slowed: (u) => !!u.st.slow, poisoned: (u) => !!u.st.poison, marked: (u) => !!u.st.hunted, notBurning: (u) => !u.st.burn /* (20 Dec) Jin's Searing Cut */ }[m.tg];
     if (pref) { const hs = cands.filter((u) => isHero(u) && pref(u)); if (hs.length) cands = hs; else if (m.tg === 'impaired') return cands.slice().sort((a, b) => a.hp - b.hp)[0]; }
     const w = cands.map((u) => (isHero(u) || rivalT(C, e, u) ? 3 : 1));
     let tot = w.reduce((a, b) => a + b, 0), r = R() * tot;
@@ -26372,13 +26372,14 @@ const ROGUE_ART = (() => {
 //                       moustache. His near hand rests on a huge broad blade planted point-down beside him (a fret-pattern border, a
 //                       gold guard and a long two-hand grip). A short red cape behind.
 //   PUP.e_verdanthare   the Wild Shrine's hare: a little hare made of glowing green light, chips of rock drifting round it.
-//   PUP.e_lostscout     the Lost Scout (for now the bandit archer's figure, renamed).
+//   PUP.e_adventurer    Ser Aldric, a foolhardy young noble adventurer (20 Dec, V: replaces the Lost Scout; V's reference image).
 //   PROP.wild_shrine    a low mossy altar stone with a green spiral and roots; PROP.wild_stone: a leaning standing stone with a spiral.
-const ART43_FOE_ART = { ninefold: { w: 1.28, labY: 0 }, ninefold_solo: { pup: 'e_ninefold', w: 1.28, labY: 0 }, verdanthare: { w: 0.5, labY: 70 }, lostscout: { pup: 'e_archer', w: 1.0 } }; // merged into FOE_ART by wanderers.js
+const ART43_FOE_ART = { ninefold: { w: 1.28, labY: 0 }, ninefold_solo: { pup: 'e_ninefold', w: 1.28, labY: 0 }, verdanthare: { w: 0.62, labY: 40 }, adventurer: { w: 1.0 } }; // merged into FOE_ART by wanderers.js
 let art43Props = null; // the props, made once PROP and OBR exist (wanderers.js calls it)
+const NF43 = { swing: null }; // Jin's scripted swing (set below; used by wanderers.js)
 const ART43_LIN = lin; // the plain gradient helper (V2K.lin prefixes ids with v_): the props carry their own <defs>
 (() => {
-  const K = V2K, { OL, RIM, f2, pt, D, U, P, Pt, Pn, Sn, El, En, Ci, Cn, L2, addv, unit, dirv, lin, clothG, metalG, def, limb, plate, face, beard, armG, handAt, fullArm, plateArm, plateLegs, cop, fist2, fistEnd, SH, rigPup, pup, TORSO, CAPE } = K;
+  const K = V2K, { OL, RIM, f2, pt, D, U, P, Pt, Pn, Sn, El, En, Ci, Cn, L2, addv, unit, dirv, lin, clothG, metalG, def, limb, plate, face, beard, armG, handAt, fullArm, plateArm, plateLegs, cop, fist2, fistEnd, SH, rigPup, pup, TORSO, CAPE, clothArm, clothLegs } = K;
   const fr = (x) => { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
   def(
     metalG('nf43Gold', '#c8a04a'), metalG('nf43GoldD', '#8e6a28'), lin('nf43GoldL', [[0, '#fff2c0'], [0.5, '#e0bc68'], [1, '#9a7430']], 0, 0, 1, 1),
@@ -26387,6 +26388,8 @@ const ART43_LIN = lin; // the plain gradient helper (V2K.lin prefixes ids with v
     lin('nf43Skin', [[0, '#e8bc90'], [0.55, '#bc8660'], [1, '#704632']], 0, 0, 1, 1),
     lin('nf43Steel', [[0, '#f2f6f8'], [0.45, '#b4bec6'], [1, '#4e5860']], 0, 0, 1, 0), lin('nf43Grip', [[0, '#5a2a1a'], [1, '#22100a']], 0, 0, 1, 0),
     lin('nf43Plume', [[0, '#ff5a50'], [0.5, '#c4202a'], [1, '#5a0a10']], 0, 0, 1, 1),
+    lin('nf43Blade', [[0, '#ffffff'], [0.16, '#eef4f8'], [0.3, '#b9c4cc'], [0.7, '#8e9aa4'], [1, '#48525c']], 0, 0, 1, 0), // edge (outer side) bright, spine dark
+    clothG('nf43Ivory', '#efe6cc'),
   );
   const GO = U('nf43Gold'), GD = U('nf43GoldD'), GL = U('nf43GoldL'), RE = U('nf43Red'), RD = U('nf43RedD'), FUR = U('nf43Fur'), SK = U('nf43Skin');
   // a row of lamellar scales between two x's at height y (little rounded plates, each overlapping the next)
@@ -26396,24 +26399,58 @@ const ART43_LIN = lin; // the plain gradient helper (V2K.lin prefixes ids with v
   const ARM_L = armG(SH.L, [40.4, 60.2], [41.6, 74.6]), ARM_R = armG(SH.R, [83.4, 54.6], [88.6, 60.2]), H = handAt(ARM_R, 1.8);
   // ---------- the great blade, planted point-down beside him: along u from the near fist (k along, m across) ----------
   const BDEG = 92, bu = dirv(BDEG), bn = [-bu[1], bu[0]], at = (k, m) => addv(addv(H, bu, k), bn, m);
+  // (20 Dec, V: "looks more like a bar than the heavy type of sword ... chiselled inscription or runes") a heavy cleaving blade: it flares
+  // toward a slanted tip, with a bright bevelled edge on its outer side, a dark thick spine, a sunken panel of chiselled runes that glow
+  // faintly gold (his house keeps the Zenith), a gold collar with a sun at the root, and a heavy guard.
+  const B0 = 11.4, B1 = 62, bw = (k) => 6.3 + 1.7 * Math.max(0, (k - B0) / (B1 - B0)); // half-width; m < 0 is the edge (outer) side
+  const rune = (i, segs) => { const kc = B0 + 15.2 + i * 5.1, mc = 0.9; const d = segs.map((L) => 'M' + L.map(([dk, dm]) => pt(at(kc + dk, mc + dm))).join(' L')).join(' ');
+    return Sn(d, '#ff8a1a', 1.7, 'opacity=".38"') + Sn(d, '#2a1c08', 1.05) + Sn(d, '#ffe08a', 0.6); };
+  const RUNES = [
+    [[[-1.5, -1.6], [-1.5, 1.6]], [[1.3, -1.6], [-0.3, 0], [1.3, 1.6]]],
+    [[[0, -1.7], [1.4, 0], [0, 1.7], [-1.4, 0], [0, -1.7]]],
+    [[[0, -1.7], [0, 1.7]], [[-1.4, -0.5], [0, 0.9], [1.4, -0.5]]],
+    [[[-1.5, -1.5], [1.3, -0.5], [-1.3, 0.5], [1.5, 1.5]]],
+    [[[-1.4, -1.4], [1.4, -1.4], [1.4, 1.4], [-0.6, 1.4], [-0.6, -0.2], [0.5, -0.2]]],
+    [[[-1.3, -1.6], [-1.3, 1.6]], [[1.3, -1.6], [1.3, 1.6]], [[-1.3, 0], [1.3, 0]]],
+    [[[0, -1.7], [0, 1.7]], [[-1.5, 0], [1.5, 0]], [[-1, -1.1], [1, 1.1]], [[-1, 1.1], [1, -1.1]]],
+  ];
+  const sunMark = (c, r, col, w) => { let d = ''; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; d += `M${f2(c[0] + Math.cos(a) * r * 1.35)} ${f2(c[1] + Math.sin(a) * r * 1.35)} L${f2(c[0] + Math.cos(a) * r * 2.05)} ${f2(c[1] + Math.sin(a) * r * 2.05)} `; } return Sn(d, OL, w + 1) + Sn(d, col, w); };
   const blade = () => { let s = '';
-    // the grip up through the fist to a ringed pommel; a red cord tassel off it
-    s += limb([at(-12, 0), at(6, 0)], [1.5, 1.5], U('nf43Grip'), 1.2) + Sn(`M${pt(at(-10, -1.4))} L${pt(at(-8.6, 1.4))} M${pt(at(-6.6, -1.4))} L${pt(at(-5.2, 1.4))} M${pt(at(-3.2, -1.4))} L${pt(at(-1.8, 1.4))} M${pt(at(1.8, -1.4))} L${pt(at(3.2, 1.4))}`, '#c89a4a', 0.6, 'opacity=".8"');
-    s += Pt(`M${pt(at(-12, -2.2))} L${pt(at(-14.6, -2.6))} Q${pt(at(-17.4, 0))} ${pt(at(-14.6, 2.6))} L${pt(at(-12, 2.2))} Z`, GO, 1) + Ci(...at(-15.6, 0), 1.2, GL, 0.6);
-    s += Sn(`M${pt(at(-16.4, 0.6))} Q${pt(at(-12, 7))} ${pt(at(-4, 6.4))} Q${pt(at(-1, 8.4))} ${pt(at(2, 7.2))}`, OL, 2) + Sn(`M${pt(at(-16.4, 0.6))} Q${pt(at(-12, 7))} ${pt(at(-4, 6.4))} Q${pt(at(-1, 8.4))} ${pt(at(2, 7.2))}`, RE, 1.1);
-    // the guard: a heavy gold block, swept, with a swirl
-    s += Pt(`M${pt(at(6, -8))} L${pt(at(6, 8))} L${pt(at(10.4, 7.2))} Q${pt(at(9.4, 0))} ${pt(at(10.4, -7.2))} Z`, GO, 1.3) + swirl(...at(8.2, -0.8), 1.8, GD, 0.6) + Sn(`M${pt(at(6.6, -5.6))} L${pt(at(6.6, 5.6))}`, '#fff6d0', 0.6, 'opacity=".7"');
-    // the blade: broad, straight, square-ish tip cut at an angle; a fret border inside the edges; a gold collar at the root
-    const B0 = 10.4, B1 = 61, w0 = 6.4, w1 = 7.2;
-    s += P(`M${pt(at(B0, -w0))} L${pt(at(B1 - 2, -w1))} L${pt(at(B1, -w1 + 1.6))} L${pt(at(B1 + 1.2, w1))} L${pt(at(B0, w0))} Z`, U('nf43Steel'));
-    s += Sn(`M${pt(at(B0 + 1, -w0 + 1.2))} L${pt(at(B1 - 2.4, -w1 + 1.4))}`, '#ffffff', 0.7, 'opacity=".8"') + Sn(`M${pt(at(B0 + 1, w0 - 0.8))} L${pt(at(B1 - 0.4, w1 - 0.9))}`, '#2a3036', 0.7, 'opacity=".6"');
-    let fret = ''; for (let k = B0 + 9; k < B1 - 4; k += 2.6) { const m = k % 5.2 < 2.6 ? 1 : -1; fret += `M${pt(at(k, -w0 + 1.6))} L${pt(at(k, -w0 + 1.6 + 1.4 * m * m))} L${pt(at(k + 1.3, -w0 + 3))} L${pt(at(k + 1.3, -w0 + 1.6))} `; }
-    s += Sn(fret, '#5a646c', 0.45, 'opacity=".75"') + Sn(`M${pt(at(B0 + 9, -w0 + 3.6))} L${pt(at(B1 - 4, -w1 + 3.8))}`, '#5a646c', 0.4, 'opacity=".55"');
-    s += Pt(`M${pt(at(B0, -w0 - 0.4))} L${pt(at(B0 + 8, -w0 - 0.2))} L${pt(at(B0 + 8, w0 + 0.2))} L${pt(at(B0, w0 + 0.4))} Z`, GO, 1) + swirl(...at(B0 + 3.4, -1.4), 2.2, GD, 0.7) + Sn(`M${pt(at(B0 + 4.6, 1.8))} q1 -1 2 0`, GD, 0.6);
+    // the long two-hand grip (red cord over dark wood), a ringed pommel and its red tassel
+    s += limb([at(-13, 0), at(6, 0)], [1.7, 1.7], U('nf43Grip'), 1.2) + Sn([-11, -8, -5, -2, 2].map((k) => `M${pt(at(k, -1.6))} L${pt(at(k + 1.6, 1.6))}`).join(' '), '#c4202a', 0.8, 'opacity=".9"');
+    s += Pt(`M${pt(at(-13, -2.4))} L${pt(at(-15.8, -2.9))} Q${pt(at(-18.8, 0))} ${pt(at(-15.8, 2.9))} L${pt(at(-13, 2.4))} Z`, GO, 1) + Ci(...at(-16.6, 0), 1.3, GL, 0.6);
+    s += Sn(`M${pt(at(-17.4, 0.6))} Q${pt(at(-13, 7.4))} ${pt(at(-5, 6.8))} Q${pt(at(-2, 8.8))} ${pt(at(1, 7.6))}`, OL, 2.2) + Sn(`M${pt(at(-17.4, 0.6))} Q${pt(at(-13, 7.4))} ${pt(at(-5, 6.8))} Q${pt(at(-2, 8.8))} ${pt(at(1, 7.6))}`, RE, 1.2);
+    // the blade
+    const e0 = bw(B0), e1 = bw(B1), body = `M${pt(at(B0, -e0))} L${pt(at(B1 + 3, -e1))} L${pt(at(B1 - 6.5, e1))} L${pt(at(B0, e0))} Z`;
+    s += P(body, U('nf43Blade'));
+    s += Pn(`M${pt(at(B0, e0))} L${pt(at(B1 - 6.5, e1))} L${pt(at(B1 - 4.6, e1 - 1.9))} L${pt(at(B0, e0 - 1.9))} Z`, '#2c343c', 'opacity=".75"'); // the thick spine
+    s += Sn(`M${pt(at(B0 + 0.6, -e0 + 2.3))} L${pt(at(B1 + 0.4, -e1 + 2.5))}`, '#5a646e', 0.5, 'opacity=".8"') + Sn(`M${pt(at(B0 + 0.6, -e0 + 1.9))} L${pt(at(B1 + 1, -e1 + 2.1))}`, '#ffffff', 0.6, 'opacity=".9"'); // the bevel
+    s += Sn(`M${pt(at(B1 + 0.4, -e1 + 2.5))} L${pt(at(B1 - 5.6, e1 - 1.2))}`, '#5a646e', 0.5, 'opacity=".7"');
+    for (const k of [B0 + 21, B0 + 36.5]) s += Pn(`M${pt(at(k, -bw(k) - 0.2))} L${pt(at(k + 0.9, -bw(k) + 1.1))} L${pt(at(k + 1.9, -bw(k + 1.9) - 0.2))} Z`, '#170f13'); // nicks in the edge
+    // the sunken rune panel
+    const p0 = B0 + 11.6, p1 = B1 - 10.5;
+    s += Pt(`M${pt(at(p0 + 1.2, -1.6))} L${pt(at(p1 - 1.2, -1.6))} L${pt(at(p1, -0.4))} L${pt(at(p1, 2.2))} L${pt(at(p1 - 1.2, 3.4))} L${pt(at(p0 + 1.2, 3.4))} L${pt(at(p0, 2.2))} L${pt(at(p0, -0.4))} Z`, '#3c4650', 0.7);
+    s += Sn(`M${pt(at(p0 + 1.2, 2.9))} L${pt(at(p1 - 1.2, 2.9))}`, '#14181c', 0.5, 'opacity=".8"') + Sn(`M${pt(at(p0 + 1.2, -1.15))} L${pt(at(p1 - 1.2, -1.15))}`, '#e6eef4', 0.4, 'opacity=".55"');
+    RUNES.forEach((g, i) => { s += rune(i, g); });
+    // the gold collar at the root, with a sun
+    s += Pt(`M${pt(at(B0 - 0.4, -e0 - 0.5))} L${pt(at(B0 + 8.6, -bw(B0 + 8.6) - 0.3))} L${pt(at(B0 + 10.4, 0.9))} L${pt(at(B0 + 8.6, bw(B0 + 8.6) + 0.3))} L${pt(at(B0 - 0.4, e0 + 0.5))} Z`, GO, 1.1);
+    s += sunMark(at(B0 + 4.4, 0.4), 1.5, '#fff2c0', 0.6) + Ci(...at(B0 + 4.4, 0.4), 1.6, GL, 0.6) + Cn(...at(B0 + 1.2, -4.4), 0.5, '#fff6d0') + Cn(...at(B0 + 1.2, 4.4), 0.5, '#fff6d0');
+    // the guard: a heavy gold bar with flared ends
+    s += Pt(`M${pt(at(5.4, -9.4))} L${pt(at(8.2, -10.4))} L${pt(at(11.6, -8.2))} Q${pt(at(10.4, 0))} ${pt(at(11.6, 8.2))} L${pt(at(8.2, 10.4))} L${pt(at(5.4, 9.4))} Q${pt(at(6.6, 0))} ${pt(at(5.4, -9.4))} Z`, GO, 1.4);
+    s += Sn(`M${pt(at(6.6, -8.4))} Q${pt(at(7.6, 0))} ${pt(at(6.6, 8.4))}`, '#fff6d0', 0.7, 'opacity=".7"') + Sn(`M${pt(at(9.9, -7.4))} Q${pt(at(9.1, 0))} ${pt(at(9.9, 7.4))}`, GD, 0.9);
     return s; };
+  // his swing (20 Dec, V: "a strong coming down slice from over head" / "a sweep of the blade"): scripted over the swing's seconds and laid
+  // over the pose in the fight (wanderers.js). k = seconds since the swing began. Positive armR turns the blade out and up (overhead at ~2.8).
+  const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  NF43.swing = (k, kind) => {
+    if (kind === 'sweep') { const back = ss(0, 0.07, k), cut = ss(0.07, 0.17, k); // draws back and out, then cuts level across the front
+      return { armR: 0.95 * back - 2.85 * cut * cut, lean: 0.07 * back - 0.2 * cut, head: 0.04 * back - 0.08 * cut, armL: -0.25 * back + 0.5 * cut, cloak: -0.05 * back + 0.2 * cut }; }
+    const up_ = ss(0, 0.11, k), down = ss(0.11, 0.2, k), rec = ss(0.2, 0.32, k); // heaves the blade overhead, then brings it down hard (it lands with the hit, ~0.2s in)
+    return { armR: 2.8 * up_ - 3.62 * down * down + 0.14 * rec, lean: 0.13 * up_ - 0.4 * down + 0.06 * rec, head: 0.09 * up_ - 0.2 * down + 0.04 * rec, armL: -0.5 * up_ + 0.85 * down, cloak: -0.08 * up_ + 0.26 * down };
+  };
   const PO = {
     idle: (t) => ({ lean: 0, head: Math.sin(t * 0.6) * 0.02, armL: Math.sin(t * 0.9) * 0.025, armR: Math.sin(t * 0.7 + 1) * 0.01, cloak: Math.sin(t * 0.8) * 0.02, breathe: Math.sin(t * 1.4) * 0.012 }),
-    attack: () => ({ lean: -0.16, head: -0.05, armL: 0.35, armR: -1.25, cloak: 0.12, breathe: 0.02 }),
+    attack: () => ({ lean: -0.21, head: -0.07, armL: 0.35, armR: -0.68, cloak: 0.18, breathe: 0.02 }),
     hurt: () => ({ lean: 0.12, head: 0.12, armL: -0.2, armR: 0.16, breathe: -0.02 }),
     cheer: () => ({ lean: 0.02, head: 0.1, armL: -2.3, armR: 0.1, breathe: 0.03 }),
   };
@@ -26424,19 +26461,31 @@ const ART43_LIN = lin; // the plain gradient helper (V2K.lin prefixes ids with v
     ['armL', SH.L, () => { let s = plateArm(ARM_L, { plate: GO, trim: RE, under: U('nf43Under'), mail: false });
       s += cop(-1, { plate: GO, trim: RE }) + swirl(44.6, 45.2, 2.4, GD, 0.7) + Sn('M37.6 49.4 Q44 46.4 50.6 47.8', '#fff2c0', 0.6, 'opacity=".6"');
       return s + fistEnd(handAt(ARM_L, 2.2), 96, SK, 6, 5); }],
-    ['legs', [60, 76], () => plateLegs({ plate: GO, greave: GO, trim: GD, under: RE, mail: false, foot: U('nf43RedD') })],
+    // (20 Dec, V: "heavy armor boots ... not some slippers and cute pants") dark mail under gold plate, broad banded greaves, a red wrap
+    // under each knee, and big layered sabatons on thick soles
+    ['legs', [60, 76], () => { let s = plateLegs({ plate: GO, greave: GO, trim: GD, under: U('nf43Under'), foot: GD });
+      V2K.LEGS.forEach((g) => { const K = g.K, A = g.A; s += plate([L2(K, A, 0.2), L2(K, A, 0.56), L2(K, A, 0.97)], [5.7, 6.1, 5.5], GO);
+        s += Sn(`M${pt(L2(K, A, 0.22))} L${pt(L2(K, A, 0.95))}`, '#fff6d0', 1, 'opacity=".5"');
+        for (const f of [0.44, 0.74]) { const c = L2(K, A, f); s += Sn(D`M${c[0] - 5.6} ${c[1] - 0.2} Q${c[0]} ${c[1] + 1.7} ${c[0] + 5.6} ${c[1] - 0.2}`, GD, 1.3) + Cn(c[0] - 3.8, c[1] + 0.8, 0.55, '#fff6d0') + Cn(c[0] + 3.8, c[1] + 0.8, 0.55, '#fff6d0'); }
+        const w = L2(K, A, 0.13), wd = D`M${w[0] - 5.2} ${w[1] - 0.4} Q${w[0]} ${w[1] + 1.8} ${w[0] + 5.2} ${w[1] - 0.4}`; s += Sn(wd, OL, 3.2) + Sn(wd, RE, 2); });
+      V2K.FEET.forEach(([h, t]) => { const y = 122;
+        s += P(D`M${h - 2} ${y - 1.6} L${h - 2.2} ${y - 7} Q${h - 1} ${y - 12.6} ${h + 4.8} ${y - 13} L${t - 5} ${y - 9.6} Q${t + 3.4} ${y - 7.6} ${t + 3.8} ${y - 1.6} Z`, GO);
+        s += Sn(D`M${h + 3.8} ${y - 12.6} Q${h + 6} ${y - 7} ${h + 4.6} ${y - 2.2} M${h + 8.2} ${y - 11.2} Q${h + 10.4} ${y - 6.4} ${h + 9.2} ${y - 2.2} M${t - 2.4} ${y - 8.6} Q${t} ${y - 5} ${t - 0.8} ${y - 2.2}`, GD, 1.1);
+        s += Sn(D`M${h - 0.8} ${y - 8.4} Q${h + 0.2} ${y - 11.4} ${h + 3.6} ${y - 12}`, '#fff6d0', 0.9, 'opacity=".7"') + Cn(h + 6.4, y - 4.4, 0.5, '#fff6d0') + Cn(t - 1.2, y - 4, 0.5, '#fff6d0');
+        s += Pt(D`M${h - 2.6} ${y - 1.9} L${t + 4.4} ${y - 1.9} L${t + 4.4} ${y + 0.8} L${h - 2.6} ${y + 0.8} Z`, '#2a1c12', 1.1); });
+      return s; }],
     ['body', [60, 76], () => {
       // the red robe under it all, its skirt reaching past the knees between the tassets
       let s = P(TORSO, RE) + P('M50 68 L70 68 L72.4 100 Q60 103 47.6 100 Z', RE) + Sn('M54 72 L53.4 98 M66 72 L66.6 98', '#4a0a0e', 0.8, 'opacity=".5"');
       // the lamellar cuirass: rows of little gold scales, a dark lacing line under each row; a swirled disc on the chest
       s += P('M45.8 42.4 Q60 37.4 74.2 42.4 Q77.6 52 73.6 60.4 Q67 63.6 60 63.8 Q53 63.6 46.4 60.4 Q42.4 52 45.8 42.4 Z', U('nf43Under'));
       for (let r = 0; r < 7; r++) { const y = 42.4 + r * 3, k = r < 4 ? r * 0.5 : (6 - r) * 0.6 + 1; s += scales(46.2 - k * 0.2 + (r % 2) * 0.8, 73.8 + k * 0.2, y, 3.2, r % 2 ? GD : GO); }
-      s += Ci(60, 50.4, 5.6, GO, 1.4) + `<circle cx="60" cy="50.4" r="4" fill="none" stroke="${GD}" stroke-width=".7"/>` + swirl(60.4, 50.2, 2.6, '#6a4a18', 0.8) + Cn(58.4, 48.6, 0.8, '#fff6d0');
+      s += sunMark([60, 50.4], 4.1, GL, 1.5) + Ci(60, 50.4, 5.6, GO, 1.4) + `<circle cx="60" cy="50.4" r="4" fill="none" stroke="${GD}" stroke-width=".7"/>` + Ci(60, 50.4, 2.3, GL, 0.6) + Cn(59.2, 49.6, 0.8, '#ffffff'); // the Zenith's sun
       s += Sn('M47 44 Q53.6 40.6 60 40.4', '#fff6d0', 0.8, 'opacity=".55"') + Sn('M73.6 45 Q76.4 52 73.4 59.6', RIM, 1, 'opacity=".5"');
       // the sash belt with its round boss, and the sash ends hanging at the front
       s += P('M45.6 62.8 Q60 66.4 74.4 62.8 L74.4 68.6 Q60 72 45.6 68.6 Z', RE) + Sn('M46 64.6 Q60 68 74 64.6', '#e86a5a', 0.6, 'opacity=".55"');
       s += Ci(60, 66.6, 4.4, GO, 1.3) + `<circle cx="60" cy="66.6" r="3" fill="none" stroke="${GD}" stroke-width=".6"/>` + swirl(60.2, 66.4, 1.8, '#6a4a18', 0.6) + Cn(58.8, 65.2, 0.7, '#ffffff');
-      s += P('M55.6 69.4 Q53.4 82 55 96.4 L57.6 95.2 Q56.8 82 58.2 70 Z', RE) + P('M64.6 69.6 Q67.4 84 65.4 99 L62.8 97.4 Q64.2 84 62 70.2 Z', RD);
+      s += P('M55.2 69.4 Q53 82 54.4 97 L58.6 95.6 Q57.6 82 59 70 Z', U('nf43Ivory')) + Sn('M56.4 76 l1.8 0 M56.2 81 l1.8 0 M56.2 86 l1.8 0', '#c8a04a', 0.9) + Ci(57, 91, 1, GL, 0.4) + P('M64.6 69.6 Q67.4 84 65.4 99 L62.8 97.4 Q64.2 84 62 70.2 Z', RD); // an ivory prayer strip of his house
       // the tassets: lamellar panels over each thigh with white fur along their tops
       const tasset = (x0, x1, sk) => { let t = P(D`M${x0} 68.4 L${x1} 68.4 L${x1 + sk} 89 L${x0 + sk} 89 Z`, U('nf43Under')); for (let r = 0; r < 6; r++) t += scales(x0 + sk * r / 6 + 0.2, x1 + sk * r / 6 - 0.2, 69 + r * 3.4, 2.8, r % 2 ? GD : GO);
         return t + Sn(D`M${x0 + sk} 89 L${x1 + sk} 89`, GD, 1.2) + furRun([[x0 - 0.6, 69.6], [(x0 + x1) / 2, 68.8], [x1 + 0.6, 69.6]], 2.6, x0); };
@@ -26449,7 +26498,7 @@ const ART43_LIN = lin; // the plain gradient helper (V2K.lin prefixes ids with v
       s += face({ skin: SK, age: true, brow: '#1a1210', iris: '#3a2a1e', nose: 'hook', beard: 'full', beardC: '#1a1210' });
       s += Sn('M55.4 25.4 Q57.8 24.2 60 25.6 M62.2 25.6 Q64.6 24.2 67 25.4', '#1a1210', 1.1) + Sn('M57.4 31.4 Q61 30.2 64.6 31.4 Q63 32.6 61 32.2 Q59 32.6 57.4 31.4 Z', '#1a1210', 0.9);
       // the helm: a rounded gold bowl with a brow band, cheek guards down to the jaw, a spike finial
-      s += P('M52.2 23 Q51.6 12.6 56.4 9.4 Q60.8 7.4 65.4 9.2 Q70.2 12.4 69.8 23 Z', GO) + swirl(57.4, 15.4, 2.2, GD, 0.7) + swirl(64.6, 15.2, 2.2, GD, 0.7) + Sn('M54 18 Q55 12 59.6 10.2', '#fff6d0', 0.9, 'opacity=".7"') + Sn('M68.4 13.6 Q70 18 69.6 22', RIM, 0.9, 'opacity=".55"');
+      s += P('M52.2 23 Q51.6 12.6 56.4 9.4 Q60.8 7.4 65.4 9.2 Q70.2 12.4 69.8 23 Z', GO) + Sn('M61 15.6 L61 11.6 M58.6 16.4 L56.4 13.4 M63.4 16.4 L65.6 13.4 M57.2 18.6 L54.4 17.4 M64.8 18.6 L67.6 17.4', GD, 1) + Pt('M57.8 20.4 Q61 14.6 64.2 20.4 Z', GL, 0.7) + Sn('M54 18 Q55 12 59.6 10.2', '#fff6d0', 0.9, 'opacity=".7"') + Sn('M68.4 13.6 Q70 18 69.6 22', RIM, 0.9, 'opacity=".55"');
       s += P('M51 21.4 Q61 18.6 71 21.4 L71 24.6 Q61 21.8 51 24.6 Z', GD) + Sn('M51.4 22.4 Q61 19.8 70.6 22.4', '#fff2c0', 0.6, 'opacity=".7"') + [53.6, 57.4, 61, 64.6, 68.4].map((x) => Cn(x, 22.6 - Math.abs(x - 61) * 0.04, 0.55, '#fff6d0')).join('');
       s += Pt('M51 23.6 L54.6 23.8 L55 31.6 Q53.6 34 51.6 33.2 Z', GO, 1.1) + Pt('M71 23.6 L67.4 23.8 L67 31.6 Q68.4 34 70.4 33.2 Z', GO, 1.1) + Sn('M52.2 25.4 L52.6 31.4', '#fff6d0', 0.5, 'opacity=".6"');
       s += Pt('M59.6 9.4 L60.4 1.6 L61.2 1.6 L62 9.4 Z', GO, 1) + Pt('M58.6 9.8 Q60.8 7 63 9.8 Z', GD, 0.8) + Ci(60.8, 5.6, 1.1, GL, 0.6);
@@ -26457,58 +26506,162 @@ const ART43_LIN = lin; // the plain gradient helper (V2K.lin prefixes ids with v
     ['armR', SH.R, () => { let s = blade() + plateArm(ARM_R, { plate: GO, trim: RE, under: U('nf43Under'), mail: false });
       s += cop(1, { plate: GO, trim: RE }) + swirl(75.4, 45.2, 2.4, GD, 0.7) + Sn('M70 47.8 Q76.6 46.2 83 48.8', '#fff2c0', 0.6, 'opacity=".6"');
       return s + fist2(H, BDEG, SK, 6.8, 5.6); }],
-  ], PO, { glows: () => [], tip: () => ['armR', f2(at(58, 0)[0]), f2(at(58, 0)[1]), f2(at(30, 0)[0]), f2(at(30, 0)[1])] });
+  ], PO, { glows: () => [['armR', f2(at(37, 0.9)[0]), f2(at(37, 0.9)[1]), '#ffb43a', 0.05, 1], ['body', 60, 50.4, '#ffd66b', 0.022, 0]], tip: () => ['armR', f2(at(58, 0)[0]), f2(at(58, 0)[1]), f2(at(30, 0)[0]), f2(at(30, 0)[1])] });
   FIG.ninefold = (o) => PUP.e_ninefold.parts.map((p) => p.svg(o || {})).join('');
   BUST_VB.ninefold = '32 0 58 58';
 
-  // ---------- the verdant hare ----------
-  def(`<radialGradient id="v_vh43Body" cx=".55" cy=".45" r=".62"><stop offset="0" stop-color="#f6ffd8"/><stop offset=".35" stop-color="#b4f27a"/><stop offset=".75" stop-color="#4cc45e"/><stop offset="1" stop-color="#1e7a3a"/></radialGradient>`,
-    lin('vh43Rock', [[0, '#b0a690'], [0.5, '#7a705c'], [1, '#3a342a']], 0, 0, 1, 1), lin('vh43Moss', [[0, '#a6e070'], [1, '#3a7a2a']], 0, 0, 0, 1));
-  const VB = 'url(#v_vh43Body)', EDGE = '#0e4a22';
+  // ---------- Ser Aldric, the foolhardy young noble (was the Lost Scout; V's reference: a haughty blond adventurer) ----------
+  //   long blond hair, a pointed goatee, chin up; a rust capelet with a gold chain collar; a teal tunic with a button placket and a
+  //   flared skirt; puffed pale sleeves; a twisted rope belt with a coin pouch; dark hose; tall slouched tan boots; his far hand on his
+  //   hip, his near hand on a fancy sword planted point-down (curled quillons, a ring guard).
+  def(clothG('ad43Tunic', '#4a7c98'), clothG('ad43TunicD', '#2c5470'), clothG('ad43Sleeve', '#d6d4ac'), clothG('ad43Cape', '#c4703c'), clothG('ad43Hose', '#3e3430'),
+    lin('ad43Boot', [[0, '#e0b080'], [0.5, '#b07c4c'], [1, '#5e3a1e']], 0, 0, 1, 0), lin('ad43Hair', [[0, '#fff0b0'], [0.5, '#e0bc68'], [1, '#9a7430']], 0, 0, 0, 1),
+    lin('ad43Skin', [[0, '#f8d6b8'], [0.55, '#d8a684'], [1, '#9a6a50']], 0, 0, 1, 1), lin('ad43Rope', [[0, '#f0d090'], [1, '#9a7030']], 0, 0, 0, 1));
+  const ATU = U('ad43Tunic'), ATD = U('ad43TunicD'), ASL = U('ad43Sleeve'), ACP = U('ad43Cape'), AHS = U('ad43Hose'), ABT = U('ad43Boot'), AHR = U('ad43Hair'), ASK = U('ad43Skin');
+  const AARM_L = armG(SH.L, [36.4, 57.6], [46.6, 67.2]), AARM_R = armG(SH.R, [82.6, 55.6], [85.2, 64.4]), AH = handAt(AARM_R, 1.8);
+  const SDEG = 95, su = dirv(SDEG), sn = [-su[1], su[0]], sat = (k, m) => addv(addv(AH, su, k), sn, m);
+  const fancySword = () => { let s = '';
+    s += limb([sat(-8, 0), sat(5, 0)], [1.3, 1.3], '#3a2418', 1.1) + Ci(...sat(-9.6, 0), 1.9, GO, 0.9) + Ci(...sat(-9.6, 0), 0.7, '#fff6d0', 0.3); // grip and pommel
+    s += Sn(`M${pt(sat(5.6, 0))} C${pt(sat(4.4, -4))} ${pt(sat(8.6, -7.4))} ${pt(sat(10.4, -4.6))} C${pt(sat(11.4, -3))} ${pt(sat(9.4, -1.8))} ${pt(sat(8.8, -3.2))}`, OL, 2.2) + Sn(`M${pt(sat(5.6, 0))} C${pt(sat(4.4, -4))} ${pt(sat(8.6, -7.4))} ${pt(sat(10.4, -4.6))} C${pt(sat(11.4, -3))} ${pt(sat(9.4, -1.8))} ${pt(sat(8.8, -3.2))}`, GL, 1.1);
+    s += Sn(`M${pt(sat(5.6, 0))} C${pt(sat(2.6, 4))} ${pt(sat(-0.6, 6.8))} ${pt(sat(-2, 4.6))} C${pt(sat(-2.8, 3))} ${pt(sat(-0.6, 2.4))} ${pt(sat(-0.2, 3.6))}`, OL, 2.2) + Sn(`M${pt(sat(5.6, 0))} C${pt(sat(2.6, 4))} ${pt(sat(-0.6, 6.8))} ${pt(sat(-2, 4.6))} C${pt(sat(-2.8, 3))} ${pt(sat(-0.6, 2.4))} ${pt(sat(-0.2, 3.6))}`, GL, 1.1);
+    s += `<ellipse cx="${f2(sat(6.6, 1.6)[0])}" cy="${f2(sat(6.6, 1.6)[1])}" rx="2" ry="1.4" fill="none" stroke="${OL}" stroke-width="1.6"/><ellipse cx="${f2(sat(6.6, 1.6)[0])}" cy="${f2(sat(6.6, 1.6)[1])}" rx="2" ry="1.4" fill="none" stroke="#e8c070" stroke-width=".8"/>`;
+    s += Pt(`M${pt(sat(5, -1.6))} L${pt(sat(7, -1.8))} L${pt(sat(7, 1.8))} L${pt(sat(5, 1.6))} Z`, GO, 0.9);
+    s += Pt(`M${pt(sat(7, -1.5))} L${pt(sat(54, -1.1))} L${pt(sat(57, 0))} L${pt(sat(54, 1.1))} L${pt(sat(7, 1.5))} Z`, U('nf43Steel'), 1) + Sn(`M${pt(sat(8, -0.2))} L${pt(sat(52, -0.1))}`, '#ffffff', 0.5, 'opacity=".8"') + Sn(`M${pt(sat(8, 0.4))} L${pt(sat(30, 0.3))}`, '#4e5860', 0.45, 'opacity=".6"');
+    return s; };
+  const furl = (x, y, w, sk) => P(D`M${x - w} ${y} Q${x - w - 1.4} ${y - 3.6} ${x - w + 0.6} ${y - 5.2} Q${x} ${y - 3.4} ${x + w + 0.4} ${y - 5.2} Q${x + w + 1.6} ${y - 3} ${x + w} ${y} Z`, ABT) + Sn(D`M${x - w + 0.8} ${y - 3.6} Q${x} ${y - 1.8} ${x + w - 0.4} ${y - 3.8}`, '#5e3a1e', 0.6, 'opacity=".6"');
+  PUP.e_adventurer = rigPup([
+    // the back of the capelet and the long hair behind the shoulders
+    ['cloak', [60, 42], () => P('M45.4 40 Q41.4 46 42.4 53.4 L48 51 L52 54 L56.4 51.6 L61 54.2 L65.6 51.6 L70 54 L74 51 L79.6 53.4 Q80.6 46 76.6 40 Z', ACP) + P('M53.4 24 Q50 34 51 44 L56 43 Q54.8 34 57 26 Z M68.6 24 Q72 34 71 44 L66 43 Q67.2 34 65 26 Z', AHR)],
+    ['armL', SH.L, () => clothArm(AARM_L, { fill: ASL, loose: 1.5, cuff: ATD }) + Sn(D`M${AARM_L.E[0] + 2} ${AARM_L.E[1] - 6} Q${AARM_L.E[0] - 2.6} ${AARM_L.E[1] - 2} ${AARM_L.E[0] + 0.4} ${AARM_L.E[1] + 3}`, '#8a8860', 0.7, 'opacity=".5"') + fistEnd(handAt(AARM_L, 2.2), 32, ASK, 5.6, 4.8)],
+    ['legs', [60, 76], () => { let s = clothLegs({ cloth: AHS, boot: ABT, bootTop: 0.02, footH: 7.8, loose: 0.1 }); for (const g of V2K.LEGS) s += furl(g.K[0], g.K[1] + 2.4, 5.4); return s; }],
+    ['body', [60, 76], () => {
+      // the flared tunic skirt, the tunic, the button placket, the rope belt and the coin pouch
+      let s = P(TORSO, ATU) + P('M47.2 63.4 L72.8 63.4 Q78.6 78 79.6 91.6 Q74.6 93.6 70.4 92.2 Q66 94.4 61.4 92.6 Q56.6 94.6 52.4 92.4 Q47.4 94 42.6 91.2 Q42.4 78 47.2 63.4 Z', ATU) + Pn('M46.6 62 L73.4 62 L73.6 66 L46.4 66 Z', ATU);
+      s += Sn('M52.6 68 Q49 80 47.4 91 M61 68 L61.4 92 M68.4 68 Q71.6 80 73.4 91.4', ATD, 1, 'opacity=".7"') + Sn('M44 90 Q47.4 92.6 52.4 91.4', '#9ac8e0', 0.6, 'opacity=".5"');
+      s += Sn('M51 46 Q49.6 56 51.4 64 M69 46 Q70.4 56 68.6 64', ATD, 1, 'opacity=".6"') + Sn('M73.6 44 Q76.4 52 73.4 62', RIM, 1, 'opacity=".45"');
+      s += Sn('M60 42 L60 64.6', '#1c3446', 1.4) + [45, 49, 53, 57, 61].map((y) => Ci(60.9, y, 0.75, GO, 0.5)).join('');
+      s += P('M46.4 62.6 Q60 66.4 73.6 62.6 L73.8 66.6 Q60 70.6 46.2 66.6 Z', U('ad43Rope')) + Sn([48, 52, 56, 60, 64, 68, 72].map((x) => `M${x} ${63.6 + (Math.abs(x - 60) < 9 ? 1.4 : 0.6)} l2.4 2.6`).join(' '), '#7a5420', 0.6, 'opacity=".8"');
+      s += Pt('M56.6 66.6 Q54.4 70.4 55.6 76 L58.4 75.6 Q57.6 71 59.6 67.4 Z', U('ad43Rope'), 0.6) + Pt('M59.6 67.2 Q61.4 71 60.4 74.6 L62.8 74.4 Q63.4 70.4 61.4 66.8 Z', U('ad43Rope'), 0.6) + Ci(59.2, 66.8, 1.8, U('ad43Rope'), 0.6) + Sn('M55.8 74.6 l2.6 -0.2 M60.6 73.4 l2.2 -0.2', '#7a5420', 0.5);
+      s += Sn('M47.4 66.6 Q45.6 70 45.8 72.6', '#3a2a18', 0.8) + Pt('M41.4 73.6 Q40 78.6 43.2 81 Q46.8 82.6 49.6 80.2 Q51.6 76.8 49.6 73.4 Q45.6 71.6 41.4 73.6 Z', '#c8783a', 1) + Pt('M42.6 73.4 Q45.6 71 49 73.2 L48.4 74.6 Q45.6 73.4 43 74.8 Z', '#8a4a1e', 0.8) + Sn('M44.4 81.4 Q43.6 85 42.2 88 M47.2 81.4 Q47.8 85.4 47 88.4', '#3a2a18', 0.6) + Sn('M43.2 75.6 Q44.4 79 47.6 79.6', '#f0b070', 0.6, 'opacity=".6"');
+      // the capelet over the shoulders: a ragged rust edge, and a gold chain collar with a jewel
+      s += P('M46 40.2 Q40.6 45.6 41.4 53 L46.4 51 L50.4 54.6 L55 51.6 L60 55 L65 51.6 L69.6 54.6 L73.6 51 L78.6 53 Q79.4 45.6 74 40.2 Q60 35.6 46 40.2 Z', ACP) + Sn('M44 48 Q48 46.4 51.6 49.6 M68.4 49.6 Q72 46.4 76 48', '#7a3010', 0.8, 'opacity=".6"') + Sn('M47.6 41.6 Q56 38 62 38.6', '#f0a070', 0.8, 'opacity=".6"');
+      s += Sn('M51 40.6 Q55 48 60 48.4 Q65 48 69 40.6', OL, 2.4) + Sn('M51 40.6 Q55 48 60 48.4 Q65 48 69 40.6', GO, 1.3) + Sn('M53 40.4 Q56.6 45.4 60 45.6 Q63.4 45.4 67 40.4', OL, 2) + Sn('M53 40.4 Q56.6 45.4 60 45.6 Q63.4 45.4 67 40.4', GO, 1) + Sn('M51.6 41.4 Q55.6 47.6 60 47.8', '#fff6d0', 0.4, 'opacity=".7"');
+      s += Pt('M58.4 48.8 L61.6 48.8 L61 52 Q60 53.4 59 52 Z', GO, 0.8) + Ci(60, 50.4, 1, '#c03a2a', 0.5) + Cn(59.6, 50, 0.35, '#ffffff');
+      return s; }, true],
+    ['head', [60, 38], () => {
+      let s = face({ skin: ASK, brow: '#b48a40', iris: '#4a7a9a', nose: 'straight', beard: 'goatee', beardC: AHR, soft: true });
+      s += Sn('M57.6 31.2 Q61 30.2 64.4 31.2', '#b48a40', 1) + Sn('M56.4 31.4 Q55.4 30.6 54.8 29.4 M65.6 31.4 Q66.6 30.6 67.4 29.2', '#b48a40', 0.8); // a thin waxed moustache
+      s += V2K.HAIR.long(AHR) + Sn('M55.6 16 Q60 13.6 66.2 16.4 M54.2 22 Q56 17.4 60.4 16.4', '#fff6c8', 0.7, 'opacity=".6"') + P('M53.6 21.8 Q55.4 15.2 62.4 15 Q57.6 17.6 56.8 22.4 Q55.6 24.8 54.2 26.2 Z', AHR);
+      return s; }],
+    ['armR', SH.R, () => fancySword() + clothArm(AARM_R, { fill: ASL, loose: 1.5, cuff: ATD }) + Sn(D`M${AARM_R.E[0] - 1.6} ${AARM_R.E[1] - 6} Q${AARM_R.E[0] + 2.8} ${AARM_R.E[1] - 2} ${AARM_R.E[0] - 0.2} ${AARM_R.E[1] + 3}`, '#8a8860', 0.7, 'opacity=".5"') +
+      P('M66.6 40.6 Q76 39 79.4 46.6 L78.6 53 L74.2 51.2 L71 53.6 Q71 46 66.6 40.6 Z', ACP) + fist2(AH, SDEG, ASK, 6, 5)],
+  ], {
+    idle: (t) => ({ lean: 0, head: -0.05 + Math.sin(t * 0.6) * 0.02, armL: Math.sin(t * 0.9) * 0.02, armR: Math.sin(t * 0.7 + 1) * 0.012, cloak: Math.sin(t * 0.8) * 0.02, breathe: Math.sin(t * 1.4) * 0.012 }),
+    attack: () => ({ lean: -0.12, head: -0.04, armL: 0.2, armR: -1.15, cloak: 0.1, breathe: 0.02 }),
+    hurt: () => ({ lean: 0.12, head: 0.14, armL: -0.25, armR: 0.2, breathe: -0.02 }),
+    cheer: () => ({ lean: 0.04, head: -0.12, armL: 0, armR: -2.4, breathe: 0.03 }),
+  }, { glows: () => [], tip: () => ['armR', f2(sat(56, 0)[0]), f2(sat(56, 0)[1]), f2(sat(30, 0)[0]), f2(sat(30, 0)[1])] });
+  FIG.adventurer = (o) => PUP.e_adventurer.parts.map((p) => p.svg(o || {})).join('');
+  BUST_VB.adventurer = '32 0 58 58';
+
+  // ---------- the verdant hare (20 Dec, V's three reference images: a moss bunny with spiral marks and white eyes sitting upright, a
+  // stardust hare, a wispy spirit hare) ----------
+  //   It sits upright on its haunches, tall ears up, a deep green body lit from within; white glowing eyes with no pupil; pale spiral
+  //   marks on its brow, chest and haunch; wisps of light curl off its back and ear tips; stardust drifts round it; mossy rock chips float.
+  def(`<radialGradient id="v_vh43Body" cx=".6" cy=".42" r=".7"><stop offset="0" stop-color="#d8ffc8"/><stop offset=".28" stop-color="#7fe08a"/><stop offset=".68" stop-color="#2e9a5a"/><stop offset="1" stop-color="#125c38"/></radialGradient>`,
+    `<radialGradient id="v_vh43Dark" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#4cc474"/><stop offset=".6" stop-color="#1f7a48"/><stop offset="1" stop-color="#0c4a2c"/></radialGradient>`,
+    `<radialGradient id="v_vh43Eye" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#f0fff0" stop-opacity=".9"/><stop offset="1" stop-color="#b4ffc8" stop-opacity="0"/></radialGradient>`,
+    lin('vh43Rock', [[0, '#b0a690'], [0.5, '#7a705c'], [1, '#3a342a']], 0, 0, 1, 1), lin('vh43Moss', [[0, '#a6e070'], [1, '#3a7a2a']], 0, 0, 0, 1), lin('vh43Ear', [[0, '#f4ffd0'], [0.5, '#a6ec8a'], [1, '#3aa860']], 0, 0, 0, 1));
+  const VB = 'url(#v_vh43Body)', VD = 'url(#v_vh43Dark)', VE = '#0b3a22';
+  const GP = (d, fill, w) => `<path d="${d}" fill="${fill}" stroke="${VE}" stroke-width="${w || 1.4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const spiral = (cx, cy, r, w) => { const d = D`M${cx} ${cy} q${r * 0.42} ${-r * 0.2} ${r * 0.5} ${r * 0.3} q0 ${r * 0.62} ${-r * 0.72} ${r * 0.62} q${-r * 0.84} ${-r * 0.1} ${-r * 0.84} ${-r * 0.94} q${r * 0.1} ${-r * 1.14} ${r * 1.24} ${-r * 1.14} q${r * 1.2} ${r * 0.1} ${r * 1.3} ${r * 1.2}`; return Sn(d, '#eaffd0', w + 1.2, 'opacity=".35"') + Sn(d, '#f4ffe4', w); };
+  const wisp = (d, w, o) => Sn(d, '#7dffb0', w + 1.4, `opacity="${o * 0.45}"`) + Sn(d, '#e6ffe0', w * 0.5, `opacity="${o}"`);
   const rock = (x, y, r, a) => { const pts = [0, 1, 2, 3, 4].map((i) => { const t = a + i * 1.256 + (fr(x + i) - 0.5) * 0.5, rr = r * (0.75 + fr(y + i * 3) * 0.45); return [x + Math.cos(t) * rr, y + Math.sin(t) * rr * 0.85]; });
     return Pt('M' + pts.map(pt).join(' L') + ' Z', U('vh43Rock'), 0.8) + Pn(`M${pt(pts[3])} L${pt(pts[4])} L${pt(pts[0])} Z`, U('vh43Moss'), 'opacity=".85"') + Sn(`M${pt(pts[1])} L${pt(pts[2])}`, '#ffffff', 0.5, 'opacity=".45"'); };
   PUP.e_verdanthare = pup([
-    ['body', [60, 112], () => {
-      let s = `<ellipse cx="60" cy="104" rx="30" ry="20" fill="#7aff6a" opacity=".14"/>`;
-      // ears (the far one darker), the haunch, the body, the head and snout, a front paw, the tail puff
-      s += Pt('M73.4 78.6 Q66 66 64.4 50.4 Q68.2 50 70.4 56 Q73.6 66 77.4 77.2 Z', '#2e9a48', 1.2);
-      s += Pt('M64.8 96 Q50.4 98 44 106 Q40.4 112 44.4 116.4 Q52 119 62 117.6 Q74 116.4 78 110 Q81 102 75.4 96.4 Q70.6 94 64.8 96 Z', VB, 1.4);
-      s += Pt('M49.4 99.4 Q39.6 101 38.6 110 Q38.6 117 46.6 117.6 Q55 117.4 56.4 110 Q57 102 49.4 99.4 Z', VB, 1.3);
-      s += Pt('M77.2 78.4 Q70.6 78.8 69.6 85 Q69 91.6 74.4 95.4 Q78 97.4 82.6 95.8 Q87.6 94.2 89.6 89.8 Q91 86.4 88.4 83.6 Q84 78 77.2 78.4 Z', VB, 1.3);
-      s += Pt('M76.6 79.4 Q75.6 64 78.6 48.6 Q82.6 48.4 83 54 Q82.8 66 80.6 79.8 Z', VB, 1.2) + Sn('M78.2 76 Q77.6 64 79.8 52.4', '#f6ffd8', 0.8, 'opacity=".75"');
-      s += Pt('M78 108.6 Q82.6 107.2 86.6 108.8 Q88.4 111.6 85.6 113.6 Q81 114.6 77.6 113 Z', VB, 1) + Pt('M36.4 104.6 Q32.6 101.8 33 106.6 Q33.4 110.4 37.6 110 Z', '#e8ffd0', 0.9);
-      // its light: a bright heart, swirls of the Wild under the skin, an eye like a star
-      s += `<ellipse cx="62" cy="106" rx="9" ry="6" fill="#ffffff" opacity=".35"/>` + Sn('M46 108 q4 -6 10 -2 q4 3 1 6 M64 100 q6 -2 9 3 M78 86 q3 -2 6 0', '#f6ffd8', 0.7, 'opacity=".7"');
-      s += Ci(82.6, 85, 1.5, '#ffffff', 0.5) + Cn(83, 84.6, 0.6, '#0e4a22') + Cn(89.6, 88.2, 0.7, '#0e4a22') + Sn('M86.6 90.8 L91.4 90 M86.4 91.8 L90.8 92.4', '#e8ffd0', 0.35, 'opacity=".8"');
+    // wisps of light behind it, and the stardust
+    ['wisps', [56, 104], () => { let s = `<ellipse cx="58" cy="100" rx="30" ry="24" fill="#7aff8a" opacity=".1"/>`;
+      s += wisp('M40 102 Q26 94 31 80 Q36 70 29 60 Q26 54 31 49', 1.5, 0.6) + wisp('M46 90 Q38 76 47 64 Q54 55 47 45 Q44 40 48 36', 1.3, 0.55) + wisp('M37 110 Q26 112 22 104 Q20 98 25 95', 1.2, 0.5);
+      s += wisp('M84 108 Q95 104 96 94 Q96 87 90 86 Q86 87 88 91', 1.2, 0.5) + wisp('M78 78 Q90 74 92 64 Q93 58 88 57', 1.1, 0.45);
+      for (let i = 0; i < 16; i++) { const x = 22 + fr(i * 3.1) * 76, y = 30 + fr(i * 7.7) * 84, r = 0.45 + fr(i * 1.9) * 0.7; s += Cn(x, y, r, i % 3 ? '#ffe9a0' : '#ffffff') + (i % 4 === 0 ? Sn(D`M${x - r * 2.4} ${y} L${x + r * 2.4} ${y} M${x} ${y - r * 2.4} L${x} ${y + r * 2.4}`, '#fff6c8', 0.3, 'opacity=".8"') : ''); }
+      return s; }],
+    ['body', [58, 118], () => { let s = '';
+      s += GP('M38.6 100.6 Q32 98.6 31 104.4 Q31 110.4 37.6 110 Q40.6 106 38.6 100.6 Z', '#dfffd0', 1.1); // the tail
+      s += GP('M64.4 94 Q63.2 106 64.2 115.2 Q65.6 118.6 69.4 117.8 L69.6 94 Z', VD, 1.2); // the far foreleg
+      s += GP('M46.4 90.6 Q36.2 93 36 104.2 Q36 114.8 46 117.2 L60.6 117.6 Q66.2 111 64.4 101.4 Q61 90.6 50.6 90 Z', VB, 1.5); // the haunch
+      s += GP('M50.4 113.4 Q60 111.2 68.8 114.2 Q71.6 117.4 68 118.6 L52.4 118.6 Q48.6 116.6 50.4 113.4 Z', VB, 1.2); // the long hind foot
+      s += GP('M49.6 92.6 Q51.6 78 59.6 70.4 Q66.6 65.6 72.8 70.6 Q77 78 75.4 88.4 Q74 97.4 71 104.4 L62 105.4 Q55.6 100.4 49.6 92.6 Z', VB, 1.5); // the upright chest
+      s += GP('M68.4 91 Q67.2 104 68.2 114.4 Q70.4 118.8 74.8 117.8 Q76.4 115.6 74.8 113.4 Q73.6 103 74.6 91 Z', VB, 1.2); // the near foreleg
+      s += Pn('M66.4 70.6 L68.4 76.2 L70.6 71.6 L72.4 77.2 L74.6 72.4 Q71 67 66.4 70.6 Z', '#dfffd0', 'opacity=".75"'); // the chest tuft
+      s += GP('M63.2 60 Q62.4 52.2 68.6 49.2 Q75.2 47 80.4 50.8 Q85 54.4 87 59.6 Q88 63.2 84.8 65.8 Q80 69.2 73.4 68.8 Q65.8 67.6 63.2 60 Z', VB, 1.5); // the head
+      // its light: a bright heart, the spiral marks, the lines of the Wild along its back and haunch
+      s += `<ellipse cx="64" cy="88" rx="6.4" ry="9" fill="#ffffff" opacity=".28"/>` + spiral(50.4, 103.6, 4.6, 1) + spiral(67.4, 84.6, 2.6, 0.8) + spiral(72.6, 53.8, 1.5, 0.6);
+      s += Sn('M45 94 Q40.6 100 41.4 108 M57 76.6 Q53 84 52.4 91', '#eaffd0', 0.8, 'opacity=".7"') + Sn('M70.4 96 L70.2 110 M72.6 96 L72.8 109', '#eaffd0', 0.5, 'opacity=".5"');
+      // the eye: white light, no pupil; a small nose and whiskers
+      s += `<ellipse cx="79" cy="58" rx="6" ry="4.6" fill="url(#v_vh43Eye)"/>` + `<path d="M75.2 58.5 Q78.8 54.6 82.8 57.5 Q79.6 61.4 75.2 58.5 Z" fill="#ffffff" stroke="#eaffd0" stroke-width=".5"/>`;
+      s += Cn(86.6, 60.6, 0.8, VE) + Sn('M84.6 62.6 L92.4 61.4 M84.4 63.6 L92 65 M84 64.4 L90.4 67.6', '#f0ffe0', 0.35, 'opacity=".85"');
       return s; }, true],
-    ['rocks', [60, 98], () => rock(36, 86, 3.2, 0.4) + rock(96, 74, 2.6, 1.6) + rock(30, 112, 2.2, 2.4) + rock(99, 104, 3, 0.9) + rock(58, 80, 1.8, 2.1)],
-  ], { idle: (t) => ({ body: Math.sin(t * 2.1) * 0.02, rocks: Math.sin(t * 0.8) * 0.06, breathe: Math.sin(t * 2.6) * 0.02 }), attack: () => ({ body: -0.1 }), hurt: () => ({ body: 0.1 }), cheer: () => ({ body: -0.08, rocks: 0.1 }) },
-  { glows: () => [['body', 62, 104, '#9dff7a', 0.03, 1, '#c8ff9a', 'wisp'], ['body', 82.6, 85, '#ffffff', 0.012, 1]] });
+    ['ears', [70, 51], () => { let s = GP('M66.8 52.4 Q57.4 38 57 21.4 Q59.4 16.8 62.2 20.4 Q67 36 71 51 Z', VD, 1.3) + Pn('M64.6 44 Q59.6 33 59.6 24 Q61 23 62 25.6 Q64.6 35 66.6 44 Z', '#7fe08a', 'opacity=".55"');
+      s += GP('M70.4 51.2 Q65.8 34 69.6 16.4 Q72.6 11.8 75.2 16.4 Q77.8 34 76 50.6 Z', VB, 1.3) + Pn('M71.8 46.6 Q69.4 33 71.6 21.4 Q73.4 19.4 74.2 22.4 Q75.4 34 74.4 46.8 Z', U('vh43Ear'), 'opacity=".85"');
+      return s + wisp('M72.4 15 Q70 8 75.6 3.6', 1, 0.6) + wisp('M59 20 Q54 13 57.6 7.4', 0.9, 0.5); }],
+    ['rocks', [60, 98], () => rock(30, 74, 3.2, 0.4) + rock(98, 76, 2.6, 1.6) + rock(24, 116, 2.2, 2.4) + rock(100, 110, 3, 0.9) + rock(44, 52, 1.8, 2.1) + rock(92, 40, 1.6, 0.7)],
+  ], { idle: (t) => ({ wisps: Math.sin(t * 0.9) * 0.045, body: 0, ears: Math.sin(t * 1.3) * 0.03 + Math.max(0, Math.sin(t * 0.47) - 0.94) * 2.2, rocks: Math.sin(t * 0.8) * 0.06, breathe: Math.sin(t * 2.2) * 0.018 }),
+    attack: () => ({ ears: -0.12, wisps: 0.1 }), hurt: () => ({ ears: 0.2, body: 0.05 }), cheer: () => ({ ears: -0.1, rocks: 0.12, wisps: 0.1 }) },
+  { glows: () => [['body', 79, 58, '#ffffff', 0.016, 1], ['body', 62, 92, '#9dff7a', 0.04, 1]] });
   FIG.verdanthare = (o) => PUP.e_verdanthare.parts.map((p) => p.svg(o || {})).join('');
-  BUST_VB.verdanthare = '30 46 70 70';
+  BUST_VB.verdanthare = '24 6 76 114';
 
 
-  // ---------- props: the Wild Shrine's altar and stones ----------
+  // ---------- props: the Wild Shrine (20 Dec, V's reference: a standing stone with a glowing glyph, wrapped in thorned roots and vines;
+  // "a more toned down version since it's not grand") ----------
+  //   wild_shrine: a mossy standing stone with a glowing tree glyph, wrapped in the Thornmarch's thorned roots, on two low round stone
+  //   steps with a faint glowing ring; an antlered skull at its foot, a few purple mushrooms and ferns. No pillars, no arch.
+  //   wild_stone: a small leaning marker stone with a glowing spiral and one thorn vine.
   art43Props = () => {
   const g = (id) => `url(#${id})`;
-  const DX = '<defs>' + [ART43_LIN('ws43Stone', [[0, '#b4b8a8'], [0.5, '#7a8072'], [1, '#30362c']], 0, 0, 1, 1), ART43_LIN('ws43Moss', [[0, '#9ac870'], [1, '#2a4a20']], 0, 0, 0, 1), ART43_LIN('ws43Root', [[0, '#7a6448'], [1, '#2a2016']], 0, 0, 1, 0),
-    `<radialGradient id="ws43Glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e8ffc8"/><stop offset=".4" stop-color="#8af06a"/><stop offset="1" stop-color="#2a8a3a" stop-opacity="0"/></radialGradient>`].join('') + '</defs>';
-  const spiral = (cx, cy, r, w) => Sn(D`M${cx} ${cy} q${r * 0.4} ${-r * 0.2} ${r * 0.5} ${r * 0.3} q0 ${r * 0.6} ${-r * 0.7} ${r * 0.6} q${-r * 0.8} ${-r * 0.1} ${-r * 0.8} ${-r * 0.9} q${r * 0.1} ${-r * 1.1} ${r * 1.2} ${-r * 1.1} q${r * 1.4} ${r * 0.1} ${r * 1.4} ${r * 1.5}`, '#c8ff9a', w) + Sn(D`M${cx} ${cy} q${r * 0.4} ${-r * 0.2} ${r * 0.5} ${r * 0.3} q0 ${r * 0.6} ${-r * 0.7} ${r * 0.6} q${-r * 0.8} ${-r * 0.1} ${-r * 0.8} ${-r * 0.9} q${r * 0.1} ${-r * 1.1} ${r * 1.2} ${-r * 1.1} q${r * 1.4} ${r * 0.1} ${r * 1.4} ${r * 1.5}`, '#ffffff', w * 0.35, 'opacity=".8"');
-  PROP.wild_shrine = { vb: [150, 96], h: 0.9, lights: [[75, 52, '#9dff7a', 0.3]], svg: () => {
-    let s = DX + `<ellipse cx="75" cy="52" rx="56" ry="34" fill="url(#ws43Glow)" opacity=".5"/>`;
-    s += Sn('M20 92 Q30 80 44 84 M130 92 Q122 78 108 82 M34 94 Q40 86 50 88', '#170f0c', 5) + Sn('M20 92 Q30 80 44 84 M130 92 Q122 78 108 82 M34 94 Q40 86 50 88', g('ws43Root'), 2.6);
-    s += P('M26 90 Q22 64 30 52 Q48 40 75 40 Q102 40 120 52 Q128 64 124 90 Z', g('ws43Stone')) + P('M30 52 Q48 42 75 42 Q102 42 120 52 Q102 60 75 60 Q48 60 30 52 Z', '#9aa08e') + Pn('M34 52 Q75 64 116 52 Q100 56 75 56 Q50 56 34 52 Z', '#000', 'opacity=".2"');
-    s += Pn('M26 90 Q24 74 28 64 L36 66 Q32 78 34 90 Z', '#000', 'opacity=".2"') + Sn('M32 56 Q50 46 75 45', '#ffffff', 1, 'opacity=".45"');
-    s += spiral(74, 72, 6.4, 1.6) + spiral(46, 76, 3.6, 1.1) + spiral(103, 75, 3.6, 1.1);
-    s += Pn('M24 92 Q40 82 58 86 Q75 80 92 86 Q110 82 126 92 Z', g('ws43Moss')) + Pn('M30 54 Q40 50 50 52 Q44 56 34 56 Z M96 50 Q108 50 116 54 Q106 56 98 54 Z', g('ws43Moss'), 'opacity=".9"');
-    for (const [x, y] of [[28, 92], [36, 94], [118, 92], [126, 94], [60, 92], [90, 93]]) s += Sn(D`M${x} ${y} q-2 -6 -1 -10 M${x + 2} ${y} q1 -7 4 -9`, '#3a6a2a', 1.4);
+  const DX = '<defs>' + [ART43_LIN('ws43Stone', [[0, '#c0c4b2'], [0.45, '#868c7c'], [1, '#343a30']], 0, 0, 1, 1), ART43_LIN('ws43StoneT', [[0, '#d2d6c4'], [1, '#9aa08e']], 0, 0, 0, 1), ART43_LIN('ws43StoneF', [[0, '#7c8272'], [1, '#3a4036']], 0, 0, 0, 1),
+    ART43_LIN('ws43Moss', [[0, '#a8d070'], [1, '#2e5222']], 0, 0, 0, 1), ART43_LIN('ws43Bone', [[0, '#fbf3dc'], [1, '#a89a76']], 0, 0, 0, 1),
+    `<radialGradient id="ws43Glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e8ffc8" stop-opacity=".9"/><stop offset=".4" stop-color="#8af06a" stop-opacity=".45"/><stop offset="1" stop-color="#2a8a3a" stop-opacity="0"/></radialGradient>`].join('') + '</defs>';
+  const lit = (d, w) => Sn(d, '#6aff3a', w + 2.4, 'opacity=".32"') + Sn(d, '#d8ff9a', w) + Sn(d, '#ffffff', w * 0.38, 'opacity=".8"');
+  const vine = (d, w) => Sn(d, '#170f0c', w + 2.2) + Sn(d, '#4c2a1e', w) + Sn(d, '#8a5636', w * 0.34, 'opacity=".75"') + Sn(d, '#7aa63e', w * 0.5, 'stroke-dasharray="2.6 10" opacity=".85"');
+  const thorn = (x, y, deg, len) => { const a = deg * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a), nx = -uy, ny = ux, hw = len * 0.3;
+    return Pt(D`M${x + nx * hw} ${y + ny * hw} L${x + ux * len} ${y + uy * len} L${x - nx * hw} ${y - ny * hw} Z`, '#8a1a2c', 0.9) + Sn(D`M${x + ux * len * 0.35} ${y + uy * len * 0.35} L${x + ux * len * 0.9} ${y + uy * len * 0.9}`, '#e8607a', 0.5, 'opacity=".8"'); };
+  const shroom = (x, y, k) => Sn(D`M${x} ${y} L${x + 0.4} ${y - 4 * k}`, '#e8dcc8', 1.3 * k) + Pt(D`M${x - 3.4 * k} ${y - 4 * k} Q${x} ${y - 8.6 * k} ${x + 3.8 * k} ${y - 4 * k} Z`, '#8a4ab0', 0.8) + Cn(x - 0.8 * k, y - 5.6 * k, 0.5 * k, '#e6c8ff');
+  const fern = (x, y, sgn) => [0, 1, 2].map((i) => Sn(D`M${x} ${y} Q${x + sgn * (4 + i * 3)} ${y - 9 + i * 2} ${x + sgn * (9 + i * 4)} ${y - 6 + i * 3}`, '#170f0c', 2.4) + Sn(D`M${x} ${y} Q${x + sgn * (4 + i * 3)} ${y - 9 + i * 2} ${x + sgn * (9 + i * 4)} ${y - 6 + i * 3}`, i % 2 ? '#3e7a2e' : '#5a9a3a', 1.3)).join('');
+  PROP.wild_shrine = { vb: [170, 170], h: 1.75, lights: [[85, 82, '#9dff7a', 0.34]], svg: () => {
+    let s = DX + `<ellipse cx="85" cy="82" rx="58" ry="62" fill="url(#ws43Glow)" opacity=".42"/>`;
+    // the two low steps
+    const slab = (cx, cy, rx, ry, th) => P(D`M${cx - rx} ${cy} L${cx - rx} ${cy + th} Q${cx} ${cy + th + ry * 1.25} ${cx + rx} ${cy + th} L${cx + rx} ${cy} Z`, g('ws43StoneF')) + `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#ws43StoneT)" stroke="#170f0c" stroke-width="1.8"/>`;
+    s += slab(85, 148, 64, 13, 7) + Sn('M40 158 L41 163 M62 163 L62.6 168 M104 163.4 L104 168 M128 158 L127.4 163', '#20241c', 1, 'opacity=".7"');
+    s += slab(85, 137, 47, 10, 6) + Sn('M60 146.6 L60.4 151 M85 149 L85 153.6 M110 146.6 L109.6 151', '#20241c', 1, 'opacity=".7"');
+    // the standing stone
+    s += P('M65.6 137 Q61 98 67.6 62 Q73.6 36 86.6 27 Q96.6 34 102.4 60 Q108.6 96 105.4 137 Q85 142 65.6 137 Z', g('ws43Stone'));
+    s += Pn('M65.6 137 Q61.6 98 67.6 62 Q71 46 77 36 Q72 62 72 96 Q72 120 74.6 139 Z', '#000', 'opacity=".22"') + Sn('M79 38 Q85 30 90 32', '#ffffff', 1.1, 'opacity=".5"') + Sn('M96 52 L93 60 L96.6 68 M70 104 L74 110 M99 112 L96.4 120 L99 126', '#22261e', 0.9, 'opacity=".6"');
+    s += Pn('M70 50 Q78 34 87 28 Q93 32 96.6 40 Q88 36 80 42 Q74 48 70 50 Z', g('ws43Moss'), 'opacity=".9"') + Pn('M64.6 124 Q70 118 76 124 Q72 132 66 136 Z', g('ws43Moss'), 'opacity=".85"');
+    // the glyph: a tree in a diamond, a flame-curl above it
+    s += lit('M85 57 L98.4 80 L85 105 L71.6 80 Z', 1.1);
+    s += lit('M85 100 L85 66 M85 88 Q77.6 86.4 76.8 79.6 Q76.8 74.4 81 74.6 M85 88 Q92.4 86.4 93.2 79.6 Q93.2 74.4 89 74.6 M85 80 Q80.6 75 82.6 69 M85 80 Q89.4 75 87.4 69 M85 100 Q80.6 101.6 78 99.4 M85 100 Q89.4 101.6 92 99.4', 1.2);
+    s += lit('M85 51 Q79.6 45.4 85 39 Q89.4 43.4 86.4 47.6', 1.1);
+    // the thorned roots of the Thornmarch, wrapped round it
+    s += vine('M24 160 Q40 142 58 132 Q76 122 92 104 Q104 90 106 72 Q106.6 62 100 56', 5.4) + vine('M150 158 Q134 146 118 138 Q98 128 80 122 Q66 116 62 102 Q60 92 66 84', 4.8) + vine('M112 150 Q122 138 120 126 Q117 116 108 114', 3.4) + vine('M46 152 Q38 140 44 130 Q50 122 58 124', 3.2);
+    for (const [x, y, d, l] of [[36, 148, -120, 6.4], [50, 137, -60, 6], [70, 125, -130, 6.4], [88, 108, 20, 6.4], [100, 92, -150, 6], [106, 72, 10, 6.6], [140, 151, -60, 6.4], [124, 141, -120, 6], [100, 129, 80, 5.6], [72, 119, 150, 6], [62, 100, 170, 6], [121, 128, 10, 5.4], [41, 136, 190, 5.4]]) s += thorn(x, y, d, l);
+    // the ring of light on the top step, the antlered skull at the stone's foot
+    s += `<ellipse cx="85" cy="138.4" rx="30" ry="5.6" fill="#b8ff7a" opacity=".16"/><ellipse cx="85" cy="138.4" rx="30" ry="5.6" fill="none" stroke="#d8ff9a" stroke-width="1" opacity=".85"/><ellipse cx="85" cy="138.4" rx="22" ry="3.8" fill="none" stroke="#d8ff9a" stroke-width=".6" opacity=".6"/>`;
+    const antler = (sg) => { const d = D`M${98 + sg * 2.6} 127 Q${98 + sg * 9} 124 ${98 + sg * 11} 115 M${98 + sg * 8.4} 122.6 Q${98 + sg * 13.6} 121.6 ${98 + sg * 15} 117 M${98 + sg * 10.4} 118.6 Q${98 + sg * 8} 115 ${98 + sg * 8.6} 112`; return Sn(d, '#170f0c', 2.6) + Sn(d, '#eadfc0', 1.3); };
+    s += antler(-1) + antler(1) + Pt('M94.4 126.4 Q98 123.6 101.6 126.4 Q102.2 131 100 134.6 Q98 136.4 96 134.6 Q93.8 131 94.4 126.4 Z', g('ws43Bone'), 1.1) + Cn(96.4, 128.6, 0.9, '#170f0c') + Cn(99.6, 128.6, 0.9, '#170f0c') + Sn('M98 131 L98 134', '#170f0c', 0.6);
+    // moss on the steps, mushrooms, ferns, fireflies
+    s += Pn('M24 150 Q38 143 52 147 Q44 152 32 153 Z M118 146 Q134 142 148 149 Q136 153 124 151 Z', g('ws43Moss'), 'opacity=".9"') + Pn('M42 137.6 Q52 133 62 136 Q54 140 46 140.4 Z', g('ws43Moss'), 'opacity=".85"');
+    s += shroom(30, 158, 1) + shroom(35.6, 160, 0.75) + shroom(141, 157, 0.9) + shroom(63, 147, 0.7) + fern(18, 164, -1) + fern(152, 164, 1) + fern(126, 166, 1);
+    for (const [x, y] of [[40, 96], [128, 84], [118, 44], [52, 60], [136, 118]]) s += Cn(x, y, 1.1, '#d8ff9a') + `<circle cx="${x}" cy="${y}" r="3" fill="#b8ff7a" opacity=".25"/>`;
     return s; } };
-  PROP.wild_stone = { vb: [64, 120], h: 1.35, lights: [[32, 46, '#9dff7a', 0.1]], svg: () => {
-    let s = DX + P('M12 116 Q8 80 14 46 Q18 20 30 12 Q40 8 48 16 Q56 30 54 60 Q54 90 54 116 Z', g('ws43Stone')) + Pn('M14 60 Q12 90 14 114 L22 114 Q18 90 20 62 Z', '#000', 'opacity=".2"');
-    s += Sn('M18 40 Q22 22 32 15', '#ffffff', 1, 'opacity=".45"') + spiral(32, 46, 5.4, 1.4) + Sn('M22 70 L26 76 M40 86 L36 94', '#2a302a', 1, 'opacity=".55"');
-    s += Pn('M10 112 Q22 104 34 108 Q46 102 56 110 L56 120 L10 120 Z', g('ws43Moss')) + Sn('M16 116 Q12 98 18 86 Q24 74 18 62', '#170f0c', 2.6) + Sn('M16 116 Q12 98 18 86 Q24 74 18 62', '#4a7a3a', 1.2);
+  PROP.wild_stone = { vb: [64, 110], h: 1.05, lights: [[33, 44, '#9dff7a', 0.1]], svg: () => {
+    let s = DX + P('M12 106 Q8 74 14 44 Q18 20 30 12 Q40 8 48 16 Q56 30 54 56 Q54 84 54 106 Z', g('ws43Stone')) + Pn('M14 56 Q12 84 14 104 L22 104 Q18 84 20 58 Z', '#000', 'opacity=".2"');
+    s += Sn('M18 38 Q22 22 32 15', '#ffffff', 1, 'opacity=".45"') + Pn('M20 26 Q30 12 42 12 Q46 14 49 20 Q40 18 32 22 Q26 24 20 26 Z', g('ws43Moss'), 'opacity=".85"');
+    s += lit('M33 44 q2.2 -1 2.7 1.6 q0 3.3 -3.8 3.3 q-4.5 -0.5 -4.5 -5 q0.5 -6 6.6 -6 q7.4 0.5 7.4 8.2 q-0.6 6.6 -6.4 8.2', 1.1);
+    s += vine('M6 104 Q20 96 30 84 Q42 72 52 74', 3.4) + thorn(17, 97, -110, 5) + thorn(31, 83, -40, 5) + thorn(44, 74, -120, 4.6);
+    s += Pn('M8 102 Q22 95 34 99 Q46 94 58 101 L58 110 L8 110 Z', g('ws43Moss')) + shroom(50, 104, 0.7);
     return s; } };
-  Object.assign(OBR, { wild_shrine: 0.9, wild_stone: 0.3 });
+  Object.assign(OBR, { wild_shrine: 0.75, wild_stone: 0.3 });
   };
 })();
 // ---- gl3.js ----
@@ -33681,7 +33834,7 @@ function southLayout(add, free) {
 ENC_SPOTS.push([2.6, 15.8], [8.6, 16.9], [16.0, 15.8], [19.4, 14.6]);
 // ---- wanderers.js ----
 // ================= WANDERERS (19 Dec, V): three encounters that turn up in some runs and not others, each in a random place =================
-// The Lost Scout (dryads have him pinned; he carries Thornheart Oil), the Wild Shrine (a verdant hare that speaks for the Wild and wants
+// The Lost Adventurer (20 Dec, V: was the Lost Scout — Ser Aldric, a foolhardy young noble from a nearby keep; dryads have him pinned and he carries Thornheart Oil), the Wild Shrine (a verdant hare that speaks for the Wild and wants
 // two things of the other realms; it becomes a pet), and Jin Haoran of Ninefold (talks, duels the party or one hero, sells his wares).
 // Each run rolls which of them it has and where (G.wander, from G.seed). Every number, name and line here is a PLACEHOLDER until V's OK.
 const WANDER = {
@@ -33691,9 +33844,9 @@ const WANDER = {
     shrine: [[-21.4, 2.2], [-7.5, -19.3], [21.2, -11.2], [14.8, 15.2], [-12.2, -24.7]],
     warrior: [[2.3, -3.7], [1.5, 0.9], [6.1, 17.6], [3.8, 14.6]],
   },
-  scout: { name: 'Aldric', deadDay: 5, oil: 3, gold: 40, xp: 15, foes: { early: ['thorndryad', 'briersprout', 'briersprout'], late: ['thorndryad', 'thorndryad', 'briersprout'] } },
+  scout: { name: 'Ser Aldric', keep: 'Harrowgate Keep', deadDay: 5, oil: 3, gold: 40, xp: 15, foes: { early: ['thorndryad', 'briersprout', 'briersprout'], late: ['thorndryad', 'thorndryad', 'briersprout'] } },
   hare: { revive: 0.5 }, // the revive's HP, as a share of max
-  warrior: { name: 'Jin Haoran', party: { gold: 100, xp: 20, momentum: 1 }, solo: { gold: 250, xp: 40, momentum: 2 }, stock: 4, hpAt: (lvl) => 0.7 + 0.06 * lvl }, // his HP keeps pace with the party's level (×1 at level 5)
+  warrior: { name: 'Jin Haoran', party: { gold: 100, xp: 20, momentum: 1 }, solo: { gold: 250, xp: 40, momentum: 2 }, stock: 4, hpAt: (lvl) => 0.8 + 0.04 * lvl }, // his HP keeps pace with the party's level (×1 at level 5)
 };
 Object.assign(FOE_ART, ART43_FOE_ART); if (art43Props) art43Props(); // the wanderers' figures and the shrine's props (art43.js)
 function wanderG(G) {
@@ -33730,8 +33883,8 @@ function wanderLayout(add) {
 const WD_NPC = { figs: {}, pend: false, q: Promise.resolve() };
 function wanderNpcsWanted(G) {
   const out = {}; if (!G || MODE === 'title' || CUR_MAP !== 'world') return out; const w = wanderG(G);
-  if (w.scout >= 0 && !w.scoutState && G.day < WANDER.scout.deadDay) { const [x, z] = wanderPt('scout', w.scout); out.scout = { art: 'lostscout', name: WANDER.scout.name + ', a scout', x: x + 0.2, z: z - 0.2, face: 1 }; }
-  if (w.shrine >= 0 && !G.hare) { const [x, z] = wanderPt('shrine', w.shrine); out.hare = { art: 'verdanthare', name: 'The verdant hare', x, z: z - 0.55 * WS + 0.05, face: -1, lift: 0.46 }; } // sitting on the altar stone
+  if (w.scout >= 0 && !w.scoutState && G.day < WANDER.scout.deadDay) { const [x, z] = wanderPt('scout', w.scout); out.scout = { art: 'adventurer', name: WANDER.scout.name + ' of ' + WANDER.scout.keep, x: x + 0.2, z: z - 0.2, face: 1 }; }
+  if (w.shrine >= 0 && !G.hare) { const [x, z] = wanderPt('shrine', w.shrine); out.hare = { art: 'verdanthare', name: 'The verdant hare', x: x - 0.2, z: z - 0.55 * WS + 0.1, face: 1, lift: 0.2 }; } // sitting on the shrine's top step, before the standing stone
   if (w.warrior >= 0) { const [x, z] = wanderPt('warrior', w.warrior); out.warrior = { art: 'ninefold', name: WANDER.warrior.name, x: x + 0.1, z: z - 0.15, face: 1 }; }
   return out;
 }
@@ -33744,7 +33897,7 @@ function wanderNpcQ(rebuild) { WD_NPC.pend = true; WD_NPC.q = WD_NPC.q.then(() =
 { const _sp = syncPosts; syncPosts = async function (rebuild) { await _sp(rebuild); await wanderNpcQ(rebuild); }; }
 { const _tt = travelTick; travelTick = function () {
   _tt(); const G = UI.G; const on = CUR_MAP === 'world' && MODE === 'map';
-  for (const f of Object.values(WD_NPC.figs)) f.hidden = !on || !fogSeen(f.x, f.z);
+  for (const f of Object.values(WD_NPC.figs)) { f.hidden = !on || !fogSeen(f.x, f.z); if (on && f.wdKey === 'warrior' && (f.nfAloft || f.liftT)) { f.nfAloft = false; f.liftT = 0; } }
   if (G && on && !WD_NPC.pend) { const want = Object.keys(wanderNpcsWanted(G)).sort().join(), have = Object.keys(WD_NPC.figs).filter((k) => FIGS.includes(WD_NPC.figs[k])).sort().join(); if (want !== have) wanderNpcQ(false); }
 }; }
 
@@ -33759,14 +33912,14 @@ HUB_SCENES.wd_scout = async (s) => {
   if (w.scoutState === 'saved' || w.scoutState === 'looted') return;
   if (w.scoutState === 'dead' || G.day >= S.deadDay) { // too late: the dryads had their oil back
     w.scoutState = 'looted'; const it = wanderLoot(G, 'scout'); if (it) addToBag(G, { item: it }); save(); refreshHud();
-    await infoModal('The scout’s camp', `<p>A lean-to pulled apart by roots. Thorn-scratches run up every trunk around it. ${esc(S.name)}, the scout, lies among the briars where they caught him. The flasks of Thornheart Oil he carried are smashed or gone.</p>${it ? `<p>His pack is still here. Inside: <b>${itemName(it)}</b>.</p>` : '<p>His pack has been picked clean.</p>'}`); return;
+    await infoModal('The young lord’s camp', `<p>A fine lean-to pulled apart by roots. Thorn-scratches run up every trunk around it. ${esc(S.name)} of ${esc(S.keep)} lies among the briars where they caught him, his fancy sword still in his hand. The flasks of Thornheart Oil he carried are smashed or gone.</p>${it ? `<p>His pack is still here. Inside: <b>${itemName(it)}</b>.</p>` : '<p>His pack has been picked clean.</p>'}`); return;
   }
-  const v = await pickModal('A cry in the woods', `<p>A man in a hunter’s green has his back to a thorn trunk. He clutches a sack of clinking flasks to his chest. Dryads close on him from three sides, bark-skinned and silent.</p><p>"They want the oil back!" he shouts, seeing you. "I only tapped the one thorn! Help me!"</p>`,
-    [{ v: 'fight', label: 'Help him', text: 'Fight the dryads.' }, { v: 'leave', label: 'Leave him to it', text: 'He won’t last long.' }]);
+  const v = await pickModal('A cry in the woods', `<p>A young man in a teal tunic and a rust capelet has his back to a thorn trunk, waving a sword with a very fancy guard. A sack of clinking flasks sits at his feet. Three dryads close on him, bark-skinned and silent.</p><p>"Ah, good timing!" he calls, seeing you. "${esc(S.name)}, of ${esc(S.keep)}. I have these brutes exactly where I want them." A dryad’s lash opens his sleeve. "Mostly. A little help, if you please!"</p>`,
+    [{ v: 'fight', label: 'Help him', text: 'Fight the dryads.' }, { v: 'leave', label: 'Leave him to his glory', text: 'He won’t last long.' }]);
   if (v !== 'fight') { w.scoutState = 'dead'; save(); return; }
-  const enc = { title: 'The Lost Scout', terrain: 'woods', enemies: (G.day >= 3 ? S.foes.late : S.foes.early).slice(), kind: 'normal' };
+  const enc = { title: 'The Foolhardy Lord', terrain: 'woods', enemies: (G.day >= 3 ? S.foes.late : S.foes.early).slice(), kind: 'normal' };
   EX.busy = false; return startFight3(enc, { arena: [s.x, s.z + 0.6 * WS], onWin: (G2, sum, notes) => { const w2 = wanderG(G2); w2.scoutState = 'saved'; sum.gold += S.gold; sum.xp += S.xp; goodsAdd(G2, 'thornoil', S.oil);
-    notes.push(`${S.name} the scout lives. He presses ${S.oil} flasks of Thornheart Oil and ${S.gold} gold on you: "Brackenford pays me. You earned it more than I did." (+${S.xp} XP)`); } });
+    notes.push(`${S.name} lives. He dusts off his capelet. "I’d have won, naturally. But a ${S.keep.split(' ')[0]} pays his debts." He hands over ${S.oil} flasks of Thornheart Oil and ${S.gold} gold. (+${S.xp} XP)`); } });
 };
 
 // ---------- the Wild Shrine and the verdant hare ----------
@@ -33856,21 +34009,98 @@ function hareLine(title, text) {
 { const _im = infoModal; infoModal = function (title, html, btn) { return _im(title, hareLine(title, html), btn); }; }
 
 // ---------- Jin Haoran of Ninefold ----------
-// his fight (placeholder numbers): the party duel, and the one-on-one (one hero; far harder). Nobody dies in a duel.
+// his fight (20 Dec, V: "he is from a house that worships the Zenith ... Phoenix Dive ... Blazing Lotus ... a unique stack ... add your own
+// flavors"). All placeholder. V's: Phoenix Dive (rises out of reach, dives for hybrid damage, leaves Burn, heals off the party's Burns) and
+// Blazing Lotus (a secondary: Burning heroes gain a true Burn stack). Mine: Rising Sun (a stacking buff the Dive spends), Searing Cut (a
+// Burn source), Salute the Sun, a starting Ward, and "bring him down" (control while he is aloft cancels the dive and burns off the stacks).
+const JIN = { sunMax: 4, sunDive: 2, healPer: 3, healCap: 18, burnCap: 3 };
+STATUS.risingsun = { name: 'Rising Sun', icon: 'sun', color: '#ffd66b', kind: 'buff', text: `Jin gains 1 at the end of each round (up to ${JIN.sunMax}). Phoenix Dive deals +${JIN.sunDive} physical per stack and spends them. Stun, Cripple or Stagger him in the air and they burn away.` };
+BUFFS.add('risingsun');
+const jinSun = (e) => (e.st.risingsun ? e.st.risingsun.n : 0);
+function jinSunSet(C, e, n) { n = Math.max(0, Math.min(JIN.sunMax, n)); if (n) e.st.risingsun = { n, d: 99 }; else delete e.st.risingsun; emit(C, { t: 'status', target: e.uid }); }
+const JIN_NOTE = { dive: (d, m, hp) => `He rises out of melee reach for a round, then dives: ${d} physical and ${m} magic damage and Burn. +${JIN.sunDive} physical per Rising Sun, which it spends. He then heals ${hp || JIN.healPer} per Burn stack on your party (up to ${JIN.healCap}). Stun, Cripple or Stagger him in the air to bring him down.` };
 Object.assign(ENEMIES, {
-  ninefold: { name: 'Jin Haoran of Ninefold', tier: 'elite', role: 'Duelist', hp: 120, ten: 3, guard: 2, gCap: 3, /* (sims, random play: 64 HP won 100% at every level; 100 HP, 95%) */ fig: 'ninefold', faction: 'ninefold', xp: 0, gold: 0, moves: [
-    { name: 'Crescent Sweep', kind: 'attack', dt: 'phys', dmg: 4, n: 'all', tg: 'random', melee: true },
-    { name: 'Hooked Blade', kind: 'debuff', dt: 'phys', dmg: 5, n: 1, tg: 'notSlowed', melee: true, st: { slow: 1 } },
-    { name: 'Mountain-Splitter', kind: 'attack', dt: 'phys', dmg: 10, n: 1, tg: 'highest', melee: true, big: true, charge: true },
-    { name: 'Iron Mountain Stance', kind: 'buff', tg: 'allies', buff: { strength: 2 } }],
-    sec: [EC2_S.sunder, { k: 'windup', name: 'Gather', text: 'His next main hit deals +2.' }], secBrain: [['sunder', 'mainTargetHasGuard'], ['windup', 'noWindup']] },
-  ninefold_solo: { name: 'Jin Haoran of Ninefold', tier: 'elite', role: 'Duelist', hp: 34, ten: 3, guard: 2, gCap: 2, fig: 'ninefold', faction: 'ninefold', xp: 0, gold: 0, moves: [
+  ninefold: { name: 'Jin Haoran of Ninefold', tier: 'elite', role: 'Duelist', hp: 80, ten: 3, guard: 2, gCap: 2, ward: 1, fig: 'ninefold', faction: 'ninefold', xp: 0, gold: 0, zenith: true, moves: [
+    { name: 'Sunfire Crescent', kind: 'attack', dt: 'phys', dmg: 4, n: 'all', tg: 'random', melee: true, st: { burn: 1 } },
+    { name: 'Searing Cut', kind: 'debuff', dt: 'phys', dmg: 6, n: 1, tg: 'notBurning', melee: true, st: { burn: 1 } },
+    { name: 'Phoenix Dive', kind: 'attack', dt: 'phys', dmg: 8, magicDmg: 5, n: 1, tg: 'highest', melee: true, big: true, charge: true, aerial: true, st: { burn: 1 }, desc: JIN_NOTE.dive(8, 5) },
+    { name: 'Salute the Sun', kind: 'buff', buff: {}, sun: 1, guardUp: 1, desc: 'He gains 1 Guard and 1 Rising Sun.' }],
+    brain: [['Phoenix Dive', 'sunGE2', 0.8], ['Searing Cut', 'heroNotBurning', 0.45]],
+    sec: [{ k: 'lotus', name: 'Blazing Lotus', text: `Every Burning hero gains 1 Burn stack (up to ${JIN.burnCap}) and burns a round longer. Each stack is 1 more damage a round. Never two rounds running.` }, EC2_S.sunder], secBrain: [['lotus', 'lotusReady'], ['sunder', 'mainTargetHasGuard']] },
+  ninefold_solo: { name: 'Jin Haoran of Ninefold', tier: 'elite', role: 'Duelist', hp: 32, ten: 2, guard: 2, gCap: 2, noFallbackSec: true, healPer: 2, fig: 'ninefold', faction: 'ninefold', xp: 0, gold: 0, zenith: true, moves: [
     { name: 'Measured Cut', kind: 'attack', dt: 'phys', dmg: 3, n: 1, tg: 'random', melee: true },
-    { name: 'Hooked Blade', kind: 'debuff', dt: 'phys', dmg: 2, n: 1, tg: 'random', melee: true, st: { slow: 1 } },
-    { name: 'Mountain-Splitter', kind: 'attack', dt: 'phys', dmg: 7, n: 1, tg: 'random', melee: true, big: true, charge: true },
-    { name: 'Iron Mountain Stance', kind: 'buff', tg: 'allies', buff: { strength: 1 } }],
-    sec: [EC2_S.sunder], secBrain: [['sunder', 'mainTargetHasGuard']] },
+    { name: 'Searing Cut', kind: 'debuff', dt: 'phys', dmg: 2, n: 1, tg: 'notBurning', melee: true, st: { burn: 1 } },
+    { name: 'Phoenix Dive', kind: 'attack', dt: 'phys', dmg: 4, magicDmg: 2, n: 1, tg: 'random', melee: true, big: true, charge: true, aerial: true, st: { burn: 1 }, desc: JIN_NOTE.dive(4, 2, 2) },
+    { name: 'Salute the Sun', kind: 'buff', buff: {}, sun: 1, guardUp: 1, desc: 'He gains 1 Guard and 1 Rising Sun.' }],
+    brain: [['Phoenix Dive', 'sunGE2', 0.8], ['Searing Cut', 'heroNotBurning', 0.45]],
+    sec: [{ k: 'lotus', name: 'Blazing Lotus', text: `A Burning hero gains 1 Burn stack (up to ${JIN.burnCap}) and burns a round longer. Never two rounds running.` }, EC2_S.sunder], secBrain: [['lotus', 'lotusReady'], ['sunder', 'mainTargetHasGuard']] },
 });
+// his conditions: Rising Sun built up; someone to burn; the Lotus has something to feed and didn't bloom last round
+{ const _ec = eCond; eCond = function (C, e, c, it) {
+  switch (c) {
+    case 'sunGE2': return jinSun(e) >= 2;
+    case 'heroNotBurning': return heroesUp(C).some((h) => !h.st.burn && !h.st.hidden);
+    case 'lotusReady': return e.lotusR !== C.round - 1 && heroesUp(C).some((h) => h.st.burn && h.st.burn.p < JIN.burnCap);
+  } return _ec(C, e, c, it); }; }
+{ const _rs2 = rollSec; rollSec = function (C, e, it) { if (!(e.def && e.def.noFallbackSec)) return _rs2(C, e, it); const L = secList(e).filter((x) => x.k !== e.lastSec && secOk(C, e, x, it)); let pickd = null; for (const [k, c0] of e.def.secBrain || []) { const o = L.find((x) => x.k === k); if (o && eCond(C, e, c0, it)) { pickd = o; break; } } e.lastSec = pickd ? pickd.k : null; return pickd ? { def: pickd, k: pickd.k, name: pickd.name } : null; }; }
+{ const _so = secOk; secOk = function (C, e, s, it) { return s.k === 'lotus' ? eCond(C, e, 'lotusReady', it) : _so(C, e, s, it); }; }
+// Blazing Lotus: a true stack (ordinary Burn never stacks: a second Burn only keeps the longer and the stronger one)
+{ const _ds = doSec; doSec = function (C, e, s, ctx) {
+  if (s.k !== 'lotus') return _ds(C, e, s, ctx);
+  const hs = heroesUp(C).filter((h) => h.st.burn && h.st.burn.p < JIN.burnCap); if (!hs.length) return;
+  e.lotusR = C.round; emit(C, { t: 'callout', target: e.uid, text: s.name, cls: 'break' });
+  for (const h of hs) { h.st.burn.p += 1; h.st.burn.d = Math.min(3, h.st.burn.d + 1); h.st.burn.src = e.uid; emit(C, { t: 'callout', target: h.uid, text: `Burn ×${h.st.burn.p}`, cls: 'break' }); emit(C, { t: 'status', target: h.uid }); }
+}; }
+// his turn: the Dive's wind-up is in the air; the Dive spends Rising Sun and heals off the party's Burns; Salute the Sun; brought down
+{ const _ea = enemyAct; enemyAct = function (C, e) {
+  if (!e.def || !e.def.zenith) return _ea(C, e);
+  const it = e.intent, m = it && it.move, n0 = C.ev.length, sun = jinSun(e);
+  const diving = !!(it && it.strike && m && m.aerial), rising = !!(m && m.kind === 'charge' && m.charged && m.charged.aerial);
+  const vet0 = e.vetDmg; if (diving && sun) e.vetDmg = (vet0 || 0) + sun * JIN.sunDive;
+  _ea(C, e); e.vetDmg = vet0;
+  if (C.result || !up(e)) return;
+  const evs = C.ev.slice(n0), did = (name) => evs.some((x) => x.t === 'eact' && x.who === e.uid && x.name === name), broken = evs.some((x) => x.t === 'callout' && x.target === e.uid && x.text === 'Charge broken');
+  if (diving) {
+    if (broken || !did(m.name)) { if (sun) { jinSunSet(C, e, 0); emit(C, { t: 'callout', target: e.uid, text: 'Brought down: Rising Sun lost', cls: 'gold' }); } return; }
+    if (sun) jinSunSet(C, e, 0);
+    const stacks = heroesUp(C).reduce((a, h) => a + (h.st.burn ? h.st.burn.p : 0), 0), amt = Math.min(JIN.healCap, stacks * (e.def.healPer || JIN.healPer));
+    if (amt > 0) { emit(C, { t: 'callout', target: e.uid, text: `Phoenix’s ashes: +${amt}`, cls: 'heal' }); healU(C, e, e, amt); }
+    return;
+  }
+  if (rising && e.charging) { // the wind-up round: aloft, out of melee reach until he dives (a hero's Farsight still reaches him)
+    if (e.st.farsight) emit(C, { t: 'callout', target: e.uid, text: 'Farsight', cls: 'dim' });
+    else { e.st.slip = { d: 99 }; emit(C, { t: 'callout', target: e.uid, text: 'Takes wing', cls: 'gold' }); emit(C, { t: 'status', target: e.uid }); }
+    return;
+  }
+  if (m && m.sun && did(m.name)) { if (m.guardUp) gainGuard(C, e, m.guardUp); /* up to his Guard cap */ jinSunSet(C, e, sun + m.sun); emit(C, { t: 'callout', target: e.uid, text: `Rising Sun ×${jinSun(e)}`, cls: 'gold' }); }
+}; }
+// Rising Sun: +1 at the end of every round
+{ const _er = endRound; endRound = function (C) { _er(C); if (C.result) return; for (const e of C.units) if (isEnemy(e) && up(e) && e.def && e.def.zenith && jinSun(e) < JIN.sunMax) jinSunSet(C, e, jinSun(e) + 1); }; }
+// how his moves read in the intent sheet
+{ const _dm = describeMove; describeMove = function (m, d) {
+  if (m && m.desc) return m.desc;
+  if (m && m.kind === 'charge' && m.charged && m.charged.aerial) return `In the air, out of melee reach. Next round: ${m.charged.desc}`;
+  return _dm(m, d); }; }
+// how his swing and his flight look in a fight: the scripted swing (art43.js) laid over his pose, and his figure lifted while he is aloft
+const jinSS = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+{ const _po = poseOf; poseOf = function (u) {
+  const q = _po(u); if (u.P !== PUP.e_ninefold || !NF43.swing) return q;
+  if (u.poseHold === 'attack' && u.nfPh !== 'attack') u.nfT0 = TIME; u.nfPh = u.poseHold;
+  if (u.nfT0 == null) return q; const k = TIME - u.nfT0; if (k < 0 || k > 0.9) { u.nfT0 = null; return q; }
+  const sw = NF43.swing(k, u.nfMove === 'sweep' ? 'sweep' : 'chop'), back = jinSS(0.56, 0.9, k), out = Object.assign({}, q);
+  for (const [key, v] of Object.entries(sw)) out[key] = lerp(v, q[key] || 0, back);
+  if (u.nfMove === 'dive') { u.nfAloft = false; u.lift = Math.min(u.lift || 0, 1.5 * (1 - jinSS(0.02, 0.2, k))); } // he comes down with the blade
+  return out; }; }
+function jinFx(e) {
+  const C = UI.C; if (!C || !e) return; const uid = e.who || e.target; const u = uid && C.units.find((x) => x.uid === uid); if (!u || !u.def || !u.def.zenith) return; const f = FIGHT.figs[uid]; if (!f) return;
+  if (e.t === 'eact') { if (e.kind === 'charge') return; f.nfMove = e.name === 'Phoenix Dive' ? 'dive' : e.name === 'Sunfire Crescent' ? 'sweep' : 'chop';
+    if (f.nfMove === 'dive') { sparks(chest(f), '#ff9a2a', 18, 1.3); flashGlow(chest(f), '#ffd66b', 0.9); } else f.nfAloft = false; return; }
+  if (e.t !== 'callout') return;
+  if (e.text === 'Takes wing') { f.nfAloft = true; ring(chest(f), '#ffd66b', 0.2, 5); sparks(chest(f), '#ffb43a', 14, 1.1); groundRing([f.x, hAt(f.x, f.z), f.z], '#ffb43a'); }
+  else if (e.text === 'Charge broken' || /^Brought down/.test(e.text)) { f.nfAloft = false; }
+  else if (/^Phoenix/.test(e.text)) { ring(chest(f), '#7fdc8a', 0.2, 4); }
+}
+{ const _le = logEvent; logEvent = function (e, prev) { try { jinFx(e); } catch (x) { /* looks only */ } return _le.apply(this, arguments); }; }
 // the one-on-one: the other heroes stand aside (they take no part and come to no harm)
 { const _sc = startCombat; startCombat = function (G, enc) { const C = _sc(G, enc); if (enc && enc.duel) for (const e of C.units.filter(isEnemy)) { e.maxHp = e.hp = Math.round(e.def.hp * WANDER.warrior.hpAt(G.level || 1)); } return C; }; }
 { const _bh = buildHeroUnit; buildHeroUnit = function (C, G, h, i) { const u = _bh(C, G, h, i); if (C.enc && C.enc.only != null && i !== C.enc.only && !u.dead) { u.fled = true; u.benched = true; } return u; }; }
@@ -33931,7 +34161,7 @@ HUB_SCENES.wd_warrior = async (s) => {
 
 // ---------- the inn's talk: where the wanderers were last seen (reveals the place on your map) ----------
 const WANDER_RUMOURS = {
-  scout: { label: 'Ask after the missing scout', ok: (G, w) => w.scout >= 0 && !w.scoutState && G.day < WANDER.scout.deadDay, text: (G) => `"${WANDER.scout.name}? Went out to bleed a great thorn for its oil, days back. Didn’t come home. The dryads don’t take kindly to that." The barkeep nods ${wanderDir('scout', G)}. "Last I heard he was that way."` },
+  scout: { label: 'Ask after the young lord', ok: (G, w) => w.scout >= 0 && !w.scoutState && G.day < WANDER.scout.deadDay, text: (G) => `"${WANDER.scout.name}? Lord Harrow’s youngest, from ${WANDER.scout.keep}. Rode in here boasting he’d bleed a great thorn single-handed and bring the oil home as a gift for his betrothed." The barkeep nods ${wanderDir('scout', G)}. "Went that way, days ago. Brave lad. Not clever. The dryads don’t take kindly to thorn-tappers."` },
   shrine: { label: 'Ask about the green light in the woods', ok: (G, w) => w.shrine >= 0 && !G.hare, text: (G) => `"Old stones, ${wanderDir('shrine', G)}. Folk see a green light there some nights. Say a hare sits on the altar and talks. Folk say a lot of things."` },
   warrior: { label: 'Ask about the stranger in gold', ok: (G, w) => w.warrior >= 0 && !w.wMet, text: (G) => `"Big fellow in gilded armour, from Ninefold, if you can believe it. Paid in good silver and asked the way to the Ordu Steppe. He’s camped by the road ${wanderDir('warrior', G)}. Spoiling for a fight, by the look of him."` },
 };
@@ -34128,7 +34358,7 @@ function fightFx(dt) {
     const st = u.st || {};
     const P = FIGHT.perch[u.uid];
     if (P) perchTick(u, f, P, st);
-    else f.liftT = isEnemy(u) && u.oor === 'flying' && !u.oorGone && !st.grounded ? 0.42 + (REDUCED ? 0 : Math.sin(TIME * 2.6 + (f.w || 0) * 5) * 0.05) : isEnemy(u) && u.oor === 'perched' && !u.oorGone && !st.grounded ? 0.22 : !isEnemy(u) && st.flight && !u.downed ? 0.32 : 0;
+    else f.liftT = f.nfAloft ? 1.5 + (REDUCED ? 0 : Math.sin(TIME * 2.2) * 0.06) /* (20 Dec) Jin aloft before his Phoenix Dive (wanderers.js) */ : isEnemy(u) && u.oor === 'flying' && !u.oorGone && !st.grounded ? 0.42 + (REDUCED ? 0 : Math.sin(TIME * 2.6 + (f.w || 0) * 5) * 0.05) : isEnemy(u) && u.oor === 'perched' && !u.oorGone && !st.grounded ? 0.22 : !isEnemy(u) && st.flight && !u.downed ? 0.32 : 0;
     f.stTint = st.hidden ? [0.12, 0.1, 0.22, 0.5] : st.chill || st.frostbite ? [0.55, 0.8, 1, 0.22] : st.stun ? [1, 0.85, 0.3, 0.12] : u.downed ? [0.2, 0.2, 0.22, 0.45] : null;
     if (REDUCED || u.dead) continue;
     f.stAcc = (f.stAcc || 0) + dt * 5;
