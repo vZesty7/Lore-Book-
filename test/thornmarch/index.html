@@ -34488,7 +34488,7 @@ HUB_SCENES.wd_warrior = async (s) => {
 //   Ninth House Reserve        V: "a strong consumable more rare type of tea that can reset your next basic attack even if used a main
 //                              action". Read as: drink it (a secondary action, like any item) and you may make one more basic attack
 //                              this turn, whether or not your main action is already spent.
-const JINW = { sashMax: 4, sashDmg: 2, plumeMax: 3, dadaoBurning: 2, ashBase: 1, ashPerBurn: 2, ashImmune: 2 };
+const JINW = { sashMax: 4, sashDmg: 1, plumeMax: 3, dadaoBurning: 2, ashBase: 1, ashPerBurn: 2, ashImmune: 2 };
 const JIN_GEAR = ['sunsash', 'phoenixplume'], JIN_CONS = ['phoenixash', 'redtower', 'sunrise', 'ninewalls', 'reserve'];
 Object.assign(ITEMS, {
   sunforged: { slot: 'weapon', name: 'Sunforged Dadao', named: true, cat: 'Heavy', dmg: 4, dt: 'phys', range: 'melee', req: { might: 6 }, price: 0, elem: 'fire', sunforged: JINW.dadaoBurning, burnFirst: true,
@@ -34558,6 +34558,141 @@ function wanderDir(k, G) { const [x, z] = WANDER.at[k][wanderAt(G, k)]; const dx
     await infoModal('The Drowsy Ferret', `<p>${WANDER_RUMOURS[k].text(G)}</p><p class="dim">Marked on your map.</p>`); return null; }
   return v;
 }; }
+// ---- dungeons.js ----
+// ================= EDGE_DG (20 Dec, V): small dungeons at the outer edges of the south land =================
+// V: "two procedurally generated dungeons we can run into that are on the outer of the new edges from a pool of four none
+// repeats and they random". Each run gets EDGE_DG.pick of the pool (seeded, so a reload finds the same ones). A dungeon is a
+// small walkable hub of rooms in a row (V picked "Rooms in a row"): each room has its own fight, rolled for the run, and you
+// can walk back out between rooms. PLACEHOLDER numbers throughout.
+// Built so far: Old McGee's shack (V: "An abandoned shack with a cellar door to enter and a basement like encounter two rooms
+// of bandits", "a stash of gold and materials"). To come: the mossy cavern, the ruined monastery, and a fourth still to be named.
+// Until those exist a run can only get the ones that are built, so the shack is in every run for now.
+// The loot's own rules are in dungeonloot.js (after main.js).
+const EDGE_DG = { pick: 2, drops: 2, order: ['mcgee', 'cavern', 'monastery', 'fourth'], built: ['mcgee'],
+  mcgee: { name: 'Old McGee’s Shack', site: [2.15, 17.75], prop: [1.55, 17.55], back: [2.35, 17.95], gold: [70, 30], material: 5,
+    loot: [{ tool: 'caltrops' }, { item: 'repeater' }, { item: 'fencescales' }] } };
+const dgRng = (G, salt) => rng((Math.imul(((G && G.seed) | 0) || 7, 0x85EBCA6B) ^ salt) >>> 0);
+function dungeonG(G) {
+  if (!G) return null; const d = G.dungeons || (G.dungeons = { on: [] });
+  if (d.n !== EDGE_DG.built.length) { d.n = EDGE_DG.built.length; // the first look this run, or a newer build has more dungeons: top the run up, never take one away
+    const R = dgRng(G, 0xD06E), ord = EDGE_DG.order.map((id) => [R(), id]).sort((a, b) => a[0] - b[0]).map((a) => a[1]);
+    for (const id of ord) if (d.on.length < EDGE_DG.pick && EDGE_DG.built.includes(id) && !d.on.includes(id)) d.on.push(id); }
+  return d;
+}
+const dungeonOn = (G, id) => { const d = dungeonG(G); return !!d && d.on.includes(id); };
+function dungeonDrops(G, id) { // which of its pieces this run's dungeon holds
+  const L = EDGE_DG[id].loot, R = dgRng(G, 0x1007 + id.length * 131 + id.charCodeAt(0)); return L.map((e) => [R(), e]).sort((a, b) => a[0] - b[0]).slice(0, EDGE_DG.drops).map((a) => a[1]);
+}
+
+// ---------- the prop: Old McGee's shack, with its cellar hatch ----------
+PROP.shack = { vb: [200, 140], h: 1.95, lights: [[143, 82, '#ffb04a', 0.2]], svg: () => {
+  let s = El(98, 134, 86, 7, 'rgba(10,8,6,.35)');
+  // the rain barrel, stilts and sill
+  s += P('M6 130 L8 104 Q17 99 26 104 L28 130 Z', G2('trunk')) + Sn('M8 112 L27 112 M7 123 L28 123', '#2a2420', 2.2);
+  s += Sn('M36 136 L37 118 M72 136 L72 120 M112 136 L112 120', '#2e1e12', 5) + P('M26 118 L128 114 L128 124 L28 128 Z', G2('wood'));
+  // plank walls, leaning; a plank gone, the window boarded, the door off one hinge
+  s += P('M30 120 L27 62 L124 56 L126 116 Z', G2('wood')) + Sn('M43 61 L45 119 M58 60 L59 119 M95 58 L96 117 M110 57 L111 117', '#3a2618', 2, 'opacity=".75"');
+  s += P('M112 84 L119 83.6 L119.6 116.4 L112.6 116.8 Z', '#150e0a');
+  s += P('M36 76 L56 75 L56 94 L37 95 Z', '#16100c') + Sn('M33 80 L59 89 M34 93 L58 78', '#7a5632', 4.2) + Ci(35, 81, 1, '#1a1410') + Ci(57, 88, 1, '#1a1410');
+  s += P('M66 119 L65 80 L88 79 L90 118 Z', '#120c09') + P('M71 120 L68 83 L84 87 L86 121 Z', G2('door')) + Sn('M70 100 L85 103', '#3a2618', 2) + Ci(82, 104, 1.4, '#8a8a90');
+  // the roof: sagging shingles, a tin patch, moss, the stovepipe
+  s += P('M12 68 Q40 44 74 34 Q110 37 142 60 Q112 64 76 59 Q44 63 12 68 Z', G2('roofB')) + Sn('M26 62 Q50 46 76 42 Q104 44 128 58 M40 64 Q58 52 78 50 Q100 52 116 60', '#1c1410', 1.8, 'opacity=".6"');
+  s += P('M84 39 L108 44 L105 57 L82 53 Z', G2('steel')) + Sn('M84 39 L108 44', '#c8ccd4', 1, 'opacity=".5"') + P('M18 66 Q34 52 52 47 Q44 58 30 64 Z', G2('moss'));
+  s += Sn('M74 34 Q110 37 142 60', RIM, 1.6, 'opacity=".45"') + Sn('M100 46 L102 22 L113 15', '#3c3c42', 6) + Sn('M108 13 L118 17', '#55555c', 3);
+  // the lantern post between house and hatch
+  s += Sn('M133 132 L133 74 L146 72', '#3a2618', 3.6) + Sn('M143 72 L143 76', '#2a2420', 1.6) + P('M138 76 L148 76 L149 89 L137 89 Z', '#ffcf6a') + Sn('M138 76 L148 76 L149 89 L137 89 Z', '#2a2420', 1.6) + P('M139 73 L147 73 L149 76 L137 76 Z', '#3c3c42');
+  // the cellar hatch: a stone curb, one leaf shut, one thrown back, the ladder's top in the dark
+  s += P('M148 134 L149 106 L194 110 L196 134 Z', G2('stone')) + P('M170 131 L170 111 L191 113 L192 132 Z', '#0b0705');
+  s += Sn('M175 131 L176 116 M186 132 L187 117 M175.5 123 L186.5 124', '#8a6638', 2.4);
+  s += P('M152 130 L153 109 L169 110.5 L169 131 Z', G2('wood')) + Sn('M158 110 L158 130 M164 110.5 L164 130.5', '#3a2618', 1.6, 'opacity=".8"') + Sn('M152 119 L169 120', '#55555c', 2.4) + Sn('M163 124 a2.2 2.2 0 1 0 4.4 0 a2.2 2.2 0 1 0 -4.4 0', '#9a9aa0', 1.4);
+  s += P('M171 111 L191 113 L196 90 L176 87 Z', G2('wood')) + Sn('M178 88 L173 111 M185 89 L181 112', '#3a2618', 1.6, 'opacity=".8"') + Sn('M174 99 L194 102', '#55555c', 2.4) + Sn('M176 87 L196 90', RIM, 1.2, 'opacity=".4"');
+  // weeds
+  s += Sn('M46 134 L45 122 M51 134 L52 124 M122 134 L121 124 M199 134 L198 124', '#5a7a3a', 2.4);
+  return s;
+} };
+OBR.shack = 0.62;
+
+// ---------- on the world: the shack at the south-west wood's edge, only in a run that has it ----------
+SPOTS.push({ id: 'dg_mcgee', kind: 'scene', scene: 'dg_mcgee', x: EDGE_DG.mcgee.site[0], z: EDGE_DG.mcgee.site[1], r: 0.9, label: 'Old McGee’s shack', dg: 'mcgee',
+  lx: EDGE_DG.mcgee.prop[0], lz: EDGE_DG.mcgee.prop[1], ly: 2.35, live: (G) => dungeonOn(G, 'mcgee') });
+function dungeonLayout(add) {
+  const put = (type, x, z, v, k, lean, o) => { add(type, x, z, v, k, lean); const p = PLACE[PLACE.length - 1]; p.south = true; if (o) Object.assign(p, o); return p; };
+  const clear = (x, z, r) => { for (let j = PLACE.length - 1; j >= 0; j--) { const p = PLACE[j]; if (['pine', 'oak', 'bush', 'deadtree', 'tuft', 'rock', 'boulder', 'snag'].includes(p.type) && Math.hypot(p.x - x, p.z - z) < r) PLACE.splice(j, 1); } };
+  { const [x, z] = EDGE_DG.mcgee.prop, off = (G) => !dungeonOn(G, 'mcgee'), on = (G) => dungeonOn(G, 'mcgee'); clear(x + 0.25, z + 0.1, 1.7);
+    for (let j = PLACE.length - 1; j >= 0; j--) { const p = PLACE[j]; if (['pine', 'oak'].includes(p.type) && p.x > x - 1.4 && p.x < x + 1.7 && p.z > z && p.z < z + 3.0) PLACE.splice(j, 1); } // and the border trees right in front of it, so it can be seen
+    put('shack', x, z, 0, 1, 0.07, { hideIf: off });
+    put('bush', x - 0.3, z, 2, 1.15, 0.12, { hideIf: on }); put('bush', x + 0.35, z + 0.08, 5, 1.0, 0.12, { hideIf: on }); // a run without the shack: brambles where it would stand (the ground is blocked either way)
+    put('stump', x + 1.25, z - 0.55, 0, 0.9, 0.16); put('tuft', x - 0.9, z + 0.3, 3, 1, 0.2); }
+}
+{ const _ml = marchLayout; marchLayout = function (add, Rr, free) { _ml(add, Rr, free); dungeonLayout(add); }; }
+
+// ---------- the crews: rolled once for the run (by seed and the party's level when it first comes down) ----------
+const MCGEE_CREWS = {
+  1: [[['thug', 'archer', 'thug'], ['cutthroat', 'thug', 'thug']], [['cutthroat', 'archer', 'thug', 'thug'], ['archer', 'archer', 'thug', 'thug']], [['cutthroat', 'archer', 'archer', 'thug', 'thug'], ['cutthroat', 'cutthroat', 'archer', 'thug', 'thug']]],
+  2: [[['cutthroat', 'thug', 'archer', 'thug'], ['cutthroat', 'cutthroat', 'archer']], [['cutthroat', 'cutthroat', 'archer', 'thug', 'thug'], ['cutthroat', 'cutthroat', 'archer', 'archer']], [['cutthroat', 'cutthroat', 'cutthroat', 'archer', 'archer'], ['cutthroat', 'cutthroat', 'archer', 'archer', 'thug']]],
+};
+function mcgeeCrew(G, room) {
+  const d = dungeonG(G); if (!d) return MCGEE_CREWS[room][0][0]; d.crew = d.crew || {};
+  if (!d.crew[room]) { const L = G.level || 1, tier = L >= 7 ? 2 : L >= 4 ? 1 : 0, mixes = MCGEE_CREWS[room][tier]; d.crew[room] = mixes[Math.floor(dgRng(G, 0xC4E0 + room)() * mixes.length)].slice(); }
+  return d.crew[room];
+}
+
+// ---------- under the shack: a root cellar, a dug tunnel, the hideout, the stash ----------
+defHub('mcgee', { name: 'Under Old McGee’s', mapr: [0, 0, 16, 13.6], walk: [0.4, 0.4, 15.6, 13.2], light: 'mine', zoom: 10, seed: 61,
+  colors: { void: '#0b0908', rock: ['#1c1612', '#241c16', '#15100d'], floor: ['#40342a', '#4e4034', '#342a22', '#5a4a3a'], rim: '#17110d' },
+  rooms: [[8, 10.0, 2.7, 1.55], [8, 4.9, 3.5, 2.05], [13.3, 3.0, 1.25, 0.9]],
+  halls: [[8, 13.0, 8, 11.0, 1.7], [8, 9.0, 8, 6.4, 1.3], [10.8, 4.3, 12.6, 3.3, 1.05]],
+  paintExtra: (x, P) => { // floorboards in the root cellar, a worn track up the tunnel
+    x.save(); x.globalAlpha = 0.28; x.strokeStyle = '#1e1610'; x.lineWidth = 2; for (let z = 8.8; z < 11.4; z += 0.34) { const w = 2.5 * Math.sqrt(Math.max(0, 1 - ((z - 10.0) / 1.5) ** 2)); if (w < 0.3) continue; const [a, b] = P(8 - w, z), [c] = P(8 + w, z); x.beginPath(); x.moveTo(a, b); x.lineTo(c, b); x.stroke(); }
+    x.globalAlpha = 0.22; x.strokeStyle = '#6a5a48'; x.lineWidth = 9; x.lineCap = 'round'; x.beginPath(); for (const [i, p] of [[8, 12.6], [8, 10.2], [8, 6.6], [8.2, 5.0]].entries()) { const [a, b] = P(p[0], p[1]); if (i) x.lineTo(a, b); else x.moveTo(a, b); } x.stroke(); x.restore(); },
+  props: (add) => {
+    add('rope_ladder', 8.75, 12.7, 0, 1.0); add('timber_frame', 8, 11.5, 0, 0.62); add('timber_frame', 8, 8.75, 1, 0.56); add('timber_frame', 8, 6.75, 0, 0.56);
+    for (const [x, z] of [[6.0, 9.1], [10.1, 9.2], [5.2, 3.6], [10.9, 3.2], [13.9, 2.5]]) add('mine_lantern', x, z, 0, 0.9);
+    add('barrels', 5.9, 10.3, 0, 0.9); add('barrels', 10.3, 10.6, 1, 0.8); add('crates', 9.9, 9.1, 0, 0.75); add('crates', 6.3, 9.0, 1, 0.6); // the root cellar
+    add('campfire', 8.0, 4.4, 0, 0.8, 0.3); add('bedroll', 6.0, 5.6, 0, 1, 0.3); add('bedroll', 9.9, 5.9, 1, 1, 0.3); add('bedroll', 5.4, 4.2, 0, 1, 0.3); // the hideout
+    add('weapon_stack', 10.6, 3.5, 0, 0.9); add('crates', 5.6, 3.3, 0, 0.8); add('barrels', 6.6, 3.1, 0, 0.8); add('tool_rack', 9.2, 3.0, 0, 0.8);
+    add('coffer', 13.4, 2.75, 0, 1.0); add('crates', 12.5, 2.6, 1, 0.6); add('barrels', 14.2, 3.0, 0, 0.7); // the stash
+  },
+  spots: [
+    { id: 'mcgee_out', kind: 'exit', to: 'world', at: EDGE_DG.mcgee.back.slice(), x: 8, z: 12.7, r: 0.8, label: 'Ladder up', lx: 8.6, lz: 12.9, ly: 1.5 },
+    { id: 'mcgee1', kind: 'fight', fight: 'mcgee1', x: 8, z: 10.0, r: 1.5, arena: [8, 9.9], label: 'The root cellar', lx: 8, lz: 8.9, ly: 1.7 },
+    { id: 'mcgee2', kind: 'fight', fight: 'mcgee2', x: 8, z: 5.0, r: 1.9, arena: [8, 4.9], label: 'The hideout', lx: 8, lz: 3.2, ly: 1.9, live: (G) => !!G.done.mcgee1 },
+    { id: 'mcgee_stash', kind: 'scene', scene: 'dg_mcgee_stash', x: 13.3, z: 3.15, r: 0.8, label: 'The stash', lx: 13.4, lz: 2.7, ly: 1.3, live: (G) => !!G.done.mcgee2 && !dungeonG(G).mcgeeStash },
+  ],
+  posts: {
+    mcgee1: { get ids() { return mcgeeCrew(UI.G, 1); }, at: [[7.1, 9.7], [8.9, 9.6], [8.0, 10.5], [6.5, 10.4], [9.5, 10.4]] },
+    mcgee2: { get ids() { return mcgeeCrew(UI.G, 2); }, at: [[7.0, 4.5], [9.0, 4.4], [8.0, 5.6], [6.2, 5.3], [9.8, 5.2]] },
+  },
+});
+HUBS.mcgee.onEnter = async (G) => { const d = dungeonG(G); if (d.mcgeeSeen) return; d.mcgeeSeen = true; mcgeeCrew(G, 1); mcgeeCrew(G, 2); save();
+  await infoModal('Under Old McGee’s', scenePara('The ladder goes down further than a root cellar should. Somebody has shored it with new timber. There are barrels that still slosh, a lantern still burning, and voices past the stacked crates. Whoever old McGee was, he is not the one living under his floor.'), 'Go on'); };
+HUB_FIGHTS.mcgee1 = { enc: (G) => ({ title: 'The Root Cellar', terrain: 'cave', enemies: mcgeeCrew(G, 1).slice(), kind: 'normal', intro: 'Lookouts, dicing on a barrel head. One of them sees the lantern light move on the wall.' }),
+  win: (G, sum, notes) => { notes.push('Behind the last barrels the wall has been dug out: a tunnel, propped with stolen fence posts, going down.'); } };
+HUB_FIGHTS.mcgee2 = { enc: (G) => ({ title: 'The Hideout', terrain: 'cave', enemies: mcgeeCrew(G, 2).slice(), kind: 'normal', intro: 'Bedrolls round a fire, a rack of other people’s swords, and the rest of the crew on their feet already. They heard the cellar.' }),
+  win: (G, sum, notes) => { notes.push('A low side passage runs off from the hideout. What they took and never spent is down there.'); } };
+
+// ---------- the scenes: the hatch, the stash ----------
+HUB_SCENES.dg_mcgee = async (s) => {
+  const G = UI.G, d = dungeonG(G), done = !!d.mcgeeStash;
+  const text = done ? 'The shack leans a little further every day. The hatch is as you left it, and the cellar under it is empty now.'
+    : d.mcgeeSeen ? 'The hatch stands open, the ladder’s top just showing. The lantern on the post is still lit.'
+    : 'A shack at the wood’s edge, its roof half moss, its door hanging by one hinge. Nobody has lived here in years. But the lantern on the post is lit, the grass to the cellar hatch is trodden flat, and one leaf of the hatch stands open on a ladder.';
+  const v = await pickModal('Old McGee’s Shack', esc(text) + `<br><br><span class="dim">The party is at ${partyAlive(G).map((h) => h.hp + '/' + heroMaxHp(h)).join(', ')} HP.</span>`,
+    [{ v: 'go', label: 'Climb down', text: done ? 'Nothing is left down there.' : 'Rooms in a row. You can come back up between them.' }, { v: 'leave', label: 'Leave it' }], { noClose: true });
+  if (v !== 'go') return;
+  EX.busy = false; await changeMap('mcgee', [8, 12.2], HUBS.mcgee.name);
+};
+HUB_SCENES.dg_mcgee_stash = async (s) => {
+  const G = UI.G, d = dungeonG(G), D = EDGE_DG.mcgee; if (d.mcgeeStash) return;
+  const v = await pickModal('The Stash', esc('An iron-bound coffer behind a stack of crates, and sacks beside it: forge stock lifted off some smith’s wagon. They never got round to spending any of it.'), [{ v: 'take', label: 'Take it all' }, { v: 'leave', label: 'Not yet' }], { noClose: true });
+  if (v !== 'take') return;
+  const gold = D.gold[0] + Math.floor(dgRng(G, 0x57A5)() * D.gold[1]), drops = dungeonDrops(G, 'mcgee'), lines = [`+${gold} gold`, `+${D.material} Material`];
+  d.mcgeeStash = true; G.gold += gold; if (typeof tmKeepAdd === 'function') tmKeepAdd(G, 'material', D.material);
+  for (const e of drops) { addToBag(G, Object.assign({}, e)); lines.push(e.tool ? `${TOOLS[e.tool].name} (a Rogue’s tool)` : ITEMS[e.item].name); }
+  const extra = typeof fenceBonus === 'function' ? fenceBonus(G, gold) : 0; if (extra) { G.gold += extra; lines.push(`+${extra} gold (${ITEMS.fencescales.name})`); }
+  save(); refreshHud();
+  await infoModal('The Stash', scenePara('You carry it up the ladder between you.') + `<p>${lines.map(esc).join('<br>')}</p>`, 'Done');
+};
 // ---- fight3d.js ----
 // ================= FIGHT ON THE MAP: the demo's combat engine, played out by the puppets in the diorama =================
 const KIND_COLOR = { phys: '#ffb38a', magic: '#cfb8ff', buff: '#7fdc8a', heal: '#7fdc8a', debuff: '#ff8a8a', summon: '#c9e86a', execute: '#ff5a4a', ult: '#ffd27a' };
@@ -36980,6 +37115,51 @@ let CHEST_WANT = null;
     if (D2(L.x - s.x, L.z - s.z) < 1.3) { EX.suppress[s.id] = true; runSpot(s); }
   };
 }
+// ---- dungeonloot.js ----
+// ================= DUNGEON LOOT (20 Dec, V): what the dungeons hold, and its rules =================
+// Old McGee's shack (V, 20 Dec: "Bandit cellar is fine"): Caltrops (a Rogue's tool), the Smuggler's Repeater (a ranged weapon)
+// and Fence's Scales (a trinket that slightly raises gold gained). Each run's stash holds EDGE_DG.drops of them. PLACEHOLDER numbers.
+const DGL = { caltropDmg: 2, caltropSlow: 2, repeatDmg: 1, fencePct: 0.10 };
+
+// ---------- Caltrops: the Rogue's tool. No target; they lie there until the next round starts. ----------
+TOOLS.caltrops = { name: 'Caltrops', uses: 1, price: 0, text: `Secondary: scatter them at the party’s feet. Until the next round starts, each enemy that makes a melee attack takes ${DGL.caltropDmg} and is Slowed (once each). (Placeholder)` };
+STATUS.caltrops = { name: 'Caltrops', icon: 'slow', color: '#c8ccd4', kind: 'buff', text: `Scattered at the party’s feet until the next round starts: each enemy that makes a melee attack takes ${DGL.caltropDmg} and is Slowed (once each).` };
+if (typeof BUFFS !== 'undefined') BUFFS.add('caltrops');
+ABIL.tool.tgtFn = (u) => (u.tool === 'caltrops' ? 'none' : 'enemy');
+{ const _use = ABIL.tool.use; ABIL.tool.use = function (C, u, t) {
+  if (u.tool !== 'caltrops') return _use(C, u, t);
+  u.toolUses -= 1; C.caltrops = { by: u.uid, round: C.round, hit: {} }; u.st.caltrops = { d: 99 };
+  emit(C, { t: 'callout', target: u.uid, text: 'Caltrops', cls: 'gold' }); emit(C, { t: 'status', target: u.uid }); }; }
+{ const _rs = roundStartHooks; roundStartHooks = function (C) { _rs(C);
+  if (C.caltrops && C.round > C.caltrops.round) { const u = byUid(C, C.caltrops.by); C.caltrops = null; if (u && u.st.caltrops) { delete u.st.caltrops; emit(C, { t: 'status', target: u.uid }); } } }; }
+{ const _fr = flushRet; flushRet = function (C) { _fr(C);
+  const L = C.pendingCal; if (!L) return; C.pendingCal = null; const by = C.caltrops ? byUid(C, C.caltrops.by) : null;
+  for (const uid of L) { const e = byUid(C, uid); if (!e || !up(e)) continue;
+    emit(C, { t: 'callout', target: e.uid, text: 'Caltrops', cls: 'gold' }); emit(C, { t: 'strike', target: e.uid, color: '#c8ccd4', small: true, fx: 'steel' });
+    dealDamage(C, by || e, e, DGL.caltropDmg, 'hit', 'phys'); if (up(e)) addSt(C, by || e, e, 'slow', { d: DGL.caltropSlow }); } }; }
+
+// ---------- the Smuggler's Repeater: every weapon attack with it fires a second bolt ----------
+ITEMS.repeater = { slot: 'weapon', name: 'Smuggler’s Repeater', named: true, cat: 'Ranged', dmg: 2, dt: 'phys', range: 'ranged', req: { wits: 5 }, price: 130, repeat: DGL.repeatDmg,
+  text: `A crossbow with a spring magazine, the maker’s mark filed off. Each weapon attack with it fires a second bolt for ${DGL.repeatDmg} at the same target (a Guard stops one bolt, not both). (Placeholder)` };
+{ const _co = coreO; coreO = function (C, u, extra, consume) { const o = _co(C, u, extra, consume); const w = consume && o && u ? wpn(u) : null; if (w && w.repeat) o.repeat = w.repeat; return o; }; }
+{ const _hit = hit; hit = function (C, src, tgt, o) {
+  const k = C && C.caltrops; // an enemy's melee attack on a hero, with caltrops down: queued before the hit so it lands with the hit's own retaliation
+  if (k && k.round === C.round && o && o.melee && src && isEnemy(src) && tgt && tgt.side === 'H' && !k.hit[src.uid]) { k.hit[src.uid] = true; (C.pendingCal = C.pendingCal || []).push(src.uid); }
+  const r = _hit(C, src, tgt, o);
+  if (o && o.repeat && src && isHero(src) && tgt && up(tgt) && !(C && C.result)) {
+    emit(C, { t: 'attack', who: src.uid, targets: [tgt.uid], melee: false, dt: 'phys', color: '#dfe7ef' });
+    const r2 = _hit(C, src, tgt, { dmg: o.repeat, dt: 'phys', attack: true, ranged: true });
+    if (r && r2) { if (r2.killed) r.killed = true; if (typeof r2.dealt === 'number') r.dealt = (r.dealt || 0) + r2.dealt; } }
+  return r; }; }
+
+// ---------- Fence's Scales: a little more gold from fights, chests and sales ----------
+ITEMS.fencescales = { slot: 'trinket', name: 'Fence’s Scales', named: true, price: 90, fence: DGL.fencePct, text: `A pocket balance with shaved weights. +${Math.round(DGL.fencePct * 100)}% gold (rounded up) from fights, chests and what you sell. (Placeholder)` };
+function fenceBonus(G, gold) { return gold > 0 && G && G.party.some((h) => !h.dead && h.trinket === 'fencescales') ? Math.ceil(gold * DGL.fencePct) : 0; }
+{ const _ar = applyRewards; applyRewards = function (G, sum) { const x = sum ? fenceBonus(G, sum.gold) : 0; if (x) { sum.gold += x; if (Array.isArray(sum.notes)) sum.notes.push(`${ITEMS.fencescales.name}: +${x} gold.`); } return _ar(G, sum); }; }
+{ const _cl = chestLoot; chestLoot = function (G, key, hub, o) { const g0 = G.gold, out = _cl(G, key, hub, o), x = fenceBonus(G, G.gold - g0); if (x) { G.gold += x; if (Array.isArray(out)) out.push(`+${x} gold (${ITEMS.fencescales.name})`); } return out; }; }
+{ const _s = ACT.sellItem; ACT.sellItem = function (d) { const G = UI.G, g0 = G ? G.gold : 0, r = _s.apply(this, arguments), x = G ? fenceBonus(G, G.gold - g0) : 0;
+  if (x) { G.gold += x; save(); toast(`+${x} gold (${ITEMS.fencescales.name})`); if (d && d.k) openShop(d.k, 'sell'); if (typeof refreshHud === 'function') refreshHud(); } return r; }; }
+if (typeof GEAR2_WHERE !== 'undefined') Object.assign(GEAR2_WHERE, { repeater: ['The stash under Old McGee’s shack (two of its three pieces a run)'], fencescales: ['The stash under Old McGee’s shack (two of its three pieces a run)'] });
 // ---- patrol.js ----
 // ================= PATROLS (30 Oct, V: "you can just walk past them; an encounter or patrol should trigger a battle") =================
 // A hub's fight posts now start their fight when the party comes within reach of any of their figures, not only on the spot
