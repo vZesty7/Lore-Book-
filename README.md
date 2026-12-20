@@ -19,6 +19,7 @@ The links work once GitHub Pages is turned on for this repo (Settings > Pages > 
 | `index.html` | Campaign picker. A plain list for now; the roamable hub replaces it at the same address later |
 | `thornmarch/index.html` | The Thornmarch demo, copied unchanged from the Claude artifact "Thornmarch Demo" |
 | `test/` | Where new versions land first, using the same folder names (`test/thornmarch/`, and so on) |
+| `test/thornmarch/index.html` | The Thornmarch test build (20 Dec 2026): set prices, the bigger map and the south land, the three random encounters |
 | `manifest.webmanifest`, `icons/` | Lets the picker be added to a phone Home Screen as an app |
 | `.nojekyll` | Tells GitHub Pages to serve the files as they are |
 
@@ -34,6 +35,7 @@ Adding a campaign means adding one folder and one entry on the picker.
 
 - Each game saves into the browser's storage on the device it is played on. GitHub Pages serves files only, so there are no accounts and no cross-device sync here.
 - Everything under this repo shares one storage area in the browser. A test build therefore reads and writes the same saves as the playable build unless it is given its own save names.
+- `test/thornmarch/` has its own save names: a small script at the top of the page stores its saves under `tm-test:` plus the game's name. Until it has written a save of its own it reads the playable build's, so a test can carry on from the current run, but it never writes over or deletes the playable build's saves. The script stays in the test copy only; it comes out when the file is promoted to `thornmarch/`.
 - The Thornmarch demo also has account saves and a fight log that only work inside claude.ai. Here it falls back to device saves, and fights are not uploaded to that log.
 
 ## Thornmarch build on file
