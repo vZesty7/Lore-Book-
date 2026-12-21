@@ -27010,6 +27010,111 @@ const ART45_FOE_ART = { grimlocke: { w: 1.62, labY: -12 } };
   FIG.grimlocke = (o) => PUP.e_grimlocke.parts.map((p) => p.svg(o || {})).join('');
   BUST_VB.grimlocke = '26 -2 68 62';
 })();
+// ---- art46.js ----
+// ================= ART 46 (20 Dec, V): the water elementals of the mossy cavern (V's five reference images) =================
+//   PUP.e_naiad       a slender water maiden rising out of a swirl of pool water: long hair that streams sideways like a wave, pale
+//                     glowing eyes, one hand raised under a pearl of light. No legs: her waist runs down into the water.
+//   PUP.e_tidebound   a great elemental of cascading water: a heavy torso over a churning wave, wave-crest shoulders, huge forearms
+//                     and fists that glow, a small head with a fin of spray, and a turning core of light in its chest.
+//   Both FIRST PASS, my own designs in the mood of V's images (blue-teal water lit from inside, foam and spray), not copies of them.
+const ART46_FOE_ART = { naiad: { w: 1.02, labY: -8 }, tidebound: { w: 1.66, labY: -16 } };
+(() => {
+  const K = V2K, { OL, RIM, f2, pt, D, U, P, Pt, Pn, Sn, El, En, Ci, Cn, L2, addv, unit, dirv, lin, def, limb, armG, pup } = K;
+  def(lin('wt46Body', [[0, '#dcfcf8'], [0.3, '#7fdde2'], [0.72, '#2c93b8'], [1, '#12507e']], 0, 0, 0.25, 1), lin('wt46Deep', [[0, '#6fcfe2'], [0.5, '#2580b0'], [1, '#0d3564']], 0, 0, 0.2, 1),
+    lin('wt46Hair', [[0, '#1f7fa8'], [0.55, '#7fe0e2'], [1, '#eafffc']], 0, 0, 1, 0.5), lin('wt46Big', [[0, '#c8f6fa'], [0.28, '#5cc4e2'], [0.7, '#1f74b4'], [1, '#0c2f66']], 0, 0, 0.2, 1),
+    `<radialGradient id="v_wt46Glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset="0.4" stop-color="#a8f4ff" stop-opacity=".45"/><stop offset="1" stop-color="#4fd0ff" stop-opacity="0"/></radialGradient>`,
+    `<radialGradient id="v_wt46Pearl" cx="0.38" cy="0.34" r="0.7"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#c8fbff"/><stop offset="1" stop-color="#5ccbe6"/></radialGradient>`);
+  const BODY = U('wt46Body'), DEEP = U('wt46Deep'), HAIR = U('wt46Hair'), BIG = U('wt46Big'), GLOW = U('wt46Glow'), PEARL = U('wt46Pearl'), WOL = '#0b2c4a', FOAM = '#f4fffd', INK = '#0e4a78';
+  const w = (svg) => svg.split(`stroke="${OL}"`).join(`stroke="${WOL}"`); // water gets a deep blue outline in place of ink
+  const drops = (L) => L.map(([x, y, r]) => Cn(x, y, r, '#c8fbff', 'opacity=".9"') + Cn(x - r * 0.3, y - r * 0.3, r * 0.35, '#ffffff')).join('');
+  const foam = (d, sw, op) => Sn(d, FOAM, sw || 1.2, `opacity="${op == null ? 0.75 : op}"`);
+  const flow = (d, sw, op) => Sn(d, INK, sw || 0.7, `opacity="${op == null ? 0.35 : op}"`);
+
+  // ---------- the naiad ----------
+  const NA_L = armG([52.6, 52.6], [46.6, 63.6], [42.6, 75]), NA_R = armG([67.4, 52.6], [77, 57], [81.6, 44.6]);
+  const slim = (g) => w(limb(g.pts, [3, 2.9, 2.4, 2.5, 1.9], BODY, 1.3)) + foam(`M${pt(addv(g.S, [-0.8, 1], 1))} Q${pt(addv(L2(g.S, g.E, 0.6), [-1.2, 0], 1))} ${pt(addv(g.E, [-0.9, 0.4], 1))}`, 0.7, 0.55);
+  PUP.e_naiad = pup([
+    ['hair', [58, 32], () => {
+      let s = w(P('M56 24 Q46 15 33 19.6 Q39.6 24 38 31 Q28 29.6 20.6 40 Q30 38 34 43 Q25 49 24.6 62.6 Q33 53 40 55 Q37 64 43.4 73 Q44 60 51 54 Q57 48 64 44 L68.6 30 Q64 19.6 56 24 Z', HAIR));
+      s += w(P('M65.6 27 Q74.6 27.4 79 36 Q73.6 34 70.6 38.6 Q72.6 45 70 51.6 Q66 45 66 38 Z', HAIR));
+      s += foam('M54 27 Q44 23.6 37 26.6 M52 33.6 Q40 34 30 40 M52 40 Q40 44 32.6 54 M53.6 46 Q46.6 52 43.6 62.6', 0.9, 0.7) + flow('M50 30 Q42 29 36 31 M49 37 Q40 39 33 46 M51 43.6 Q44 48 40.6 56', 0.6, 0.4);
+      return s + drops([[17.6, 44, 1.2], [22, 67, 1], [30, 16, 0.9], [45, 77, 0.9], [81, 31.6, 0.8]]); }],
+    ['base', [60, 118], () => {
+      let s = `<ellipse cx="60" cy="123.6" rx="27" ry="4.2" fill="rgba(0,0,0,.28)"/>`;
+      s += w(P('M36 121 Q29.6 110 38 103.6 Q37 111 43 112 Q47 104 54 102 L66 102 Q73 104 77 112 Q83 111 82 103.6 Q90.4 110 84 121 Q72 125.6 60 125.6 Q48 125.6 36 121 Z', DEEP));
+      s += w(P('M53 77 Q47 92 45 106 Q44 114.6 52 118.6 Q60 121.6 68 118.6 Q76 114.6 75 106 Q73 92 67 77 Z', BODY));
+      s += foam('M52 88 Q59 92.6 67 86.6 M49 98 Q58 104.6 71 96 M47 108 Q58 115 73 106', 0.9, 0.55) + flow('M56 82 Q54 96 56 112 M64 82 Q67 96 64.6 112', 0.6, 0.3);
+      s += foam('M38 118.6 Q44 114 50 118.6 Q56 114 62 118.6 Q68 114 74 118.6 Q79 115 82.6 118.6', 1.5, 0.85) + foam('M36.6 108 Q34.6 112 38 115 M83.4 108 Q85.4 112 82 115', 1, 0.6);
+      return s + drops([[33, 99, 1.2], [87.6, 97, 1], [29.6, 110.6, 0.8], [91.6, 109, 0.9], [44, 99, 0.7]]); }],
+    ['armL', [52.6, 52.6], () => slim(NA_L) + w(P('M40.6 74 Q38 82 40.4 91.6 Q43 85 44.6 76.4 Q43 73 40.6 74 Z', BODY)) + foam('M41.4 77 Q40.4 83 41 88', 0.6, 0.6) + drops([[40, 96, 0.9], [38.4, 101.6, 0.6]])],
+    ['body', [60, 78], () => {
+      let s = w(P('M57.4 44.6 L62.6 44.6 L63.2 51.6 L56.8 51.6 Z', BODY));
+      s += w(P('M51.4 51 Q60 47.6 68.6 51 Q69.6 60 65.4 69 Q67.6 74 68.4 80.6 L51.6 80.6 Q52.4 74 54.6 69 Q50.4 60 51.4 51 Z', BODY));
+      s += foam('M54 54 Q53.4 62 57 69.6', 1, 0.6) + flow('M60 52.6 Q61.6 62 60 73 M64 55 Q65 62 63 68.6 M56.6 71 Q60 73 63.6 71', 0.7, 0.35) + Sn('M67.6 52.6 Q68.4 60 64.6 68.6', RIM, 0.8, 'opacity=".3"');
+      return s; }, true],
+    ['head', [60, 44.6], () => {
+      let s = w(P('M52.8 35.6 Q52.8 26.4 60 25.6 Q67.2 26.4 67.2 35.6 Q66.4 43 60 45.4 Q53.6 43 52.8 35.6 Z', BODY));
+      s += w(P('M52.4 34.6 Q49.6 24 58 20.6 Q66.4 19 69.4 27 Q70.4 31.6 67.6 34.6 Q66 27.6 60 27 Q55 27.6 52.4 34.6 Z', HAIR)) + foam('M54 29 Q57 23.6 63 23.6 M66 26 Q68 28.6 67.6 31.6', 0.7, 0.7);
+      s += `<circle cx="56.6" cy="35.4" r="3" fill="${GLOW}"/><circle cx="63.4" cy="35.4" r="3" fill="${GLOW}"/>` + Pn('M54.4 35.2 Q56.8 33.4 58.8 35.7 Q56.6 36.9 54.4 35.2 Z M65.6 35.2 Q63.2 33.4 61.2 35.7 Q63.4 36.9 65.6 35.2 Z', '#ffffff');
+      s += flow('M58.6 40.8 Q60 41.6 61.4 40.8 M59.6 36.6 L59.4 38.6', 0.7, 0.55) + foam('M65.8 30.6 Q67 35.6 65.4 40.4', 0.7, 0.5);
+      return s; }],
+    ['armR', [67.4, 52.6], () => { const c = [84.6, 33.4];
+      let s = `<circle cx="${c[0]}" cy="${c[1]}" r="12" fill="${GLOW}"/>` + slim(NA_R);
+      s += w(P('M79 44.6 Q78 40 81.6 38.6 L86.6 39.4 Q88.6 41.6 86.4 44.4 Q83 46.6 79 44.6 Z', BODY)); // the open palm under the pearl
+      s += `<circle cx="${c[0]}" cy="${c[1]}" r="4.4" fill="${PEARL}" stroke="${WOL}" stroke-width=".9"/>` + Cn(c[0] - 1.4, c[1] - 1.5, 1.1, '#ffffff');
+      s += foam(`M${c[0] - 8} ${c[1] + 1} Q${c[0] - 6} ${c[1] - 8} ${c[0] + 2} ${c[1] - 8.6} M${c[0] + 8.4} ${c[1] - 2} Q${c[0] + 7} ${c[1] + 6} ${c[0] + 1} ${c[1] + 8}`, 0.8, 0.75);
+      return s + drops([[c[0] - 9.6, c[1] - 6, 0.7], [c[0] + 9, c[1] + 5, 0.8], [c[0] + 4, c[1] - 11, 0.6]]); }],
+  ], {
+    idle: (t) => ({ lean: Math.sin(t * 0.6) * 0.012, hair: Math.sin(t * 0.9) * 0.06, base: 0, armL: Math.sin(t * 0.8) * 0.05, head: Math.sin(t * 0.5) * 0.025, armR: Math.sin(t * 0.7 + 1) * 0.05, breathe: Math.sin(t * 1.2) * 0.016 }),
+    attack: () => ({ lean: -0.1, hair: 0.26, armL: 0.3, head: -0.06, armR: -0.62, breathe: 0.02 }),
+    hurt: () => ({ lean: 0.12, hair: -0.24, armL: -0.3, head: 0.16, armR: 0.34, breathe: -0.02 }),
+    cheer: () => ({ lean: 0.02, hair: 0.16, armL: -0.5, head: -0.08, armR: 0.22, breathe: 0.03 }),
+  }, { glows: () => [['armR', 84.6, 33.4, '#9ff7ff', 0.055, 1], ['head', 56.6, 35.4, '#c8fbff', 0.014, 1], ['head', 63.4, 35.4, '#c8fbff', 0.014, 1]] });
+  FIG.naiad = (o) => PUP.e_naiad.parts.map((p) => p.svg(o || {})).join('');
+  BUST_VB.naiad = '38 14 44 44';
+
+  // ---------- the tidebound elemental ----------
+  const TB_L = armG([35, 45], [25.6, 62], [23.6, 79]), TB_R = armG([85, 45], [94.4, 62], [96.4, 79]);
+  const bigArm = (g, sg) => { const f = addv(g.W, [0, 8.6], 1);
+    let s = `<circle cx="${f2(f[0])}" cy="${f2(f[1])}" r="15" fill="${GLOW}" opacity=".8"/>` + w(limb(g.pts, [8.6, 8.2, 6.6, 7.6, 6.6], BIG, 1.7));
+    s += foam(`M${pt(addv(g.S, [-sg * 3, 3], 1))} Q${pt(addv(L2(g.S, g.E, 0.6), [-sg * 4.6, 0], 1))} ${pt(addv(g.E, [-sg * 3.6, 1], 1))} M${pt(addv(g.E, [-sg * 3, 4], 1))} Q${pt(addv(L2(g.E, g.W, 0.5), [-sg * 3.6, 0], 1))} ${pt(addv(g.W, [-sg * 3, 0], 1))}`, 1.1, 0.6) + flow(`M${pt(addv(g.S, [sg * 2, 4], 1))} Q${pt(addv(g.E, [sg * 3.6, -2], 1))} ${pt(addv(g.W, [sg * 2.6, -2], 1))}`, 0.8, 0.35);
+    s += w(P(`M${f2(f[0] - 8.6)} ${f2(f[1] - 3)} Q${f2(f[0] - 9)} ${f2(f[1] - 9.6)} ${f2(f[0])} ${f2(f[1] - 10)} Q${f2(f[0] + 9)} ${f2(f[1] - 9.6)} ${f2(f[0] + 8.6)} ${f2(f[1] - 3)} Q${f2(f[0] + 9)} ${f2(f[1] + 5)} ${f2(f[0] + 4.6)} ${f2(f[1] + 7.6)} L${f2(f[0] - 4.6)} ${f2(f[1] + 7.6)} Q${f2(f[0] - 9)} ${f2(f[1] + 5)} ${f2(f[0] - 8.6)} ${f2(f[1] - 3)} Z`, BIG)); // the fist
+    s += flow(`M${f2(f[0] - 4)} ${f2(f[1] - 2)} L${f2(f[0] - 4)} ${f2(f[1] + 6)} M${f2(f[0])} ${f2(f[1] - 1)} L${f2(f[0])} ${f2(f[1] + 7)} M${f2(f[0] + 4)} ${f2(f[1] - 2)} L${f2(f[0] + 4)} ${f2(f[1] + 6)}`, 0.8, 0.45) + foam(`M${f2(f[0] - 6.6)} ${f2(f[1] - 5.6)} Q${f2(f[0])} ${f2(f[1] - 8.6)} ${f2(f[0] + 6.6)} ${f2(f[1] - 5.6)}`, 1, 0.7);
+    s += w(P(`M${f2(f[0] - 5)} ${f2(f[1] + 7)} Q${f2(f[0] - 6)} ${f2(f[1] + 14)} ${f2(f[0] - 3)} ${f2(f[1] + 20)} Q${f2(f[0] - 1)} ${f2(f[1] + 14)} ${f2(f[0])} ${f2(f[1] + 8)} Q${f2(f[0] + 2)} ${f2(f[1] + 13)} ${f2(f[0] + 4)} ${f2(f[1] + 16)} Q${f2(f[0] + 5.6)} ${f2(f[1] + 11)} ${f2(f[0] + 5)} ${f2(f[1] + 7)} Z`, DEEP)); // water running off the knuckles
+    return s + drops([[f[0] - sg * 12, f[1] + 12, 1.2], [f[0] + sg * 9.6, f[1] + 19, 0.9], [f[0] - sg * 2, f[1] + 25, 0.8]]); };
+  PUP.e_tidebound = pup([
+    ['base', [60, 118], () => {
+      let s = `<ellipse cx="60" cy="124.6" rx="42" ry="5.4" fill="rgba(0,0,0,.3)"/>`;
+      s += w(P('M21 123 Q10 108 23 97 Q22 106.6 30.6 108 Q33.6 96 46 92 L74 92 Q86.4 96 89.4 108 Q98 106.6 97 97 Q110 108 99 123 Q80 129 60 129 Q40 129 21 123 Z', DEEP));
+      s += foam('M23 99 Q17.6 107 25 113.6 M97 99 Q102.4 107 95 113.6', 1.3, 0.7) + w(P('M44 73 Q38 90 36 104 Q46 115 60 115 Q74 115 84 104 Q82 90 76 73 Z', BIG));
+      s += foam('M43 86 Q58 94 77 85 M40 97 Q58 106 80 96 M41.6 107 Q58 115 78.6 106.6', 1.1, 0.5) + flow('M52 78 Q49 96 52 111 M60 78 L60 113 M68 78 Q71 96 68 111', 0.8, 0.3);
+      s += foam('M25 119.6 Q32 113 39 119.6 Q46 113 53 119.6 Q60 113 67 119.6 Q74 113 81 119.6 Q88 114 95 119.6', 1.9, 0.9);
+      return s + drops([[14, 96, 1.5], [106, 94.6, 1.3], [9.6, 110, 1], [110.6, 108.6, 1.1], [30, 92.6, 0.9], [90.6, 91, 0.8]]); }],
+    ['armL', [35, 45], () => bigArm(TB_L, 1)],
+    ['body', [60, 76], () => {
+      let s = w(P('M33 41 Q46 30.6 60 30.6 Q74 30.6 87 41 Q91 55 83 67 Q79.6 72.6 77.6 79 L42.4 79 Q40.4 72.6 37 67 Q29 55 33 41 Z', BIG));
+      s += flow('M40 50 Q49 57 59 52 M61 52 Q71 57 80 50 M60 42 L60 46 M47 66 Q53 69 59 66.6 M61 66.6 Q67 69 73 66 M49 73 Q54.6 75 59 73.6 M61 73.6 Q65.4 75 71 73', 1, 0.4) + foam('M37 44 Q34 55 40.6 66', 1.2, 0.6) + Sn('M84.6 43 Q88 55 81 66', RIM, 1, 'opacity=".3"');
+      // the turning core of light in its chest
+      s += `<circle cx="60" cy="56" r="13" fill="${GLOW}"/>` + Sn('M60 56 Q64.6 52 61 48 Q55 46 52.6 52 Q51.6 60 59 63 Q68 64 70 55.6 Q70 46 60.6 43.6', '#eaffff', 1.3, 'opacity=".95"') + Sn('M60 56 Q64.6 52 61 48 Q55 46 52.6 52 Q51.6 60 59 63 Q68 64 70 55.6', '#7fe6ff', 0.6) + Cn(60, 56, 2, '#ffffff');
+      // wave crests on the shoulders
+      for (const sg of [-1, 1]) { const X = (x) => f2(60 + sg * (x - 60)); s += w(P(`M${X(30)} 45 Q${X(23)} 33 ${X(34)} 25.6 Q${X(33)} 32 ${X(40)} 32.6 Q${X(46)} 30 ${X(50)} 33 Q${X(42)} 37 ${X(38)} 45 Z`, DEEP)) + foam(`M${X(27.6)} 36 Q${X(28)} 29.6 ${X(33)} 27.6 M${X(36)} 34.6 Q${X(41)} 33 ${X(46)} 33.6`, 1, 0.75); }
+      return s + drops([[24, 24, 1.1], [96, 23, 1], [20.6, 36, 0.8], [99.6, 35, 0.8]]); }, true],
+    ['head', [60, 31], () => {
+      let s = w(P('M54 14.6 Q51.6 2 60.4 -7 Q59 1 64.6 3.6 Q62.6 8 66.4 14.6 Z', DEEP)) + foam('M56.6 10 Q56 2.6 59.6 -2', 0.9, 0.7); // a fin of spray
+      s += w(P('M52 22 Q52 12 60 11 Q68 12 68 22 Q67.4 29 60 32 Q52.6 29 52 22 Z', BIG));
+      s += `<circle cx="56.4" cy="21.6" r="3.6" fill="${GLOW}"/><circle cx="63.6" cy="21.6" r="3.6" fill="${GLOW}"/>` + Pn('M53.6 20 L59 21.8 L58.2 23.8 L54.4 22.8 Z M66.4 20 L61 21.8 L61.8 23.8 L65.6 22.8 Z', '#ffffff');
+      s += flow('M56.6 27.4 Q60 28.6 63.4 27.4 M52.6 18 Q56 16.6 59 18.6 M67.4 18 Q64 16.6 61 18.6', 0.9, 0.55) + foam('M66.4 15 Q68 21 66 27', 0.8, 0.5);
+      return s + drops([[50, 6, 0.9], [69.6, 4, 0.8], [61, -11, 0.7]]); }],
+    ['armR', [85, 45], () => bigArm(TB_R, -1)],
+  ], {
+    idle: (t) => ({ lean: Math.sin(t * 0.5) * 0.01, base: 0, armL: Math.sin(t * 0.7) * 0.035, head: Math.sin(t * 0.45) * 0.02, armR: -Math.sin(t * 0.7 + 0.6) * 0.035, breathe: Math.sin(t * 0.95) * 0.016 }),
+    attack: () => ({ lean: -0.1, armL: -0.95, head: -0.08, armR: 0.95, breathe: 0.03 }),
+    hurt: () => ({ lean: 0.1, armL: 0.22, head: 0.14, armR: -0.22, breathe: -0.02 }),
+    cheer: () => ({ lean: 0.02, armL: -0.5, head: -0.1, armR: 0.5, breathe: 0.03 }),
+  }, { glows: () => [['body', 60, 56, '#9ff7ff', 0.06, 1], ['armL', 23.6, 87.6, '#7fe6ff', 0.05, 1], ['armR', 96.4, 87.6, '#7fe6ff', 0.05, 1], ['head', 56.4, 21.6, '#c8fbff', 0.016, 1], ['head', 63.6, 21.6, '#c8fbff', 0.016, 1]] });
+  FIG.tidebound = (o) => PUP.e_tidebound.parts.map((p) => p.svg(o || {})).join('');
+  BUST_VB.tidebound = '34 -4 52 52';
+})();
 // ---- gl3.js ----
 // ================= tiny WebGL2 renderer (world preview) =================
 const M4 = {
@@ -34792,7 +34897,8 @@ function wanderDir(k, G) { const [x, z] = WANDER.at[k][wanderAt(G, k)]; const dx
 // of bandits", "a stash of gold and materials"). To come: the mossy cavern, the ruined monastery, and a fourth still to be named.
 // Until those exist a run can only get the ones that are built, so the shack is in every run for now.
 // The loot's own rules are in dungeonloot.js (after main.js).
-const EDGE_DG = { pick: 2, drops: 2, order: ['mcgee', 'cavern', 'monastery', 'fourth'], built: ['mcgee'],
+// testAll (20 Dec): while V is testing, every built dungeon is in every run, so he can walk into each one. Set it false for the real rule (pick of the pool).
+const EDGE_DG = { pick: 2, testAll: true, drops: 2, order: ['mcgee', 'cavern', 'monastery', 'fourth'], built: ['mcgee'],
   mcgee: { name: 'Old McGee’s Shack', site: [2.15, 17.75], prop: [1.55, 17.55], back: [2.35, 17.95], gold: [70, 30], material: 5,
     loot: [{ tool: 'caltrops' }, { item: 'repeater' }, { item: 'fencescales' }] } };
 const dgRng = (G, salt) => rng((Math.imul(((G && G.seed) | 0) || 7, 0x85EBCA6B) ^ salt) >>> 0);
@@ -34800,7 +34906,7 @@ function dungeonG(G) {
   if (!G) return null; const d = G.dungeons || (G.dungeons = { on: [] });
   if (d.n !== EDGE_DG.built.length) { d.n = EDGE_DG.built.length; // the first look this run, or a newer build has more dungeons: top the run up, never take one away
     const R = dgRng(G, 0xD06E), ord = EDGE_DG.order.map((id) => [R(), id]).sort((a, b) => a[0] - b[0]).map((a) => a[1]);
-    for (const id of ord) if (d.on.length < EDGE_DG.pick && EDGE_DG.built.includes(id) && !d.on.includes(id)) d.on.push(id); }
+    const cap = EDGE_DG.testAll ? EDGE_DG.built.length : EDGE_DG.pick; for (const id of ord) if (d.on.length < cap && EDGE_DG.built.includes(id) && !d.on.includes(id)) d.on.push(id); }
   return d;
 }
 const dungeonOn = (G, id) => { const d = dungeonG(G); return !!d && d.on.includes(id); };
@@ -35026,6 +35132,116 @@ HUB_SCENES.dg_grimlocke = async (s) => {
     await infoModal('Grimlocke', scenePara('He drops a purse and two lumps of worked ore at your feet without looking at them. "Go."') + `<p>${esc(`+${GK.leave.gold + extra} gold, +${GK.leave.material} Material`)}</p>` + scenePara('Behind you the thorns draw across the doorway like a curtain, and the stone under them closes.'), 'Go');
     EX.busy = false; return changeMap('world', HUBS.grimlocke.spots[0].at, null); }
   if (v === 'fight') { EX.busy = false; return startFight3(HUB_FIGHTS.grimlocke.enc(G), { hubFight: 'grimlocke', post: EX.posts.grimlocke, arena: s.arena }); }
+};
+
+// ================= THE MOSSY CAVERN (20 Dec, V) =================
+// V: "one a den with dryads and deeper in a water elementals fight, a mossy cavern with pools of water". The dryads are the game's own
+// thorn dryads. The water spirits are new: the naiad and the Tidebound (art46.js). Their kits, numbers and names are PLACEHOLDERS of mine.
+const CAV = { hp: 60, hpAt: (lvl) => 0.8 + 0.04 * lvl, feed: 2, gold: [50, 30], material: 4 };
+EDGE_DG.cavern = { name: 'The Mossy Cavern', site: [20.35, 12.0], prop: [20.85, 11.5], back: [20.1, 12.35], loot: [{ cons: 'springwater', charges: 2 }, { item: 'stillpool' }, { item: 'naiadpearl' }] };
+EDGE_DG.built.push('cavern');
+Object.assign(FOE_ART, typeof ART46_FOE_ART !== 'undefined' ? ART46_FOE_ART : {});
+ENEMIES.naiad = { name: 'Naiad', tier: 'regular', role: 'Hexer', hp: 12, ten: 1, ward: 1, fig: 'naiad', faction: 'pool', xp: 4, gold: 3, moves: [
+  { name: 'Drenching Spray', kind: 'attack', dt: 'magic', dmg: 2, n: 1, tg: 'random', melee: false, st: { drenched: 1 }, desc: '2 magic damage, and Drenched.' },
+  { name: 'Cold Current', kind: 'debuff', dt: 'magic', dmg: 2, n: 1, tg: 'random', melee: false, st: { chill: 1 }, desc: '2 magic damage and 1 Chill. A Drenched hero takes the stronger Chill.' }],
+  brain: [['Cold Current', 'heroDrenched', 0.75]],
+  sec: [{ k: 'veil', name: 'Glassy Skin', text: 'She gains a Ward.' }], secBrain: [['veil', 'noWardSelf']] };
+ENEMIES.tidebound = { name: 'The Tidebound', tier: 'elite', role: 'Brute + Caster', hp: CAV.hp, ten: 3, ward: 2, fig: 'tidebound', faction: 'pool', xp: 12, gold: 20, leader: true, tide: true, moves: [
+  { name: 'Riptide Fist', kind: 'attack', dt: 'phys', dmg: 5, n: 1, tg: 'highest', melee: true, shatterG: 1, desc: 'Shatters 1 Guard, then 5 physical. Melee.' },
+  { name: 'Undertow', kind: 'debuff', dt: 'magic', dmg: 3, n: 1, tg: 'notSlowed', melee: false, st: { slow: 1 }, desc: '3 magic damage, and Slow.' },
+  { name: 'Crashing Wave', kind: 'attack', dt: 'magic', dmg: 3, n: 'all', tg: 'random', melee: false, big: true, st: { drenched: 1 }, desc: '3 magic damage to every hero, and Drenched.' }],
+  brain: [['Crashing Wave', 'heroesAll3', 0.45], ['Undertow', 'noHeroSlowed', 0.35]],
+  sec: [{ k: 'windup', name: 'Gathering Swell', text: 'Its next main hit deals +2.' }], secBrain: [['windup', 'noWindup']] };
+STATUS.poolfed = { name: 'Fed by the Pool', icon: 'buff', color: '#7fe6ff', kind: 'buff', text: `At the end of each round it heals ${CAV.feed} for each naiad still standing.` };
+if (typeof BUFFS !== 'undefined') BUFFS.add('poolfed');
+{ const _ec = eCond; eCond = function (C, e, c, it) { if (c === 'heroDrenched') return heroesUp(C).some((h) => h.st.drenched); return _ec(C, e, c, it); }; }
+{ const _sc = startCombat; startCombat = function (G, enc) { const C = _sc(G, enc); for (const e of C.units.filter(isEnemy)) if (e.def && e.def.tide) { if (enc && enc.cav) e.maxHp = e.hp = Math.round(e.def.hp * CAV.hpAt(G.level || 1)); e.st.poolfed = { d: 99 }; } return C; }; }
+{ const _er = endRound; endRound = function (C) { _er(C); if (C.result) return;
+  for (const e of C.units) if (isEnemy(e) && up(e) && e.def && e.def.tide) { const n = C.units.filter((x) => isEnemy(x) && up(x) && x.id === 'naiad').length; if (n > 0 && e.hp < e.maxHp) { emit(C, { t: 'callout', target: e.uid, text: 'Fed by the pool', cls: 'heal' }); healU(C, e, e, n * CAV.feed); } } }; }
+const CAV_CREWS = {
+  1: [[['thorndryad', 'briersprout', 'thorndryad', 'briersprout']], [['thorndryad', 'thornbrute', 'thorndryad', 'briersprout']], [['thorndryad', 'thornbrute', 'thorndryad', 'thorndryad', 'briersprout']]],
+  2: [[['naiad', 'tidebound']], [['naiad', 'tidebound', 'naiad']], [['naiad', 'tidebound', 'naiad', 'naiad']]],
+};
+function cavCrew(G, room) { const d = dungeonG(G); if (!d) return CAV_CREWS[room][0][0]; d.cav = d.cav || {};
+  if (!d.cav[room]) { const L = G.level || 1, tier = L >= 7 ? 2 : L >= 4 ? 1 : 0, mixes = CAV_CREWS[room][tier]; d.cav[room] = mixes[Math.floor(dgRng(G, 0xCA7E + room)() * mixes.length)].slice(); }
+  return d.cav[room]; }
+
+// ---------- the prop: a cave mouth in a mossy outcrop, a stream running out of it ----------
+PROP.cavemouth = { vb: [220, 170], h: 2.7, lights: [[110, 126, '#6fe0ff', 0.3]], svg: () => {
+  const ROCK = '#5c5e52', ROCKD = '#3a3c36', ROCKL = '#7c7e6e';
+  let s = El(110, 163, 98, 7, 'rgba(10,8,6,.35)');
+  s += P('M8 164 Q2 120 22 84 Q30 52 60 36 Q86 14 124 20 Q160 18 184 48 Q208 74 210 118 Q214 146 206 164 Z', ROCK);
+  s += Pn('M10 164 Q6 130 22 98 Q44 116 70 112 Q62 138 68 164 Z M150 164 Q156 138 146 110 Q176 112 204 98 Q212 132 206 164 Z', ROCKD, 'opacity=".7"') + Pn('M60 38 Q86 16 124 22 Q158 20 180 46 Q150 34 122 36 Q90 32 60 38 Z', ROCKL, 'opacity=".7"');
+  s += Sn('M30 96 Q50 84 64 92 M150 44 Q168 52 176 70 M40 138 Q56 130 66 140 M168 110 Q186 106 198 122 M96 34 Q112 28 128 36 M24 120 L34 126 L30 138 M186 84 L178 92 L184 102', '#26281f', 2, 'opacity=".7"') + Sn('M60 36 Q86 14 124 20 Q160 18 184 48', RIM, 1.8, 'opacity=".3"');
+  s += P('M68 164 Q62 118 78 92 Q92 70 110 70 Q130 70 142 92 Q156 118 150 164 Z', '#05070a') + Pn('M78 164 Q74 126 88 104 Q98 88 110 88 Q124 88 132 104 Q144 126 140 164 Z', '#0a1d26') + Pn('M90 164 Q88 134 98 118 Q104 110 110 110 Q118 110 122 118 Q130 134 128 164 Z', '#15485a', 'opacity=".85"');
+  s += Pn('M102 164 Q100 140 106 128 L114 128 Q120 140 118 164 Z', '#7fe6ff', 'opacity=".45"'); // the glow of the pools, far inside
+  s += Pn('M8 164 Q2 120 22 84 Q30 52 60 36 Q52 60 48 84 Q36 108 34 140 L30 164 Z', G2('moss'), 'opacity=".95"') + Pn('M108 21 Q160 16 184 48 Q198 62 204 84 Q186 60 166 56 Q144 36 108 34 Z', G2('moss'), 'opacity=".95"') + Pn('M64 100 Q82 60 110 60 Q140 60 156 100 Q140 76 110 75 Q82 76 64 100 Z', G2('moss'));
+  s += Sn('M74 84 Q72 100 76 116 M88 68 Q86 82 90 96 M110 64 L110 84 M132 70 Q134 84 130 100 M146 88 Q148 102 144 118', '#33501e', 2.4, 'opacity=".9"') + Sn('M80 80 L79 94 M100 66 L99 78 M122 66 L123 80 M140 80 L141 92', '#7aa040', 1.3, 'opacity=".85"');
+  // thorn-vines trained round the mouth: the dryads' mark
+  s += Sn('M66 160 Q56 126 72 96 Q88 68 112 66 Q138 68 150 98 Q162 128 154 160', '#2c2018', 3.4) + Sn('M66 160 Q56 126 72 96 Q88 68 112 66 Q138 68 150 98 Q162 128 154 160', '#5a4630', 1.6);
+  s += [[62, 138, 200], [63, 116, 210], [70, 97, 230], [84, 78, 250], [102, 67, 265], [124, 68, 280], [142, 82, 300], [152, 104, 325], [157, 128, 340], [156, 148, 350]].map(([x, y, a]) => { const r = a / 57.3, ux = Math.cos(r), uy = Math.sin(r); return Pn(`M${(x - uy * 1.8).toFixed(1)} ${(y + ux * 1.8).toFixed(1)} L${(x + ux * 7).toFixed(1)} ${(y + uy * 7).toFixed(1)} L${(x + uy * 1.8).toFixed(1)} ${(y - ux * 1.8).toFixed(1)} Z`, '#2c2018'); }).join('');
+  s += Pn('M96 164 Q100 150 108 146 Q118 150 126 164 Q140 168 160 166 L160 170 L70 170 L70 166 Q86 168 96 164 Z', '#2e7c94', 'opacity=".9"') + Sn('M100 160 Q110 154 122 160 M84 167 Q100 163 116 167 M124 167 Q140 164 154 167', '#c8fbff', 1.4, 'opacity=".75"'); // the stream
+  s += P('M30 164 Q32 152 44 150 Q56 152 58 164 Z', ROCK) + P('M158 164 Q162 150 176 150 Q188 154 190 164 Z', ROCK) + Pn('M32 158 Q40 150 52 154 L48 158 Z M162 156 Q172 150 184 156 L178 158 Z', G2('moss'));
+  s += Sn('M20 164 L18 152 M24 164 L26 154 M196 164 L198 152 M64 164 L62 156 M154 164 L156 155', '#5a7a3a', 2.4);
+  return s;
+} };
+OBR.cavemouth = 0.95;
+SPOTS.push({ id: 'dg_cavern', kind: 'scene', scene: 'dg_cavern', x: EDGE_DG.cavern.site[0], z: EDGE_DG.cavern.site[1], r: 0.9, label: 'A mossy cave mouth', dg: 'cavern',
+  lx: EDGE_DG.cavern.prop[0], lz: EDGE_DG.cavern.prop[1], ly: 2.6, live: (G) => dungeonOn(G, 'cavern') });
+{ const _dl = dungeonLayout; dungeonLayout = function (add) { _dl(add);
+  const put = (type, x, z, v, k, lean, o) => { add(type, x, z, v, k, lean); const p = PLACE[PLACE.length - 1]; p.south = true; if (o) Object.assign(p, o); return p; };
+  const [x, z] = EDGE_DG.cavern.prop, off = (G) => !dungeonOn(G, 'cavern'), on = (G) => dungeonOn(G, 'cavern');
+  for (let j = PLACE.length - 1; j >= 0; j--) { const p = PLACE[j]; if (['pine', 'oak', 'bush', 'deadtree', 'tuft', 'rock', 'boulder', 'snag', 'reeds'].includes(p.type) && (Math.hypot(p.x - x, p.z - z - 0.2) < 1.8 || (p.x > x - 1.4 && p.x < x + 1.8 && p.z > z && p.z < z + 2.6))) PLACE.splice(j, 1); }
+  put('cavemouth', x, z, 0, 1, 0.05, { hideIf: off }); put('boulder', x - 0.1, z, 0, 1.3, 0.12, { hideIf: on }); put('bush', x + 0.6, z + 0.2, 0, 1.0, 0.12, { hideIf: on }); }; }
+
+// ---------- inside: the dryads' den, a wet passage, the chamber of pools ----------
+Object.assign(LIGHTS, { cavern: { name: 'The Mossy Cavern', sun: [0.34, 0.6, 0.62], sky: [0.08, 0.16, 0.18], gnd: [0.035, 0.07, 0.07], bg: [0.008, 0.018, 0.022], fog: [0.01, 0.022, 0.026], ld: norm([-0.3, -0.85, -0.4]), lamps: 1.5, flies: 1.0, mist: 1.6, mistCol: [0.24, 0.44, 0.46], mistA: 0.1, clouds: 0, expo: 1.08, vig: 0.6 } });
+defHub('cavern', { name: 'The Mossy Cavern', mapr: [0, 0, 18, 16.4], walk: [0.4, 0.4, 17.6, 16], light: 'cavern', zoom: 10.5, seed: 87,
+  colors: { void: '#070b0b', rock: ['#141c1a', '#1a2422', '#0f1614'], floor: ['#2c3a30', '#364638', '#243028', '#3e4e3c'], rim: '#0f1614' },
+  rooms: [[9, 11.6, 3.2, 1.9], [9, 5.0, 4.6, 2.9]], halls: [[9, 15.6, 9, 13.2, 1.8], [9, 10.2, 9, 7.6, 1.5]],
+  pools: [[5.9, 4.6, 1.3, 0.9], [12.1, 4.7, 1.3, 0.9], [9, 2.8, 1.6, 0.6], [6.5, 11.9, 0.7, 0.45], [9.4, 8.7, 0.6, 0.5, 1]],
+  paintExtra: (x, P) => { x.save(); x.globalAlpha = 0.3; for (const [px, pz, r] of [[7.4, 11.0, 0.9], [10.6, 12.2, 1.0], [8.2, 6.4, 1.2], [10.4, 3.6, 1.0], [7.2, 3.6, 0.9], [9, 14.2, 0.7]]) { const [a, b] = P(px, pz), [c] = P(px + r, pz); const g = x.createRadialGradient(a, b, 0, a, b, c - a); g.addColorStop(0, '#4a7a34'); g.addColorStop(1, 'rgba(74,122,52,0)'); x.fillStyle = g; x.beginPath(); x.arc(a, b, c - a, 0, 7); x.fill(); } x.restore(); },
+  props: (add) => {
+    for (const [x, z, v, k] of [[6.3, 10.3, 0, 0.9], [11.7, 10.6, 1, 1.0], [5.0, 6.6, 1, 1.1], [13.0, 6.8, 0, 1.0], [4.9, 3.0, 0, 0.9], [13.2, 3.0, 1, 1.0], [7.8, 8.9, 1, 0.7], [10.3, 9.3, 0, 0.7]]) add('stalagmite', x, z, v, k);
+    add('roots', 6.6, 12.7, 0, 0.9); add('roots', 11.4, 12.6, 1, 0.9); add('mire_roots', 11.9, 11.2, 0, 0.8); add('nest', 7.4, 10.6, 0, 0.8); add('bone_pile', 10.2, 10.6, 0, 0.7); // the den
+    for (const [x, z] of [[7.0, 12.9], [10.9, 10.4], [5.2, 5.6], [12.9, 5.7], [7.6, 2.7], [10.4, 2.7], [8.3, 7.0], [9.9, 14.4]]) add('moonpetal', x, z, 0, 0.9, 0.3);
+    for (const [x, z] of [[4.9, 4.3], [13.1, 4.4], [7.6, 3.3], [10.5, 3.2], [5.8, 12.2]]) add('reeds', x, z, 0, 0.8, 0.3);
+  },
+  spots: [
+    { id: 'cv_out', kind: 'exit', to: 'world', at: EDGE_DG.cavern.back.slice(), x: 9, z: 15.4, r: 0.8, label: 'Way out', lx: 9.6, lz: 15.6, ly: 1.5 },
+    { id: 'cav1', kind: 'fight', fight: 'cav1', x: 9, z: 11.6, r: 1.6, arena: [9, 11.5], label: 'The den', lx: 9, lz: 10.4, ly: 1.8 },
+    { id: 'cav2', kind: 'fight', fight: 'cav2', x: 9, z: 5.2, r: 2.1, arena: [9, 5.6], label: 'The pools', lx: 9, lz: 3.4, ly: 2.2, live: (G) => !!G.done.cav1 },
+    { id: 'cv_spring', kind: 'scene', scene: 'dg_cav_spring', x: 9, z: 3.5, r: 0.8, label: 'The spring', lx: 9, lz: 2.9, ly: 1.3, live: (G) => !!G.done.cav2 && !dungeonG(G).cavSpring },
+  ],
+  posts: {
+    cav1: { get ids() { return cavCrew(UI.G, 1); }, at: [[8.1, 11.2], [9.9, 11.1], [9.0, 12.2], [7.4, 12.0], [10.6, 12.0]] },
+    cav2: { get ids() { return cavCrew(UI.G, 2); }, at: [[7.6, 5.4], [9.0, 4.4], [10.4, 5.4], [9.0, 6.2]] },
+  },
+});
+HUBS.cavern.onEnter = async (G) => { const d = dungeonG(G); if (d.cavSeen) return; d.cavSeen = true; cavCrew(G, 1); cavCrew(G, 2); save();
+  await infoModal('The Mossy Cavern', scenePara('The stream leads in and the daylight does not follow far. Moss on every stone, pale flowers that give their own light, and roots through the roof thick as a man’s arm. Something has woven those roots into a den. Past it the air is cold and smells of deep water, and there is a blue light moving on the walls.'), 'Go on'); };
+HUB_SCENES.dg_cavern = async (s) => {
+  const G = UI.G, d = dungeonG(G), done = !!d.cavSpring;
+  const text = done ? 'The cave mouth, and the stream running out of it. The cavern behind is quiet now.' : d.cavSeen ? 'The cave mouth. The blue light is still moving, a long way in.'
+    : 'A cave mouth in a mossy outcrop, tall enough to walk into. A stream runs out of it, clear and very cold. There are thorn-vines trained round the opening, the way dryads mark what is theirs.';
+  const v = await pickModal('A Mossy Cave Mouth', esc(text) + `<br><br><span class="dim">The party is at ${partyAlive(G).map((h) => h.hp + '/' + heroMaxHp(h)).join(', ')} HP.</span>`,
+    [{ v: 'go', label: 'Go in', text: done ? 'Nothing is left in there.' : 'Rooms in a row. You can come back out between them.' }, { v: 'leave', label: 'Leave it' }], { noClose: true });
+  if (v !== 'go') return; EX.busy = false; await changeMap('cavern', [9, 14.9], HUBS.cavern.name);
+};
+HUB_FIGHTS.cav1 = { enc: (G) => ({ title: 'The Den', terrain: 'cave', enemies: cavCrew(G, 1).slice(), kind: 'normal', intro: 'The roots move. They were not all roots.' }),
+  win: (G, sum, notes) => { notes.push('Behind the den a passage runs down, ankle-deep in cold water, toward the blue light.'); } };
+HUB_FIGHTS.cav2 = { enc: (G) => ({ title: 'The Pools', terrain: 'cave', enemies: cavCrew(G, 2).slice(), kind: 'elite', cav: true, intro: 'The pools stand up.' }),
+  win: (G, sum, notes) => { notes.push('The water falls back into the pools and lies still. At the back of the chamber a spring is running, bright as glass.'); } };
+HUB_SCENES.dg_cav_spring = async (s) => {
+  const G = UI.G, d = dungeonG(G), D = EDGE_DG.cavern; if (d.cavSpring) return;
+  const v = await pickModal('The Spring', esc('Where the spring comes out of the rock the naiads kept what the water brought them, laid out on a ledge as carefully as a shrine.'), [{ v: 'take', label: 'Take what is here' }, { v: 'leave', label: 'Not yet' }], { noClose: true });
+  if (v !== 'take') return;
+  const gold = CAV.gold[0] + Math.floor(dgRng(G, 0x5B21)() * CAV.gold[1]), drops = dungeonDrops(G, 'cavern'), lines = [`+${gold} gold`, `+${CAV.material} Material`];
+  d.cavSpring = true; G.gold += gold; if (typeof tmKeepAdd === 'function') tmKeepAdd(G, 'material', CAV.material);
+  for (const e of drops) { addToBag(G, Object.assign({}, e)); lines.push(e.cons ? `${CONSUMABLES[e.cons].name} (${e.charges} charges, in the bag)` : ITEMS[e.item].name); }
+  const extra = typeof fenceBonus === 'function' ? fenceBonus(G, gold) : 0; if (extra) { G.gold += extra; lines.push(`+${extra} gold (${ITEMS.fencescales.name})`); }
+  save(); refreshHud();
+  await infoModal('The Spring', scenePara('Old coin gone green, river-worn ore, and what the naiads valued more.') + `<p>${lines.map(esc).join('<br>')}</p>`, 'Done');
 };
 // ---- fight3d.js ----
 // ================= FIGHT ON THE MAP: the demo's combat engine, played out by the puppets in the diorama =================
@@ -37535,6 +37751,27 @@ defAbil('seismicwave', { name: 'Seismic Wave', act: 'main', tgt: 'none', kind: '
     for (const e of es) { if (!up(e)) continue; const r = hit(C, u, e, { dmg: GKL.seisDmg, dt: 'magic', elem: 'earth', attack: true, ranged: true, shatterG: 1 }); if (r && r.killed) heroKill(C, u, e, 'seismicwave'); } } });
 { const _hal = heroActionList; heroActionList = function (C, u) { const out = _hal(C, u); for (const id of ['stonewatch', 'seismicwave']) { const ab = ABIL[id]; if (ab && (!ab.avail || ab.avail(C, u)) && !out.includes(ab)) out.push(ab); } return out; }; }
 if (typeof GEAR2_WHERE !== 'undefined') for (const id of ['keystoneheart', 'gargoylehide', 'stonewatcher', 'seismicgauntlet']) GEAR2_WHERE[id] = ['Grimlocke, in the ruined monastery (two of his four pieces a run)'];
+
+// ================= THE MOSSY CAVERN'S LOOT (20 Dec, V; two of the three a run) =================
+const CVL = { springWard: 1, focusDmg: 2, pearlWards: 2 };
+// ---------- Cavern Springwater (V: a new consumable, water themed; "benefit the party in some way"). Thrown: every enemy Drenched. The
+// party's share is MY proposal, not yet answered by V: every standing hero gains a Ward. ----------
+CONSUMABLES.springwater = { name: 'Cavern Springwater', max: 2, tgt: 'party', noRest: true, price: 0, text: `Cast the water wide: every enemy is Drenched (Tenacity can block it), and every hero gains ${CVL.springWard} Ward. Not refilled by resting. (Placeholder)`, use: { party: true, ward: CVL.springWard, spring: true } };
+{ const _uc = useConsumable; useConsumable = function (C, u, t, slotIdx, replicate) { const s0 = C.G.slots[slotIdx], e = s0 && CONSUMABLES[s0.id] && CONSUMABLES[s0.id].use; _uc(C, u, t, slotIdx, replicate);
+  if (e && e.spring) for (const x of enemies(C)) if (up(x) && !x.object) addSt(C, u, x, 'drenched', { d: 2 }); }; }
+// ---------- Stillpool Focus (V: "basic attack drench enemy if deals damage"; a wand, Lore) ----------
+ITEMS.stillpool = { slot: 'weapon', name: 'Stillpool Focus', named: true, cat: 'Weapon + focus', dmg: CVL.focusDmg, dt: 'magic', range: 'ranged', req: { lore: 5 }, price: 120, stillpool: true,
+  text: 'A wand of river glass with still water held in its tip. Your basic attack Drenches the enemy if it deals damage (Tenacity can block it). (Placeholder)' };
+{ const _co = coreO; coreO = function (C, u, extra, consume) { const o = _co(C, u, extra, consume); const wp = consume && o && u ? wpn(u) : null; if (wp && wp.stillpool) o.stillpool = true; return o; }; }
+// ---------- Naiad's Pearl (V: "is fine": the first time you are below half HP each fight, gain 2 Wards) ----------
+ITEMS.naiadpearl = { slot: 'trinket', name: 'Naiad’s Pearl', named: true, price: 110, text: `The first time each fight you are below half HP, you gain ${CVL.pearlWards} Wards. (Placeholder)` };
+function pearlCheck(C, h) { if (!h || !isHero(h) || !up(h) || h.pearlUsed || !h.h || h.h.trinket !== 'naiadpearl' || h.hp >= h.maxHp / 2 || C.result) return;
+  h.pearlUsed = true; emit(C, { t: 'callout', target: h.uid, text: ITEMS.naiadpearl.name, cls: 'ward' }); gainWard(C, h, CVL.pearlWards, true); }
+{ const _hit = hit; hit = function (C, src, tgt, o) { const r = _hit(C, src, tgt, o);
+  if (o && o.stillpool && src && isHero(src) && tgt && up(tgt) && r && r.dealt > 0 && !(C && C.result)) addSt(C, src, tgt, 'drenched', { d: 2 });
+  if (tgt && isHero(tgt)) pearlCheck(C, tgt); return r; }; }
+{ const _rs = roundStartHooks; roundStartHooks = function (C) { _rs(C); for (const h of heroesAll(C)) pearlCheck(C, h); }; }
+if (typeof GEAR2_WHERE !== 'undefined') for (const id of ['stillpool', 'naiadpearl']) GEAR2_WHERE[id] = ['The spring at the back of the mossy cavern (two of its three pieces a run)'];
 // ---- patrol.js ----
 // ================= PATROLS (30 Oct, V: "you can just walk past them; an encounter or patrol should trigger a battle") =================
 // A hub's fight posts now start their fight when the party comes within reach of any of their figures, not only on the spot

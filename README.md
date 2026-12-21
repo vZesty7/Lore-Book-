@@ -20,7 +20,7 @@ The links work once GitHub Pages is turned on for this repo (Settings > Pages > 
 | `index.html` | Campaign picker. A plain list for now; the roamable hub replaces it at the same address later |
 | `thornmarch/index.html` | The Thornmarch demo, copied unchanged from the Claude artifact "Thornmarch Demo" |
 | `test/` | Where new versions land first, using the same folder names (`test/thornmarch/`, and so on) |
-| `test/thornmarch/index.html` | The Thornmarch test build (20 Dec 2026): set prices, the bigger map and the south land, the three random encounters, Jin's dadao and his fight animations, Jin's own wares (sash, plume, teas and ash, the Dadao prize), three more hidden chests a run in the south land and the bandits' bait chest, Old McGee's shack (the first edge dungeon: two rooms of bandits and a stash), and the ruined monastery (the second: the gargoyle Grimlocke, who asks you to leave or fights) |
+| `test/thornmarch/index.html` | The Thornmarch test build (20 Dec 2026): set prices, the bigger map and the south land, the three random encounters, Jin's dadao and his fight animations, Jin's own wares (sash, plume, teas and ash, the Dadao prize), three more hidden chests a run in the south land and the bandits' bait chest, Old McGee's shack (the first edge dungeon: two rooms of bandits and a stash), the ruined monastery (the second: the gargoyle Grimlocke, who asks you to leave or fights), and the mossy cavern (the third: a dryad den, then water spirits among pools) |
 | `test/thornmarch/?preview=jin` | The same test build opened as a move preview: straight into Jin's duel with a button per move. Looks only; it writes nothing to storage |
 | `codex/index.html` | The Thornmarch Codex: art gallery, bestiary, armory, props and change notes. One self-contained page |
 | `manifest.webmanifest`, `icons/` | Lets the picker be added to a phone Home Screen as an app |
@@ -48,6 +48,7 @@ Adding a campaign means adding one folder and one entry on the picker.
 - Later on 20 Dec Jin's card was rebuilt for his new figure (the dadao and jointed arms). His card shows the blade at rest and the two-handed stance; the phoenix and lotus fire show only in the game.
 - Old McGee's shack was added the same day: its place entry, its three pieces of loot in the Armory and a change note.
 - The ruined monastery and Grimlocke were added the same day: his Bestiary card, his four pieces in the Armory, the place entry and a change note.
+- The mossy cavern was added the same day: the naiad and the Tidebound in the Bestiary, its three pieces in the Armory, the place entry and a change note.
 - Also on 20 Dec Jin's wares (three items, five consumables) were added to the Armory, with a change note for them and for the south land's chests. The codex's chest counts and place lists still show the old map.
 
 ## Thornmarch build on file
