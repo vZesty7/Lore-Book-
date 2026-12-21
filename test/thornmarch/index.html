@@ -27677,6 +27677,10 @@ const NEMESIS_ART = (() => {
 //      live effects (a fight only; none under reduced motion): the realm's bits circle the hero in the round, passing in front and behind;
 //                   a ring of light on the ground beats with the pulse; motes rise beside the figure, not from inside it; Aether arcs
 //      the pulse    the Paragon's halo, eyes, brow gem, suns, shield boss and maul boss beat like the Nemesis's (art48 PULSE)
+// (21 Dec 13:13, V: "Zenith and aether ascend look way to similar let's change aether clouds lighting winds") They shared one wing
+// drawing in two colours. Aether is now a storm: thunderheads at the shoulders and a bank behind the head, forked lightning from the
+// clouds to the ground, curls of wind; in a fight small clouds circle the hero with arcs between them, bolts strike the ground
+// beside the hero, and gusts blow across. It stands with the ground forms (it drifts, it does not beat like wings).
 // Gradient ids here start with v_p9 (Paragon) and v_za (Ascended forms).
 const PARAGON_ART = (() => {
   const K = V2K, { OL, RIM, f2, pt, D, U, P, Pt, Pn, Sn, El, En, Cn, Ci, L2, addv, dirv, mirX, xf, lin, radg, glowG, def, shade, limb, plate, edge, rivet, armG, handAt, SH, ARM, plateArm, plateTorso, sun } = K;
@@ -27806,7 +27810,7 @@ const PARAGON_ART = (() => {
   for (const [r, [, tr, gc]] of Object.entries(ZT)) def(lin('zaF_' + r, [[0, shade(gc, 0.6)], [0.45, gc], [1, shade(gc, -0.3)]], 0, 0, 1, 1), radg('zaG_' + r, [[0, gc, 0.5], [0.6, gc, 0.16], [1, gc, 0]], 0.5, 0.5, 0.5));
   def(lin('zaFlame', [[0, '#ff5a1e'], [0.45, '#ff9a2a'], [1, '#fff0b0']], 0, 0, 0, 1), lin('zaFlameIn', [[0, '#ffd66b'], [1, '#ffffff']], 0, 0, 0, 1),
     lin('zaIce', [[0, '#ffffff'], [0.5, '#bfe9ff'], [1, '#5aa8e0']], 0, 0, 1, 1), lin('zaWater', [[0, '#e6fbff'], [1, '#3a9ae0']], 0, 0, 0, 1),
-    lin('zaVeil', [[0, '#6a3aa8'], [0.5, '#2a1648'], [1, '#0e0618']], 0, 0, 0, 1), lin('zaVine', [[0, '#7a9a3a'], [1, '#2e4418']], 0, 0, 0, 1), lin('zaLeaf', [[0, '#d6f08a'], [1, '#4f8a2a']], 0, 0, 1, 1));
+    lin('zaVeil', [[0, '#6a3aa8'], [0.5, '#2a1648'], [1, '#0e0618']], 0, 0, 0, 1), lin('zaCloud', [[0, '#7c88b2'], [0.45, '#36416e'], [1, '#0e1228']], 0, 0, 0, 1), /* the cloud is drawn dark: a fight lights it to about twice this */ lin('zaVine', [[0, '#7a9a3a'], [1, '#2e4418']], 0, 0, 0, 1), lin('zaLeaf', [[0, '#d6f08a'], [1, '#4f8a2a']], 0, 0, 1, 1));
   const blade = (base, dir, len, wid, fill, line, sw) => { const tip = addv(base, dir, len), q = [-dir[1], dir[0]], m = addv(base, dir, len * 0.42);
     return Pt(D`M${base[0] + q[0] * wid} ${base[1] + q[1] * wid} Q${m[0] + q[0] * wid * 1.15} ${m[1] + q[1] * wid * 1.15} ${tip[0]} ${tip[1]} Q${m[0] - q[0] * wid * 0.85} ${m[1] - q[1] * wid * 0.85} ${base[0] - q[0] * wid} ${base[1] - q[1] * wid} Z`, fill, sw || 1.2) +
       (line ? Sn(D`M${addv(base, dir, len * 0.1)[0]} ${addv(base, dir, len * 0.1)[1]} L${addv(base, dir, len * 0.84)[0]} ${addv(base, dir, len * 0.84)[1]}`, line, 0.6, 'opacity=".85"') : ''); };
@@ -27824,14 +27828,23 @@ const PARAGON_ART = (() => {
   // the two that hang in the air (they pivot at the back): wings, void shards, water
   const AIR = {
     zenith: () => wingHalf(U('zaF_zenith'), '#c89a2a'),
-    aether: () => wingHalf(U('zaF_aether'), '#5a7ad0') + zigL([[14, 26], [4, 34], [10, 40], [-4, 50]], '#ffe066', 1.5) + zigL([[26, 84], [14, 92], [20, 98], [8, 108]], '#ffe066', 1.3),
     void: () => `<path d="M40 6 A62 62 0 0 0 40 118" fill="none" stroke="#ff4a5a" stroke-width="1.8" stroke-dasharray="7 5" opacity=".85"/>` + zigL([[30, 12], [22, 24], [28, 32], [16, 44]], '#ff4a5a', 1.2) + zigL([[20, 86], [10, 96], [16, 104], [6, 114]], '#ff4a5a', 1.1) +
       diamond(8, 30, 6.4, 10.4, '#ff4a5a') + diamond(-6, 68, 7.4, 12, '#ff4a5a') + diamond(10, 106, 5.6, 9, '#ff4a5a') + diamond(26, 2, 4.2, 6.8, '#ff4a5a'),
     pool: () => ribbon('M28 118 Q-2 96 12 68 Q24 46 4 28 Q-6 16 6 2', 4.4, U('zaWater'), '#ffffff') + ribbon('M36 112 Q20 92 26 74', 2.8, U('zaWater'), '#ffffff') +
       [[-6, 50, 3.4], [22, 14, 2.8], [0, 92, 3], [16, 40, 2.2]].map(([x, y, k]) => Pt(D`M${x} ${y - k * 1.5} Q${x + k} ${y} ${x} ${y + k} Q${x - k} ${y} ${x} ${y - k * 1.5} Z`, U('zaWater'), 1) + Cn(x - k * 0.25, y - k * 0.1, k * 0.28, '#ffffff')).join(''),
   };
-  // the four that stand on the ground (they pivot at the feet): flames, ice, thorn-vines, smoke
+  // a thunderhead: lumps on top, a flat dark belly; k is its size
+  const cloud = (x, y, k) => { const X = (v) => f2(x + v * k), Y = (v) => f2(y + v * k);
+    return P(`M${X(-17)} ${Y(0)} Q${X(-22)} ${Y(-6)} ${X(-15)} ${Y(-9.4)} Q${X(-15)} ${Y(-17.4)} ${X(-6)} ${Y(-15.4)} Q${X(-1)} ${Y(-22.4)} ${X(7)} ${Y(-16)} Q${X(15.6)} ${Y(-17)} ${X(15.6)} ${Y(-8.6)} Q${X(22)} ${Y(-5)} ${X(17)} ${Y(0)} Z`, U('zaCloud')) +
+      Sn(`M${X(-13.6)} ${Y(-9.6)} Q${X(-12.4)} ${Y(-14.6)} ${X(-6.6)} ${Y(-13.6)} M${X(-4.6)} ${Y(-15.4)} Q${X(0)} ${Y(-19.6)} ${X(5.4)} ${Y(-15.6)}`, '#ffffff', 0.9 * k, 'opacity=".55"') +
+      Sn(`M${X(-12)} ${Y(-2.4)} Q${X(0)} ${Y(-0.4)} ${X(12)} ${Y(-2.4)}`, '#000', 0.9 * k, 'opacity=".3"'); };
+  const gust = (d, w) => Sn(d, OL, w + 1.8, 'opacity=".4"') + Sn(d, '#e4ecff', w, 'opacity=".9"'); // (Sn's caps are round already: a second stroke-linecap is bad XML, and the fight's rasteriser then drops the whole figure)
+  const BOLT = '#f0b814'; // a deeper yellow than the realm's glow, so it still reads yellow once the fight has lit it
+  // the four that stand on the ground (they pivot at the feet): flames, ice, thorn-vines, smoke; and the Aether storm, which drifts with them
   const GROUND = {
+    aether: () => zigL([[8, 22], [-1, 44], [8, 49], [-6, 76], [4, 81], [-8, 122]], BOLT, 2) + zigL([[8, 49], [18, 64], [12, 69], [22, 90]], BOLT, 1.2) +
+      cloud(8, 24, 1.3) + cloud(-8, 58, 0.72) +
+      gust('M-20 98 Q4 86 22 95 Q32 101 27 108 Q22 114 16 109 Q12 104 19 101', 2) + gust('M-22 40 Q-8 34 2 39 Q8 43 4 47 Q0 50 -3 46', 1.6) + gust('M2 112 Q16 106 30 110', 1.4),
     caldera: () => [[12, 124, 96, 11], [-4, 124, 62, 8.4], [27, 124, 48, 7]].map(([x, y, h, w]) => P(flameD(x, y, h, w), U('zaFlame')) + Pn(flameD(x + w * 0.1, y, h * 0.56, w * 0.5), U('zaFlameIn'), 'opacity=".9"')).join('') +
       [[2, 44, 1.6], [20, 18, 1.3], [-8, 78, 1.2]].map(([x, y, k]) => Pt(D`M${x} ${y - k * 2} L${x + k} ${y} L${x} ${y + k * 2} L${x - k} ${y} Z`, '#ffd66b', 0.7)).join(''),
     fathom: () => shard(-2, 124, 58, 7.4, -26, U('zaIce'), '#ffffff') + shard(26, 124, 44, 6, -6, U('zaIce'), '#ffffff') + shard(12, 124, 88, 9, -14, U('zaIce'), '#ffffff') + shard(2, 40, 22, 4.4, -30, U('zaIce'), '#ffffff') + shard(22, 14, 17, 3.6, -12, U('zaIce'), '#ffffff'),
@@ -27841,13 +27854,17 @@ const PARAGON_ART = (() => {
     veil: () => [[10, 124, 104, 12], [-6, 124, 66, 9], [26, 124, 52, 7.4]].map(([x, y, h, w]) => P(flameD(x, y, h, w), U('zaVeil')) + Sn(flameD(x, y, h, w), '#b48cff', 0.7, 'opacity=".55"')).join('') +
       [[4, 36, 3], [18, 10, 2.4], [-8, 70, 2.2]].map(([x, y, k]) => Cn(x, y, k * 2.2, '#b48cff', 'opacity=".3"') + Cn(x, y, k, '#d8c0ff') + Cn(x, y, k * 0.4, '#ffffff')).join(''),
   };
+  // the storm's right half is not the left one mirrored: lightning in a mirror looks made
+  const GROUND_R = { aether: () => zigL([[14, 34], [22, 52], [13, 57], [24, 84], [16, 89], [28, 122]], BOLT, 1.7) + zigL([[13, 57], [2, 70], [8, 75], [-4, 96]], BOLT, 1.1) +
+      cloud(12, 36, 1.05) + cloud(-6, 12, 0.8) + gust('M-22 74 Q-2 64 14 72 Q22 77 18 83 Q13 88 8 83 Q5 79 11 77', 1.9) + gust('M-16 112 Q0 104 18 110', 1.5) + gust('M-14 28 Q-2 22 8 27', 1.3) };
   const mirror = (s) => (s ? `<g transform="translate(120 0) scale(-1 1)">${s}</g>` : '');
   const air = (o) => (o.asc && AIR[zr(o)] ? AIR[zr(o)]() : ''), ground = (o) => (o.asc && GROUND[zr(o)] ? GROUND[zr(o)]() : '');
   // the centre: the realm's soft light, and Zenith's ring behind the head
   A21K.rePart(Zk, 'aura', (svg, o) => { if (!o.asc) return svg(o); const r = zr(o), gc = ZT[r][2];
-    return `<circle cx="60" cy="62" r="66" fill="${U('zaG_' + r)}"/>` + (r === 'zenith' || r === 'aether' ? `<circle cx="60" cy="27" r="20" fill="none" stroke="${gc}" stroke-width="2.2" opacity=".85"/><circle cx="60" cy="27" r="20" fill="none" stroke="#ffffff" stroke-width=".7" opacity=".8"/>` : '') +
+    return `<circle cx="60" cy="62" r="66" fill="${U('zaG_' + r)}"/>` + (r === 'zenith' ? `<circle cx="60" cy="27" r="20" fill="none" stroke="${gc}" stroke-width="2.2" opacity=".85"/><circle cx="60" cy="27" r="20" fill="none" stroke="#ffffff" stroke-width=".7" opacity=".8"/>` : '') +
+      (r === 'aether' ? cloud(40, 16, 1.2) + cloud(82, 14, 1.15) + cloud(60, 8, 1.5) : '') +
       (r === 'pool' ? `<ellipse cx="60" cy="27" rx="22" ry="7.4" fill="none" stroke="#9fe6ff" stroke-width="2.6" opacity=".9"/>` : ''); });
-  A21K.addPart(Zk, ['aura'], { id: 'auraGR', pv: [60, 124], svg: (o) => mirror(ground(o || {})) });
+  A21K.addPart(Zk, ['aura'], { id: 'auraGR', pv: [60, 124], svg: (o) => { o = o || {}; const R = o.asc && GROUND_R[zr(o)]; return mirror(R ? R() : ground(o)); } });
   A21K.addPart(Zk, ['aura'], { id: 'auraGL', pv: [60, 124], svg: (o) => ground(o || {}) });
   A21K.addPart(Zk, ['aura'], { id: 'auraR', pv: [64, 52], svg: (o) => mirror(air(o || {})) });
   A21K.addPart(Zk, ['aura'], { id: 'auraL', pv: [56, 52], svg: (o) => air(o || {}) });
@@ -27878,16 +27895,16 @@ const PARAGON_ART = (() => {
     return g; });
 
   // ---- the live effects, every frame, for each Ascended Zealot on the field ----
-  const FX = { orbit: { n: 5, rx: 0.6, rz: 0.46, w: 1.15, y: [0.28, 0.92] }, ground: { r: 0.78, a: 0.22 }, rise: 9, arcs: 2.2 };
+  const FX = { orbit: { n: 5, rx: 0.6, rz: 0.46, w: 1.15, y: [0.28, 0.92] }, ground: { r: 0.78, a: 0.22 }, rise: 9, arcs: 3, strikes: 0.9, gusts: 2.2 };
   const hex3 = (h) => (typeof rgb === 'function' ? rgb(h) : [1, 1, 1]);
   // how each realm's bit looks as it circles: [sprite type, size, alpha, turn speed, colour (solid sprites take the colour as it is)]
-  const BIT = { zenith: [2, 0.12, 1.3, 0], caldera: [5, 0.16, 1.25, 0], aether: [2, 0.105, 1.35, 0], pool: [1, 0.1, 1.25, 0],
+  const BIT = { zenith: [2, 0.12, 1.3, 0], caldera: [5, 0.16, 1.25, 0], aether: [20, 0.17, 0.85, 0, '#6a78b0'], pool: [1, 0.1, 1.25, 0],
     fathom: [21, 0.13, 1, 1.6, '#bfe9ff'], void: [21, 0.135, 1, -2.2, '#5a0a16'], wild: [21, 0.115, 1, 2.6, '#7fc24a'], veil: [20, 0.15, 0.7, 0, '#3a1e62'] };
   const RISE = { // a mote sent up beside the figure: p is the spot, c the realm's colour
     zenith: (p, c) => pemit({ p, v: [rnd(-0.04, 0.04), rnd(0.3, 0.5), 0], life: rnd(1.1, 1.7), s: rnd(0.028, 0.044), col: c, a: 1.2, type: 2, fadeIn: true, drag: 0.3 }),
     caldera: (p, c) => pemit({ p, v: [rnd(-0.12, 0.12), rnd(0.45, 0.8), 0], life: rnd(0.8, 1.3), s: rnd(0.03, 0.05), col: hex3(Math.random() < 0.5 ? '#ff8a2a' : '#ffcf6a'), a: 1.3, type: 2, fadeIn: true, drag: 0.25 }),
     fathom: (p, c) => pemit({ p: [p[0], p[1] + rnd(0.5, 1.1), p[2]], v: [rnd(-0.06, 0.06), rnd(-0.3, -0.14), 0], life: rnd(1.4, 2), s: rnd(0.03, 0.045), col: [0.86, 0.95, 1], a: 0.95, type: 21 + Math.random() * 0.9, vr: rnd(-2, 2), rot: rnd(0, 6), fadeIn: true, drag: 0.3 }),
-    aether: (p, c) => pemit({ p, v: [rnd(-0.7, 0.7), rnd(0.2, 1.1), 0], life: rnd(0.16, 0.3), s: rnd(0.035, 0.055), col: c, a: 1.5, type: 3 }),
+    aether: (p, c, sd) => pemit({ p: [p[0], p[1] + rnd(0.1, 1), p[2]], v: [-sd * rnd(1.3, 2.2), rnd(-0.06, 0.12), 0], life: rnd(0.32, 0.5), s: rnd(0.03, 0.05), col: [0.86, 0.92, 1], a: 1.05, type: 3, fadeIn: true, drag: 0.6 }), // a gust, blown across in front of the hero
     void: (p, c) => pemit({ p: [p[0], p[1] + rnd(0.1, 0.9), p[2]], v: [rnd(-0.05, 0.05), rnd(0.12, 0.3), 0], life: rnd(1.2, 1.8), s: rnd(0.03, 0.046), col: [0.42, 0.05, 0.1], a: 1, type: 21 + Math.random() * 0.9, vr: rnd(-3, 3), rot: rnd(0, 6), fadeIn: true, drag: 0.2 }),
     wild: (p, c) => pemit({ p: [p[0], p[1] + rnd(0.6, 1.2), p[2]], v: [rnd(-0.22, 0.22), rnd(-0.26, -0.1), 0], life: rnd(1.5, 2.2), s: rnd(0.032, 0.046), col: [0.45, 0.72, 0.24], a: 1, type: 21 + Math.random() * 0.9, vr: rnd(-4, 4), rot: rnd(0, 6), fadeIn: true, drag: 0.4 }),
     veil: (p, c) => pemit({ p, v: [rnd(-0.08, 0.08), rnd(0.16, 0.3), 0], life: rnd(1.4, 2.1), s: rnd(0.07, 0.1), grow: 1.3, col: c, a: 0.5, type: 0, fadeIn: true, drag: 0.4 }),
@@ -27913,9 +27930,13 @@ const PARAGON_ART = (() => {
     if (A21K.reduced()) return;
     // a short trail behind each bit, and the realm's motes rising beside the figure (never from inside it)
     u._zaT = (u._zaT || 0) + dt * 14; while (u._zaT > 1) { u._zaT -= 1; const p = pts[Math.floor(Math.random() * N)]; pemit({ p: p.slice(), v: [0, rnd(-0.03, 0.05), 0], life: rnd(0.3, 0.5), s: rnd(0.02, 0.032) * top, col: c, a: 0.9, type: 0, drag: 1 }); }
-    u._zaR = (u._zaR || 0) + dt * FX.rise; while (u._zaR > 1) { u._zaR -= 1; const sd = Math.random() < 0.5 ? -1 : 1; RISE[r]([gx + sd * top * rnd(0.42, 0.74), gy + rnd(0.02, 0.3) * top, gz + rnd(0.04, 0.3)], c); }
-    // Aether: arcs leap between the bits
-    if (r === 'aether' && typeof zap === 'function') { u._zaZ = (u._zaZ || 0) + dt * FX.arcs; while (u._zaZ > 1) { u._zaZ -= 1; const i = Math.floor(Math.random() * N); zap(pts[i], pts[(i + 1) % N], gc, { life: 0.14, s: 0.03 }); } }
+    u._zaR = (u._zaR || 0) + dt * FX.rise; while (u._zaR > 1) { u._zaR -= 1; const sd = Math.random() < 0.5 ? -1 : 1; RISE[r]([gx + sd * top * rnd(0.42, 0.74), gy + rnd(0.02, 0.3) * top, gz + rnd(0.04, 0.3)], c, sd); }
+    // Aether: arcs leap between the circling clouds, now and then a bolt strikes the ground from one, and more gusts blow than motes rise
+    if (r === 'aether' && typeof zap === 'function') {
+      u._zaZ = (u._zaZ || 0) + dt * FX.arcs; while (u._zaZ > 1) { u._zaZ -= 1; const i = Math.floor(Math.random() * N); zap(pts[i], pts[(i + 1) % N], gc, { life: 0.14, s: 0.03 }); }
+      u._zaS = (u._zaS || 0) + dt * FX.strikes; while (u._zaS > 1) { u._zaS -= 1; const p = pts[Math.floor(Math.random() * N)], g = [p[0] + rnd(-0.12, 0.12) * top, gy + 0.03, p[2]];
+        zap(p, g, gc, { life: 0.2, s: 0.05 }); pemit({ p: g, v: [0, 0, 0], life: 0.28, s: 0.34 * top, col: c, a: 1.1, type: 10 }); pemit({ p: [g[0], g[1] + 0.04, g[2]], v: [0, 0.05, 0], life: 0.22, s: 0.12 * top, col: [1, 1, 1], a: 1.2, type: 2 }); }
+      u._zaW = (u._zaW || 0) + dt * FX.rise * (FX.gusts - 1); while (u._zaW > 1) { u._zaW -= 1; const sd = Math.random() < 0.5 ? -1 : 1; RISE.aether([gx + sd * top * rnd(0.5, 0.95), gy, gz + rnd(0.04, 0.3)], c, sd); } }
   }
   if (typeof figureGlows === 'function') { const _fg = figureGlows; // (a function declaration in main.js: hoisted, so it can be wrapped from here)
     figureGlows = function (dt) { _fg(dt); for (const u of FIGS) { if (u.hidden || (u.dying && u.dying.t > 0)) continue; const sp = u.spec, o = sp && sp.figO; if (!o || !o.asc || sp.pup !== Zk) continue; try { zAscFx(u, o, dt); } catch (e) { if (!zAscFx.err) { zAscFx.err = 1; console.error('zAscFx', e); } } } }; }
