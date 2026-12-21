@@ -35222,7 +35222,7 @@ function dungeonG(G) {
 }
 const dungeonOn = (G, id) => { const d = dungeonG(G); return !!d && d.on.includes(id); };
 function dungeonDrops(G, id) { // which of its pieces this run's dungeon holds
-  const L = EDGE_DG[id].loot, R = dgRng(G, 0x1007 + id.length * 131 + id.charCodeAt(0)); return L.map((e) => [R(), e]).sort((a, b) => a[0] - b[0]).slice(0, EDGE_DG.drops).map((a) => a[1]);
+  const D0 = EDGE_DG[id], L = D0.pool ? D0.pool(G, D0.loot) : D0.loot, R = dgRng(G, 0x1007 + id.length * 131 + id.charCodeAt(0)); return L.map((e) => [R(), e]).sort((a, b) => a[0] - b[0]).slice(0, EDGE_DG.drops).map((a) => a[1]);
 }
 
 // ---------- the prop: Old McGee's shack, with its cellar hatch ----------
@@ -35448,34 +35448,49 @@ HUB_SCENES.dg_grimlocke = async (s) => {
 // ================= THE MOSSY CAVERN (20 Dec, V) =================
 // V: "one a den with dryads and deeper in a water elementals fight, a mossy cavern with pools of water". The dryads are the game's own
 // thorn dryads. The water spirits are new: the naiad and the Tidebound (art46.js). Their kits, numbers and names are PLACEHOLDERS of mine.
-const CAV = { hp: 60, hpAt: (lvl) => 0.8 + 0.04 * lvl, feed: 2, gold: [50, 30], material: 4 };
+// (20 Dec 23:12, V) They are two named spirits now: "Naiada Evaw the female water elemental and Vada El'mar is the male one". One of each in the
+// pools at every level (the extra naiads that joined from level 4 are gone: there is only one of her). And: "If you defeat both within two rounds
+// of defeating the other you also get the twin flows".
+const CAV = { hp: 60, hpAt: (lvl) => 0.8 + 0.04 * lvl, feed: 2, gold: [50, 30], material: 4, twinWithin: 2 };
 EDGE_DG.cavern = { name: 'The Mossy Cavern', site: [20.35, 12.0], prop: [20.85, 11.5], back: [20.1, 12.35], loot: [{ cons: 'springwater', charges: 2 }, { item: 'stillpool' }, { item: 'naiadpearl' }] };
 EDGE_DG.built.push('cavern');
 Object.assign(FOE_ART, typeof ART46_FOE_ART !== 'undefined' ? ART46_FOE_ART : {});
-ENEMIES.naiad = { name: 'Naiad', tier: 'regular', role: 'Hexer', hp: 12, ten: 1, ward: 1, fig: 'naiad', faction: 'pool', xp: 4, gold: 3, moves: [
+ENEMIES.naiad = { name: 'Naiada Evaw', tier: 'regular', role: 'Hexer', hp: 12, ten: 1, ward: 1, fig: 'naiad', faction: 'pool', xp: 4, gold: 3, named: true, twin: true, moves: [
   { name: 'Drenching Spray', kind: 'attack', dt: 'magic', dmg: 2, n: 1, tg: 'random', melee: false, st: { drenched: 1 }, desc: '2 magic damage, and Drenched.' },
   { name: 'Cold Current', kind: 'debuff', dt: 'magic', dmg: 2, n: 1, tg: 'random', melee: false, st: { chill: 1 }, desc: '2 magic damage and 1 Chill. A Drenched hero takes the stronger Chill.' }],
   brain: [['Cold Current', 'heroDrenched', 0.75]],
   sec: [{ k: 'veil', name: 'Glassy Skin', text: 'She gains a Ward.' }], secBrain: [['veil', 'noWardSelf']] };
-ENEMIES.tidebound = { name: 'The Tidebound', tier: 'elite', role: 'Brute + Caster', hp: CAV.hp, ten: 3, ward: 2, fig: 'tidebound', faction: 'pool', xp: 12, gold: 20, leader: true, tide: true, moves: [
+ENEMIES.tidebound = { name: 'Vada El’mar', tier: 'elite', role: 'Brute + Caster', hp: CAV.hp, ten: 3, ward: 2, fig: 'tidebound', faction: 'pool', xp: 12, gold: 20, leader: true, tide: true, named: true, twin: true, moves: [
   { name: 'Riptide Fist', kind: 'attack', dt: 'phys', dmg: 5, n: 1, tg: 'highest', melee: true, shatterG: 1, desc: 'Shatters 1 Guard, then 5 physical. Melee.' },
   { name: 'Undertow', kind: 'debuff', dt: 'magic', dmg: 3, n: 1, tg: 'notSlowed', melee: false, st: { slow: 1 }, desc: '3 magic damage, and Slow.' },
   { name: 'Crashing Wave', kind: 'attack', dt: 'magic', dmg: 3, n: 'all', tg: 'random', melee: false, big: true, st: { drenched: 1 }, desc: '3 magic damage to every hero, and Drenched.' }],
   brain: [['Crashing Wave', 'heroesAll3', 0.45], ['Undertow', 'noHeroSlowed', 0.35]],
-  sec: [{ k: 'windup', name: 'Gathering Swell', text: 'Its next main hit deals +2.' }], secBrain: [['windup', 'noWindup']] };
-STATUS.poolfed = { name: 'Fed by the Pool', icon: 'buff', color: '#7fe6ff', kind: 'buff', text: `At the end of each round it heals ${CAV.feed} for each naiad still standing.` };
+  sec: [{ k: 'windup', name: 'Gathering Swell', text: 'His next main hit deals +2.' }], secBrain: [['windup', 'noWindup']] };
+STATUS.poolfed = { name: 'Fed by the Pool', icon: 'buff', color: '#7fe6ff', kind: 'buff', text: `While Naiada Evaw stands, he heals ${CAV.feed} at the end of each round.` };
+STATUS.twinfall = { name: 'The Other Has Fallen', icon: 'buff', color: '#9fe2ff', kind: 'buff', text: `Its twin is down. Defeat this one within ${CAV.twinWithin} rounds of that and the water gives up the Twin Flows.` };
+if (typeof BUFFS !== 'undefined') BUFFS.add('twinfall');
 if (typeof BUFFS !== 'undefined') BUFFS.add('poolfed');
 { const _ec = eCond; eCond = function (C, e, c, it) { if (c === 'heroDrenched') return heroesUp(C).some((h) => h.st.drenched); return _ec(C, e, c, it); }; }
 { const _sc = startCombat; startCombat = function (G, enc) { const C = _sc(G, enc); for (const e of C.units.filter(isEnemy)) if (e.def && e.def.tide) { if (enc && enc.cav) e.maxHp = e.hp = Math.round(e.def.hp * CAV.hpAt(G.level || 1)); e.st.poolfed = { d: 99 }; } return C; }; }
 { const _er = endRound; endRound = function (C) { _er(C); if (C.result) return;
-  for (const e of C.units) if (isEnemy(e) && up(e) && e.def && e.def.tide) { const n = C.units.filter((x) => isEnemy(x) && up(x) && x.id === 'naiad').length; if (n > 0 && e.hp < e.maxHp) { emit(C, { t: 'callout', target: e.uid, text: 'Fed by the pool', cls: 'heal' }); healU(C, e, e, n * CAV.feed); } } }; }
+  for (const e of C.units) if (isEnemy(e) && up(e) && e.def && e.def.tide) { const n = Math.min(1, C.units.filter((x) => isEnemy(x) && up(x) && x.id === 'naiad').length); if (n > 0 && e.hp < e.maxHp) { emit(C, { t: 'callout', target: e.uid, text: 'Fed by the pool', cls: 'heal' }); healU(C, e, e, n * CAV.feed); } } }; }
 const CAV_CREWS = {
   1: [[['thorndryad', 'briersprout', 'thorndryad', 'briersprout']], [['thorndryad', 'thornbrute', 'thorndryad', 'briersprout']], [['thorndryad', 'thornbrute', 'thorndryad', 'thorndryad', 'briersprout']]],
-  2: [[['naiad', 'tidebound']], [['naiad', 'tidebound', 'naiad']], [['naiad', 'tidebound', 'naiad', 'naiad']]],
+  2: [[['naiad', 'tidebound']], [['naiad', 'tidebound']], [['naiad', 'tidebound']]],
 };
 function cavCrew(G, room) { const d = dungeonG(G); if (!d) return CAV_CREWS[room][0][0]; d.cav = d.cav || {};
   if (!d.cav[room]) { const L = G.level || 1, tier = L >= 7 ? 2 : L >= 4 ? 1 : 0, mixes = CAV_CREWS[room][tier]; d.cav[room] = mixes[Math.floor(dgRng(G, 0xCA7E + room)() * mixes.length)].slice(); }
+  if (room === 2 && d.cav[2].filter((id) => id === 'naiad').length > 1) d.cav[2] = ['naiad', 'tidebound']; // a save rolled when more than one of her could stand there
   return d.cav[room]; }
+// the pair: when the second falls within CAV.twinWithin rounds of the first, the run has earned the Twin Flows
+{ const _oz = onZero; onZero = function (C, src, u) { const r = _oz(C, src, u);
+  if (u && isEnemy(u) && u.dead && u.def && u.def.twin && C.enc && C.enc.cav) { const F = (C.twinFall = C.twinFall || {}); if (F[u.id] == null) F[u.id] = C.round;
+    const other = C.units.find((x) => isEnemy(x) && x.def && x.def.twin && x.id !== u.id);
+    if (F.naiad != null && F.tidebound != null) { C.twinOK = Math.abs(F.naiad - F.tidebound) <= CAV.twinWithin; if (C.G) dungeonG(C.G).cavTwin = C.twinOK; }
+    else if (other && up(other)) { other.st.twinfall = { d: 99 }; emit(C, { t: 'callout', target: other.uid, text: `Twin Flows: by round ${C.round + CAV.twinWithin}`, cls: 'gold' }); emit(C, { t: 'status', target: other.uid }); } }
+  return r; }; }
+// a named spirit is never made a Veteran
+{ const _mv = makeVeteran; makeVeteran = function (C, e) { if (e && e.def && e.def.named) return; return _mv(C, e); }; }
 
 // ---------- the prop: a cave mouth in a mossy outcrop, a stream running out of it ----------
 PROP.cavemouth = { vb: [220, 170], h: 2.7, lights: [[110, 126, '#6fe0ff', 0.3]], svg: () => {
@@ -35541,18 +35556,20 @@ HUB_SCENES.dg_cavern = async (s) => {
 };
 HUB_FIGHTS.cav1 = { enc: (G) => ({ title: 'The Den', terrain: 'cave', enemies: cavCrew(G, 1).slice(), kind: 'normal', intro: 'The roots move. They were not all roots.' }),
   win: (G, sum, notes) => { notes.push('Behind the den a passage runs down, ankle-deep in cold water, toward the blue light.'); } };
-HUB_FIGHTS.cav2 = { enc: (G) => ({ title: 'The Pools', terrain: 'cave', enemies: cavCrew(G, 2).slice(), kind: 'elite', cav: true, intro: 'The pools stand up.' }),
-  win: (G, sum, notes) => { notes.push('The water falls back into the pools and lies still. At the back of the chamber a spring is running, bright as glass.'); } };
+HUB_FIGHTS.cav2 = { enc: (G) => ({ title: 'The Pools', terrain: 'cave', enemies: cavCrew(G, 2).slice(), kind: 'elite', cav: true, intro: `The pools stand up: Naiada Evaw, and Vada El’mar behind her. They are two flows of one water. Bring both down within ${CAV.twinWithin} rounds of each other and it will give up something more.` }),
+  win: (G, sum, notes) => { const d = dungeonG(G); notes.push('The water falls back into the pools and lies still. At the back of the chamber a spring is running, bright as glass.');
+    if (d.cavTwin) { sum.items.push({ item: 'twinflows' }); notes.push(`They fell together, near enough. Where they stood, two blades of running water lie on the stone: the ${ITEMS.twinflows.name}.`); }
+    else notes.push(`They fell too far apart for the ${ITEMS.twinflows.name} (more than ${CAV.twinWithin} rounds).`); } };
 HUB_SCENES.dg_cav_spring = async (s) => {
   const G = UI.G, d = dungeonG(G), D = EDGE_DG.cavern; if (d.cavSpring) return;
-  const v = await pickModal('The Spring', esc('Where the spring comes out of the rock the naiads kept what the water brought them, laid out on a ledge as carefully as a shrine.'), [{ v: 'take', label: 'Take what is here' }, { v: 'leave', label: 'Not yet' }], { noClose: true });
+  const v = await pickModal('The Spring', esc('Where the spring comes out of the rock the two of them kept what the water brought them, laid out on a ledge as carefully as a shrine.'), [{ v: 'take', label: 'Take what is here' }, { v: 'leave', label: 'Not yet' }], { noClose: true });
   if (v !== 'take') return;
   const gold = CAV.gold[0] + Math.floor(dgRng(G, 0x5B21)() * CAV.gold[1]), drops = dungeonDrops(G, 'cavern'), lines = [`+${gold} gold`, `+${CAV.material} Material`];
   d.cavSpring = true; G.gold += gold; if (typeof tmKeepAdd === 'function') tmKeepAdd(G, 'material', CAV.material);
   for (const e of drops) { addToBag(G, Object.assign({}, e)); lines.push(e.cons ? `${CONSUMABLES[e.cons].name} (${e.charges} charges, in the bag)` : ITEMS[e.item].name); }
   const extra = typeof fenceBonus === 'function' ? fenceBonus(G, gold) : 0; if (extra) { G.gold += extra; lines.push(`+${extra} gold (${ITEMS.fencescales.name})`); }
   save(); refreshHud();
-  await infoModal('The Spring', scenePara('Old coin gone green, river-worn ore, and what the naiads valued more.') + `<p>${lines.map(esc).join('<br>')}</p>`, 'Done');
+  await infoModal('The Spring', scenePara('Old coin gone green, river-worn ore, and what the water spirits valued more.') + `<p>${lines.map(esc).join('<br>')}</p>`, 'Done');
 };
 
 // ================= THE REED KING'S REST (20 Dec, V) =================
@@ -35561,8 +35578,11 @@ HUB_SCENES.dg_cav_spring = async (s) => {
 // V approved the enemy moves, the five masks, the three rooms and the offering choice AS PLACEHOLDERS. HP, the mask order and the
 // offering numbers are mine. Art: art44.js (the King and his masks), art47.js (the guardians).
 const RKT = { hp: 70, hpAt: (lvl) => 0.8 + 0.04 * lvl, order: ['king', 'heron', 'snake', 'anc', 'toad'], part: { king: 'head', heron: 'headHeron', snake: 'headSnake', toad: 'headToad', anc: 'headAnc' },
-  name: { king: 'Reed King', heron: 'Heron', snake: 'Snake', toad: 'Toad', anc: 'Ancestor' }, toadHeal: 4, toadWards: 2, boundMax: 2, wrath: 3, gold: [90, 40], material: 6, xp: 45, niche: { gold: [30, 16], material: 2 }, favourMax: 3, angerMax: 2 };
+  name: { king: 'Reed King', heron: 'Heron', snake: 'Snake', toad: 'Toad', anc: 'Ancestor' }, toadHeal: 4, toadWards: 2, boundMax: 2, wrath: 3, gold: [90, 40], material: 6, xp: 45, niche: { gold: [30, 16], material: 2 }, favourMax: 3, angerMax: 2, urnOfferings: 1 };
 EDGE_DG.fourth = { name: 'The Reed King’s Rest', site: [15.05, 17.95], prop: [14.4, 17.3], back: [15.25, 18.15], loot: [{ item: 'offeringbowl' }, { item: 'ancestormask' }, { item: 'spiritpost' }, { item: 'reedmantle' }, { item: 'urnravenous' }] }; // the Urn joined the pool on 20 Dec 22:12 (V); two of the five drop
+// (23:12, V: "Urn stays in pool of five earned through offerings") MY READING: it is one of the five, but it can only be among the two that drop
+// for a party that left an offering in the tomb (RKT.urnOfferings of them, 1 for now). With none, the two come from the other four.
+EDGE_DG.fourth.pool = (G, L) => L.filter((e) => e.item !== 'urnravenous' || ((G.dungeons && G.dungeons.rk && G.dungeons.rk.favour) || 0) >= RKT.urnOfferings);
 EDGE_DG.built.push('fourth');
 Object.assign(FOE_ART, typeof ART44_FOE_ART !== 'undefined' ? ART44_FOE_ART : {}, typeof ART47_FOE_ART !== 'undefined' ? ART47_FOE_ART : {});
 Object.assign(ENEMIES, {
@@ -35742,7 +35762,7 @@ HUB_SCENES.dg_rk_niche = async (s) => {
   const next = n === 1 ? 'the Flooded Halls: a warden follows you down' : 'the Reed King: a bound spirit stands with him from the start';
   const v = await pickModal(n === 3 ? 'The Offering Stone' : 'Grave Goods', esc(where),
     [{ v: 'take', label: 'Take the grave goods', text: `Gold and ${RKT.niche.material} Material now. It angers ${next}.` },
-     { v: 'offer', label: 'Leave an offering', text: 'Take nothing; lay down something of your own. Each offering: every hero starts the fight with the Reed King holding 1 more Ward.' },
+     { v: 'offer', label: 'Leave an offering', text: `Take nothing; lay down something of your own. Each offering: every hero starts the fight with the Reed King holding 1 more Ward. And only a party that has left an offering can find the ${ITEMS.urnravenous ? ITEMS.urnravenous.name : 'Urn of the Ravenous Spirit'} among his goods.` },
      { v: 'back', label: 'Not yet' }], { noClose: true });
   if (v === 'take') { const gold = RKT.niche.gold[0] + Math.floor(dgRng(G, 0x91C0 + n)() * RKT.niche.gold[1]); t.niche[n] = 'take'; t.anger = (t.anger || 0) + (n === 1 ? 0 : 1); G.gold += gold; if (typeof tmKeepAdd === 'function') tmKeepAdd(G, 'material', RKT.niche.material);
     const extra = typeof fenceBonus === 'function' ? fenceBonus(G, gold) : 0; if (extra) G.gold += extra; save(); refreshHud(); if (typeof syncPosts === 'function' && n === 1) await syncPosts(true);
@@ -38248,7 +38268,7 @@ defAbil('stonewatch', { name: 'Stonewatch', act: 'main', cd: GKL.swCd, tgt: 'ene
     emit(C, { t: 'attack', who: u.uid, targets: [t.uid], melee: false, dt: 'magic', color: '#d8b060' }); C.act++;
     const r = hit(C, u, t, { dmg, dt: 'magic', elem: 'earth', attack: true, ranged: true }); if (up(t)) addSt(C, u, t, 'grounded', { d: 2 }); if (r && r.killed) heroKill(C, u, t, 'stonewatch');
     u.exertNext = true; } }); // Exertion, as the Moonleaf Bow has it: the staff's own attack rests next round (V, 22:12: "yes correct for exert")
-{ const _ab = abilBlock; abilBlock = function (C, u, ab) { if (ab && ab.id === 'attack' && wpn(u) && wpn(u).stonewatch && u.exertRound === C.round && !u.acted.main) return 'Exerted'; return _ab(C, u, ab); }; }
+{ const _ab = abilBlock; abilBlock = function (C, u, ab) { if (ab && ab.id === 'attack' && wpn(u) && (wpn(u).stonewatch || wpn(u).twinflows) && u.exertRound === C.round && !u.acted.main) return 'Exerted'; return _ab(C, u, ab); }; }
 // ---------- Seismic Gauntlet (V: "fine" as proposed; I dropped the Lore-or-Wits requirement: items can only ask for all of their stats) ----------
 ITEMS.seismicgauntlet = { slot: 'trinket', name: 'Seismic Gauntlet', named: true, price: 140, text: `Once per fight, as your main action: Seismic Wave. Every enemy loses 1 Guard, then takes ${GKL.seisDmg} magic (earth). (Placeholder)` };
 defAbil('seismicwave', { name: 'Seismic Wave', act: 'main', tgt: 'none', kind: 'magic',
@@ -38341,6 +38361,31 @@ async function urnChoose(i) { const G = UI.G, h = G.party[i]; if (!h || h.trinke
   return r; }; }
 if (typeof GEAR2_WHERE !== 'undefined') GEAR2_WHERE.urnravenous = ['The Reed King, in his Rest (two of his five pieces a run)'];
 if (typeof GEAR2_WHERE !== 'undefined') for (const id of ['offeringbowl', 'ancestormask', 'spiritpost', 'reedmantle']) GEAR2_WHERE[id] = ['The Reed King, in his Rest (two of his five pieces a run)'];
+
+
+// ================= THE TWIN FLOWS (20 Dec 23:12, V; the mossy cavern's further reward) =================
+// V: "If you defeat both within two rounds ... of defeating the other you also get the twin flows a magical dual wield weapon deal 2 magic
+// damage plus two to a drenched target exert 2 deal weapon damage plus one drench the target and if there are any drenched adjacent
+// enemies you do a free basic attack action to one target immediately to them as well."
+// MY READINGS (placeholders): "exert 2" is an Exertion with a 2-round cooldown, as on the Stonewatcher Staff (V confirmed that reading
+// there); "adjacent" is beside the target; the free attack goes to the Drenched neighbour with the least HP; the action's name
+// (Confluence), melee reach and the Finesse 5 it asks for (what every other dual-wield weapon asks) are mine.
+const TWF = { dmg: 2, drenched: 2, cd: 2, plus: 1 };
+ITEMS.twinflows = { slot: 'weapon', name: 'Twin Flows', named: true, cat: 'Dual wield', dmg: TWF.dmg, dt: 'magic', range: 'melee', req: { finesse: 5 }, price: 170, twinflows: true,
+  text: `Two blades of running water, one for each of them. Your hits with them deal +${TWF.drenched} to a Drenched enemy. Confluence (main action, Exertion, ${TWF.cd}-round cooldown): weapon damage +${TWF.plus}, and the target is Drenched; then, if a Drenched enemy stands beside it, you make a free basic attack on one at once. The blades’ own attack rests next round. (Placeholder)` };
+{ const _hit = hit; hit = function (C, src, tgt, o) { if (o && o.weapon && src && isHero(src) && tgt && tgt.st && tgt.st.drenched) { const wp = wpn(src); if (wp && wp.twinflows) o = Object.assign({}, o, { bonus: (o.bonus || 0) + TWF.drenched }); } return _hit(C, src, tgt, o); }; }
+defAbil('confluence', { name: 'Confluence', act: 'main', cd: TWF.cd, tgt: 'enemy', range: 'weapon', kind: 'magic',
+  avail: (C, u) => !!(wpn(u) && wpn(u).twinflows),
+  text: () => `Exertion, ${TWF.cd}-round cooldown. Weapon damage +${TWF.plus} (and +${TWF.drenched} more on a Drenched enemy); the target is Drenched. Then, if a Drenched enemy stands beside it, a free basic attack on one at once. The blades’ own attack rests next round.`,
+  use: (C, u, t) => { const beside = adjacentOf(C, t), o = coreO(C, u, { isCore: false }, true); o.bonus = (o.bonus || 0) + TWF.plus;
+    emit(C, { t: 'attack', who: u.uid, targets: [t.uid], melee: o.melee, dt: o.dt, color: '#5fb4ff' });
+    const r = hit(C, u, t, o); if (r && r.killed) heroKill(C, u, t, 'confluence'); if (up(t)) addSt(C, u, t, 'drenched', { d: 2 });
+    if (!C.result && up(u)) { const ok = validTargets(C, u, ABIL.attack), L = beside.filter((e) => up(e) && !e.object && e.st.drenched && ok.includes(e)).sort((a, b) => a.hp - b.hp);
+      if (L.length) { emit(C, { t: 'callout', target: u.uid, text: 'The flows cross', cls: 'gold' }); ABIL.attack.use(C, u, L[0]); } }
+    u.exertNext = true; } });
+{ const _hal = heroActionList; heroActionList = function (C, u) { const out = _hal(C, u); const ab = ABIL.confluence; if (ab && ab.avail(C, u) && !out.includes(ab)) out.push(ab); return out; }; }
+if (typeof GEAR2_WHERE !== 'undefined') GEAR2_WHERE.twinflows = ['The mossy cavern: defeat Naiada Evaw and Vada El’mar within two rounds of each other'];
+{ const _ua = urnActions; urnActions = function (h) { const ids = _ua(h); for (const wn of [h.weapon, h.weapon2]) if (wn && ITEMS[wn] && ITEMS[wn].twinflows && !ids.includes('confluence')) ids.push('confluence'); return ids; }; }
 // ---- patrol.js ----
 // ================= PATROLS (30 Oct, V: "you can just walk past them; an encounter or patrol should trigger a battle") =================
 // A hub's fight posts now start their fight when the party comes within reach of any of their figures, not only on the spot
