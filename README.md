@@ -54,6 +54,7 @@ Adding a campaign means adding one folder and one entry on the picker.
 - Later still: the water elementals were named Naiada Evaw and Vada El'mar (one of each in the pools); defeating both within two rounds of each other also gives the Twin Flows; the Urn can only drop for a party that left an offering.
 - 21 Dec: the Urn of the Ravenous Spirit is earned for certain by leaving an offering at all three places in the tomb and defeating the Reed King; Naiada Evaw's and Vada El'mar's HP now rises with party level.
 - 21 Dec, later: the Urn comes as a third piece on top of the Reed King's two; Naiada Evaw's and Vada El'mar's damage rises with party level as well as their HP (no extra elementals join).
+- 21 Dec, later still: the Reed King's full title is the Reed King Revenant (his card, fight and sheet carry it).
 - Also on 20 Dec Jin's wares (three items, five consumables) were added to the Armory, with a change note for them and for the south land's chests. The codex's chest counts and place lists still show the old map.
 
 ## Thornmarch build on file
