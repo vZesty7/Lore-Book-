@@ -35222,7 +35222,8 @@ function dungeonG(G) {
 }
 const dungeonOn = (G, id) => { const d = dungeonG(G); return !!d && d.on.includes(id); };
 function dungeonDrops(G, id) { // which of its pieces this run's dungeon holds
-  const D0 = EDGE_DG[id], L = D0.pool ? D0.pool(G, D0.loot) : D0.loot, R = dgRng(G, 0x1007 + id.length * 131 + id.charCodeAt(0)); return L.map((e) => [R(), e]).sort((a, b) => a[0] - b[0]).slice(0, EDGE_DG.drops).map((a) => a[1]);
+  const D0 = EDGE_DG[id], L = D0.pool ? D0.pool(G, D0.loot) : D0.loot, R = dgRng(G, 0x1007 + id.length * 131 + id.charCodeAt(0)), sure = D0.sure ? D0.sure(G) : []; // sure: pieces earned for certain; they take the first places
+  return sure.concat(L.map((e) => [R(), e]).sort((a, b) => a[0] - b[0]).map((a) => a[1])).slice(0, Math.max(EDGE_DG.drops, sure.length));
 }
 
 // ---------- the prop: Old McGee's shack, with its cellar hatch ----------
@@ -35451,11 +35452,14 @@ HUB_SCENES.dg_grimlocke = async (s) => {
 // (20 Dec 23:12, V) They are two named spirits now: "Naiada Evaw the female water elemental and Vada El'mar is the male one". One of each in the
 // pools at every level (the extra naiads that joined from level 4 are gone: there is only one of her). And: "If you defeat both within two rounds
 // of defeating the other you also get the twin flows".
-const CAV = { hp: 60, hpAt: (lvl) => 0.8 + 0.04 * lvl, feed: 2, gold: [50, 30], material: 4, twinWithin: 2 };
+// (21 Dec 07:00, V: "Yes have hp scale up if heroes are higher level") Both of the pair now grow with the party: the usual 4% a level, and a step up at
+// levels 4 and 7 (hpTier), where an extra naiad used to join. She never has less than her 12. The step sizes are PLACEHOLDERS of mine.
+const CAV = { hp: 60, hpAt: (lvl) => 0.8 + 0.04 * lvl, hpTier: (lvl) => (lvl >= 7 ? 1.5 : lvl >= 4 ? 1.25 : 1), feed: 2, gold: [50, 30], material: 4, twinWithin: 2 };
+const pairHp = (def, lvl) => Math.max(def.hpFloor || 0, Math.round(def.hp * CAV.hpAt(lvl) * CAV.hpTier(lvl)));
 EDGE_DG.cavern = { name: 'The Mossy Cavern', site: [20.35, 12.0], prop: [20.85, 11.5], back: [20.1, 12.35], loot: [{ cons: 'springwater', charges: 2 }, { item: 'stillpool' }, { item: 'naiadpearl' }] };
 EDGE_DG.built.push('cavern');
 Object.assign(FOE_ART, typeof ART46_FOE_ART !== 'undefined' ? ART46_FOE_ART : {});
-ENEMIES.naiad = { name: 'Naiada Evaw', tier: 'regular', role: 'Hexer', hp: 12, ten: 1, ward: 1, fig: 'naiad', faction: 'pool', xp: 4, gold: 3, named: true, twin: true, moves: [
+ENEMIES.naiad = { name: 'Naiada Evaw', tier: 'regular', role: 'Hexer', hp: 12, hpFloor: 12, ten: 1, ward: 1, fig: 'naiad', faction: 'pool', xp: 4, gold: 3, named: true, twin: true, moves: [
   { name: 'Drenching Spray', kind: 'attack', dt: 'magic', dmg: 2, n: 1, tg: 'random', melee: false, st: { drenched: 1 }, desc: '2 magic damage, and Drenched.' },
   { name: 'Cold Current', kind: 'debuff', dt: 'magic', dmg: 2, n: 1, tg: 'random', melee: false, st: { chill: 1 }, desc: '2 magic damage and 1 Chill. A Drenched hero takes the stronger Chill.' }],
   brain: [['Cold Current', 'heroDrenched', 0.75]],
@@ -35471,7 +35475,7 @@ STATUS.twinfall = { name: 'The Other Has Fallen', icon: 'buff', color: '#9fe2ff'
 if (typeof BUFFS !== 'undefined') BUFFS.add('twinfall');
 if (typeof BUFFS !== 'undefined') BUFFS.add('poolfed');
 { const _ec = eCond; eCond = function (C, e, c, it) { if (c === 'heroDrenched') return heroesUp(C).some((h) => h.st.drenched); return _ec(C, e, c, it); }; }
-{ const _sc = startCombat; startCombat = function (G, enc) { const C = _sc(G, enc); for (const e of C.units.filter(isEnemy)) if (e.def && e.def.tide) { if (enc && enc.cav) e.maxHp = e.hp = Math.round(e.def.hp * CAV.hpAt(G.level || 1)); e.st.poolfed = { d: 99 }; } return C; }; }
+{ const _sc = startCombat; startCombat = function (G, enc) { const C = _sc(G, enc); for (const e of C.units.filter(isEnemy)) { if (e.def && e.def.twin && enc && enc.cav) e.maxHp = e.hp = pairHp(e.def, G.level || 1); if (e.def && e.def.tide) e.st.poolfed = { d: 99 }; } return C; }; }
 { const _er = endRound; endRound = function (C) { _er(C); if (C.result) return;
   for (const e of C.units) if (isEnemy(e) && up(e) && e.def && e.def.tide) { const n = Math.min(1, C.units.filter((x) => isEnemy(x) && up(x) && x.id === 'naiad').length); if (n > 0 && e.hp < e.maxHp) { emit(C, { t: 'callout', target: e.uid, text: 'Fed by the pool', cls: 'heal' }); healU(C, e, e, n * CAV.feed); } } }; }
 const CAV_CREWS = {
@@ -35578,11 +35582,15 @@ HUB_SCENES.dg_cav_spring = async (s) => {
 // V approved the enemy moves, the five masks, the three rooms and the offering choice AS PLACEHOLDERS. HP, the mask order and the
 // offering numbers are mine. Art: art44.js (the King and his masks), art47.js (the guardians).
 const RKT = { hp: 70, hpAt: (lvl) => 0.8 + 0.04 * lvl, order: ['king', 'heron', 'snake', 'anc', 'toad'], part: { king: 'head', heron: 'headHeron', snake: 'headSnake', toad: 'headToad', anc: 'headAnc' },
-  name: { king: 'Reed King', heron: 'Heron', snake: 'Snake', toad: 'Toad', anc: 'Ancestor' }, toadHeal: 4, toadWards: 2, boundMax: 2, wrath: 3, gold: [90, 40], material: 6, xp: 45, niche: { gold: [30, 16], material: 2 }, favourMax: 3, angerMax: 2, urnOfferings: 1 };
+  name: { king: 'Reed King', heron: 'Heron', snake: 'Snake', toad: 'Toad', anc: 'Ancestor' }, toadHeal: 4, toadWards: 2, boundMax: 2, wrath: 3, gold: [90, 40], material: 6, xp: 45, niche: { gold: [30, 16], material: 2 }, favourMax: 3, angerMax: 2, urnOfferings: 3 };
 EDGE_DG.fourth = { name: 'The Reed King’s Rest', site: [15.05, 17.95], prop: [14.4, 17.3], back: [15.25, 18.15], loot: [{ item: 'offeringbowl' }, { item: 'ancestormask' }, { item: 'spiritpost' }, { item: 'reedmantle' }, { item: 'urnravenous' }] }; // the Urn joined the pool on 20 Dec 22:12 (V); two of the five drop
-// (23:12, V: "Urn stays in pool of five earned through offerings") MY READING: it is one of the five, but it can only be among the two that drop
-// for a party that left an offering in the tomb (RKT.urnOfferings of them, 1 for now). With none, the two come from the other four.
-EDGE_DG.fourth.pool = (G, L) => L.filter((e) => e.item !== 'urnravenous' || ((G.dungeons && G.dungeons.rk && G.dungeons.rk.favour) || 0) >= RKT.urnOfferings);
+// The Urn (V, 20 Dec 23:12: "Urn stays in pool of five earned through offerings"; 21 Dec 07:00: "For the Urn need max offerings and beat the reed king"):
+// it is one of his five pieces, but it is never rolled. Leave an offering at every one of the tomb's three places (RKT.urnOfferings) and it is one
+// of the two pieces he leaves, for certain; the other is rolled from the remaining four. Otherwise both are rolled from those four.
+// MY READING, to confirm: the Urn takes one of the two places (it is not a third piece on top).
+const urnEarned = (G) => ((G && G.dungeons && G.dungeons.rk && G.dungeons.rk.favour) || 0) >= RKT.urnOfferings;
+EDGE_DG.fourth.pool = (G, L) => L.filter((e) => e.item !== 'urnravenous');
+EDGE_DG.fourth.sure = (G) => (urnEarned(G) ? [{ item: 'urnravenous' }] : []);
 EDGE_DG.built.push('fourth');
 Object.assign(FOE_ART, typeof ART44_FOE_ART !== 'undefined' ? ART44_FOE_ART : {}, typeof ART47_FOE_ART !== 'undefined' ? ART47_FOE_ART : {});
 Object.assign(ENEMIES, {
@@ -35755,20 +35763,22 @@ HUB_FIGHTS.rkt2 = { enc: (G) => ({ title: 'The Flooded Halls', terrain: 'cave', 
   win: (G, sum, notes) => { notes.push('The water goes still. Ahead, up three worn steps, is a round chamber and a teal light that does not flicker.'); } };
 HUB_FIGHTS.reedking = { enc: (G) => { const t = tombG(G); return { title: 'The Reed King', terrain: 'cave', enemies: tombBossCrew(G), kind: 'boss', boss: true, rk: true, intro: 'A burial urn stands on the dais, and the light is coming out of it. It stands up out of the urn in a mantle of gold leaves, and it is wearing a mask.' + (t.anger ? ' It knows what you carried off.' : '') + (t.favour ? ' The ancestors remember your offerings.' : '') }; },
   win: (G, sum, notes) => { sum.gold += RKT.gold[0] + Math.floor(dgRng(G, 0x6B1D)() * RKT.gold[1]); sum.xp += RKT.xp; const drops = dungeonDrops(G, 'fourth'); for (const e of drops) sum.items.push(Object.assign({}, e));
-    notes.push(`The light goes down into the urn and the mask falls beside it, only clay. On the dais, with the King’s own goods: ${drops.map((e) => ITEMS[e.item].name).join(' and ')}.`); } };
+    notes.push(`The light goes down into the urn and the mask falls beside it, only clay. On the dais, with the King’s own goods: ${drops.map((e) => ITEMS[e.item].name).join(' and ')}.`);
+    if (urnEarned(G)) notes.push(`You left an offering at every place, and took nothing. The small urn is set out for you with the rest: the ${ITEMS.urnravenous.name}.`); } };
 HUB_SCENES.dg_rk_niche = async (s) => {
   const G = UI.G, t = tombG(G), n = s.niche; if (t.niche[n]) return;
   const where = n === 1 ? 'An alcove off the Outer Mound: clay bowls, a string of greenstone, a knife of black glass, laid out on a reed mat that has not rotted.' : n === 2 ? 'A ledge above the water line: shell collars, a carved comb, a jar still sealed with wax.' : 'A flat stone at the foot of the Sanctum’s steps, worn hollow in the middle. Gifts were left here once. There are still a few, pushed to the edge.';
   const next = n === 1 ? 'the Flooded Halls: a warden follows you down' : 'the Reed King: a bound spirit stands with him from the start';
+  const urnLost = Object.values(t.niche).includes('take'); // one place already robbed: the Urn is out of reach this run
   const v = await pickModal(n === 3 ? 'The Offering Stone' : 'Grave Goods', esc(where),
-    [{ v: 'take', label: 'Take the grave goods', text: `Gold and ${RKT.niche.material} Material now. It angers ${next}.` },
-     { v: 'offer', label: 'Leave an offering', text: `Take nothing; lay down something of your own. Each offering: every hero starts the fight with the Reed King holding 1 more Ward. And only a party that has left an offering can find the ${ITEMS.urnravenous ? ITEMS.urnravenous.name : 'Urn of the Ravenous Spirit'} among his goods.` },
+    [{ v: 'take', label: 'Take the grave goods', text: `Gold and ${RKT.niche.material} Material now. It angers ${next}.${urnLost ? '' : ` And the ${ITEMS.urnravenous.name} is lost for this run: it asks for an offering at all ${RKT.urnOfferings} places.`}` },
+     { v: 'offer', label: 'Leave an offering', text: `Take nothing; lay down something of your own. Each offering: every hero starts the fight with the Reed King holding 1 more Ward.${urnLost ? '' : ` Offerings so far: ${t.favour || 0} of ${RKT.urnOfferings}. Leave one at all ${RKT.urnOfferings} places and defeat the Reed King, and the ${ITEMS.urnravenous.name} is yours.`}` },
      { v: 'back', label: 'Not yet' }], { noClose: true });
   if (v === 'take') { const gold = RKT.niche.gold[0] + Math.floor(dgRng(G, 0x91C0 + n)() * RKT.niche.gold[1]); t.niche[n] = 'take'; t.anger = (t.anger || 0) + (n === 1 ? 0 : 1); G.gold += gold; if (typeof tmKeepAdd === 'function') tmKeepAdd(G, 'material', RKT.niche.material);
     const extra = typeof fenceBonus === 'function' ? fenceBonus(G, gold) : 0; if (extra) G.gold += extra; save(); refreshHud(); if (typeof syncPosts === 'function' && n === 1) await syncPosts(true);
     await infoModal('Grave Goods', scenePara('You take what will carry. The chimes over the next doorway turn faster.') + `<p>${esc(`+${gold + extra} gold, +${RKT.niche.material} Material`)}</p>`, 'Go on'); }
   else if (v === 'offer') { t.niche[n] = 'offer'; t.favour = Math.min(RKT.favourMax, (t.favour || 0) + 1); save();
-    await infoModal('An Offering', scenePara('You leave what you can spare: a coin, a strip of cloth, a little of your bread. For a moment the chimes are still.') + `<p>${esc(`Ancestors’ Favour ${t.favour}: every hero starts the fight with the Reed King holding ${t.favour} more Ward${t.favour > 1 ? 's' : ''}.`)}</p>`, 'Go on'); }
+    await infoModal('An Offering', scenePara('You leave what you can spare: a coin, a strip of cloth, a little of your bread. For a moment the chimes are still.') + `<p>${esc(`Ancestors’ Favour ${t.favour}: every hero starts the fight with the Reed King holding ${t.favour} more Ward${t.favour > 1 ? 's' : ''}.`)}</p>` + (Object.values(t.niche).includes('take') ? '' : `<p>${esc(t.favour >= RKT.urnOfferings ? `An offering at every place. Defeat the Reed King and the ${ITEMS.urnravenous.name} is yours.` : `Offerings: ${t.favour} of ${RKT.urnOfferings} toward the ${ITEMS.urnravenous.name}.`)}</p>`), 'Go on'); }
 };
 // ---- fight3d.js ----
 // ================= FIGHT ON THE MAP: the demo's combat engine, played out by the puppets in the diorama =================
