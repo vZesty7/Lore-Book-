@@ -3508,13 +3508,14 @@ CLASS_IDS.push('zealot', 'druid');
 const VDT = { dmg: 2, own: 2, pip: 0.3 };
 Object.assign(SPECS, {
   paragon: { name: 'Paragon', text: 'Champion’s Mantle: while Ascended, when an enemy hit damages an ally, you absorb 1 of it (they take 1 less; you take 1). The absorbed point isn’t a hit on you: your Guards and Wards don’t block it, and it doesn’t trigger your Retaliation; an area attack that hits two allies sends you 2. Heroes only, and it never drops you below 1 HP. At the start of each round you also Taunt the enemy with the biggest attack.', up: { name: 'Unbreakable', text: 'While Ascended, +1 Tenacity cap and 1 pip (refilled each time you Enter). You also gain +1 max HP for good when you take this upgrade.' } }, // (3 Nov, V; Final Judgment replaced the Enter-turn hunter’s shot the same evening)
-  nemesis: { name: 'Nemesis', text: 'Relentless Slayer: while Ascended, you reach any enemy. Final Judgment: when your form ends, you fire a shot at any enemy you choose: one [Weapon] hit dealing 1 for each different debuff or mark on it (each kind once: your Seal, Anima, a Deadeye mark, Burn, Poison and so on; Taunt doesn’t count; no cap). Your usual weapon bonuses apply, and Guards and Wards can block it. It fires when you release the form, fail to Maintain, or are Staggered out of it, but not when you’re downed or Stunned.' + ` With a bow or another ranged weapon in hand, your weapon’s attack and its ranged weapon actions each have a ${Math.round(VDT.pip * 100)}% chance to destroy 1 Tenacity pip on the target. (Placeholder)`, up: { name: 'Wrathful Volley', text: 'When you Enter, up to 3 other enemies take 2 and gain your realm’s status.' } }, // (3 Nov, V)
+  nemesis: { name: 'Nemesis', text: 'Relentless Slayer: while Ascended, you reach any enemy. Final Judgment: when your form ends, you fire a shot at any enemy you choose: one [Weapon] hit dealing 1 for each different debuff or mark on it (each kind once: your Seal, Anima, a Deadeye mark, Burn, Poison and so on; Taunt doesn’t count; no cap). Your usual weapon bonuses apply, and Guards and Wards can block it. It fires when you release the form, fail to Maintain, or are Staggered out of it, but not when you’re downed or Stunned.' + ` With a bow or another ranged weapon in hand, your weapon’s attack and its ranged weapon actions each have a ${Math.round(VDT.pip * 100)}% chance to destroy 1 Tenacity pip on the target. Comes with an Oath Bow, a plain bow. (Placeholder)`, up: { name: 'Wrathful Volley', text: 'When you Enter, up to 3 other enemies take 2 and gain your realm’s status.' } }, // (3 Nov, V)
   keeper: { name: 'Grove Keeper', text: 'Verdant Field: each green spell you cast (Seeds of Life, Grasping Roots) grows the field 1 level, up to 5 (0 at the start of each fight); it acts at the end of your turn. Heals go only to wounded allies; lashes are magic and not boosted by Empower. A round with no green spell drops it 2 levels. Level 1: a random wounded ally heals 1. Level 2: also lashes a random enemy for 1. Level 3: heals two wounded allies 1 each and lashes two enemies 1 each. Level 4: each time you reach it, the field blooms (the lowest-HP ally heals 3, an enemy takes 3). Level 5: a Treant rises and casts a base Grasping Roots or Seeds of Life each round (alternating, Roots first); its Seeds count toward your 3. It leaves when the field drops below 5.', up: { name: 'Evergreen Bond', text: 'Your companion regenerates 1 each round, and the first time it would fall each fight, it’s restored at half HP.' } },
   beastmaster: { name: 'Beastmaster', text: 'Savage Aspect, from your companion: Ironhide (Bear), Great Wolf, Elder Stag, Stormtalon (Owl), Locust Plague (Swarm) or Wild Vines (Sapling).', up: { name: 'Apex Predator', text: 'Against a target at 33% HP or less (of its max, rounded down), your companion and your core attacks deal +1.' } },
 });
 Object.assign(ITEMS, {
   verdictbow: { slot: 'weapon', name: 'Verdict Longbow', named: true, cat: 'Ranged', dmg: VDT.dmg, dt: 'phys', range: 'ranged', req: { might: 5 }, price: 100, verdict: true, text: `The Nemesis’s great bow, lit by your realm. Your hits with it deal +${VDT.own} to an enemy that carries a debuff or mark of your own: your Seal, or a status you put on it. (Placeholder)` }, // (21 Dec, V) was 3 damage and handed to every new Nemesis; now a piece of The Verdict only
   warhammer: { slot: 'weapon', name: 'Oath Hammer', cat: 'Standard', dmg: 3, dt: 'phys', range: 'melee', req: { might: 5 }, price: 45, text: 'A devotee’s hammer.' },
+  oathbow: { slot: 'weapon', name: 'Oath Bow', cat: 'Ranged', dmg: 2, dt: 'phys', range: 'ranged', req: { might: 5 }, price: 40, text: 'A devotee’s bow, plain and heavy to draw. (Placeholder)' }, // (21 Dec, V: "Plain bow at pick") handed to a new Nemesis, as the Deadeye gets a Shortbow. The Shortbow's numbers with the Oath Hammer's requirement; the name is mine
   thornstaff: { slot: 'weapon', name: 'Thornwood Staff', cat: 'Staff', dmg: 2, dt: 'magic', range: 'ranged', req: { lore: 4 }, price: 40, text: 'Living wood that bites.' },
   oathmail: { slot: 'gear', name: 'Oath Mail', gCap: 2, wCap: 2, g0: 1, w0: 1, price: 55, text: 'Mail under a realm tabard.' },
   barkhide: { slot: 'gear', name: 'Barkhide Wraps', gCap: 1, wCap: 2, g0: 1, w0: 0, price: 35, text: 'Hide and bark, bound with vine.' },
@@ -35257,7 +35258,7 @@ function wanderNpcQ(rebuild) { WD_NPC.pend = true; WD_NPC.q = WD_NPC.q.then(() =
 // ---------- the Lost Scout ----------
 function wanderLoot(G, salt) { // a random piece of gear the party doesn't own (the dead scout's pack)
   const own = new Set(); for (const h of G.party) for (const k of ['weapon', 'weapon2', 'gear', 'trinket']) if (h[k]) own.add(h[k]); for (const b of G.bag) if (b.item) own.add(b.item);
-  const pool = [...new Set(MERCHANT_POOL.concat(MARKET_GUILD))].filter((id) => ITEMS[id] && !own.has(id)); if (!pool.length) return null;
+  const pool = [...new Set(MERCHANT_POOL.concat(MARKET_GUILD, typeof THA !== 'undefined' && THA.pack ? ['thornarc'] : []))].filter((id) => ITEMS[id] && !own.has(id)); if (!pool.length) return null; // (21 Dec, V) the Thorn Arc can be the find
   const R = rng((Math.imul((G.seed | 0) || 7, 0x2545F491) ^ salt.length * 977) >>> 0); return pool[Math.floor(R() * pool.length)];
 }
 HUB_SCENES.wd_scout = async (s) => {
@@ -37056,6 +37057,7 @@ async function endFight3() {
     if (roll < 0.5) { const id = pick(['longsword', 'shortbow', 'brigandine', 'robes', 'leathers', 'coin', 'wolftooth', 'axes', 'wand']); sum.items.push({ item: id }); }
     else if (roll < 0.67) { const s = G.slots.filter((x) => x && x.charges < CONSUMABLES[x.id].max && !CONSUMABLES[x.id].noRest && !CONSUMABLES[x.id].nightRefill); if (s.length) { const x = pick(s); x.charges += 1; notes.push(`Found supplies: +1 ${CONSUMABLES[x.id].name} charge`); } } // (7 Nov, V) about 1 fight in 20 (was 1 in 7)
   }
+  if (!ctx.poi && typeof thornArcFind === 'function') thornArcFind(G, sum, notes); // (21 Dec, V) the Thorn Arc: a rare find wherever random loot turns up (thornarc.js)
   applyRewards(G, sum); save();
   let s = `<div class="reward"><span>${icon('gold', '', 'color:var(--gold)')}+${sum.gold}</span><span>${icon('xp', '', 'color:#e8d49a')}+${sum.xp} XP</span>${sum.momentum ? `<span>${icon('momentum', '', 'color:#ffd27a')}+${sum.momentum} Momentum</span>` : ''}${sum.material ? `<span>+${sum.material} Material</span>` : ''}</div>`; // (12 Nov) Material: thornmarch.js
   if (sum.wasted) s += `<p class="dim">Momentum bank full: ${sum.wasted} point${sum.wasted === 1 ? '' : 's'} wasted.</p>`;
@@ -37483,6 +37485,7 @@ async function doChooseSpec(i) {
   }
   if (v === 'deadeye' && !['shortbow', 'siegebow'].includes(h.weapon)) { addToBag(UI.G, { item: h.weapon }); h.weapon = 'shortbow'; toast('The Deadeye takes up a Shortbow. Your daggers went to the bag.'); }
   // (21 Dec, V) the Nemesis is no longer handed the Verdict Longbow: it is a piece of The Verdict set, forged or found like the rest (verdict.js)
+  if (v === 'nemesis' && !(ITEMS[h.weapon] && ITEMS[h.weapon].range === 'ranged')) { const was = ITEMS[h.weapon] ? ITEMS[h.weapon].name : 'weapon'; addToBag(UI.G, { item: h.weapon }); h.weapon = 'oathbow'; toast(`The Nemesis takes up an Oath Bow. Your ${was} went to the bag.`); } // (21 Dec, V: "Plain bow at pick") a plain bow, as the Deadeye gets a Shortbow; a Nemesis already holding a ranged weapon keeps it
   if (v === 'engineer') { // (2 Nov, V) pick the Construct's module now (it can still be changed at the inn)
     const m = await pickModal('Construct module', 'Your Construct is a new main power. Pick how it fights (change it later at the inn).', [{ v: 'turret', label: 'Turret', text: 'Shoots a random enemy each round: 1 damage plus your active catalyst’s harmful side.' }, { v: 'bulwark', label: 'Bulwark', text: 'Starts with a Guard and Taunts an enemy each round, pulling hits off the party.' }, { v: 'hammer', label: 'Hammer', text: 'Smashes an enemy each round for 2 melee damage and chips a Tenacity pip.' }]);
     if (!m) return heroSheet(i); h.module = m;
@@ -40416,6 +40419,55 @@ function vdWrap(ab) { if (!ab || ab.vdWrapped || typeof ab.use !== 'function') r
     return r; }; }
 vdWrap(ABIL.attack);
 for (const id of Object.keys(ABIL)) if (id !== 'attack' && (VD_WACTS.includes(id) || ABIL[id].wact)) vdWrap(ABIL[id]);
+// ---- thornarc.js ----
+// thornarc.js (21 Dec, V): the Thorn Arc, a rare bow.
+// V: "Thorn Arc a rare bow can be dropped of dryads or found in chest at random or where random loot can be found 3 damage can roll thay
+// stats requirement on own exert 1 Thorn burst deal one damage to target and one to adjacent targets also gain retaliate one until next turn."
+// V's: the name, rare, a bow, 3 damage, where it turns up, Thorn Burst (Exertion, 1; 1 to the target and 1 to those beside it; Retaliation 1
+// until your next turn). Mine, each a placeholder until V's final OK: Might 4 (V left the requirement to me: a Deadeye and a Nemesis can both
+// draw it, a pure caster cannot), the price, every drop chance, physical damage, the flavour line, and these readings:
+//   "exert 1"       = an Exertion with a 1-round cooldown (as "exert cool down 2" became Stonewatch and "exert 2" Confluence);
+//   "retaliate one" = the game's Retaliation 1 (it answers melee attackers), lasting the way the Warden's Jagged Edges does;
+//   Thorn Burst's 1s are attacks but not hits "with the weapon": coatings and the bow's own bonuses don't ride on them.
+const THA = { dmg: 3, burst: 1, cd: 1, ret: 1, price: 150, dryad: 0.1, fight: 0.02, chest: 1, pack: true };
+ITEMS.thornarc = { slot: 'weapon', name: 'Thorn Arc', named: true, cat: 'Ranged', dmg: THA.dmg, dt: 'phys', range: 'ranged', req: { might: 4 }, price: THA.price, thornarc: true,
+  text: `A dryad bow of living thornwood, bent like a briar under snow. Thorn Burst (main action, Exertion, ${THA.cd}-round cooldown): ${THA.burst} to the target and ${THA.burst} to each enemy beside it, and you gain Retaliation ${THA.ret} until your next turn. The bow’s own attack rests next round. (Placeholder)` };
+STATUS.thornburst = { name: 'Thorns', icon: 'taunt', color: '#7fc46a', kind: 'buff', text: `Retaliation ${THA.ret} against melee attackers.` };
+if (typeof BUFFS !== 'undefined') BUFFS.add('thornburst');
+{ const _rx = retaliationOf; retaliationOf = function (C, h, melee) { let x = _rx(C, h, melee); if (h && h.st && h.st.thornburst && melee) x = Math.max(x, THA.ret); return x; }; }
+
+defAbil('thornburst', { name: 'Thorn Burst', act: 'main', cd: THA.cd, tgt: 'enemy', range: 'weapon', kind: 'phys', wact: true,
+  avail: (C, u) => !!(wpn(u) && wpn(u).thornarc),
+  text: () => `Exertion, ${THA.cd}-round cooldown. ${THA.burst} to the target and ${THA.burst} to each enemy beside it. You gain Retaliation ${THA.ret} until your next turn. The bow’s own attack rests next round.`,
+  use: (C, u, t) => { const L = [t].concat(adjacentOf(C, t).filter((e) => up(e)));
+    emit(C, { t: 'attack', who: u.uid, targets: L.map((e) => e.uid), melee: false, dt: 'phys', color: '#7fc46a' });
+    for (const e of L) { if (!up(e) || C.result) continue; const r = hit(C, u, e, { dmg: THA.burst, dt: 'phys', attack: true, ranged: true }); if (r && r.killed) heroKill(C, u, e, 'thornburst'); }
+    if (up(u)) { addSt(C, u, u, 'thornburst', { d: 1 }); emit(C, { t: 'callout', target: u.uid, text: `Retaliation ${THA.ret}`, cls: 'gold' }); }
+    u.exertNext = true; } }); // Exertion, as the Moonleaf Bow, the Stonewatcher Staff and the Twin Flows have it
+{ const _hal = heroActionList; heroActionList = function (C, u) { const out = _hal(C, u); const ab = ABIL.thornburst; if (ab && ab.avail(C, u) && !out.includes(ab)) out.push(ab); return out; }; }
+{ const _ab = abilBlock; abilBlock = function (C, u, ab) { if (ab && ab.id === 'attack' && wpn(u) && wpn(u).thornarc && u.exertRound === C.round && !u.acted.main) return 'Exerted'; return _ab(C, u, ab); }; }
+// the Urn of the Ravenous Spirit can be bound to it, like the other weapon actions
+if (typeof urnActions === 'function') { const _ua = urnActions; urnActions = function (h) { const ids = _ua(h); for (const wn of [h.weapon, h.weapon2]) if (wn && ITEMS[wn] && ITEMS[wn].thornarc && !ids.includes('thornburst')) ids.push('thornburst'); return ids; }; }
+// a ranged weapon's own action: in a Nemesis's hands it rolls for a Tenacity pip on its target (verdict.js)
+if (typeof vdWrap === 'function') vdWrap(ABIL.thornburst);
+
+// ---- where it turns up (every number a placeholder). Named: once the party owns one, no second one turns up.
+function thaOwned(G) { for (const h of G.party) for (const k of ['weapon', 'weapon2', 'gear', 'trinket']) if (h[k] === 'thornarc') return true; return (G.bag || []).some((b) => b && b.item === 'thornarc'); }
+function thaGive(G, sum, notes, line) { if (thaOwned(G) || sum.items.some((e) => e && e.item === 'thornarc')) return false; sum.items.push({ item: 'thornarc' }); const N = notes || sum.notes; if (N) N.push(line); return true; }
+// hidden chests, strongboxes and anything else that draws from the chest pool: one weight among the rares
+if (typeof CHEST_POOL !== 'undefined') CHEST_POOL.thornarc = THA.chest;
+// thorn dryads: a rare drop when a fight against them is won (beside whatever else they leave)
+{ const _fc = finishCombat; finishCombat = function (G, C) {
+  const sum = _fc(G, C); if (!C || C.result !== 'win' || !C.kills || (C.enc && C.enc.boss)) return sum;
+  if (!C.kills.some((id) => ENEMIES[id] && ENEMIES[id].faction === 'thorn')) return sum;
+  if (!thaOwned(G) && R() < THA.dryad) thaGive(G, sum, null, 'Among the fallen dryads, a bow that is still growing: the Thorn Arc.');
+  return sum; }; }
+// any ordinary fight's spoils (fight3d.js calls this where the common finds are rolled)
+function thornArcFind(G, sum, notes) { if (thaOwned(G) || R() >= THA.fight) return false; return thaGive(G, sum, notes, 'Left in the brush nearby: a bow of living thornwood, the Thorn Arc.'); }
+if (typeof GEAR2_WHERE !== 'undefined') {
+  GEAR2_WHERE.thornarc = [`Thorn dryads: a rare drop when you win a fight against them (${Math.round(THA.dryad * 100)}%)`, 'Hidden chests, a rare find among their other rares', `Any ordinary fight’s spoils (${Math.round(THA.fight * 100)}%), and it can be what the lost adventurer’s pack holds`];
+  GEAR2_WHERE.oathbow = ['Handed to a Zealot who becomes a Nemesis (the weapon in hand goes to the bag)'];
+}
 // ---- gsetlooks.js ----
 // ================= GSETLOOKS (11 Dec, V): how the twenty class gear sets look =================
 // V: "I want the gear sets to have artwork or recolors whichever makes more sense but there should be a fair uniqueness to them as well
