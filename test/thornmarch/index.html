@@ -27657,6 +27657,270 @@ const NEMESIS_ART = (() => {
   A21K.reGlows(Zk, (g, o) => (plain(o) ? g.filter((q) => !own(q)).concat(nGlows(o)) : g));
   return { headSvg, bodySvg, capeSvg, quiverSvg, bowSvg, PULSE, beat };
 })();
+// ---- art49.js ----
+// ================= ART49 (21 Dec, V): THE PARAGON ART PASS, and the ASCENDED FORMS of both Zealot specialisations =================
+// V (with a ZEALOT concept sheet: divine champion, faithbound warrior): "I want updates for art for the paragon. With tweaks to ascended
+// forms on both more dynamic effects and the particles realm bits more easily seen they are covered and overlapped with the characters".
+// PREVIEW: placeholder until V's OK.
+//
+// 1. THE PARAGON (plain look only; a legendary armour or weapon look keeps the older drawing under it, as with the Nemesis in art48).
+//    From the sheet: white plate rich with gold, a winged helm crowned with a fan of sun rays (the face still shows: V, Nov: no closed
+//    helm for the Zealot), a white cowl, big gold-rimmed pauldrons, a sunburst on the breast, a long tabard with a sunburst and a tassel
+//    over two side strips, a white cape lined in the realm's deep colour with a pointed gold hem, a tall kite shield with a deep field,
+//    a sunburst and a heavy gold rim, and a double-faced war maul with gold caps, a sun boss and a finial.
+//    No religious symbols: every emblem is the eight-rayed sunburst (never a cross; the sheet's cross-visor helm is not used).
+//    The shoulder scales sit in art48's fixed layer (n8lames), so the arms turn under them.
+// 2. THE ASCENDED FORM (every Zealot: base, Paragon, Nemesis). Before, the realm's form was one flat layer behind the figure, mostly hidden
+//    by the body, the cape, the shield or the bow, and the motes rose from points on the figure where they were lost against the art.
+//      the art      redrawn larger, out past the silhouette, in two halves that move: wings beat (Zenith, Aether), void shards and water
+//                   ribbons drift (Void, Pool), flames, ice, thorn-vines and smoke sway from the ground (Caldera, Fathom, Wild, Veil)
+//      live effects (a fight only; none under reduced motion): the realm's bits circle the hero in the round, passing in front and behind;
+//                   a ring of light on the ground beats with the pulse; motes rise beside the figure, not from inside it; Aether arcs
+//      the pulse    the Paragon's halo, eyes, brow gem, suns, shield boss and maul boss beat like the Nemesis's (art48 PULSE)
+// Gradient ids here start with v_p9 (Paragon) and v_za (Ascended forms).
+const PARAGON_ART = (() => {
+  const K = V2K, { OL, RIM, f2, pt, D, U, P, Pt, Pn, Sn, El, En, Cn, Ci, L2, addv, dirv, mirX, xf, lin, radg, glowG, def, shade, limb, plate, edge, rivet, armG, handAt, SH, ARM, plateArm, plateTorso, sun } = K;
+  // tabard, trim, glow, cape (the Zealot's realm table, art8 ZT)
+  const ZT = { zenith: ['#f2e2a8', '#c89a2a', '#ffd66b', '#2c4078'], caldera: ['#b8341e', '#ff8a2a', '#ff8a3a', '#4a120a'], fathom: ['#1e3a5a', '#7fd8ff', '#9fe6ff', '#0e2234'], aether: ['#3a5aa0', '#ffe066', '#ffe066', '#1e2c58'],
+    void: ['#5a0e1e', '#ff4a5a', '#ff5a6a', '#26060e'], wild: ['#3a6a2a', '#b7e36a', '#b7e36a', '#1c3412'], veil: ['#2e1a4a', '#b48cff', '#b48cff', '#170c2a'], pool: ['#2a6a8a', '#9fe6ff', '#9fe6ff', '#123446'] };
+  const zr = (o) => (ZT[o && o.realm] ? o.realm : 'zenith');
+  // the deep cloth (cape lining, shield field): drawn dark, since a fight lights a figure to about twice its drawn brightness by day
+  for (const [r, [, , , cp]] of Object.entries(ZT)) def(lin('p9Deep_' + r, [[0, shade(cp, -0.3)], [0.45, shade(cp, -0.55)], [1, shade(cp, -0.88)]], 0, 0, 0, 1));
+  const GOLD = U('gold'), STEEL = U('steel'), STEELD = U('steelD'), IVORY = U('zIvory');
+  const hi = (d, w, op) => Sn(d, '#ffffff', w || 0.6, `opacity="${op || 0.6}"`);
+  const par = (o) => o && o.spec === 'paragon';
+  const WPN_LOOK = ['gloom', 'sfork', 'shelfcap', 'vigilblade', 'briarbane', 'fathomstaff', 'rimefang', 'tmspear', 'tmskin'];
+  const ARMOR_LOOK = ['demon', 'suncuirass', 'thornhunter', 'fathomplate', 'tmmantle', 'tmskin'];
+  const wpnLook = (o) => WPN_LOOK.some((k) => o[k]), armorLook = (o) => ARMOR_LOOK.some((k) => o[k]);
+  const plain = (o) => par(o) && !armorLook(o) && !o.p9off; // p9off: the look-test sheet's switch for the old drawing
+  // the emblem: an eight-rayed sunburst, long and short rays in turn, round a disc with a gem of the realm's light
+  const burst = (x, y, k, c, core, sw) => { let s = '';
+    for (let i = 0; i < 8; i++) { const a = dirv(i * 45 - 90), q = [-a[1], a[0]], r0 = 3.1 * k, r1 = (i % 2 ? 6 : 8.6) * k, w = (i % 2 ? 0.95 : 1.25) * k, p0 = addv([x, y], a, r0), p1 = addv([x, y], a, r1);
+      s += Pt(D`M${p0[0] + q[0] * w} ${p0[1] + q[1] * w} L${p1[0]} ${p1[1]} L${p0[0] - q[0] * w} ${p0[1] - q[1] * w} Z`, c, sw == null ? 0.7 : sw); }
+    return s + Ci(x, y, 3.3 * k, c, 1) + Cn(x, y, 1.5 * k, core) + Cn(x - 0.5 * k, y - 0.5 * k, 0.55 * k, '#ffffff'); };
+
+  // ---------- the cape: white, lined in the realm's deep colour, a pointed hem tipped in gold ----------
+  const HEM = [[30.6, 111.4], [36.2, 117.8], [42, 111.8], [48, 118.4], [54, 112.6], [60, 119.2], [66, 112.6], [72, 118.4], [78, 111.8], [83.8, 117.8], [89.4, 111.4]];
+  const CAPE_D = 'M46.4 39.6 Q32.4 70 ' + HEM.map(pt).join(' L') + ' Q87.6 70 73.6 39.6 Q60 35 46.4 39.6 Z';
+  const TURN = 'M46.4 39.6 Q32.4 70 30.6 111.4 L36.2 117.8 L41.8 112 Q41.4 76 50.6 45.4 Z'; // the white outer face, turned forward at each edge
+  const capeSvg = (o) => { const r = zr(o);
+    let s = P(CAPE_D, U('p9Deep_' + r)) + Sn('M52 58 Q47.4 88 48.2 112 M68 58 Q72.6 88 71.8 112 M60 60 L60 114', '#000', 1.7, 'opacity=".34"');
+    for (const d of [TURN, mirX(TURN, 60)]) s += P(d, IVORY);
+    s += Sn('M50.6 45.4 Q41.4 76 41.8 112', GOLD, 1.3) + Sn(mirX('M50.6 45.4 Q41.4 76 41.8 112', 60), GOLD, 1.3) + hi('M44 52 Q35.6 80 34.4 108', 0.8, 0.5) + Sn('M76 44 Q88 72 88.6 108', RIM, 1.1, 'opacity=".4"');
+    s += Sn('M' + HEM.map(pt).join(' L'), GOLD, 1.3);
+    for (let i = 1; i < HEM.length; i += 2) { const [x, y] = HEM[i]; s += Pt(D`M${x - 1.7} ${y - 3.6} L${x} ${y + 0.6} L${x + 1.7} ${y - 3.6} Q${x} ${y - 5} ${x - 1.7} ${y - 3.6} Z`, GOLD, 0.8); }
+    return s; };
+
+  // ---------- the body ----------
+  const sideD = (d, sg) => (sg > 0 ? d : mirX(d, 60));
+  const pauldron = (sg, o) => { const S = (d) => sideD(d, sg), bx = sg > 0 ? 79.6 : 40.4;
+    let s = Pt(S('M66.2 42.2 Q69.6 33.8 78.4 32.2 Q73.6 36 71.4 43 Z'), STEEL, 1.3) + Sn(S('M67.6 40.6 Q70.6 34.8 76.6 33.2'), GOLD, 0.9); // the upper leaf, by the neck
+    s += P(S('M65.4 43.6 Q70.4 33.8 81 34.8 Q90.4 37.2 90.6 47 Q80.8 43.6 69.4 47.4 Z'), STEEL);
+    s += Sn(S('M90.2 46.4 Q80.8 43 69.8 46.8'), GOLD, 1.7) + hi(S('M68.6 41 Q73.2 36.6 79.8 36.6'), 1.1, 0.85) + Sn(S('M74.2 37 Q75.4 41 74.6 45.2 M84.2 37.8 Q86 41.6 85.8 45'), GOLD, 0.7, 'opacity=".85"');
+    if (sg > 0) s += Sn('M84.6 36.6 Q90.2 39.6 90.2 45.6', RIM, 1, 'opacity=".5"');
+    return s + Ci(bx, 40.4, 2.1, GOLD, 0.9) + Cn(bx - 0.5, 39.9, 0.6, '#fff6d8'); };
+  // the two pointed scales under each pauldron: fixed to the body, in art48's layer over the arms
+  const lames = (sg) => { const S = (d) => sideD(d, sg);
+    return P(S('M71.6 50.6 Q79.4 48.4 87.4 50.8 L86.4 55.4 L79.6 57.2 L72.8 55.2 Z'), STEELD) + Sn(S('M86 55 L79.6 56.6 L73.2 54.8'), GOLD, 0.9) +
+      P(S('M70.2 46.8 Q79 44.2 88.4 47 L87.6 51.4 L79.4 53.2 L71.4 51.2 Z'), STEEL) + Sn(S('M87.2 51 L79.4 52.6 L71.8 50.8'), GOLD, 1) + hi(S('M72.6 47.8 Q77 46.4 81 46.4'), 0.8, 0.8); };
+  const bodySvg = (o) => { const r = zr(o), [, tr, gc] = ZT[r], asc = !!o.asc;
+    // under the plate: two side strips, then the long tabard with its sunburst, a diamond and a tassel
+    let tab = '';
+    for (const sg of [-1, 1]) tab += P(sideD('M66.6 68 L73.2 68 L73.4 90.6 L70.2 96 L67.2 90.6 Z', sg), IVORY) + Sn(sideD('M67.8 69 L68.2 90.2 L70.2 93.8 L72.4 90.2 L72.2 69', sg), GOLD, 0.8);
+    tab += P('M53 50 L67 50 L68.6 95.4 L60 105 L51.4 95.4 Z', U('zTab_' + r)) + Sn('M54.4 52 L53 94.6 L60 102.4 L67 94.6 L65.6 52', GOLD, 1) + Sn('M57 68 Q56.6 80 57 92 M63 68 Q63.4 80 63 92', '#000', 0.6, 'opacity=".16"');
+    tab += burst(60, 82.4, 0.86, asc ? '#fff6d8' : tr, asc ? '#ffffff' : gc) + Pt('M60 93.4 L61.9 96.2 L60 99 L58.1 96.2 Z', GOLD, 0.7) + Sn('M60 105 L60 107.4', GOLD, 1) + Ci(60, 108.6, 1.5, GOLD, 0.9);
+    let s = plateTorso({ tabard: tab, plate: STEEL, plateD: STEELD, trim: GOLD, chestSign: '' });
+    // gold on the plate: piping to a sunburst on the breast, a round sun buckle
+    s += Sn('M48.4 46.8 Q53.6 49.6 56 51 M71.6 46.8 Q66.4 49.6 64 51', GOLD, 0.9) + Sn('M50.4 55.6 Q55 57 57.4 55.4 M69.6 55.6 Q65 57 62.6 55.4', GOLD, 0.7, 'opacity=".85"');
+    s += burst(60, 51.4, 0.62, GOLD, asc ? '#ffffff' : gc, 0.6);
+    s += Ci(60, 65.2, 3, GOLD, 1.1) + Cn(60, 65.2, 1.2, asc ? '#ffffff' : gc);
+    // the white cowl over the gorget
+    s += P('M49 40.6 Q60 35.8 71 40.6 Q72.8 43 71.4 45 Q65.6 47.4 60 47.6 Q54.4 47.4 48.6 45 Q47.2 43 49 40.6 Z', IVORY) + Sn('M49.6 44.6 Q55 46.6 60 46.8 Q65 46.6 70.4 44.6', GOLD, 0.9) + Sn('M52.6 42.4 Q56.6 44 60 44.2 Q63.4 44 67.4 42.4', '#6a5c40', 0.6, 'opacity=".45"');
+    return s + pauldron(-1, o) + pauldron(1, o); };
+
+  // ---------- the head: the face in a winged helm, crowned with a fan of sun rays ----------
+  const WB = [54.6, 20.2], WF = [[[39, 2.6], 2.9, 1.5], [[37.6, 9.2], 2.8, 1.5], [[38.8, 15.2], 2.6, 1.4], [[41.8, 19.8], 2.3, 1.3], [[46, 23], 1.9, 1.2]];
+  const wing = () => WF.slice().reverse().map(([t, ra, rb], i) => { const pts = [WB, L2(WB, t, 0.5), t], rs = [ra, ra * 0.98, rb];
+    return Pt(K.limbD(pts, rs), U('zFeather'), 1.3) + Sn(edge(pts, rs, 0.45), i === WF.length - 1 ? '#c89a2a' : '#ffffff', i === WF.length - 1 ? 0.9 : 0.55, i === WF.length - 1 ? '' : 'opacity=".8"'); }).join('') +
+    Pt('M52 17.4 L56.4 18.2 L57 23 L52.6 23.6 Z', GOLD, 0.9); // the wing's gold cuff on the helm
+  const headSvg = (o) => { const r = zr(o), [, tr, gc] = ZT[r], asc = !!o.asc;
+    let s = `<g transform="translate(122 0) scale(-1 1)">${wing()}</g>` + wing();
+    // the fan of sun rays behind the brow
+    for (const [ang, len, w] of [[-142, 6.4, 1.3], [-38, 6.4, 1.3], [-118, 9, 1.5], [-62, 9, 1.5], [-90, 11.4, 1.7]]) { const a = dirv(ang), q = [-a[1], a[0]], p0 = addv([61, 15.6], a, 1.6), p1 = addv([61, 15.6], a, len + 1.6);
+      s += Pt(D`M${p0[0] + q[0] * w} ${p0[1] + q[1] * w} L${p1[0]} ${p1[1]} L${p0[0] - q[0] * w} ${p0[1] - q[1] * w} Z`, GOLD, 0.9); }
+    s += K.face({ ear: false, glowEye: gc, glowSoft: !asc, iris: '#8a6a2a', scar: 'M65.4 30.2 L67 32.6', brow: '#3a2418' });
+    s += P('M52.6 26.6 Q51.6 13.4 61 12.6 Q70.4 13.4 69.4 26.6 L69.6 32.6 L66.6 33.4 L66.4 26 Q65.8 20.6 61 20.4 Q56.2 20.6 55.6 26 L55.4 33.4 L52.4 32.6 Z', STEEL);
+    s += Pn('M61 13 Q52.4 13.8 53 26.6 L53 32 L55 32.8 L55.2 26 Q55.8 20.4 61 20 Z', '#20262c', 'opacity=".2"');
+    s += Sn('M55.5 33.2 L55.7 26 Q56.3 20.7 61 20.5 Q65.7 20.7 66.3 26 L66.5 33.2', GOLD, 1); // gold round the face
+    s += Sn('M53.2 20.6 Q61 15 68.8 20.6', GOLD, 1.9) + Pt('M61 15.4 L63 18 L61 20.8 L59 18 Z', GOLD, 0.8) + Cn(61, 18.1, 0.9, asc ? '#ffffff' : gc); // the brow band and its gem
+    s += rivet(54, 28.6, 0.55, '#e8c060') + rivet(68, 28.6, 0.55, '#e8c060') + hi('M55 16.4 Q57.8 14 61 13.4', 1, 0.8) + Sn('M69 27 Q70 19 64.6 14.2', RIM, 1.1, 'opacity=".6"');
+    if (asc) s += `<ellipse cx="61" cy="0.4" rx="13" ry="3.4" fill="none" stroke="${gc}" stroke-width="2.2" opacity=".95"/><ellipse cx="61" cy="0.4" rx="13" ry="3.4" fill="none" stroke="#ffffff" stroke-width=".8" opacity=".9"/>`;
+    return s; };
+
+  // ---------- the arms: a tall kite shield, a double-faced maul ----------
+  const armTop = (g) => plate([L2(g.S, g.E, 0.26), L2(g.S, g.E, 0.38), L2(g.S, g.E, 0.5)], [4.1, 4.3, 4.2], STEEL, 1.4); // under the scales at rest; it shows when the arm is raised
+  const SHIELD = 'M16.4 57.6 L32 53.4 L47.6 57.6 L47.6 74 Q47.6 89.6 32 99.4 Q16.4 89.6 16.4 74 Z', FIELD = 'M20.6 60.6 L32 57.6 L43.4 60.6 L43.4 74 Q43.4 86.6 32 94.2 Q20.6 86.6 20.6 74 Z';
+  const offSvg = (o) => { const r = zr(o), [, tr, gc] = ZT[r], asc = !!o.asc;
+    let s = plateArm(ARM.L, {}) + armTop(ARM.L);
+    s += P(SHIELD, GOLD) + Pt(FIELD, U('p9Deep_' + r), 1.2) + Sn('M22.8 62.4 L32 60 L41.2 62.4 L41.2 74 Q41.2 85.2 32 91.6 Q22.8 85.2 22.8 74 Z', tr, 0.6, 'opacity=".75"');
+    s += burst(32, 73.4, 1.18, GOLD, asc ? '#ffffff' : gc);
+    s += hi('M18.4 59.4 L32 55.6 L44 58.8', 0.9, 0.75) + Sn('M46.2 60 L46.2 74 Q46.2 88 33 97', RIM, 1.2, 'opacity=".55"') + Sn('M18.6 62 L18.6 74 Q18.6 86 27 93', '#000', 0.6, 'opacity=".25"');
+    for (const [x, y] of [[19.4, 59.6], [44.6, 59.6], [18.6, 76], [45.4, 76], [32, 96.4], [32, 55.8]]) s += rivet(x, y, 0.7, '#fff0c0');
+    return s; };
+  const ZH = { F: handAt(ARM.R), deg: -84 };
+  const zHammer = () => { const u = dirv(ZH.deg); return { Hd: addv(ZH.F, u, -22), Ht: addv(ZH.F, u, 66), hc: addv(addv(ZH.F, u, 66), u, -7.6) }; };
+  const hammerSvg = (o) => { const r = zr(o), [, tr, gc] = ZT[r], asc = !!o.asc, { Hd, Ht, hc } = zHammer(), u = dirv(ZH.deg), pm = addv(Hd, u, -6.4), q = [-u[1], u[0]];
+    let s = plateArm(ARM.R, {}) + armTop(ARM.R);
+    s += Pt(D`M${Hd[0] + q[0] * 2.2} ${Hd[1] + q[1] * 2.2} L${pm[0]} ${pm[1]} L${Hd[0] - q[0] * 2.2} ${Hd[1] - q[1] * 2.2} Z`, GOLD, 0.9); // the butt spike
+    s += limb([Hd, Ht], [2.1, 2.1], U('wood'), 1.6) + hi(D`M${Hd[0] - q[0] * 0.9} ${Hd[1] - q[1] * 0.9} L${Ht[0] - q[0] * 0.9} ${Ht[1] - q[1] * 0.9}`, 0.5, 0.3);
+    for (const t of [0.02, 0.09, 0.16, 0.56, 0.63, 0.7]) { const p = L2(Hd, Ht, t); s += Sn(D`M${p[0] - q[0] * 2.4} ${p[1] - q[1] * 2.4} L${p[0] + q[0] * 2.4} ${p[1] + q[1] * 2.4}`, OL, 2.6) + Sn(D`M${p[0] - q[0] * 2.2} ${p[1] - q[1] * 2.2} L${p[0] + q[0] * 2.2} ${p[1] + q[1] * 2.2}`, '#e8c060', 1.4); }
+    const [x, y] = hc; let h = '';
+    h += Pt(D`M${x - 3} ${y + 6.6} L${x + 3} ${y + 6.6} L${x + 2.3} ${y + 10.6} L${x - 2.3} ${y + 10.6} Z`, GOLD, 0.9); // the collar on the haft
+    h += Pt(D`M${x - 2.4} ${y - 6.6} L${x} ${y - 16} L${x + 2.4} ${y - 6.6} Z`, GOLD, 0.9) + Pt(D`M${x - 5.2} ${y - 6.6} L${x - 3.6} ${y - 11} L${x - 2} ${y - 6.6} Z`, GOLD, 0.8) + Pt(D`M${x + 2} ${y - 6.6} L${x + 3.6} ${y - 11} L${x + 5.2} ${y - 6.6} Z`, GOLD, 0.8); // the finial
+    for (const sg of [-1, 1]) { const X = (k) => f2(x + sg * k); // each face: a flared block and a gold cap
+      h += P(D`M${X(8.6)} ${y - 6.6} L${X(14.4)} ${y - 8.6} L${X(14.4)} ${y + 8.6} L${X(8.6)} ${y + 6.6} Z`, sg > 0 ? STEELD : STEEL) + P(D`M${X(14.4)} ${y - 9} L${X(17)} ${y - 9} L${X(17)} ${y + 9} L${X(14.4)} ${y + 9} Z`, GOLD); }
+    h += P(D`M${x - 9} ${y - 7} L${x + 9} ${y - 7} L${x + 9} ${y + 7} L${x - 9} ${y + 7} Z`, STEEL);
+    for (const k of [-7, 5.2]) h += Pt(D`M${x + k} ${y - 7} L${x + k + 1.8} ${y - 7} L${x + k + 1.8} ${y + 7} L${x + k} ${y + 7} Z`, GOLD, 0.8);
+    h += burst(x, y, 0.62, GOLD, asc ? '#ffffff' : gc, 0.6) + hi(D`M${x - 13.6} ${y - 6.4} L${x + 13.6} ${y - 6.4}`, 0.9, 0.7) + (asc ? Sn(D`M${x - 13.6} ${y + 4.6} L${x + 13.6} ${y + 4.6}`, gc, 1.4, 'opacity=".95"') : '');
+    return s + `<g transform="rotate(${f2(ZH.deg + 90)} ${f2(x)} ${f2(y)})">${h}</g>` + K.fist2(ZH.F, ZH.deg, STEELD); };
+  // the legs: the plate kept, a round gold knee and a line down each greave
+  const LG = K.LEGS;
+  const greave = (g) => { const k = g.K, a = L2(g.K, g.A, 0.24), b = L2(g.K, g.A, 0.82);
+    return Sn(D`M${a[0]} ${a[1]} L${b[0]} ${b[1]}`, '#c89a2a', 0.8, 'opacity=".9"') + Ci(k[0], k[1] - 0.6, 3.1, GOLD, 1.1) + Cn(k[0] - 0.8, k[1] - 1.4, 0.8, '#fff6d8'); };
+
+  // ---------- onto the Zealot puppet ----------
+  const Zk = 'zealot';
+  A21K.rePart(Zk, 'cape', (svg, o) => (plain(o) ? capeSvg(o) : svg(o)));
+  A21K.rePart(Zk, 'body', (svg, o) => (plain(o) ? bodySvg(o) : svg(o)));
+  A21K.rePart(Zk, 'head', (svg, o) => (plain(o) ? headSvg(o) : svg(o)));
+  for (const [id, i] of [['shinF', 0], ['shinN', 1]]) A21K.rePart(Zk, id, (svg, o) => { const s0 = svg(o); return plain(o) && s0 ? s0 + greave(LG[i]) : s0; });
+  A21K.rePart(Zk, 'off', (svg, o) => (plain(o) && !wpnLook(o) ? offSvg(o) : svg(o)));
+  A21K.rePart(Zk, 'hammer', (svg, o) => (plain(o) && !wpnLook(o) ? hammerSvg(o) : svg(o)));
+  A21K.rePart(Zk, 'n8lames', (svg, o) => (plain(o) && !wpnLook(o) ? lames(-1) + lames(1) : svg(o)));
+
+  // =====================================================================================================================
+  // THE ASCENDED FORM (every Zealot)
+  // =====================================================================================================================
+  const beat = NEMESIS_ART.beat, PULSE = NEMESIS_ART.PULSE;
+  // ---- the art: the realm's form in two halves (the right is the left, mirrored), larger than the figure ----
+  for (const [r, [, tr, gc]] of Object.entries(ZT)) def(lin('zaF_' + r, [[0, shade(gc, 0.6)], [0.45, gc], [1, shade(gc, -0.3)]], 0, 0, 1, 1), radg('zaG_' + r, [[0, gc, 0.5], [0.6, gc, 0.16], [1, gc, 0]], 0.5, 0.5, 0.5));
+  def(lin('zaFlame', [[0, '#ff5a1e'], [0.45, '#ff9a2a'], [1, '#fff0b0']], 0, 0, 0, 1), lin('zaFlameIn', [[0, '#ffd66b'], [1, '#ffffff']], 0, 0, 0, 1),
+    lin('zaIce', [[0, '#ffffff'], [0.5, '#bfe9ff'], [1, '#5aa8e0']], 0, 0, 1, 1), lin('zaWater', [[0, '#e6fbff'], [1, '#3a9ae0']], 0, 0, 0, 1),
+    lin('zaVeil', [[0, '#6a3aa8'], [0.5, '#2a1648'], [1, '#0e0618']], 0, 0, 0, 1), lin('zaVine', [[0, '#7a9a3a'], [1, '#2e4418']], 0, 0, 0, 1), lin('zaLeaf', [[0, '#d6f08a'], [1, '#4f8a2a']], 0, 0, 1, 1));
+  const blade = (base, dir, len, wid, fill, line, sw) => { const tip = addv(base, dir, len), q = [-dir[1], dir[0]], m = addv(base, dir, len * 0.42);
+    return Pt(D`M${base[0] + q[0] * wid} ${base[1] + q[1] * wid} Q${m[0] + q[0] * wid * 1.15} ${m[1] + q[1] * wid * 1.15} ${tip[0]} ${tip[1]} Q${m[0] - q[0] * wid * 0.85} ${m[1] - q[1] * wid * 0.85} ${base[0] - q[0] * wid} ${base[1] - q[1] * wid} Z`, fill, sw || 1.2) +
+      (line ? Sn(D`M${addv(base, dir, len * 0.1)[0]} ${addv(base, dir, len * 0.1)[1]} L${addv(base, dir, len * 0.84)[0]} ${addv(base, dir, len * 0.84)[1]}`, line, 0.6, 'opacity=".85"') : ''); };
+  // a wing: seven broad flight feathers fanned from the back, then a row of short coverts over their roots
+  const wingHalf = (fill, line) => { let s = ''; const A = [238, 224, 210, 196, 182, 168, 154], Ln = [64, 74, 72, 64, 54, 44, 34];
+    for (let i = A.length - 1; i >= 0; i--) s += blade([51 - i * 0.5, 45 + i * 4.4], dirv(A[i]), Ln[i], 6.6 - i * 0.3, fill, line, 1.3);
+    for (let i = 4; i >= 0; i--) s += blade([52 - i * 0.4, 46 + i * 5.4], dirv(228 - i * 15), 30 - i * 2.4, 5 - i * 0.2, fill, line, 1.1);
+    return s; };
+  const flameD = (x, y, h, w) => D`M${x - w} ${y} Q${x - w * 1.25} ${y - h * 0.4} ${x - w * 0.25} ${y - h * 0.66} Q${x + w * 0.2} ${y - h * 0.86} ${x - w * 0.1} ${y - h} Q${x + w * 0.95} ${y - h * 0.8} ${x + w * 0.6} ${y - h * 0.52} Q${x + w * 1.3} ${y - h * 0.28} ${x + w} ${y} Z`;
+  const shard = (x, y, h, w, tilt, fill, line) => xf(Pt(D`M${x} ${y - h} L${x + w} ${y - h * 0.3} L${x + w * 0.5} ${y} L${x - w * 0.5} ${y} L${x - w} ${y - h * 0.3} Z`, fill, 1.2) + Sn(D`M${x} ${y - h} L${x} ${y}`, line, 0.6, 'opacity=".8"') + Sn(D`M${x - w} ${y - h * 0.3} L${x} ${y - h * 0.44} L${x + w} ${y - h * 0.3}`, line, 0.5, 'opacity=".6"'), `rotate(${tilt} ${x} ${y})`);
+  const diamond = (x, y, w, h, core) => Pt(D`M${x} ${y - h} L${x + w} ${y} L${x} ${y + h} L${x - w} ${y} Z`, '#2a040c', 1.3) + Sn(D`M${x} ${y - h * 0.7} L${x + w * 0.62} ${y} L${x} ${y + h * 0.7} L${x - w * 0.62} ${y} Z`, core, 0.7, 'opacity=".8"') + Cn(x, y, w * 0.34, core) + Cn(x, y, w * 0.14, '#ffffff');
+  const leaf = (x, y, len, ang) => xf(Pt(D`M${x} ${y} Q${x + len * 0.5} ${y - len * 0.42} ${x + len} ${y} Q${x + len * 0.5} ${y + len * 0.42} ${x} ${y} Z`, U('zaLeaf'), 1.1) + Sn(D`M${x + len * 0.1} ${y} L${x + len * 0.9} ${y}`, '#2e4418', 0.5, 'opacity=".6"'), `rotate(${ang} ${x} ${y})`);
+  const ribbon = (d, w, c0, c1) => Sn(d, OL, w + 2.4) + Sn(d, c0, w) + Sn(d, c1, w * 0.34, 'opacity=".85"');
+  const zigL = (pts, c, w) => Sn('M' + pts.map(pt).join(' L'), OL, w + 1.6) + Sn('M' + pts.map(pt).join(' L'), c, w) + Sn('M' + pts.map(pt).join(' L'), '#ffffff', w * 0.35, 'opacity=".9"');
+  // the two that hang in the air (they pivot at the back): wings, void shards, water
+  const AIR = {
+    zenith: () => wingHalf(U('zaF_zenith'), '#c89a2a'),
+    aether: () => wingHalf(U('zaF_aether'), '#5a7ad0') + zigL([[14, 26], [4, 34], [10, 40], [-4, 50]], '#ffe066', 1.5) + zigL([[26, 84], [14, 92], [20, 98], [8, 108]], '#ffe066', 1.3),
+    void: () => `<path d="M40 6 A62 62 0 0 0 40 118" fill="none" stroke="#ff4a5a" stroke-width="1.8" stroke-dasharray="7 5" opacity=".85"/>` + zigL([[30, 12], [22, 24], [28, 32], [16, 44]], '#ff4a5a', 1.2) + zigL([[20, 86], [10, 96], [16, 104], [6, 114]], '#ff4a5a', 1.1) +
+      diamond(8, 30, 6.4, 10.4, '#ff4a5a') + diamond(-6, 68, 7.4, 12, '#ff4a5a') + diamond(10, 106, 5.6, 9, '#ff4a5a') + diamond(26, 2, 4.2, 6.8, '#ff4a5a'),
+    pool: () => ribbon('M28 118 Q-2 96 12 68 Q24 46 4 28 Q-6 16 6 2', 4.4, U('zaWater'), '#ffffff') + ribbon('M36 112 Q20 92 26 74', 2.8, U('zaWater'), '#ffffff') +
+      [[-6, 50, 3.4], [22, 14, 2.8], [0, 92, 3], [16, 40, 2.2]].map(([x, y, k]) => Pt(D`M${x} ${y - k * 1.5} Q${x + k} ${y} ${x} ${y + k} Q${x - k} ${y} ${x} ${y - k * 1.5} Z`, U('zaWater'), 1) + Cn(x - k * 0.25, y - k * 0.1, k * 0.28, '#ffffff')).join(''),
+  };
+  // the four that stand on the ground (they pivot at the feet): flames, ice, thorn-vines, smoke
+  const GROUND = {
+    caldera: () => [[12, 124, 96, 11], [-4, 124, 62, 8.4], [27, 124, 48, 7]].map(([x, y, h, w]) => P(flameD(x, y, h, w), U('zaFlame')) + Pn(flameD(x + w * 0.1, y, h * 0.56, w * 0.5), U('zaFlameIn'), 'opacity=".9"')).join('') +
+      [[2, 44, 1.6], [20, 18, 1.3], [-8, 78, 1.2]].map(([x, y, k]) => Pt(D`M${x} ${y - k * 2} L${x + k} ${y} L${x} ${y + k * 2} L${x - k} ${y} Z`, '#ffd66b', 0.7)).join(''),
+    fathom: () => shard(-2, 124, 58, 7.4, -26, U('zaIce'), '#ffffff') + shard(26, 124, 44, 6, -6, U('zaIce'), '#ffffff') + shard(12, 124, 88, 9, -14, U('zaIce'), '#ffffff') + shard(2, 40, 22, 4.4, -30, U('zaIce'), '#ffffff') + shard(22, 14, 17, 3.6, -12, U('zaIce'), '#ffffff'),
+    wild: () => ribbon('M26 124 Q2 102 12 78 Q22 58 6 42 Q-6 28 6 10', 4.6, U('zaVine'), '#9fc85a') + ribbon('M34 124 Q22 106 28 88', 3, U('zaVine'), '#9fc85a') +
+      [[12, 100, -150], [10, 76, -30], [16, 60, -160], [4, 42, -20], [-2, 26, -150], [6, 10, -60], [26, 96, 20]].map(([x, y, a]) => leaf(x, y, 14, a)).join('') +
+      [[6, 90], [18, 68], [2, 34]].map(([x, y]) => Pt(D`M${x - 1.6} ${y + 1.4} L${x - 5.4} ${y - 2.4} L${x + 0.4} ${y - 1.6} Z`, '#2e4418', 0.8)).join(''),
+    veil: () => [[10, 124, 104, 12], [-6, 124, 66, 9], [26, 124, 52, 7.4]].map(([x, y, h, w]) => P(flameD(x, y, h, w), U('zaVeil')) + Sn(flameD(x, y, h, w), '#b48cff', 0.7, 'opacity=".55"')).join('') +
+      [[4, 36, 3], [18, 10, 2.4], [-8, 70, 2.2]].map(([x, y, k]) => Cn(x, y, k * 2.2, '#b48cff', 'opacity=".3"') + Cn(x, y, k, '#d8c0ff') + Cn(x, y, k * 0.4, '#ffffff')).join(''),
+  };
+  const mirror = (s) => (s ? `<g transform="translate(120 0) scale(-1 1)">${s}</g>` : '');
+  const air = (o) => (o.asc && AIR[zr(o)] ? AIR[zr(o)]() : ''), ground = (o) => (o.asc && GROUND[zr(o)] ? GROUND[zr(o)]() : '');
+  // the centre: the realm's soft light, and Zenith's ring behind the head
+  A21K.rePart(Zk, 'aura', (svg, o) => { if (!o.asc) return svg(o); const r = zr(o), gc = ZT[r][2];
+    return `<circle cx="60" cy="62" r="66" fill="${U('zaG_' + r)}"/>` + (r === 'zenith' || r === 'aether' ? `<circle cx="60" cy="27" r="20" fill="none" stroke="${gc}" stroke-width="2.2" opacity=".85"/><circle cx="60" cy="27" r="20" fill="none" stroke="#ffffff" stroke-width=".7" opacity=".8"/>` : '') +
+      (r === 'pool' ? `<ellipse cx="60" cy="27" rx="22" ry="7.4" fill="none" stroke="#9fe6ff" stroke-width="2.6" opacity=".9"/>` : ''); });
+  A21K.addPart(Zk, ['aura'], { id: 'auraGR', pv: [60, 124], svg: (o) => mirror(ground(o || {})) });
+  A21K.addPart(Zk, ['aura'], { id: 'auraGL', pv: [60, 124], svg: (o) => ground(o || {}) });
+  A21K.addPart(Zk, ['aura'], { id: 'auraR', pv: [64, 52], svg: (o) => mirror(air(o || {})) });
+  A21K.addPart(Zk, ['aura'], { id: 'auraL', pv: [56, 52], svg: (o) => air(o || {}) });
+  // they move on the fight's clock in every pose: the wings beat, the ground forms sway (still under reduced motion)
+  const SWAY = { air: [0.085, 2.3], ground: [0.045, 1.7] };
+  const sw = (k, ph) => () => (A21K.reduced() ? 0 : SWAY[k][0] * Math.sin(A21K.now() * SWAY[k][1] + ph));
+  A21K.addPose(Zk, 'auraL', { idle: sw('air', 0) }); A21K.addPose(Zk, 'auraR', { idle: () => -sw('air', 0)() });
+  A21K.addPose(Zk, 'auraGL', { idle: sw('ground', 0.6) }); A21K.addPose(Zk, 'auraGR', { idle: () => -sw('ground', 2.1)() });
+
+  // ---- the Paragon's glows: this look's own places; Ascended, they pulse with art48's beat ----
+  const pulse = (y) => () => (A21K.reduced() ? 1 : PULSE.lo + (PULSE.hi - PULSE.lo) * beat(y));
+  const pg = (part, x, y, gc, size, yy, mote) => { const g = [part, f2(x), f2(y), gc, size, 0, mote ? gc : null, mote || null, pulse(yy)];
+    return A21K.live(g, { 3: () => (A21K.reduced() ? gc : A21K.mixHex(gc, '#ffffff', 0.55 * beat(yy))) }); };
+  const pGlows = (o) => { const r = zr(o), gc = ZT[r][2], asc = !!o.asc, { hc } = zHammer(), out = [];
+    if (!asc) { out.push(['body', 60, 82.4, gc, 0.025], ['head', 57.8, 27, gc, 0.011], ['head', 64.6, 27, gc, 0.011]);
+      if (!wpnLook(o)) out.push(['off', 32, 73.4, gc, 0.02], ['hammer', f2(hc[0]), f2(hc[1]), gc, 0.02]);
+      return out; }
+    for (const [x, y, k] of [[48.6, 0.8, 0.03], [54.6, 3, 0.036], [61, 3.8, 0.04], [67.4, 3, 0.036], [73.4, 0.8, 0.03]]) out.push(pg('head', x, y, gc, k, 2)); // the halo's near arc
+    out.push(pg('head', 61, 0.4, gc, 0.12, 2), pg('head', 57.8, 27, gc, 0.026, 27), pg('head', 64.6, 27, gc, 0.026, 27), pg('head', 61, 18.1, gc, 0.018, 18)); // the halo, the eyes, the brow gem
+    out.push(pg('body', 60, 51.4, gc, 0.04, 51), pg('body', 60, 65.2, gc, 0.016, 65), pg('body', 60, 82.4, gc, 0.06, 82)); // the breast sun, the buckle, the tabard's sun
+    if (!wpnLook(o)) out.push(pg('off', 32, 73.4, gc, 0.07, 73), pg('hammer', hc[0], hc[1], gc, 0.11, 20));
+    return out; };
+  const own = (q) => (q[0] === 'body' && +q[1] === 60 && +q[2] === 84.6) || (q[0] === 'head' && [57.8, 64.6, 61].includes(+q[1])) || q[0] === 'hammer';
+  A21K.reGlows(Zk, (g, o) => (plain(o) ? g.filter((q) => !own(q)).concat(pGlows(o)) : g));
+  // every Ascended Zealot: the motes no longer rise from points on the figure (they were lost against it); zAscFx below sends them up beside it
+  A21K.reGlows(Zk, (g, o) => { if (!o.asc) return g; const gc = ZT[zr(o)][2];
+    for (const q of g) { const d6 = Object.getOwnPropertyDescriptor(q, 6); if (d6 && 'value' in d6 && d6.value === gc && q[7]) { q[6] = null; q[7] = null; } } // the realm's own motes only; a trinket's or a weapon's stay
+    return g; });
+
+  // ---- the live effects, every frame, for each Ascended Zealot on the field ----
+  const FX = { orbit: { n: 5, rx: 0.6, rz: 0.46, w: 1.15, y: [0.28, 0.92] }, ground: { r: 0.78, a: 0.22 }, rise: 9, arcs: 2.2 };
+  const hex3 = (h) => (typeof rgb === 'function' ? rgb(h) : [1, 1, 1]);
+  // how each realm's bit looks as it circles: [sprite type, size, alpha, turn speed, colour (solid sprites take the colour as it is)]
+  const BIT = { zenith: [2, 0.12, 1.3, 0], caldera: [5, 0.16, 1.25, 0], aether: [2, 0.105, 1.35, 0], pool: [1, 0.1, 1.25, 0],
+    fathom: [21, 0.13, 1, 1.6, '#bfe9ff'], void: [21, 0.135, 1, -2.2, '#5a0a16'], wild: [21, 0.115, 1, 2.6, '#7fc24a'], veil: [20, 0.15, 0.7, 0, '#3a1e62'] };
+  const RISE = { // a mote sent up beside the figure: p is the spot, c the realm's colour
+    zenith: (p, c) => pemit({ p, v: [rnd(-0.04, 0.04), rnd(0.3, 0.5), 0], life: rnd(1.1, 1.7), s: rnd(0.028, 0.044), col: c, a: 1.2, type: 2, fadeIn: true, drag: 0.3 }),
+    caldera: (p, c) => pemit({ p, v: [rnd(-0.12, 0.12), rnd(0.45, 0.8), 0], life: rnd(0.8, 1.3), s: rnd(0.03, 0.05), col: hex3(Math.random() < 0.5 ? '#ff8a2a' : '#ffcf6a'), a: 1.3, type: 2, fadeIn: true, drag: 0.25 }),
+    fathom: (p, c) => pemit({ p: [p[0], p[1] + rnd(0.5, 1.1), p[2]], v: [rnd(-0.06, 0.06), rnd(-0.3, -0.14), 0], life: rnd(1.4, 2), s: rnd(0.03, 0.045), col: [0.86, 0.95, 1], a: 0.95, type: 21 + Math.random() * 0.9, vr: rnd(-2, 2), rot: rnd(0, 6), fadeIn: true, drag: 0.3 }),
+    aether: (p, c) => pemit({ p, v: [rnd(-0.7, 0.7), rnd(0.2, 1.1), 0], life: rnd(0.16, 0.3), s: rnd(0.035, 0.055), col: c, a: 1.5, type: 3 }),
+    void: (p, c) => pemit({ p: [p[0], p[1] + rnd(0.1, 0.9), p[2]], v: [rnd(-0.05, 0.05), rnd(0.12, 0.3), 0], life: rnd(1.2, 1.8), s: rnd(0.03, 0.046), col: [0.42, 0.05, 0.1], a: 1, type: 21 + Math.random() * 0.9, vr: rnd(-3, 3), rot: rnd(0, 6), fadeIn: true, drag: 0.2 }),
+    wild: (p, c) => pemit({ p: [p[0], p[1] + rnd(0.6, 1.2), p[2]], v: [rnd(-0.22, 0.22), rnd(-0.26, -0.1), 0], life: rnd(1.5, 2.2), s: rnd(0.032, 0.046), col: [0.45, 0.72, 0.24], a: 1, type: 21 + Math.random() * 0.9, vr: rnd(-4, 4), rot: rnd(0, 6), fadeIn: true, drag: 0.4 }),
+    veil: (p, c) => pemit({ p, v: [rnd(-0.08, 0.08), rnd(0.16, 0.3), 0], life: rnd(1.4, 2.1), s: rnd(0.07, 0.1), grow: 1.3, col: c, a: 0.5, type: 0, fadeIn: true, drag: 0.4 }),
+    pool: (p, c) => pemit({ p, v: [rnd(-0.05, 0.05), rnd(0.22, 0.4), 0], life: rnd(1.1, 1.6), s: rnd(0.03, 0.05), col: c, a: 1.15, type: 1, fadeIn: true, drag: 0.3 }),
+  };
+  function zAscFx(u, o, dt) {
+    const r = zr(o), gc = ZT[r][2], c = hex3(gc), T = A21K.now(), top = u.top || 1.1, gx = u.x + (u.kx || 0), gy = figY(u), gz = u.z, bt = beat(120), dim = 1 - 0.7 * (u.dim || 0);
+    // the ground: a soft light that beats, and a ring that runs outward on every beat
+    const f = (T / PULSE.period) % 1;
+    // (the fight already draws its own gold ring under each hero, so a steady ring of the realm's colour was lost on it: a wide soft
+    // light instead, and the wave that runs out past that ring on every beat)
+    sprPush([gx, gy + 0.03, gz], top * FX.ground.r * (0.92 + 0.14 * bt), c, (FX.ground.a + 0.26 * bt) * dim, 10);
+    sprPush([gx, gy + 0.035, gz], top * (0.5 + 0.7 * f), c, 0.62 * (1 - f) * (1 - f) * dim, 11);
+    // the realm's bits circle the hero in the round: larger and brighter passing in front, smaller behind (and hidden by the figure there)
+    const B = BIT[r], N = FX.orbit.n; const pts = [];
+    for (let i = 0; i < N; i++) { const a = T * FX.orbit.w + i * 6.2832 / N, cs = Math.cos(a), sn = Math.sin(a), front = 0.5 + 0.5 * sn;
+      const y = gy + top * (FX.orbit.y[0] + (FX.orbit.y[1] - FX.orbit.y[0]) * (0.5 + 0.5 * Math.sin(T * 0.9 + i * 2.4)));
+      const p = [gx + cs * top * FX.orbit.rx, y, gz + sn * top * FX.orbit.rz]; pts.push(p);
+      const s = B[1] * top * (0.72 + 0.5 * front);
+      if (B[0] >= 20) { sprPush(p, s, hex3(B[4]), B[2] * dim, B[0] + (B[3] ? (((T * B[3] + i) / 6.2832) % 1 + 1) % 1 * 0.98 : 0)); sprPush(p, s * 1.5, c, 0.5 * dim, 0); }
+      else { sprPush(p, s, c, B[2] * (0.75 + 0.4 * front) * dim, B[0]); sprPush(p, s * 1.9, c, 0.28 * dim, 0); }
+    }
+    if (A21K.reduced()) return;
+    // a short trail behind each bit, and the realm's motes rising beside the figure (never from inside it)
+    u._zaT = (u._zaT || 0) + dt * 14; while (u._zaT > 1) { u._zaT -= 1; const p = pts[Math.floor(Math.random() * N)]; pemit({ p: p.slice(), v: [0, rnd(-0.03, 0.05), 0], life: rnd(0.3, 0.5), s: rnd(0.02, 0.032) * top, col: c, a: 0.9, type: 0, drag: 1 }); }
+    u._zaR = (u._zaR || 0) + dt * FX.rise; while (u._zaR > 1) { u._zaR -= 1; const sd = Math.random() < 0.5 ? -1 : 1; RISE[r]([gx + sd * top * rnd(0.42, 0.74), gy + rnd(0.02, 0.3) * top, gz + rnd(0.04, 0.3)], c); }
+    // Aether: arcs leap between the bits
+    if (r === 'aether' && typeof zap === 'function') { u._zaZ = (u._zaZ || 0) + dt * FX.arcs; while (u._zaZ > 1) { u._zaZ -= 1; const i = Math.floor(Math.random() * N); zap(pts[i], pts[(i + 1) % N], gc, { life: 0.14, s: 0.03 }); } }
+  }
+  if (typeof figureGlows === 'function') { const _fg = figureGlows; // (a function declaration in main.js: hoisted, so it can be wrapped from here)
+    figureGlows = function (dt) { _fg(dt); for (const u of FIGS) { if (u.hidden || (u.dying && u.dying.t > 0)) continue; const sp = u.spec, o = sp && sp.figO; if (!o || !o.asc || sp.pup !== Zk) continue; try { zAscFx(u, o, dt); } catch (e) { if (!zAscFx.err) { zAscFx.err = 1; console.error('zAscFx', e); } } } }; }
+  return { headSvg, bodySvg, capeSvg, offSvg, hammerSvg, FX, SWAY, zAscFx };
+})();
 // ---- gl3.js ----
 // ================= tiny WebGL2 renderer (world preview) =================
 const M4 = {

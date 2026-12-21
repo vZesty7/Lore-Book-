@@ -56,6 +56,7 @@ Adding a campaign means adding one folder and one entry on the picker.
 - 21 Dec, later: the Urn comes as a third piece on top of the Reed King's two; Naiada Evaw's and Vada El'mar's damage rises with party level as well as their HP (no extra elementals join).
 - 21 Dec, later still: the Reed King's full title is the Reed King Revenant (his card, fight and sheet carry it).
 - 21 Dec, art: the Nemesis redrawn from a new concept sheet (it shared a hood-and-eyes drawing with the Harbinger); shoulder scales fixed to the body; an Ascended pulse on its halo, eyes and gems. Codex updated.
+- 21 Dec, art: the Paragon redrawn from a new concept sheet; every Zealot's Ascended form reworked (larger realm forms that move, bits circling the hero, a ground wave, motes beside the figure, a pulse for the Paragon). Codex updated.
 - Also on 20 Dec Jin's wares (three items, five consumables) were added to the Armory, with a change note for them and for the south land's chests. The codex's chest counts and place lists still show the old map.
 
 ## Thornmarch build on file
