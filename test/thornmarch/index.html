@@ -26786,6 +26786,230 @@ const ART43_LIN = lin; // the plain gradient helper (V2K.lin prefixes ids with v
   Object.assign(OBR, { wild_shrine: 0.75, wild_stone: 0.3 });
   };
 })();
+// ---- art44.js ----
+// ================= ART 44 (20 Dec, V): the Reed Kings' tomb, from V's concept sheets (LOOK TESTS, not in the game yet) =================
+//   PUP.e_reedking   the Reed King, "Tomb Spirit, Mask-Changing Ancestor" (look test 4; V: "the reed king and others are actually
+//                    spirits and undead since it's a lost ancient tomb"). A spirit of teal light wearing his grave regalia: a gold mask
+//                    inlaid with teal (burning cyan eyes, a long open mouth), a sunburst crown of thin forked reeds, a mantle of gold
+//                    leaf-feathers in tiers, a spiral greenstone medallion and shell strings, a cord-wrapped staff with a plume of
+//                    reeds and hung shells. His arms and his clawed reaching hand are spirit-stuff, in proportion with the rest of him
+//                    (V: "make it anatomical to the rest"). Below the mantle his legs thin into light and pour down into his burial urn. Teal light and ribbons of it turn about him. He faces forward, like everything else.
+const ART44_FOE_ART = { reedking: { w: 1.55, labY: -18 } }; // to be merged into FOE_ART when the tomb is built
+(() => {
+  const K = V2K, { OL, RIM, f2, pt, D, U, P, Pt, Pn, Sn, El, En, Ci, Cn, L2, addv, unit, dirv, lin, clothG, metalG, def, limb, armG, handAt, SH, pup } = K;
+  const fr = (x) => { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+  def(lin('rk44Gold', [[0, '#ffe9a0'], [0.4, '#d8a640'], [1, '#6e4614']], 0, 0, 0, 1), lin('rk44GoldD', [[0, '#c8922e'], [0.5, '#8a5c1c'], [1, '#3e260a']], 0, 0, 0, 1), lin('rk44GoldDD', [[0, '#7a5018'], [1, '#2a1806']], 0, 0, 0, 1),
+    lin('rk44Mask', [[0, '#fff0b4'], [0.45, '#dcae4a'], [1, '#7a5016']], 0, 0, 0, 1), lin('rk44Bone', [[0, '#f8f0d8'], [1, '#a8946c']], 0, 0, 0, 1), lin('rk44Wood', [[0, '#6a4424'], [0.5, '#3e2612'], [1, '#1c1008']], 0, 0, 1, 0),
+    `<radialGradient id="v_rk44HeartGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#bffbf2" stop-opacity=".85"/><stop offset="0.4" stop-color="#3fe0cc" stop-opacity=".42"/><stop offset="1" stop-color="#1fb8ac" stop-opacity="0"/></radialGradient>`, `<radialGradient id="v_rk44EyeGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset="0.35" stop-color="#8ff7ec" stop-opacity=".6"/><stop offset="1" stop-color="#3fe0cc" stop-opacity="0"/></radialGradient>`, lin('rk44Clay', [[0, '#d8ac68'], [0.45, '#9a6a34'], [1, '#3a2210']], 0, 0, 1, 1), `<linearGradient id="v_rk44Tail2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16807e"/><stop offset="0.55" stop-color="#34d2c0"/><stop offset="1" stop-color="#c8fff6"/></linearGradient>`, lin('rk44Spirit', [[0, '#1f8f8c'], [0.45, '#3fe0cc'], [1, '#bffbf2']], 0, 0, 0, 1), lin('rk44SpiritD', [[0, '#0c4a50'], [0.6, '#1fa79c'], [1, '#6ff2e2']], 0, 0, 0, 1),
+    `<linearGradient id="v_rk44Tail" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b8a86" stop-opacity=".95"/><stop offset="0.5" stop-color="#3fe0cc" stop-opacity=".8"/><stop offset="1" stop-color="#bffbf2" stop-opacity="0"/></linearGradient>`,
+    `<radialGradient id="v_rk44Aura" cx="0.5" cy="0.46" r="0.5"><stop offset="0" stop-color="#3fe8d4" stop-opacity=".5"/><stop offset="0.42" stop-color="#1fb8ac" stop-opacity=".26"/><stop offset="0.8" stop-color="#0f8a88" stop-opacity=".07"/><stop offset="1" stop-color="#0f8a88" stop-opacity="0"/></radialGradient>`,
+    `<radialGradient id="v_rk44Stone" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#7ff0d8"/><stop offset="0.6" stop-color="#1f8a7c"/><stop offset="1" stop-color="#0c4a44"/></radialGradient>`);
+  const GO = U('rk44Gold'), GD = U('rk44GoldD'), GDD = U('rk44GoldDD'), MK = U('rk44Mask'), BO = U('rk44Bone'), WD = U('rk44Wood'), SP = U('rk44Spirit'), SPD = U('rk44SpiritD');
+  const GLOW = '#8ff7ec', CY = '#3fe0cc', DEEP = '#0d5a5c', TEALP = '#1f9c94', SOL = '#0a3c40'; // SOL: the soft outline spirit-stuff gets instead of ink
+  // a ribbon of spirit light: a wide soft stroke, a bright one, a white core
+  const wisp = (d, w, op) => Sn(d, CY, w * 2.6, `opacity="${f2((op || 1) * 0.22)}"`) + Sn(d, GLOW, w, `opacity="${f2((op || 1) * 0.85)}"`) + Sn(d, '#ffffff', w * 0.34, `opacity="${f2((op || 1) * 0.8)}"`);
+  // a gold leaf-feather from its root along an angle: a vein, and spirit light caught along one edge
+  const leaf = (x, y, deg, len, w, fill, lit) => { const u = dirv(deg), n = [-u[1], u[0]], at = (k, m) => [x + u[0] * k + n[0] * m, y + u[1] * k + n[1] * m], sg = lit == null ? 1 : lit;
+    return Pt(`M${pt(at(0, -w * 0.4))} Q${pt(at(len * 0.42, -w))} ${pt(at(len * 0.74, -w * 0.5))} L${pt(at(len, 0))} L${pt(at(len * 0.74, w * 0.5))} Q${pt(at(len * 0.42, w))} ${pt(at(0, w * 0.4))} Z`, fill, 1) + Sn(`M${pt(at(1, 0))} L${pt(at(len * 0.9, 0))}`, '#3a2408', 0.5, 'opacity=".6"') + Sn(`M${pt(at(len * 0.3, 0))} L${pt(at(len * 0.46, -w * 0.62))} M${pt(at(len * 0.5, 0))} L${pt(at(len * 0.64, w * 0.5))}`, '#3a2408', 0.4, 'opacity=".45"') +
+      (sg ? Sn(`M${pt(at(len * 0.2, sg * w * 0.7))} Q${pt(at(len * 0.5, sg * w * 0.96))} ${pt(at(len * 0.94, sg * w * 0.1))}`, GLOW, 0.7, 'opacity=".8"') : ''); };
+  // a thin crown reed with a forked tip
+  const spike = (x, y, deg, len, w) => { const u = dirv(deg), n = [-u[1], u[0]], at = (k, m) => [x + u[0] * k + n[0] * m, y + u[1] * k + n[1] * m];
+    const d = `M${pt(at(0, 0))} L${pt(at(len, 0))} M${pt(at(len * 0.72, 0))} L${pt(at(len * 0.94, -len * 0.12))} M${pt(at(len * 0.6, 0))} L${pt(at(len * 0.8, len * 0.11))}`;
+    return Sn(d, OL, w + 1.4) + Sn(d, '#d8a640', w) + Sn(`M${pt(at(len * 0.5, 0))} L${pt(at(len, 0))}`, '#fff0b4', w * 0.4, 'opacity=".8"'); };
+  // a shell on a string
+  const shell = (x, y, len, k) => Sn(`M${x} ${y} L${x} ${f2(+y + len)}`, '#1a1006', 0.7) + Ci(x, f2(+y + len * 0.45), 0.9, k ? TEALP : '#d8a640', 0.5) + Pt(`M${f2(+x - 1.7)} ${f2(+y + len)} Q${x} ${f2(+y + len - 2.2)} ${f2(+x + 1.7)} ${f2(+y + len)} Q${f2(+x + 1.5)} ${f2(+y + len + 3.2)} ${x} ${f2(+y + len + 4.2)} Q${f2(+x - 1.5)} ${f2(+y + len + 3.2)} ${f2(+x - 1.7)} ${f2(+y + len)} Z`, BO, 0.7) + Sn(`M${x} ${f2(+y + len + 0.4)} L${x} ${f2(+y + len + 3.4)}`, '#8a7650', 0.4);
+  const spiritLimb = (pts, rs) => Pt(K.limbD ? K.limbD(pts, rs) : '', SPD, 1.2).replace(`stroke="${OL}"`, `stroke="${SOL}"`);
+  const sl = (pts, rs, fill, w) => limb(pts, rs, fill, w).replace(`stroke="${OL}"`, `stroke="${SOL}"`);
+  const soft = (svg) => svg.replace(`stroke="${OL}"`, `stroke="${SOL}"`);
+  const finger = (b, a, ls, bend, r0) => { const pts = [b]; let ang = a, q = b; for (const l of ls) { const u = dirv(ang); q = [q[0] + u[0] * l, q[1] + u[1] * l]; pts.push(q); ang += bend; }
+    const rs = pts.map((_, i) => r0 * (1 - i * 0.19)), u = dirv(ang - bend * 0.3), tip = pts[pts.length - 1], c = [tip[0] + u[0] * 3.6, tip[1] + u[1] * 3.6], n = [-u[1], u[0]], k = r0 * 0.42;
+    return sl(pts, rs, SP, 0.8) + soft(Pt(`M${f2(tip[0] + n[0] * k)} ${f2(tip[1] + n[1] * k)} L${pt(c)} L${f2(tip[0] - n[0] * k)} ${f2(tip[1] - n[1] * k)} Z`, '#eafffa', 0.5)) + Sn(`M${pt(pts[0])} L${pt(pts[1])} L${pt(pts[2])}`, '#eafffa', 0.35, 'opacity=".55"') + pts.slice(1, -1).map((j) => Sn(`M${f2(j[0] - n[0] * 0.9)} ${f2(j[1] - n[1] * 0.9)} L${f2(j[0] + n[0] * 0.9)} ${f2(j[1] + n[1] * 0.9)}`, SOL, 0.35, 'opacity=".7"')).join(''); };
+  // the reaching hand, palm out: fingers fanned and hooked, the thumb thrown wide, claws of pale light (drawn about its wrist at 0,0)
+  const clawHand = () => { let s = finger([-4.3, -3.4], -176, [4.6, 3.8, 2.8], 34, 1.75);
+    s += finger([-3.1, -8.3], -126, [5.2, 4.1, 3], 27, 1.55) + finger([-0.5, -9.2], -101, [6, 4.6, 3.2], 21, 1.6) + finger([2.2, -8.8], -74, [5.5, 4.2, 3], -22, 1.5) + finger([4.5, -7.2], -48, [4.4, 3.4, 2.6], -29, 1.3);
+    s += soft(Pt('M-2.7 0.4 Q-4.9 -2.6 -4.7 -5.2 Q-4.4 -8 -3.2 -9.2 Q-0.4 -10.6 2.4 -9.8 Q4.8 -8.8 5.5 -6.6 Q5.4 -2.6 2.9 0.5 Q0 1.3 -2.7 0.4 Z', SP, 0.9));
+    s += Sn('M-3 -5.2 Q-0.6 -3.4 0.4 -0.6 M-1.4 -8.6 Q0.6 -6 3.6 -5.4 M1.2 -8.8 Q2 -6.4 4.6 -4.2', SOL, 0.4, 'opacity=".6"') + Sn('M-2.2 -2.2 Q0.2 -4.4 3.2 -3', '#eafffa', 0.5, 'opacity=".7"');
+    return s; };
+  // the hand on the staff: four fingers wrapped across it, the thumb over the top
+  const gripHand = () => { let s = soft(Pt('M-3.6 -3.6 Q0 -5 3.6 -3.6 L3.9 3.4 Q0 4.8 -3.9 3.4 Z', SPD, 0.9));
+    for (let i = 0; i < 4; i++) { const y = -2.8 + i * 1.9; s += soft(Pt(`M-3.9 ${f2(y - 0.9)} Q0 ${f2(y - 1.7)} 3.9 ${f2(y - 0.9)} Q4.9 ${f2(y)} 3.9 ${f2(y + 0.9)} Q0 ${f2(y + 0.2)} -3.9 ${f2(y + 0.9)} Q-4.7 ${f2(y)} -3.9 ${f2(y - 0.9)} Z`, SP, 0.7)); }
+    return s + soft(Pt('M-3.4 -3.2 Q-0.6 -6.2 2.6 -5.4 Q3.6 -4.6 2.8 -3.6 Q0.4 -3.6 -1.4 -2.2 Z', SP, 0.8)) + Sn('M-2.6 -2.6 L2.8 -2.9 M-2.6 -0.7 L2.8 -1 M-2.6 1.2 L2.8 0.9', '#eafffa', 0.35, 'opacity=".5"'); };
+  const TAU = Math.PI * 2, pol = (cx, cy, r, deg) => { const u = dirv(deg); return [cx + u[0] * r, cy + u[1] * r]; };
+  // the soul-vortex on his chest (V: "a cooler and more interesting design with glowing particle effects"): a small broken gold
+  // ring round a hollow where his spirit turns as a two-armed spiral of light. (V: the first one was too large and its rays read as
+  // teal forks.) Rings of light swell out of it in turn; eight soft rays brighten alternately; motes circle it, sparks rise off it. o.t (seconds, a 2 s loop) turns the spiral and moves the motes; in the game this would be an effect layer.
+  const pectoral = (o) => { const ph = (((o && o.t) || 0) / 2) % 1, cx = 60, cy = 59.6, R = 5.4, pulse = 0.5 + 0.5 * Math.sin(ph * TAU * 2); let s = `<circle cx="${cx}" cy="${cy}" r="${f2(9.5 + pulse * 1.5)}" fill="${U('rk44HeartGlow')}" opacity="${f2(0.7 + pulse * 0.3)}"/>`;
+    // two rings of light swelling out of it, one after the other, fading as they go
+    for (const off of [0, 0.5]) { const f = (ph * 2 + off) % 1; s += `<circle cx="${cx}" cy="${cy}" r="${f2(R + 0.6 + f * 9)}" fill="none" stroke="${GLOW}" stroke-width="${f2(0.9 - f * 0.5)}" opacity="${f2((1 - f) * (1 - f) * 0.8)}"/>`; }
+    // eight soft rays, every other one brightening in turn: each tapers and fades along its length
+    for (let i = 0; i < 8; i++) { const a = i * 45 + 22.5, k = 0.5 + 0.5 * Math.sin(ph * TAU * 2 + (i % 2 ? Math.PI : 0)), L = 4.5 + k * 6.5, P0 = pol(cx, cy, R + 1, a), P1 = pol(cx, cy, R + 1 + L * 0.4, a), P2 = pol(cx, cy, R + 1 + L * 0.75, a), P3 = pol(cx, cy, R + 1 + L, a);
+      s += Sn(`M${pt(P0)} L${pt(P1)}`, '#eafffa', 1.2, `opacity="${f2(0.2 + k * 0.6)}"`) + Sn(`M${pt(P1)} L${pt(P2)}`, GLOW, 0.8, `opacity="${f2(0.12 + k * 0.4)}"`) + Sn(`M${pt(P2)} L${pt(P3)}`, GLOW, 0.5, `opacity="${f2(0.05 + k * 0.2)}"`); }
+    // the ring: two gold arcs with a gap either side, four studs
+    for (const [a0, a1] of [[-60, 60], [120, 240]]) { const A = pol(cx, cy, R, a0), B = pol(cx, cy, R, a1), d = `M${pt(A)} A${R} ${R} 0 0 1 ${pt(B)}`; s += Sn(d, OL, 3.4) + Sn(d, '#b8862c', 2.1) + Sn(d, '#ffe9a0', 0.6, 'opacity=".8"'); }
+    for (const a of [-36, 36, 144, 216]) s += Cn(...pol(cx, cy, R, a), 0.5, '#3a2408');
+    s += Ci(cx, cy, R - 1.2, '#031a1c', 0.9);
+    for (const off of [0, 180]) { let d = ''; for (let k = 0; k <= 20; k++) { const q = pol(cx, cy, 0.4 + k * 0.17, off + ph * 360 + k * 22); d += (k ? ' L' : 'M') + pt(q); } s += Sn(d, CY, 1.3, 'opacity=".45"') + Sn(d, GLOW, 0.7) + Sn(d, '#ffffff', 0.3, 'opacity=".9"'); }
+    s += Cn(cx, cy, f2(1.7 + pulse * 0.5), '#8ff7ec', 'opacity=".55"') + Cn(cx, cy, f2(0.85 + pulse * 0.35), '#ffffff');
+    for (let i = 0; i < 5; i++) { const a = i / 5 * 360 + ph * 360 * (i % 2 ? 1 : -1), q = [cx + Math.cos(a / 57.3) * 10, cy + Math.sin(a / 57.3) * 6 + Math.cos(a / 57.3) * 2.2]; s += `<circle cx="${f2(q[0])}" cy="${f2(q[1])}" r="${f2(0.42 + (i % 3) * 0.16)}" fill="${i % 2 ? '#ffffff' : GLOW}" opacity="${f2(0.5 + 0.4 * Math.sin(a / 57.3 + i))}"/>`; }
+    for (let i = 0; i < 5; i++) { const f = (ph + i / 5) % 1; s += `<circle cx="${f2(cx + Math.sin(i * 2.1 + f * 5) * (1.4 + f * 2.6))}" cy="${f2(cy - 2 - f * 11)}" r="${f2(0.55 * (1 - f) + 0.12)}" fill="${i % 2 ? GLOW : '#ffffff'}" opacity="${f2((1 - f) * 0.9)}"/>`; }
+    return s; };
+  // his eyes: burning light that swells and sinks, a tongue of it trailing up off each outer corner, sparks rising (V: "pulsing particle eyes")
+  const eyes = (o) => { const ph = (((o && o.t) || 0) / 2) % 1, pulse = 0.5 + 0.5 * Math.sin(ph * TAU * 2); let s = '';
+    for (const sg of [-1, 1]) { const ex = 60 + sg * 3.7, ey = 27.2;
+      s += Pn(sg < 0 ? 'M53.4 24.4 L58.8 26.6 L57.8 29.6 L54.4 28.6 Z' : 'M66.6 24.4 L61.2 26.6 L62.2 29.6 L65.6 28.6 Z', '#062a2c');
+      s += `<circle cx="${ex}" cy="${ey}" r="${f2(3.4 + pulse * 1.8)}" fill="${U('rk44EyeGlow')}" opacity="${f2(0.5 + pulse * 0.45)}"/>`;
+      s += Pn(sg < 0 ? 'M54.2 25.4 L58 27 L57.3 28.9 L54.9 28.1 Z' : 'M65.8 25.4 L62 27 L62.7 28.9 L65.1 28.1 Z', GLOW) + Cn(ex, ey, f2(0.55 + pulse * 0.4), '#ffffff');
+      s += wisp(`M${f2(ex + sg * 1.8)} ${f2(ey - 1)} Q${f2(ex + sg * 4.6)} ${f2(ey - 3.6 - pulse)} ${f2(ex + sg * 3.6)} ${f2(ey - 7.4 - pulse * 1.8)}`, 0.5, 0.55 + pulse * 0.35);
+      for (let i = 0; i < 5; i++) { const f = (ph * 2 + i / 5 + (sg > 0 ? 0.13 : 0)) % 1; s += `<circle cx="${f2(ex + sg * (1.6 + f * 3.4) + Math.sin(i * 2.4 + f * 6) * 0.7)}" cy="${f2(ey - 1 - f * 9.5)}" r="${f2(0.6 * (1 - f) + 0.14)}" fill="${i % 2 ? '#ffffff' : GLOW}" opacity="${f2((1 - f) * 0.95)}"/>`; } }
+    return s; };
+  const along = (g, t) => (t < 0.5 ? L2(g.S, g.E, t * 2) : L2(g.E, g.W, (t - 0.5) * 2));
+  const sleeve = (g, n, deg, l0, l1, lit) => { let s = ''; for (let i = 0; i < n; i++) { const t = 0.1 + 0.8 * i / (n - 1), q = along(g, t); s += leaf(q[0], q[1] + 1, deg + (fr(i * 2.3 + deg) - 0.5) * 12, l0 + (l1 - l0) * t + fr(i * 4.7) * 3, 3, i % 3 === 0 ? GDD : i % 2 ? GD : GO, lit); } return s; };
+  const ARM_L = armG(SH.L, [35.4, 53.4], [25.6, 58]), ARM_R = armG(SH.R, [86.4, 53], [96.4, 46.8]), HL = [23.6, 59.4], HR = [101.6, 36];
+  const S0 = [28.4, 124], S1 = [19.6, 8], su = unit(S0, S1), sat = (k) => [S1[0] - su[0] * k, S1[1] - su[1] * k]; // the staff: sat(k) is k down from its top
+  const armTube = (g) => sl(g.pts, [3.7, 3.4, 2.7, 3, 2.1], SPD, 1.1) + Sn(`M${pt(L2(g.S, g.E, 0.15))} L${pt(g.E)} L${pt(L2(g.E, g.W, 0.9))}`, CY, 2, 'opacity=".75"') + Sn(`M${pt(L2(g.S, g.E, 0.25))} L${pt(L2(g.S, g.E, 0.85))} M${pt(L2(g.E, g.W, 0.2))} L${pt(L2(g.E, g.W, 0.85))}`, '#dffff8', 0.7, 'opacity=".6"');
+  PUP.e_reedking = pup([
+    // the spirit light about him: a soft glow, ribbons turning, motes
+    ['aura', [60, 62], () => { let s = `<ellipse cx="60" cy="58" rx="74" ry="90" fill="${U('rk44Aura')}"/>`;
+      s += wisp('M8 96 Q-6 70 14 52 Q26 42 20 28', 1.1, 0.7) + wisp('M112 100 Q130 76 110 58 Q98 48 106 30', 1.1, 0.7) + wisp('M22 118 Q4 110 6 94 Q9 84 20 86', 0.9, 0.6) + wisp('M98 120 Q118 114 116 98 Q112 88 102 90', 0.9, 0.6) + wisp('M30 6 Q44 -8 62 -4 Q84 0 92 12', 0.8, 0.45);
+      for (let i = 0; i < 18; i++) s += `<circle cx="${f2(8 + fr(i * 7.1) * 104)}" cy="${f2(-10 + fr(i * 3.7) * 128)}" r="${f2(0.45 + fr(i * 9.3) * 0.7)}" fill="${i % 3 ? GLOW : '#ffffff'}" opacity="${f2(0.4 + fr(i * 2.1) * 0.55)}"/>`;
+      return s; }],
+    // his burial urn (V: "the legs can be wispy as if coming out of some sort of casket or urn and draw the urn"): fired clay banded with
+    // gold, a teal wave and a spiral round its belly, lug handles, a crack leaking light; its lid lies beside it, and light pours from its mouth
+    ['urn', [60, 124], () => { let s = `<ellipse cx="60" cy="124.2" rx="30" ry="4.4" fill="#3fe0cc" opacity=".2"/>`;
+      s += Pt('M74.4 122.2 Q79 119.4 84 121.4 Q85.4 123.4 83.6 124.6 L75 124.8 Q73.4 123.6 74.4 122.2 Z', U('rk44Clay'), 1) + Pt('M78 120.4 Q79.4 118.4 81 120.2 Z', GD, 0.8) + Sn('M75.6 123.2 Q79.4 121.6 83 123', TEALP, 0.7);
+      s += Pt('M46.6 111 Q43.2 112.6 44.4 116 Q45.6 118 48 117.4 M73.4 111 Q76.8 112.6 75.6 116 Q74.4 118 72 117.4', 'none', 2.6) + Sn('M46.6 111 Q43.2 112.6 44.4 116 Q45.6 118 48 117.4 M73.4 111 Q76.8 112.6 75.6 116 Q74.4 118 72 117.4', '#a87838', 1.3);
+      s += P('M52.4 104.6 L67.6 104.6 Q72 106.6 73.4 110.4 Q75 115.6 72.4 120 Q70 123.8 65.6 124.6 L54.4 124.6 Q50 123.8 47.6 120 Q45 115.6 46.6 110.4 Q48 106.6 52.4 104.6 Z', U('rk44Clay'));
+      s += Sn('M47.2 109.6 Q60 112.6 72.8 109.6', OL, 2.6) + Sn('M47.2 109.6 Q60 112.6 72.8 109.6', '#d8a640', 1.4) + Sn('M49.6 121.6 Q60 124.2 70.4 121.6', OL, 2.4) + Sn('M49.6 121.6 Q60 124.2 70.4 121.6', '#d8a640', 1.2);
+      s += Sn('M47.4 115 Q49.6 112.8 51.8 115 Q54 117.2 56.2 115 M63.8 115 Q66 112.8 68.2 115 Q70.4 117.2 72.6 115', TEALP, 1.1) + Sn('M60 115.6 Q61.3 114.2 62.3 115.6 Q62.6 117.8 60 118.1 Q57.2 117.8 57.4 115.2 Q57.9 112.6 60.6 112.7 Q63 113 63.4 115', '#3aa0a8', 0.9);
+      s += Sn('M67.4 111.4 L66.2 114.6 L68 117 L66.8 120.4', GLOW, 0.7, 'opacity=".9"') + Sn('M67.4 111.4 L66.2 114.6 L68 117 L66.8 120.4', '#ffffff', 0.3, 'opacity=".8"') + Sn('M71.6 111 Q73.8 115.6 71.4 120', RIM, 0.8, 'opacity=".4"');
+      s += `<ellipse cx="60" cy="104.8" rx="8" ry="2.3" fill="#8a5c1c" stroke="${OL}" stroke-width="1.4"/><ellipse cx="60" cy="104.9" rx="6.3" ry="1.5" fill="#052426"/><ellipse cx="60" cy="105" rx="4.6" ry="1" fill="#3fe0cc" opacity=".85"/>`;
+      return s; }],
+    // below the mantle his legs thin into light and run down into the urn's mouth: two thighs, then one turning stream
+    ['tail', [60, 104.6], () => { let s = Pn('M50.2 82 Q49 92 53.6 97.4 Q57.2 101 58.6 105 L61.4 105 Q62.8 101 66.4 97.4 Q71 92 69.8 82 Z', U('rk44Tail2'));
+      s += Sn('M60 84 Q59.4 92 60 99', '#06383a', 1, 'opacity=".55"');
+      s += wisp('M51.4 84 Q50.4 92 54.6 97.2 Q58 100.6 59.2 104.6', 0.8, 0.9) + wisp('M68.6 84 Q69.6 92 65.4 97.2 Q62 100.6 60.8 104.6', 0.8, 0.9) + wisp('M55.6 86 Q57.6 94 59.8 104', 0.55, 0.7) + wisp('M64.4 86 Q62.4 94 60.2 104', 0.55, 0.7);
+      s += wisp('M52.6 104.4 Q47 101.4 46.4 96 Q46.6 92.6 49.6 92.4', 0.6, 0.6) + wisp('M67.4 104.4 Q73 101.4 73.6 96 Q73.4 92.6 70.4 92.4', 0.6, 0.6) + wisp('M56 105 Q52 110 46 110.6', 0.5, 0.45) + wisp('M64 105 Q68 110 74 110.6', 0.5, 0.45);
+      return s; }],
+    // the staff arm, held out: the cord-wrapped staff, its plume of reeds, the hung shells; the spirit arm, its leaf-feathers, the fist
+    ['armL', SH.L, () => { let s = '';
+      for (const [a, l] of [[-96, 22], [-112, 19], [-78, 19], [-128, 15], [-62, 15]]) s += leaf(S1[0], S1[1] + 4, a, l, 2.1, a === -96 ? GO : GD, a < -96 ? -1 : 1);
+      s += spike(S1[0], S1[1] + 3, -104, 25, 1) + spike(S1[0], S1[1] + 3, -86, 26, 1) + spike(S1[0], S1[1] + 4, -140, 16, 0.9) + spike(S1[0], S1[1] + 4, -48, 16, 0.9);
+      s += limb([S0, sat(2)], [1.7, 1.4], WD, 1.2); for (let k = 10; k < 112; k += 7) { const q = sat(k); if (k > 44 && k < 62) continue; s += Sn(`M${f2(q[0] - 1.7)} ${f2(q[1] + 0.5)} L${f2(q[0] + 1.7)} ${f2(q[1] - 0.5)}`, k % 14 < 7 ? '#c8a060' : '#7a5a30', 0.8); }
+      s += Sn(`M${pt(addv(sat(10), [1, 0], 1))} L${pt(addv(sat(108), [1, 0], 1))}`, GLOW, 0.5, 'opacity=".55"');
+      const cb = sat(5); s += Pt(`M${f2(cb[0] - 3)} ${f2(cb[1] - 2.4)} L${f2(cb[0] + 3)} ${f2(cb[1] - 2.8)} L${f2(cb[0] + 3.4)} ${f2(cb[1] + 2)} L${f2(cb[0] - 3.4)} ${f2(cb[1] + 2.4)} Z`, GD, 0.9) + Sn(`M${f2(cb[0] - 3)} ${f2(cb[1])} L${f2(cb[0] + 3)} ${f2(cb[1] - 0.4)}`, '#fff0b4', 0.5, 'opacity=".7"');
+      const hb = sat(9); s += shell(f2(hb[0] - 6.4), f2(hb[1] + 1), 9, 0) + shell(f2(hb[0] - 3), f2(hb[1] + 1), 5, 1) + shell(f2(hb[0] + 3.4), f2(hb[1]), 6, 1) + shell(f2(hb[0] + 6.8), f2(hb[1]), 10, 0);
+      s += sleeve(ARM_L, 6, 100, 26, 15, -1) + armTube(ARM_L);
+      for (let i = 0; i < 4; i++) { const q = along(ARM_L, 0.16 + i * 0.2); s += leaf(q[0], q[1] - 0.8, 122 + i * 6, 12 - i, 2.6, i % 2 ? GO : GD, -1); }
+      s += `<g transform="translate(${HL[0]} ${HL[1]}) rotate(${f2(Math.atan2(su[1], su[0]) * 57.3 + 90)}) scale(1.0)">${gripHand()}</g>`;
+      return s; }],
+    ['body', [60, 78], (o) => {
+      // the spirit in the middle of him, then the mantle in tiers from the bottom up, then the shell collar and the spiral stone
+      let s = Pn('M48 50 Q45 74 49 87 Q60 92 71 87 Q75 74 72 50 Z', SPD) + wisp('M60 56 Q58 72 60 86', 0.9, 0.7);
+      const row = (y, x0, x1, n, len, k) => { let r = ''; for (let i = 0; i < n; i++) { const t = n === 1 ? 0.5 : i / (n - 1), x = x0 + (x1 - x0) * t; r += leaf(x, y + Math.abs(t - 0.5) * 3, 90 + (t - 0.5) * 34 + (fr(i * 3.3 + y) - 0.5) * 8, len + fr(i * 5.1 + y) * 4 - Math.abs(t - 0.5) * 4, 3.3, (i + k) % 3 === 0 ? GDD : (i + k) % 2 ? GD : GO, t < 0.5 ? -1 : 1); } return r; };
+      s += row(78, 49, 71, 5, 12, 0) + row(70, 45.8, 74.2, 7, 15, 1) + row(62, 44.6, 75.4, 7, 18, 2) + row(51.4, 45.4, 74.6, 7, 17, 0);
+      for (const sg of [-1, 1]) for (let i = 0; i < 7; i++) { const a = -34 + i * 19; s += leaf(60 + sg * (11 + i * 1.2), 45.6 + i * 0.9, sg > 0 ? a : 180 - a, 23 - i * 1.3, 3.5, i % 3 === 0 ? GDD : i % 2 ? GD : GO, sg > 0 ? -1 : 1); }
+      s += row(43.4, 50, 70, 6, 12, 1);
+      s += Sn('M50.4 44 Q60 52 69.6 44', OL, 3.2) + Sn('M50.4 44 Q60 52 69.6 44', '#5a3a14', 1.7) + [[51.8, 45.2], [54.8, 47.2], [57.6, 48.2], [60, 48.5], [62.4, 48.2], [65.2, 47.2], [68.2, 45.2]].map(([x, y], i) => Ci(x, y, 1.35, i % 2 ? BO : '#fff0cc', 0.7)).join('');
+      s += shell(55.6, 64.6, 6, 1) + shell(60, 65.6, 8, 0) + shell(64.4, 64.6, 6, 1) + pectoral(o);
+      s += shell(47.6, 50, 8, 0) + shell(72.4, 50, 8, 0);
+      return s; }, true],
+    ['head', [60, 44], (o) => {
+      // the crown: a sunburst of thin forked reeds; then the mask, its inlay, the burning eyes, the long open mouth; shells at its sides
+      let s = ''; for (let i = 0; i < 15; i++) { const a = -172 + i * 11.7, long = i % 2 === 0, u = dirv(a); s += spike(60 + u[0] * 6.2, 22 + u[1] * 7.6, a, long ? 25 + fr(i * 1.3) * 5 : 17 + fr(i * 2.1) * 4, long ? 1.2 : 0.9); }
+      s += leaf(60, 13, -90, 20, 2.2, GO, 1) + leaf(57.6, 14, -116, 14, 1.9, GD, -1) + leaf(62.4, 14, -64, 14, 1.9, GD, 1);
+      s += shell(51.4, 24, 9, 1) + shell(68.6, 24, 9, 1) + shell(49.8, 21, 5, 0) + shell(70.2, 21, 5, 0);
+      s += P('M51.8 18.4 Q52.2 11.6 60 10.6 Q67.8 11.6 68.2 18.4 L67.2 30 Q65.6 38.6 62.8 43.6 L60 47.6 L57.2 43.6 Q54.4 38.6 52.8 30 Z', MK);
+      s += Pn('M58.4 11 L61.6 11 L61.2 21.6 L60 24 L58.8 21.6 Z', TEALP) + Sn('M53 17.4 Q56.2 14.6 58 17 M67 17.4 Q63.8 14.6 62 17', TEALP, 1.3) + Sn('M53.6 32 Q55.4 34.6 56.4 38.4 M66.4 32 Q64.6 34.6 63.6 38.4', TEALP, 1.1) + Sn('M54.4 20.6 Q56 19.6 57.4 20.8 M65.6 20.6 Q64 19.6 62.6 20.8', '#7a5016', 0.8);
+      s += Sn('M52.8 22.4 Q56.6 21.6 59.2 25 M67.2 22.4 Q63.4 21.6 60.8 25', '#3a2408', 1.5); // heavy brows, drawn down to the middle
+      s += Sn('M60 26 L59.4 31.4 Q60 32.4 60.6 31.4', '#7a5016', 0.8);
+      s += Pt('M57.8 34.4 Q60 33 62.2 34.4 L61.7 42.2 Q60 44.6 58.3 42.2 Z', '#041a1c', 0.9) + Pn('M58.8 36.6 Q60 35.8 61.2 36.6 L60.9 41.4 Q60 42.6 59.1 41.4 Z', '#178a84') + Sn('M60 37 L60 41.4', GLOW, 0.5, 'opacity=".8"');
+      s += Sn('M52.4 19 L53.4 30.2 Q55 38.6 57.6 43.2', GLOW, 0.8, 'opacity=".75"') + Sn('M67.6 19 L66.6 30.2 Q65 38.6 62.4 43.2', GLOW, 0.8, 'opacity=".75"') + eyes(o);
+      return s; }],
+    // the reaching hand: leaf-feathers off the arm, the spirit arm, a clawed hand of light
+    ['armR', SH.R, () => { let s = sleeve(ARM_R, 6, 80, 26, 15, 1) + armTube(ARM_R);
+      for (let i = 0; i < 4; i++) { const q = along(ARM_R, 0.16 + i * 0.2); s += leaf(q[0], q[1] - 0.8, 58 - i * 6, 12 - i, 2.6, i % 2 ? GO : GD, 1); }
+      s += `<g transform="translate(${f2(ARM_R.W[0] + ARM_R.d[0] * 0.8)} ${f2(ARM_R.W[1] + ARM_R.d[1] * 0.8)}) rotate(22) scale(1.06)">${clawHand()}</g>`;
+      return s; }],
+  ], {
+    idle: (t) => ({ lean: 0, aura: Math.sin(t * 0.6) * 0.04, urn: 0, tail: Math.sin(t * 0.9) * 0.03, head: Math.sin(t * 0.5) * 0.02, armL: Math.sin(t * 0.8) * 0.014, armR: Math.sin(t * 0.7 + 1) * 0.05, breathe: Math.sin(t * 1.2) * 0.012 }),
+    attack: () => ({ lean: -0.06, tail: 0.05, head: -0.06, armL: -0.3, armR: -0.46, breathe: 0.02 }),
+    hurt: () => ({ lean: 0.06, tail: -0.05, head: 0.14, armL: 0.1, armR: 0.4, breathe: -0.02 }),
+    cheer: () => ({ lean: 0.02, tail: 0, head: -0.1, armL: -0.16, armR: -0.34, breathe: 0.03 }),
+  }, { glows: () => [['body', 60, 70, '#3fe0cc', 0.1, 0], ['head', 56.3, 27.3, '#8ff7ec', 0.024, 1], ['head', 63.7, 27.3, '#8ff7ec', 0.024, 1], ['armR', f2(ARM_R.W[0] + 2), f2(ARM_R.W[1] - 5), '#8ff7ec', 0.04, 1], ['urn', 60, 105, '#8ff7ec', 0.04, 1]] });
+  FIG.reedking = (o) => PUP.e_reedking.parts.filter((p) => p.id !== 'aura').map((p) => p.svg(o || {})).join('');
+  BUST_VB.reedking = '30 -22 60 66';
+})();
+// ---- art45.js ----
+// ================= ART 45 (20 Dec, V): Grimlocke, the gargoyle of the ruined monastery (V's "Gargoyle Geomancer" sheet) =================
+//   PUP.e_grimlocke   a great stone gargoyle: bat wings of cracked slate, a horned head with a spiked crest, blue eyes that glow, a
+//                     fanged snarl; a heavy cracked body with moss on the shoulders; gold bracers cut with a glowing rune, a gold belt
+//                     and emblem, a tattered loincloth; clawed hands and feet. His raised hand turns a ring of stone shards in gold light.
+//                     Pose 'stone': the statue (wings folded forward, arms drawn in, head down), for his Stone Form. FIRST PASS.
+const ART45_FOE_ART = { grimlocke: { w: 1.62, labY: -12 } };
+(() => {
+  const K = V2K, { OL, RIM, f2, pt, D, U, P, Pt, Pn, Sn, El, En, Ci, Cn, L2, addv, unit, dirv, lin, clothG, metalG, def, limb, armG, handAt, SH, pup } = K;
+  const fr = (x) => { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+  def(lin('gk45Stone', [[0, '#c4baa8'], [0.5, '#8a8072'], [1, '#3e3830']], 0, 0, 0.3, 1), lin('gk45StoneD', [[0, '#8a8072'], [0.6, '#5a5248'], [1, '#26211c']], 0, 0, 0.3, 1), lin('gk45Wing', [[0, '#9a907f'], [0.5, '#5e564b'], [1, '#221d18']], 0, 0, 0, 1),
+    metalG('gk45Gold', '#cfa040'), lin('gk45Cloth', [[0, '#8a7440'], [0.5, '#5e4c26'], [1, '#2a200e']], 0, 0, 0, 1), lin('gk45Bone', [[0, '#f2ead6'], [1, '#9a8c6c']], 0, 0, 0, 1),
+    `<radialGradient id="v_gk45Glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".8"/><stop offset="0.5" stop-color="#ffb43a" stop-opacity=".32"/><stop offset="1" stop-color="#ff9a1a" stop-opacity="0"/></radialGradient>`);
+  const SN = U('gk45Stone'), SD = U('gk45StoneD'), WG = U('gk45Wing'), GO = U('gk45Gold'), CL = U('gk45Cloth'), BN = U('gk45Bone'), CRK = '#221c16', MOSS = '#5e7a38', RUNE = '#ffd66b', EYE = '#9fe0ff';
+  const crack = (d, w) => Sn(d, CRK, w || 0.7, 'opacity=".75"');
+  const claw = (x, y, deg, len) => { const u = dirv(deg), n = [-u[1], u[0]]; return Pt(`M${f2(x + n[0] * 1.1)} ${f2(y + n[1] * 1.1)} Q${f2(x + u[0] * len * 0.6 + n[0] * 0.9)} ${f2(y + u[1] * len * 0.6 + n[1] * 0.9)} ${f2(x + u[0] * len)} ${f2(y + u[1] * len)} Q${f2(x + u[0] * len * 0.5 - n[0] * 0.5)} ${f2(y + u[1] * len * 0.5 - n[1] * 0.5)} ${f2(x - n[0] * 1.1)} ${f2(y - n[1] * 1.1)} Z`, BN, 0.8); };
+  const wing = (sg) => { const X = (x) => 60 + sg * (x - 60); let s = P(`M${X(46)} 48 Q${X(34)} 22 ${X(6)} 2 Q${X(11)} 18 ${X(3)} 30 Q${X(12)} 34 ${X(6)} 48 Q${X(16)} 50 ${X(12)} 64 Q${X(23)} 62 ${X(26)} 76 Q${X(38)} 66 ${X(47)} 60 Z`, WG);
+    s += Sn(`M${X(46)} 48 Q${X(30)} 26 ${X(6)} 2 M${X(45)} 50 Q${X(24)} 36 ${X(3)} 30 M${X(45)} 52 Q${X(26)} 46 ${X(6)} 48 M${X(45.6)} 54 Q${X(28)} 54 ${X(12)} 64 M${X(46)} 56 Q${X(36)} 62 ${X(26)} 76`, OL, 2.6) + Sn(`M${X(46)} 48 Q${X(30)} 26 ${X(6)} 2 M${X(45)} 50 Q${X(24)} 36 ${X(3)} 30 M${X(45)} 52 Q${X(26)} 46 ${X(6)} 48 M${X(45.6)} 54 Q${X(28)} 54 ${X(12)} 64 M${X(46)} 56 Q${X(36)} 62 ${X(26)} 76`, '#a89e8c', 1.3);
+    s += crack(`M${X(30)} 34 L${X(27)} 40 L${X(30)} 45 M${X(18)} 22 L${X(16)} 28 M${X(22)} 56 L${X(26)} 60`) + Sn(`M${X(34)} 22 Q${X(20)} 10 ${X(6)} 2`, RIM, 0.9, 'opacity=".35"') + claw(X(6), 2, sg > 0 ? -48 : -132, 5);
+    return s; };
+  const ARM_L = armG(SH.L, [36.6, 61], [38, 77]), ARM_R = armG(SH.R, [88.4, 54], [93.4, 39.6]);
+  const stoneArm = (g) => limb(g.pts, [6.4, 6, 4.6, 5, 3.8], SN, 1.6) + crack(`M${pt(L2(g.S, g.E, 0.3))} L${pt(addv(L2(g.S, g.E, 0.55), [1.6, 0.6], 1))} L${pt(L2(g.S, g.E, 0.8))}`) + Sn(`M${pt(addv(g.S, [2.6, -3], 1))} Q${pt(addv(L2(g.S, g.E, 0.5), [3.4, -2], 1))} ${pt(addv(g.E, [2.6, 0], 1))}`, RIM, 0.9, 'opacity=".4"');
+  const bracer = (g) => { const a = L2(g.E, g.W, 0.34), b = L2(g.E, g.W, 0.88), n = [-(g.W[1] - g.E[1]), g.W[0] - g.E[0]], l = Math.hypot(n[0], n[1]), nx = n[0] / l * 5.4, ny = n[1] / l * 5.4, m = L2(a, b, 0.5);
+    return Pt(`M${f2(a[0] + nx)} ${f2(a[1] + ny)} L${f2(b[0] + nx * 0.86)} ${f2(b[1] + ny * 0.86)} L${f2(b[0] - nx * 0.86)} ${f2(b[1] - ny * 0.86)} L${f2(a[0] - nx)} ${f2(a[1] - ny)} Z`, GO, 1.2) + `<circle cx="${f2(m[0])}" cy="${f2(m[1])}" r="5" fill="${U('gk45Glow')}"/>` + Sn(`M${f2(m[0] - 1.6)} ${f2(m[1] + 1.8)} L${f2(m[0])} ${f2(m[1] - 2.2)} L${f2(m[0] + 1.6)} ${f2(m[1] + 1.8)} M${f2(m[0])} ${f2(m[1] - 0.4)} L${f2(m[0])} ${f2(m[1] + 2.2)}`, RUNE, 0.9); };
+  const fist = (c, deg) => Pt(`M${f2(c[0] - 4.2)} ${f2(c[1] - 3.4)} Q${f2(c[0])} ${f2(c[1] - 5)} ${f2(c[0] + 4.2)} ${f2(c[1] - 3.4)} L${f2(c[0] + 4)} ${f2(c[1] + 3)} Q${f2(c[0])} ${f2(c[1] + 4.6)} ${f2(c[0] - 4)} ${f2(c[1] + 3)} Z`, SN, 1.3) + [-2.6, 0, 2.6].map((dx) => claw(c[0] + dx, c[1] + (deg > 0 ? 3.4 : -3.4), deg + dx * 5, 5)).join('');
+  const shard = (x, y, k, rot) => `<g transform="translate(${f2(x)} ${f2(y)}) rotate(${rot}) scale(${k})">` + Pt('M0 -5 L3.4 -1.6 L2.4 4 L-1.4 5 L-3.6 0.6 Z', SD, 1) + Sn('M0 -5 L-0.6 0.4 L2.4 4 M-0.6 0.4 L-3.6 0.6', '#b8ae9c', 0.5, 'opacity=".7"') + Sn('M0 -5 L3.4 -1.6 L2.4 4', RUNE, 0.6, 'opacity=".8"') + '</g>';
+  PUP.e_grimlocke = pup([
+    ['wingL', [46, 50], () => wing(1)],
+    ['wingR', [74, 50], () => wing(-1)],
+    ['legs', [60, 86], () => { let s = `<ellipse cx="60" cy="123" rx="30" ry="4.6" fill="rgba(0,0,0,.3)"/>`;
+      for (const sg of [-1, 1]) { const hip = [60 + sg * 7, 84], knee = [60 + sg * 12.4, 101], ank = [60 + sg * 9.4, 114.6], fx = ank[0], fy = 119.6;
+        s += limb([hip, L2(hip, knee, 0.5), knee, L2(knee, ank, 0.45), ank], [7.6, 7, 5.2, 5.4, 3.8], SN, 1.6) + crack(`M${f2(hip[0] + sg * 2)} 90 L${f2(hip[0] + sg * 4.4)} 95 L${f2(hip[0] + sg * 3)} 99 M${f2(knee[0] - sg * 1)} 105 L${f2(knee[0] - sg * 2.4)} 110`);
+        s += Pt(`M${f2(fx - sg * 4.6)} ${fy - 3.6} Q${f2(fx)} ${fy - 6} ${f2(fx + sg * 5.4)} ${fy - 3} L${f2(fx + sg * 9.6)} ${fy + 1.4} Q${f2(fx + sg * 9.6)} ${fy + 3.4} ${f2(fx + sg * 7)} ${fy + 3.6} L${f2(fx - sg * 5)} ${fy + 3.4} Q${f2(fx - sg * 6.2)} ${fy} ${f2(fx - sg * 4.6)} ${fy - 3.6} Z`, SD, 1.4);
+        s += claw(fx + sg * 9, fy + 1.4, sg > 0 ? 20 : 160, 5.4) + claw(fx + sg * 6, fy + 2.6, sg > 0 ? 28 : 152, 5) + claw(fx + sg * 2.4, fy + 3, sg > 0 ? 40 : 140, 4.6);
+        s += Pt(`M${f2(knee[0] - 5.4)} ${knee[1] - 3} Q${f2(knee[0])} ${knee[1] - 6.4} ${f2(knee[0] + 5.4)} ${knee[1] - 3} L${f2(knee[0] + 4)} ${knee[1] + 2.6} Q${f2(knee[0])} ${knee[1] + 4.6} ${f2(knee[0] - 4)} ${knee[1] + 2.6} Z`, SD, 1.2); }
+      return s; }],
+    ['armL', SH.L, () => stoneArm(ARM_L) + bracer(ARM_L) + fist(addv(ARM_L.W, [0.4, 4.6], 1), 90)],
+    ['body', [60, 78], () => {
+      let s = P('M42.6 44 Q60 36.6 77.4 44 Q81.6 58 74 72 L72.6 86.6 L47.4 86.6 L46 72 Q38.4 58 42.6 44 Z', SN);
+      s += Sn('M46 55.6 Q52.6 60 59 56 M61 56 Q67.4 60 74 55.6 M60 46 L60 80 M51 65 Q55.4 67 59 65.4 M61 65.4 Q64.6 67 69 65 M52 72 Q56 73.6 59 72.4 M61 72.4 Q64 73.6 68 72', '#3e3830', 1.2, 'opacity=".8"');
+      s += crack('M48 47 L51.4 51.6 L49.6 55 M70 48 L67.6 52 L69.4 56.6 L67 60 M55 76 L57 80 M66 61 L68.6 64', 0.8) + Sn('M75.6 45.4 Q79.6 57 73.4 70', RIM, 1.1, 'opacity=".45"');
+      s += Pn('M42.6 44.6 Q46 40.6 52 39.6 Q49 44.6 44.6 49.6 Z M77.4 44.6 Q74 40.6 68 39.6 Q71 44.6 75.4 49.6 Z', MOSS) + Sn('M44.6 46.4 L46 49.4 M74 45 L75.4 48.4', '#8aa850', 0.9);
+      // the loincloth, the gold belt and its emblem
+      s += P('M52 86 L68 86 L69.6 100 L66 106.6 L63.4 101.6 L60 109.6 L56.6 101.6 L54 106.6 L50.4 100 Z', CL) + Sn('M57 88 L56.6 100 M63 88 L63.4 100', '#2a200e', 0.7, 'opacity=".7"');
+      s += P('M46.4 82 L73.6 82 L73 88.4 L47 88.4 Z', GO) + Sn('M47.6 83.6 L72.4 83.6', '#fff0b4', 0.6, 'opacity=".7"') + `<circle cx="60" cy="85.4" r="7" fill="${U('gk45Glow')}"/>` + Pt('M60 79.4 L65 85.2 L60 91.4 L55 85.2 Z', GO, 1.2) + Sn('M60 82 L62.4 85.2 L60 88.6 L57.6 85.2 Z', RUNE, 0.8);
+      return s; }, true],
+    ['head', [60, 42], () => {
+      let s = Pt('M52.4 25 Q45.6 19.6 42 7.6 Q50 12.6 56 21.4 Z', SD, 1.4) + Pt('M67.6 25 Q74.4 19.6 78 7.6 Q70 12.6 64 21.4 Z', SD, 1.4) + crack('M46.4 14 L48.6 17.6 M73.6 14 L71.4 17.6');
+      s += Pt('M56 21.6 L57.6 13.6 L59.4 20.6 L60 11.4 L60.6 20.6 L62.4 13.6 L64 21.6 Z', SD, 1.1) + Pt('M51.4 30 L44.6 27 L50.6 34 Z', SD, 1.1) + Pt('M68.6 30 L75.4 27 L69.4 34 Z', SD, 1.1);
+      s += P('M51 29.6 Q51.6 21.6 60 20.4 Q68.4 21.6 69 29.6 L67.6 37 Q64.4 43 60 44.2 Q55.6 43 52.4 37 Z', SN);
+      s += Pt('M51.6 27.6 Q55.6 24.6 59.4 27.4 L59 29.4 Q55.4 27.6 52 30 Z', SD, 0.9) + Pt('M68.4 27.6 Q64.4 24.6 60.6 27.4 L61 29.4 Q64.6 27.6 68 30 Z', SD, 0.9); // the brow ridges
+      s += `<circle cx="55.6" cy="30.4" r="3.4" fill="#8fd8ff" opacity=".35"/><circle cx="64.4" cy="30.4" r="3.4" fill="#8fd8ff" opacity=".35"/>` + Pn('M53.4 29.6 L58.2 30.6 L57.6 32.2 L54 31.6 Z M66.6 29.6 L61.8 30.6 L62.4 32.2 L66 31.6 Z', EYE) + Cn(56.2, 30.9, 0.5, '#ffffff') + Cn(63.8, 30.9, 0.5, '#ffffff');
+      s += Pt('M58.4 31.4 L61.6 31.4 L62.4 35.4 L60 36.6 L57.6 35.4 Z', SD, 0.9) + Pt('M54.6 37.2 Q60 35.4 65.4 37.2 L64 41.4 Q60 43.4 56 41.4 Z', '#1a120e', 1);
+      s += [[55.6, 37.4, 1], [58, 37, 1], [62, 37, 1], [64.4, 37.4, 1], [57, 41.6, -1], [63, 41.6, -1]].map(([x, y, d]) => Pn(`M${x - 0.9} ${y} L${x + 0.9} ${y} L${x} ${y + d * 2.6} Z`, '#f2ead6')).join('');
+      s += crack('M53 33.6 L54.6 35.6 M66.4 23.6 L64.8 26') + Sn('M67.6 23 Q69.4 29 67.4 36.4', RIM, 0.9, 'opacity=".45"');
+      return s; }],
+    ['armR', SH.R, () => { let s = `<circle cx="96" cy="20" r="16" fill="${U('gk45Glow')}"/>` + `<ellipse cx="96" cy="20" rx="11.4" ry="9.6" fill="none" stroke="${RUNE}" stroke-width="1" opacity=".85"/><ellipse cx="96" cy="20" rx="11.4" ry="9.6" fill="none" stroke="#fff6d0" stroke-width=".4" opacity=".9"/>`;
+      s += shard(96, 19, 1.5, 8) + shard(84.6, 14, 0.9, -24) + shard(106.6, 13, 1, 30) + shard(103, 29.6, 0.8, 60) + shard(88, 28.6, 0.7, -50) + Cn(91, 9, 0.6, '#fff6d0') + Cn(101.6, 22, 0.5, '#fff6d0') + Cn(86, 21.6, 0.5, RUNE);
+      s += stoneArm(ARM_R) + bracer(ARM_R);
+      const c = addv(ARM_R.W, [1, -4.4], 1); s += Pt(`M${f2(c[0] - 4.4)} ${f2(c[1] + 3)} Q${f2(c[0] - 5)} ${f2(c[1] - 2)} ${f2(c[0] - 2.4)} ${f2(c[1] - 3.6)} L${f2(c[0] + 3)} ${f2(c[1] - 3.4)} Q${f2(c[0] + 5)} ${f2(c[1] - 1)} ${f2(c[0] + 4)} ${f2(c[1] + 3.4)} Z`, SN, 1.3) + [[-3.4, -128], [-1.2, -104], [1.2, -80], [3.4, -56]].map(([dx, a]) => claw(c[0] + dx, c[1] - 3, a, 6)).join('') + claw(c[0] - 4.4, c[1] + 1, 176, 5);
+      return s; }],
+  ], {
+    idle: (t) => ({ lean: 0, wingL: Math.sin(t * 0.7) * 0.04, wingR: -Math.sin(t * 0.7) * 0.04, legs: 0, head: Math.sin(t * 0.5) * 0.02, armL: Math.sin(t * 0.8) * 0.02, armR: Math.sin(t * 0.7 + 1) * 0.04, breathe: Math.sin(t * 1.1) * 0.014 }),
+    attack: () => ({ lean: -0.12, wingL: 0.22, wingR: -0.22, head: -0.06, armL: 0.2, armR: -0.7, breathe: 0.02 }),
+    hurt: () => ({ lean: 0.1, wingL: -0.12, wingR: 0.12, head: 0.14, armL: -0.2, armR: 0.3, breathe: -0.02 }),
+    cheer: () => ({ lean: 0.02, wingL: 0.3, wingR: -0.3, head: -0.1, armL: 0.1, armR: -0.3, breathe: 0.03 }),
+    stone: () => ({ lean: 0, wingL: 1.5, wingR: -1.5, head: 0.16, armL: -0.12, armR: -2.05, breathe: 0 }),
+  }, { glows: () => [['head', 55.6, 30.4, '#8fd8ff', 0.022, 1], ['head', 64.4, 30.4, '#8fd8ff', 0.022, 1], ['armR', 96, 20, '#ffb43a', 0.07, 1], ['body', 60, 85.4, '#ffd66b', 0.03, 1]] });
+  FIG.grimlocke = (o) => PUP.e_grimlocke.parts.map((p) => p.svg(o || {})).join('');
+  BUST_VB.grimlocke = '26 -2 68 62';
+})();
 // ---- gl3.js ----
 // ================= tiny WebGL2 renderer (world preview) =================
 const M4 = {
@@ -34693,6 +34917,116 @@ HUB_SCENES.dg_mcgee_stash = async (s) => {
   save(); refreshHud();
   await infoModal('The Stash', scenePara('You carry it up the ladder between you.') + `<p>${lines.map(esc).join('<br>')}</p>`, 'Done');
 };
+
+// ================= GRIMLOCKE'S MONASTERY (20 Dec, V) =================
+// V: "A ruined chapel or monastery of sorts with a gargoyle stone statue encounter with powerful geo/earth magic and shaping into stone
+// form for a strong HP regeneration, in flesh form helpful to stack blights and healing debuffs or blocks; a high level encounter; the
+// gargoyle asks you to leave and will give small reward in doing so and then locks you out of coming back, or you refuse and fight."
+// His name is V's; the four moves' names are from V's concept sheet (Earth Spire, Stone Bulwark, Rock Tether, Seismic Wave). The numbers,
+// the every-third-turn Stone Form and the rooms are PLACEHOLDERS of mine, not yet seen by V.
+const GK_TINT = [0.7, 0.7, 0.68, 0.5]; // the grey of a statue, laid over his figure while he is stone
+const GK = { hp: 100, hpAt: (lvl) => 0.8 + 0.04 * lvl, every: 3, regen: 4, ticks: 3, stoneDR: 2, leave: { gold: 40, material: 2 }, win: { gold: 120, xp: 40 } };
+EDGE_DG.monastery = { name: 'The Ruined Monastery', site: [21.2, 17.0], prop: [21.55, 16.5], back: [20.9, 17.35], loot: [{ item: 'keystoneheart' }, { item: 'stonewatcher' }, { item: 'seismicgauntlet' }, { item: 'gargoylehide' }] };
+EDGE_DG.built.push('monastery');
+Object.assign(FOE_ART, typeof ART45_FOE_ART !== 'undefined' ? ART45_FOE_ART : {});
+STATUS.stoneform = { name: 'Stone Form', icon: 'guard', color: '#c8bfae', kind: 'buff', text: `A statue until his next turn: every hit on him deals ${GK.stoneDR} less, and at the end of the round he heals ${GK.regen}, ${GK.ticks} times over. Blight, a halved heal or a heal block cuts each of those heals.` };
+if (typeof BUFFS !== 'undefined') BUFFS.add('stoneform');
+ENEMIES.grimlocke = { name: 'Grimlocke', tier: 'boss', role: 'Warden', hp: GK.hp, ten: 4, guard: 3, gCap: 4, ward: 1, fig: 'grimlocke', faction: 'stone', xp: 0, gold: 0, grim: true, moves: [
+  { name: 'Earth Spire', kind: 'attack', dt: 'phys', dmg: 6, n: 1, tg: 'highest', melee: false, shatterG: 1, when: 'gkFlesh', desc: 'A pillar of stone erupts under one hero: it Shatters 1 Guard, then deals 6 physical. It reaches anyone.' },
+  { name: 'Rock Tether', kind: 'debuff', dt: 'phys', dmg: 3, n: 1, tg: 'random', melee: false, st: { cripple: 1 }, when: 'gkFlesh', desc: 'Shards bind one hero: 3 physical and Cripple (Tenacity blocks it as usual).' },
+  { name: 'Seismic Wave', kind: 'attack', dt: 'phys', dmg: 4, n: 'all', tg: 'random', melee: false, big: true, st: { slow: 1 }, when: 'gkFlesh', desc: 'He slams the ground: 4 physical to every hero, and Slow.' },
+  { name: 'Stone Form', kind: 'buff', buff: {}, stoneForm: true, when: 'gkStone', desc: `He becomes a statue until his next turn: every hit on him deals ${GK.stoneDR} less, and at the end of the round he heals ${GK.regen}, ${GK.ticks} times over. Blight or a heal block cuts each heal. Cripple him this round and he cannot turn.` }],
+  brain: [['Seismic Wave', 'heroesAll3', 0.5], ['Rock Tether', 'heroNotSlowed', 0.4]],
+  sec: [{ k: 'bulwark', name: 'Stone Bulwark', text: 'He raises a wall of stone: +2 Guard.' }], secBrain: [['bulwark', 'noGuardSelf']], noFallbackSec: true };
+{ const _ec = eCond; eCond = function (C, e, c, it) { if (c === 'gkStone') return ((e.gkTurns || 0) % GK.every) === GK.every - 1; if (c === 'gkFlesh') return ((e.gkTurns || 0) % GK.every) !== GK.every - 1; return _ec(C, e, c, it); }; }
+{ const _ds = doSec; doSec = function (C, e, s, ctx) { if (s.k !== 'bulwark') return _ds(C, e, s, ctx); emit(C, { t: 'callout', target: e.uid, text: s.name, cls: 'gold' }); gainGuard(C, e, 2); }; }
+{ const _ea = enemyAct; enemyAct = function (C, e) {
+  if (!(e.def && e.def.grim)) return _ea(C, e);
+  if (e.st.stoneform) { delete e.st.stoneform; emit(C, { t: 'callout', target: e.uid, text: 'The stone cracks away', cls: 'gold' }); emit(C, { t: 'status', target: e.uid }); }
+  const m = e.intent && e.intent.move, n0 = C.ev.length; e.gkTurns = (e.gkTurns || 0) + 1;
+  const r = _ea(C, e);
+  if (m && m.stoneForm && up(e) && !C.result && C.ev.slice(n0).some((x) => x.t === 'eact' && x.who === e.uid)) { e.st.stoneform = { d: 99 }; emit(C, { t: 'callout', target: e.uid, text: 'Stone Form', cls: 'gold' }); emit(C, { t: 'status', target: e.uid }); }
+  return r; }; }
+{ const _hit = hit; hit = function (C, src, tgt, o) { if (tgt && tgt.st && tgt.st.stoneform && o && o.dmg > 0) o = Object.assign({}, o, { dmg: Math.max(1, o.dmg - GK.stoneDR) }); return _hit(C, src, tgt, o); }; }
+{ const _er = endRound; endRound = function (C) { _er(C); if (C.result) return;
+  for (const e of C.units) if (isEnemy(e) && up(e) && e.st.stoneform) { emit(C, { t: 'callout', target: e.uid, text: 'The stone knits', cls: 'heal' }); for (let i = 0; i < GK.ticks; i++) healU(C, e, e, GK.regen); } }; }
+{ const _sc = startCombat; startCombat = function (G, enc) { const C = _sc(G, enc); if (enc && enc.gk) for (const e of C.units.filter(isEnemy)) if (e.def && e.def.grim) e.maxHp = e.hp = Math.round(e.def.hp * GK.hpAt(G.level || 1)); return C; }; }
+// in a fight he stands as the statue while Stone Form holds
+{ const _pf = placeFigures; placeFigures = function () { if (typeof MODE !== 'undefined' && MODE === 'map' && CUR_MAP === 'grimlocke') gkStatuePose(); if (typeof MODE !== 'undefined' && MODE === 'fight' && UI.C) for (const u of UI.C.units) { if (!(u.def && u.def.grim)) continue; const f = figU(u.uid); if (!f) continue; if (u.st.stoneform && up(u)) { f.poseHold = 'stone'; f.stTint = GK_TINT; f.gkStone = true; } else if (f.gkStone) { f.gkStone = false; if (f.poseHold === 'stone') f.poseHold = null; if (f.stTint === GK_TINT) f.stTint = null; } } return _pf.apply(this, arguments); }; }
+
+// ---------- the prop: a ruined monastery front against the mountain wall ----------
+PROP.monastery = { vb: [220, 180], h: 3.3, lights: [[108, 132, '#ffcf6a', 0.22]], svg: () => {
+  let s = El(110, 174, 96, 7, 'rgba(10,8,6,.35)');
+  s += P('M30 172 L30 78 L44 60 L58 78 L58 172 Z', G2('chapelS')) + P('M162 172 L162 92 L176 76 L190 92 L190 172 Z', G2('chapelS')); // the two buttress towers
+  s += P('M56 172 L56 70 L78 44 L96 22 L110 8 L124 22 L138 40 L150 62 L164 66 L164 172 Z', G2('chapelS')) + Pn('M150 62 L164 66 L164 96 L156 84 L146 88 Z', '#1a1612'); // the gable, its right side broken away
+  s += P('M84 172 L84 122 Q84 96 110 82 Q136 96 136 122 L136 172 Z', '#120e0c') + Sn('M84 172 L84 122 Q84 96 110 82 Q136 96 136 122 L136 172', '#8a8072', 3) + Pn('M92 172 L92 126 Q92 104 110 94 Q128 104 128 126 L128 172 Z', '#241a10') + Pn('M98 172 L98 140 Q110 128 122 140 L122 172 Z', '#5a3c12');
+  s += Ci(110, 52, 15, '#120e0c') + Sn('M110 37 L110 67 M95 52 L125 52 M99.4 41.4 L120.6 62.6 M120.6 41.4 L99.4 62.6', '#8a8072', 2) + Ci(110, 52, 4, '#8a8072') + Pn('M118 40 Q126 46 124 58 L116 52 Z', '#3a342c');
+  s += Sn('M30 104 L58 104 M30 136 L58 136 M162 120 L190 120 M162 146 L190 146 M56 110 L84 110 M136 110 L164 110 M62 140 L80 140 M140 140 L160 140', '#3a342c', 1.6, 'opacity=".7"') + Sn('M44 60 L44 172 M176 76 L176 172', '#3a342c', 1.2, 'opacity=".5"');
+  s += P('M38 92 Q38 84 44 82 Q50 84 50 92 L50 110 L38 110 Z', '#120e0c') + P('M170 104 Q170 96 176 94 Q182 96 182 104 L182 120 L170 120 Z', '#120e0c');
+  s += Pn('M56 70 Q66 74 70 90 Q62 96 56 112 Z M30 78 Q36 96 32 120 L30 120 Z M150 62 Q156 76 150 96 Q144 84 140 70 Z M190 92 Q184 110 188 132 L190 132 Z', G2('moss')) + Sn('M60 80 Q64 100 58 122 M148 70 Q152 84 148 104 M34 90 Q36 110 32 130', '#3e5a22', 1.6, 'opacity=".8"');
+  s += P('M4 172 L8 158 L64 152 L70 164 L66 172 Z', G2('stone')) + Sn('M22 157 L22 171 M40 155 L40 171 M56 153 L57 171', '#3a342c', 1.2, 'opacity=".7"') + P('M168 172 L172 160 L188 156 L206 162 L212 172 Z', G2('stone')) + P('M142 172 L146 164 L158 164 L160 172 Z', G2('stone'));
+  s += Sn('M78 44 L110 8 L138 40', RIM, 1.6, 'opacity=".4"') + Sn('M12 172 L11 160 M200 172 L201 162 M74 172 L73 163', '#5a7a3a', 2.4);
+  return s;
+} };
+OBR.monastery = 0.9;
+PROP.worn_statue = { vb: [70, 150], h: 1.7, svg: (v) => {
+  let s = El(35, 144, 26, 5, 'rgba(10,8,6,.35)') + P('M10 146 L13 128 L57 128 L60 146 Z', G2('stone')) + Sn('M14 136 L56 136', '#3a342c', 1.4, 'opacity=".7"');
+  s += P('M20 128 Q16 96 22 66 Q24 52 35 50 Q46 52 48 66 Q54 96 50 128 Z', G2('chapelS')) + Sn('M28 126 Q26 98 30 70 M35 126 L35 74 M42 126 Q44 98 40 70', '#3a342c', 1.4, 'opacity=".7"');
+  s += P('M22 70 Q14 82 18 100 L26 98 Q24 84 28 74 Z', G2('chapelS')) + (v % 2 ? P('M48 70 Q56 82 52 100 L44 98 Q46 84 42 74 Z', G2('chapelS')) : Pn('M44 70 L50 78 L46 82 L42 74 Z', '#1a1612')); // one has lost an arm
+  s += v % 2 ? P('M25 50 Q24 30 35 28 Q46 30 45 50 Q40 56 35 56 Q30 56 25 50 Z', G2('chapelS')) + Pn('M29 36 L42 34 L43 48 L30 50 Z', '#2a2620', 'opacity=".8"') : Pn('M27 52 L31 44 L36 49 L41 43 L44 52 Z', '#1a1612'); // a face worn flat, or a head gone
+  s += Sn('M31 60 L28 84 L34 96 L30 118', '#17130f', 1.8, 'opacity=".8"') + Pn('M20 128 Q24 116 30 122 Q36 114 42 122 Q48 116 50 128 Z', G2('moss'), 'opacity=".8"') + Sn('M47 66 L49 126', RIM, 1, 'opacity=".25"');
+  return s;
+} };
+OBR.worn_statue = 0.3;
+SPOTS.push({ id: 'dg_monastery', kind: 'scene', scene: 'dg_monastery', x: EDGE_DG.monastery.site[0], z: EDGE_DG.monastery.site[1], r: 0.9, label: 'A ruined monastery', dg: 'monastery',
+  lx: EDGE_DG.monastery.prop[0], lz: EDGE_DG.monastery.prop[1], ly: 3.2, live: (G) => dungeonOn(G, 'monastery') && !dungeonG(G).gkLeft });
+{ const _dl = dungeonLayout; dungeonLayout = function (add) { _dl(add);
+  const put = (type, x, z, v, k, lean, o) => { add(type, x, z, v, k, lean); const p = PLACE[PLACE.length - 1]; p.south = true; if (o) Object.assign(p, o); return p; };
+  const [x, z] = EDGE_DG.monastery.prop, off = (G) => !dungeonOn(G, 'monastery'), on = (G) => dungeonOn(G, 'monastery');
+  for (let j = PLACE.length - 1; j >= 0; j--) { const p = PLACE[j]; if (['pine', 'oak', 'bush', 'deadtree', 'tuft', 'rock', 'boulder', 'snag'].includes(p.type) && (Math.hypot(p.x - x, p.z - z - 0.2) < 1.9 || (p.x > x - 1.6 && p.x < x + 1.6 && p.z > z && p.z < z + 3))) PLACE.splice(j, 1); }
+  put('monastery', x, z, 0, 1, 0.05, { hideIf: off }); put('boulder', x - 0.2, z, 0, 1.3, 0.12, { hideIf: on }); put('boulder', x + 0.5, z + 0.1, 0, 1.0, 0.12, { hideIf: on }); }; }
+
+// ---------- inside: a cloister of broken statues, then the nave where he waits on his plinth ----------
+defHub('grimlocke', { name: 'The Ruined Monastery', mapr: [0, 0, 16, 14], walk: [0.4, 0.4, 15.6, 13.6], light: 'chapel', zoom: 10, seed: 73, obr: { worn_statue: 0.3 },
+  colors: { void: '#0a0b0c', rock: ['#1a1b1c', '#222426', '#131415'], floor: ['#3c3a36', '#4a4842', '#2e2c28', '#56524a'], rim: '#141516' },
+  rooms: [[8, 10.4, 2.9, 1.6], [8, 4.8, 3.9, 2.3]], halls: [[8, 13.4, 8, 11.4, 1.8], [8, 9.4, 8, 6.8, 1.6]],
+  paintExtra: (x, P) => { x.save(); x.globalAlpha = 0.25; x.strokeStyle = '#17181a'; x.lineWidth = 2; for (let gx = 4.4; gx <= 11.8; gx += 0.92) { const [a, b] = P(gx, 2.6), [c, d] = P(gx, 7.2); x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); } for (let gz = 2.8; gz <= 7; gz += 0.92) { const [a, b] = P(4.2, gz), [c, d] = P(11.8, gz); x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); } x.restore(); },
+  props: (add) => {
+    for (const [x, z, v] of [[5.6, 9.6, 0], [10.4, 9.6, 1], [4.6, 6.2, 0], [11.4, 6.2, 1], [4.6, 3.4, 1], [11.4, 3.4, 0]]) add('chapel_pillar', x, z, v, 0.9);
+    add('worn_statue', 5.7, 11.2, 0, 0.9); add('worn_statue', 6.9, 9.3, 1, 0.9); add('worn_statue', 10.3, 11.2, 1, 0.9); add('worn_statue', 9.1, 9.3, 0, 0.9); add('rubble', 7.4, 11.4, 0, 0.8); add('rubble', 9.9, 10.2, 1, 0.8); add('candles', 5.4, 10.6, 0, 0.9, 0.3); add('candles', 10.6, 10.4, 1, 0.9, 0.3);
+    add('pew', 5.9, 5.9, 0, 0.9); add('pew', 10.1, 5.9, 1, 0.9); add('pew', 5.9, 4.6, 1, 0.9); add('pew', 10.1, 4.6, 0, 0.9); add('sunk_altar', 8.0, 2.9, 0, 1.0); add('candles', 6.7, 3.1, 0, 1, 0.3); add('candles', 9.3, 3.1, 1, 1, 0.3); add('rubble', 11.0, 5.4, 0, 0.9);
+  },
+  spots: [
+    { id: 'gk_out', kind: 'exit', to: 'world', at: EDGE_DG.monastery.back.slice(), x: 8, z: 13.1, r: 0.8, label: 'Way out', lx: 8.6, lz: 13.3, ly: 1.5 },
+    { id: 'gk_statues', kind: 'scene', scene: 'dg_gk_statues', x: 6.4, z: 10.4, r: 0.7, label: 'Broken statues', lx: 5.9, lz: 10.9, ly: 2.0 },
+    { id: 'gk_plinth', kind: 'scene', scene: 'dg_grimlocke', x: 8, z: 5.0, r: 1.5, arena: [8, 5.2], label: 'The statue on the plinth', lx: 8, lz: 3.6, ly: 2.6, live: (G) => !G.done.grimlocke && !dungeonG(G).gkLeft },
+  ],
+  posts: { grimlocke: { ids: ['grimlocke'], at: [[8, 4.1]] } },
+});
+const gkStatuePose = () => { const p = EX.posts && EX.posts.grimlocke; if (p) for (const f of p.figs) { f.poseHold = 'stone'; f.stTint = GK_TINT; f.face = 1; } };
+HUBS.grimlocke.onEnter = async (G) => { gkStatuePose(); const d = dungeonG(G); if (d.gkSeen) return; d.gkSeen = true; save();
+  await infoModal('The Ruined Monastery', scenePara('The roof went long ago and the thorns have come in through the windows. Saints with their faces worn off stand in rows down the cloister. At the far end of the nave, on the plinth where an altar should be, crouches one statue the years have not touched.'), 'Go on'); };
+HUB_SCENES.dg_monastery = async (s) => {
+  const G = UI.G, d = dungeonG(G), done = !!G.done.grimlocke;
+  const v = await pickModal('The Ruined Monastery', esc(done ? 'The monastery stands open and empty. The plinth in the nave is bare.' : d.gkSeen ? 'The broken front of the monastery, hard against the mountain wall. He is still in there.' : 'The front of an old monastery, built hard against the mountain wall: a gable with half its rose window, two leaning towers, ivy on everything. The doors are long gone. It is very quiet inside.') + `<br><br><span class="dim">The party is at ${partyAlive(G).map((h) => h.hp + '/' + heroMaxHp(h)).join(', ')} HP.</span>`,
+    [{ v: 'go', label: 'Go in' }, { v: 'leave', label: 'Leave it' }], { noClose: true });
+  if (v !== 'go') return; EX.busy = false; await changeMap('grimlocke', [8, 12.5], HUBS.grimlocke.name);
+};
+HUB_SCENES.dg_gk_statues = async () => { await infoModal('Broken Statues', scenePara('Every figure in the cloister has been broken the same way: not toppled, not weathered. Cracked from the inside, as if the stone had been asked to move and could not.'), 'Leave them'); };
+HUB_FIGHTS.grimlocke = { enc: (G) => ({ title: 'Grimlocke', terrain: 'cave', enemies: ['grimlocke'], kind: 'boss', boss: true, gk: true, intro: 'The statue stands up.' }),
+  win: (G, sum, notes) => { sum.gold += GK.win.gold; sum.xp += GK.win.xp; const drops = dungeonDrops(G, 'monastery'); for (const e of drops) sum.items.push(Object.assign({}, e));
+    notes.push(`Grimlocke comes apart into rubble, and the gold light goes out of it. In what is left: ${drops.map((e) => ITEMS[e.item].name).join(' and ')}.`); } };
+HUB_SCENES.dg_grimlocke = async (s) => {
+  const G = UI.G, d = dungeonG(G);
+  const v = await pickModal('Grimlocke', `<p>${esc('The statue’s eyes open, blue. Stone grinds on stone as its head comes round.')}</p><p>${esc('"I am Grimlocke. I was set to keep this house, and the house has fallen, and I keep it still. You have seen it. Now go. Take this for your trouble, and do not come back."')}</p>`,
+    [{ v: 'leave', label: 'Do as he asks', text: `He gives you ${GK.leave.gold} gold and ${GK.leave.material} Material. The monastery is closed to you for the rest of this run.` },
+     { v: 'fight', label: 'Refuse', text: 'Fight him. A hard fight, meant for a strong party. Blight and anything that blocks healing will matter.' },
+     { v: 'back', label: 'Step back for now', text: 'He waits. You can decide later.' }], { noClose: true });
+  if (v === 'leave') { d.gkLeft = true; G.gold += GK.leave.gold; if (typeof tmKeepAdd === 'function') tmKeepAdd(G, 'material', GK.leave.material); const extra = typeof fenceBonus === 'function' ? fenceBonus(G, GK.leave.gold) : 0; if (extra) G.gold += extra; save(); refreshHud();
+    await infoModal('Grimlocke', scenePara('He drops a purse and two lumps of worked ore at your feet without looking at them. "Go."') + `<p>${esc(`+${GK.leave.gold + extra} gold, +${GK.leave.material} Material`)}</p>` + scenePara('Behind you the thorns draw across the doorway like a curtain, and the stone under them closes.'), 'Go');
+    EX.busy = false; return changeMap('world', HUBS.grimlocke.spots[0].at, null); }
+  if (v === 'fight') { EX.busy = false; return startFight3(HUB_FIGHTS.grimlocke.enc(G), { hubFight: 'grimlocke', post: EX.posts.grimlocke, arena: s.arena }); }
+};
 // ---- fight3d.js ----
 // ================= FIGHT ON THE MAP: the demo's combat engine, played out by the puppets in the diorama =================
 const KIND_COLOR = { phys: '#ffb38a', magic: '#cfb8ff', buff: '#7fdc8a', heal: '#7fdc8a', debuff: '#ff8a8a', summon: '#c9e86a', execute: '#ff5a4a', ult: '#ffd27a' };
@@ -37160,6 +37494,47 @@ function fenceBonus(G, gold) { return gold > 0 && G && G.party.some((h) => !h.de
 { const _s = ACT.sellItem; ACT.sellItem = function (d) { const G = UI.G, g0 = G ? G.gold : 0, r = _s.apply(this, arguments), x = G ? fenceBonus(G, G.gold - g0) : 0;
   if (x) { G.gold += x; save(); toast(`+${x} gold (${ITEMS.fencescales.name})`); if (d && d.k) openShop(d.k, 'sell'); if (typeof refreshHud === 'function') refreshHud(); } return r; }; }
 if (typeof GEAR2_WHERE !== 'undefined') Object.assign(GEAR2_WHERE, { repeater: ['The stash under Old McGee’s shack (two of its three pieces a run)'], fencescales: ['The stash under Old McGee’s shack (two of its three pieces a run)'] });
+
+// ================= GRIMLOCKE'S LOOT (20 Dec, V's own specs; two of the four a run) =================
+const GKL = { ksDR: 5, ksRegen: 2, swCd: 2, swDmg: 3, seisDmg: 2, hideMax: 3 };
+// ---------- Keystone Heart (V: "The hero who wears the keystone"; "at half hp turn to stone until next round taking minus 5 damage from
+// each hit can't attack and have regenerate 2, once per fight"). My reading of "until next round": through the end of the next round, so the
+// round without attacking is a real cost. ----------
+ITEMS.keystoneheart = { slot: 'trinket', name: 'Keystone Heart', named: true, price: 150, text: `The first time each fight you are at half HP or less, you turn to stone until the end of the next round: each hit on you deals ${GKL.ksDR} less, you cannot attack, and you have Regeneration ${GKL.ksRegen}. (Placeholder)` };
+STATUS.keystone = { name: 'Turned to Stone', icon: 'guard', color: '#c8bfae', kind: 'buff', text: `Each hit deals ${GKL.ksDR} less. Cannot attack. Regeneration ${GKL.ksRegen}. Ends when the next round ends.` };
+if (typeof BUFFS !== 'undefined') BUFFS.add('keystone');
+function keystoneCheck(C, h) { if (!h || !isHero(h) || !up(h) || h.ksUsed || !h.h || h.h.trinket !== 'keystoneheart' || h.hp > h.maxHp / 2 || C.result) return;
+  h.ksUsed = true; h.st.keystone = { d: 99, r: C.round }; addSt(C, h, h, 'regen', { v: GKL.ksRegen, d: 2 }); emit(C, { t: 'callout', target: h.uid, text: 'Turns to stone', cls: 'gold' }); emit(C, { t: 'status', target: h.uid }); }
+{ const _rs = roundStartHooks; roundStartHooks = function (C) { _rs(C); for (const h of heroesAll(C)) { if (h.st.keystone && C.round > h.st.keystone.r + 1) { delete h.st.keystone; emit(C, { t: 'callout', target: h.uid, text: 'The stone falls away', cls: 'dim' }); emit(C, { t: 'status', target: h.uid }); } keystoneCheck(C, h); } }; }
+{ const _ab = abilBlock; abilBlock = function (C, u, ab) { if (u && u.st && u.st.keystone && ab) { const tg = abilTgt(u, ab); if (ab.id === 'attack' || tg === 'enemy' || tg === 'multi' || tg === 'enemyOrNone') return 'Turned to stone'; } return _ab(C, u, ab); }; }
+// ---------- Gargoyle-Hide Plate (V: "when you are at half hp or less you take -1 damage up to 3 per turn") ----------
+ITEMS.gargoylehide = { slot: 'gear', name: 'Gargoyle-Hide Plate', named: true, gCap: 3, wCap: 2, g0: 2, w0: 0, req: { might: 4 }, price: 160, text: `Plates of grey hide that harden as you weaken. While you are at half HP or less, each hit on you deals 1 less, for up to ${GKL.hideMax} hits a round. (Placeholder)` };
+{ const _hit = hit; hit = function (C, src, tgt, o) {
+  if (tgt && isHero(tgt) && o && o.dmg > 0) {
+    if (tgt.st.keystone) o = Object.assign({}, o, { dmg: Math.max(0, o.dmg - GKL.ksDR) });
+    if (o.dmg > 0 && tgt.h && tgt.h.gear === 'gargoylehide' && tgt.hp <= tgt.maxHp / 2) { if (tgt.ghR !== C.round) { tgt.ghR = C.round; tgt.ghN = 0; } if (tgt.ghN < GKL.hideMax) { tgt.ghN += 1; o = Object.assign({}, o, { dmg: Math.max(0, o.dmg - 1) }); } } }
+  const r = _hit(C, src, tgt, o); if (tgt && isHero(tgt)) keystoneCheck(C, tgt); return r; }; }
+// ---------- Stonewatcher Staff (V: "base damage 3 exert cool down 2 deal 3 damage plus one if have guard and ground the enemy if it's
+// flying or out of reach deal an extra plus one"; he left the requirement to me: Lore 6) ----------
+ITEMS.stonewatcher = { slot: 'weapon', name: 'Stonewatcher Staff', named: true, cat: 'Staff', dmg: 3, dt: 'magic', range: 'ranged', req: { lore: 6 }, price: 160, elem: 'earth', stonewatch: true,
+  text: `A staff of grey stone with a gold-lit eye. Stonewatch (main action, Exertion, ${GKL.swCd}-round cooldown): ${GKL.swDmg} magic, +1 if you have a Guard; it Grounds the target, and deals +1 more if the target was flying or Out of Reach. The staff’s own attack rests next round. (Placeholder)` };
+defAbil('stonewatch', { name: 'Stonewatch', act: 'main', cd: GKL.swCd, tgt: 'enemy', range: 'any', kind: 'magic',
+  avail: (C, u) => !!(wpn(u) && wpn(u).stonewatch),
+  text: () => `Exertion, ${GKL.swCd}-round cooldown. ${GKL.swDmg} magic, +1 if you have a Guard. Grounds the target; +1 more if it was flying or Out of Reach. The staff’s own attack rests next round.`,
+  use: (C, u, t) => { const air = !!((t.oor && !t.oorGone) || t.st.flight), dmg = GKL.swDmg + (u.guard > 0 ? 1 : 0) + (air ? 1 : 0);
+    emit(C, { t: 'attack', who: u.uid, targets: [t.uid], melee: false, dt: 'magic', color: '#d8b060' }); C.act++;
+    const r = hit(C, u, t, { dmg, dt: 'magic', elem: 'earth', attack: true, ranged: true }); if (up(t)) addSt(C, u, t, 'grounded', { d: 2 }); if (r && r.killed) heroKill(C, u, t, 'stonewatch');
+    u.exertNext = true; } }); // Exertion, as the Moonleaf Bow has it: the staff's own attack rests next round
+{ const _ab = abilBlock; abilBlock = function (C, u, ab) { if (ab && ab.id === 'attack' && wpn(u) && wpn(u).stonewatch && u.exertRound === C.round && !u.acted.main) return 'Exerted'; return _ab(C, u, ab); }; }
+// ---------- Seismic Gauntlet (V: "fine" as proposed; I dropped the Lore-or-Wits requirement: items can only ask for all of their stats) ----------
+ITEMS.seismicgauntlet = { slot: 'trinket', name: 'Seismic Gauntlet', named: true, price: 140, text: `Once per fight, as your main action: Seismic Wave. Every enemy loses 1 Guard, then takes ${GKL.seisDmg} magic (earth). (Placeholder)` };
+defAbil('seismicwave', { name: 'Seismic Wave', act: 'main', tgt: 'none', kind: 'magic',
+  avail: (C, u) => !!(u.h && u.h.trinket === 'seismicgauntlet' && !u.seismicUsed),
+  text: () => `Once per fight: every enemy loses 1 Guard, then takes ${GKL.seisDmg} magic (earth).`,
+  use: (C, u) => { u.seismicUsed = true; const es = enemies(C); emit(C, { t: 'attack', who: u.uid, targets: es.map((e) => e.uid), melee: false, dt: 'magic', aoe: true, color: '#d8b060' }); C.act++;
+    for (const e of es) { if (!up(e)) continue; const r = hit(C, u, e, { dmg: GKL.seisDmg, dt: 'magic', elem: 'earth', attack: true, ranged: true, shatterG: 1 }); if (r && r.killed) heroKill(C, u, e, 'seismicwave'); } } });
+{ const _hal = heroActionList; heroActionList = function (C, u) { const out = _hal(C, u); for (const id of ['stonewatch', 'seismicwave']) { const ab = ABIL[id]; if (ab && (!ab.avail || ab.avail(C, u)) && !out.includes(ab)) out.push(ab); } return out; }; }
+if (typeof GEAR2_WHERE !== 'undefined') for (const id of ['keystoneheart', 'gargoylehide', 'stonewatcher', 'seismicgauntlet']) GEAR2_WHERE[id] = ['Grimlocke, in the ruined monastery (two of his four pieces a run)'];
 // ---- patrol.js ----
 // ================= PATROLS (30 Oct, V: "you can just walk past them; an encounter or patrol should trigger a battle") =================
 // A hub's fight posts now start their fight when the party comes within reach of any of their figures, not only on the spot
