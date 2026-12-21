@@ -26794,7 +26794,9 @@ const ART43_LIN = lin; // the plain gradient helper (V2K.lin prefixes ids with v
 //                    leaf-feathers in tiers, a spiral greenstone medallion and shell strings, a cord-wrapped staff with a plume of
 //                    reeds and hung shells. His arms and his clawed reaching hand are spirit-stuff, in proportion with the rest of him
 //                    (V: "make it anatomical to the rest"). Below the mantle his legs thin into light and pour down into his burial urn. Teal light and ribbons of it turn about him. He faces forward, like everything else.
-const ART44_FOE_ART = { reedking: { w: 1.55, labY: -18 } }; // to be merged into FOE_ART when the tomb is built
+const ART44_FOE_ART = { reedking: { w: 1.55, labY: -18 } };
+const RK_MASKS = ['head', 'headHeron', 'headSnake', 'headToad', 'headAnc']; // the five masks, each a part of the one puppet; one shows at a time
+const RK44_POSES = (P) => { const out = {}; for (const k of Object.keys(P)) out[k] = (t) => { const q = P[k](t); for (const m of RK_MASKS) q[m] = q.head || 0; return q; }; return out; };
 (() => {
   const K = V2K, { OL, RIM, f2, pt, D, U, P, Pt, Pn, Sn, El, En, Ci, Cn, L2, addv, unit, dirv, lin, clothG, metalG, def, limb, armG, handAt, SH, pup } = K;
   const fr = (x) => { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -26925,18 +26927,50 @@ const ART44_FOE_ART = { reedking: { w: 1.55, labY: -18 } }; // to be merged into
       s += Pt('M57.8 34.4 Q60 33 62.2 34.4 L61.7 42.2 Q60 44.6 58.3 42.2 Z', '#041a1c', 0.9) + Pn('M58.8 36.6 Q60 35.8 61.2 36.6 L60.9 41.4 Q60 42.6 59.1 41.4 Z', '#178a84') + Sn('M60 37 L60 41.4', GLOW, 0.5, 'opacity=".8"');
       s += Sn('M52.4 19 L53.4 30.2 Q55 38.6 57.6 43.2', GLOW, 0.8, 'opacity=".75"') + Sn('M67.6 19 L66.6 30.2 Q65 38.6 62.4 43.2', GLOW, 0.8, 'opacity=".75"') + eyes(o);
       return s; }],
+    // (20 Dec) his four other masks (V's mask studies: Heron, Snake, Toad, Ancestor). Each is its own part on the head's pivot; the game
+    // shows one at a time (dungeons.js hides the rest). The eyes sit where the Reed King mask's do, so the same glows serve all five.
+    ['headHeron', [60, 44], (o) => { let s = ''; for (let i = 0; i < 9; i++) { const a = -168 + i * 19.5; s += leaf(60 + dirv(a)[0] * 5, 20 + dirv(a)[1] * 6, a, 19 + fr(i * 1.7) * 6, 2.6, i % 2 ? GD : GO, i % 2 ? -1 : 1); }
+      s += shell(51.6, 23, 8, 0) + shell(68.4, 23, 8, 1);
+      s += P('M52.6 19 Q53 11.6 60 10.6 Q67 11.6 67.4 19 L66 28 Q63.4 32 62 37 L60 57 L58 37 Q56.6 32 54 28 Z', MK); // a narrow bird skull, the beak run long down the middle
+      s += Sn('M60 30 L60 54', '#7a5016', 0.8) + Sn('M58.4 38 L59.4 52 M61.6 38 L60.6 52', '#3a2408', 0.5, 'opacity=".6"') + Pn('M58.6 11 L61.4 11 L61 19 L60 21 L59 19 Z', TEALP) + Sn('M53.6 18 Q56.4 15 58.2 17.6 M66.4 18 Q63.6 15 61.8 17.6', TEALP, 1.2);
+      s += Sn('M53 22.6 Q56.6 22.6 59 25.6 M67 22.6 Q63.4 22.6 61 25.6', '#3a2408', 1.4) + Sn('M53.2 20 L54.6 28.6 Q56.4 32.6 58 37.4', GLOW, 0.8, 'opacity=".75"') + Sn('M66.8 20 L65.4 28.6 Q63.6 32.6 62 37.4', GLOW, 0.8, 'opacity=".75"') + eyes(o);
+      return s; }],
+    ['headSnake', [60, 44], (o) => { let s = ''; for (let i = 0; i < 11; i++) { const a = -170 + i * 16, u = dirv(a); s += i % 2 ? leaf(60 + u[0] * 6, 21 + u[1] * 7, a, 15 + fr(i * 2.3) * 4, 2.4, GD, 1) : spike(60 + u[0] * 6.2, 21 + u[1] * 7.4, a, 20 + fr(i * 1.3) * 5, 1.1); }
+      s += shell(50.6, 25, 8, 1) + shell(69.4, 25, 8, 0);
+      s += P('M53.4 32 Q54.4 42 57.4 46.6 Q60 49 62.6 46.6 Q65.6 42 66.6 32 Q63.4 36.6 60 37 Q56.6 36.6 53.4 32 Z', MK) + Pn('M54.6 33.6 Q57 37.6 60 38 Q63 37.6 65.4 33.6 L64.4 41 Q62.6 44.6 60 45.6 Q57.4 44.6 55.6 41 Z', '#041a1c'); // the lower jaw, dropped open
+      s += P('M50.6 21 Q51.6 11.4 60 10.6 Q68.4 11.4 69.4 21 L68.4 30 Q64.4 34.4 60 34.8 Q55.6 34.4 51.6 30 Z', MK); // the broad flat skull
+      s += Pn('M55 33 L57 33.8 L56.2 41 Z M65 33 L63 33.8 L63.8 41 Z', '#fff8e0') + Pn('M58.6 34.4 L59.6 34.6 L59.2 37.6 Z M61.4 34.4 L60.4 34.6 L60.8 37.6 Z', '#fff8e0') + Sn('M60 41 L60 46 M60 46 L58.8 48.6 M60 46 L61.2 48.6', GLOW, 0.7);
+      s += Sn('M53 15.6 Q56.6 12.6 60 15.6 Q63.4 12.6 67 15.6 M54 19 Q57 16.6 60 19 Q63 16.6 66 19', TEALP, 1.1) + Sn('M58.6 30 L59 31.6 M61.4 30 L61 31.6', '#3a2408', 0.8) + Sn('M52 22.6 Q56.4 21.6 59.2 25.4 M68 22.6 Q63.6 21.6 60.8 25.4', '#3a2408', 1.6);
+      s += Sn('M51.4 21 L52.4 29.6', GLOW, 0.8, 'opacity=".75"') + Sn('M68.6 21 L67.6 29.6', GLOW, 0.8, 'opacity=".75"') + eyes(o);
+      return s; }],
+    ['headToad', [60, 44], (o) => { let s = ''; for (let i = 0; i < 9; i++) { const a = -160 + i * 17.5; s += spike(60 + dirv(a)[0] * 8, 22 + dirv(a)[1] * 7, a, i % 2 ? 12 : 17, 1.1); }
+      s += shell(48.6, 28, 7, 0) + shell(71.4, 28, 7, 1);
+      s += P('M48.6 27 Q48.6 16 55 14.6 Q60 13 65 14.6 Q71.4 16 71.4 27 Q72 37 66.6 42 Q60 45.4 53.4 42 Q48 37 48.6 27 Z', MK); // a broad squat face
+      for (const sg of [-1, 1]) s += Pt(`M${f2(60 + sg * 9.4)} 21.6 Q${f2(60 + sg * 9.6)} 14 ${f2(60 + sg * 4.4)} 14.6 Q${f2(60 + sg * 0.6)} 16 ${f2(60 + sg * 1.4)} 21.6 Q${f2(60 + sg * 5)} 24 ${f2(60 + sg * 9.4)} 21.6 Z`, GD, 1) + Sn(`M${f2(60 + sg * 8)} 17 Q${f2(60 + sg * 5)} 15.6 ${f2(60 + sg * 2.6)} 17.6`, '#fff0b4', 0.6, 'opacity=".7"'); // heavy brow domes
+      s += Sn('M51 34 Q60 30.6 69 34', '#041a1c', 2.2) + Sn('M51 34 Q49.6 35.6 50.2 38 M69 34 Q70.4 35.6 69.8 38', '#041a1c', 1.6) + Sn('M52 36.6 Q60 33.6 68 36.6', '#7a5016', 0.7, 'opacity=".7"'); // the wide downturned mouth
+      for (const [x, y, r] of [[52, 30, 0.9], [68, 30, 0.9], [55.4, 39.4, 0.8], [64.6, 39.4, 0.8], [60, 41.6, 0.9]]) s += Cn(x, y, r, '#7a5016') + Cn(x - 0.25, y - 0.25, r * 0.4, '#fff0b4');
+      s += Sn('M50.6 26 Q52.6 28.6 51.6 31 M69.4 26 Q67.4 28.6 68.4 31', TEALP, 1.2) + Sn('M58.6 30 L59 31.4 M61.4 30 L61 31.4', '#3a2408', 0.8) + Sn('M49.6 27 Q50 36 54 41', GLOW, 0.8, 'opacity=".7"') + Sn('M70.4 27 Q70 36 66 41', GLOW, 0.8, 'opacity=".7"') + eyes(o);
+      return s; }],
+    ['headAnc', [60, 44], (o) => { let s = ''; for (let i = 0; i < 11; i++) { const a = -172 + i * 16.4; s += leaf(60 + dirv(a)[0] * 6, 20 + dirv(a)[1] * 7, a, 14 + fr(i * 2.9) * 5, 2.8, i % 3 === 0 ? GDD : i % 2 ? GD : GO, 1); }
+      s += shell(50.8, 25, 9, 1) + shell(69.2, 25, 9, 0);
+      s += Pt('M56.6 41 L55.6 50 L57.6 47 L58.6 54 L60 48.6 L61.4 54 L62.4 47 L64.4 50 L63.4 41 Z', BO, 0.9) + Sn('M58.4 43 L58.6 51 M60 43 L60 48 M61.6 43 L61.4 51', '#8a7650', 0.5); // a braided beard of bone and cord
+      s += P('M51.6 19 Q52 10.8 60 10 Q68 10.8 68.4 19 L68 31 Q66.4 40 60 43 Q53.6 40 52 31 Z', MK); // an elder's long face
+      s += Sn('M60 15 Q62.6 13 61.2 11.6 Q58 11.6 58 15.2 Q59 18.4 63 17', TEALP, 1) + Sn('M53 30.6 Q54.6 33.6 54.4 37 M67 30.6 Q65.4 33.6 65.6 37 M55 16.6 Q57 15 58.6 16.6 M65 16.6 Q63 15 61.4 16.6', TEALP, 1.1);
+      s += Sn('M52.6 22.8 Q56.6 21.4 59.2 24.6 M67.4 22.8 Q63.4 21.4 60.8 24.6', '#3a2408', 1.6) + Sn('M60 25 L59 32.6 Q60 34 61 32.6 Z', '#7a5016', 0.9) + Sn('M56.6 37 Q60 35.4 63.4 37', '#041a1c', 1.6) + Sn('M56.6 37 L56 39 M63.4 37 L64 39', '#041a1c', 1.1) + Sn('M54.6 27.6 Q55.6 30 55 32 M65.4 27.6 Q64.4 30 65 32', '#7a5016', 0.6, 'opacity=".8"');
+      s += Sn('M52.2 20 L52.6 31 Q54 38.6 58.6 42', GLOW, 0.8, 'opacity=".75"') + Sn('M67.8 20 L67.4 31 Q66 38.6 61.4 42', GLOW, 0.8, 'opacity=".75"') + eyes(o);
+      return s; }],
     // the reaching hand: leaf-feathers off the arm, the spirit arm, a clawed hand of light
     ['armR', SH.R, () => { let s = sleeve(ARM_R, 6, 80, 26, 15, 1) + armTube(ARM_R);
       for (let i = 0; i < 4; i++) { const q = along(ARM_R, 0.16 + i * 0.2); s += leaf(q[0], q[1] - 0.8, 58 - i * 6, 12 - i, 2.6, i % 2 ? GO : GD, 1); }
       s += `<g transform="translate(${f2(ARM_R.W[0] + ARM_R.d[0] * 0.8)} ${f2(ARM_R.W[1] + ARM_R.d[1] * 0.8)}) rotate(22) scale(1.06)">${clawHand()}</g>`;
       return s; }],
-  ], {
+  ], RK44_POSES({
     idle: (t) => ({ lean: 0, aura: Math.sin(t * 0.6) * 0.04, urn: 0, tail: Math.sin(t * 0.9) * 0.03, head: Math.sin(t * 0.5) * 0.02, armL: Math.sin(t * 0.8) * 0.014, armR: Math.sin(t * 0.7 + 1) * 0.05, breathe: Math.sin(t * 1.2) * 0.012 }),
     attack: () => ({ lean: -0.06, tail: 0.05, head: -0.06, armL: -0.3, armR: -0.46, breathe: 0.02 }),
     hurt: () => ({ lean: 0.06, tail: -0.05, head: 0.14, armL: 0.1, armR: 0.4, breathe: -0.02 }),
     cheer: () => ({ lean: 0.02, tail: 0, head: -0.1, armL: -0.16, armR: -0.34, breathe: 0.03 }),
-  }, { glows: () => [['body', 60, 70, '#3fe0cc', 0.1, 0], ['head', 56.3, 27.3, '#8ff7ec', 0.024, 1], ['head', 63.7, 27.3, '#8ff7ec', 0.024, 1], ['armR', f2(ARM_R.W[0] + 2), f2(ARM_R.W[1] - 5), '#8ff7ec', 0.04, 1], ['urn', 60, 105, '#8ff7ec', 0.04, 1]] });
-  FIG.reedking = (o) => PUP.e_reedking.parts.filter((p) => p.id !== 'aura').map((p) => p.svg(o || {})).join('');
+  }), { glows: () => [['body', 60, 70, '#3fe0cc', 0.1, 0], ['head', 56.3, 27.3, '#8ff7ec', 0.024, 1], ['head', 63.7, 27.3, '#8ff7ec', 0.024, 1], ['armR', f2(ARM_R.W[0] + 2), f2(ARM_R.W[1] - 5), '#8ff7ec', 0.04, 1], ['urn', 60, 105, '#8ff7ec', 0.04, 1]] });
+  FIG.reedking = (o) => { const m = (o && o.mask) || 'head'; return PUP.e_reedking.parts.filter((p) => p.id !== 'aura' && (!RK_MASKS.includes(p.id) || p.id === m)).map((p) => p.svg(o || {})).join(''); };
   BUST_VB.reedking = '30 -22 60 66';
 })();
 // ---- art45.js ----
@@ -27114,6 +27148,196 @@ const ART46_FOE_ART = { naiad: { w: 1.02, labY: -8 }, tidebound: { w: 1.66, labY
   }, { glows: () => [['body', 60, 56, '#9ff7ff', 0.06, 1], ['armL', 23.6, 87.6, '#7fe6ff', 0.05, 1], ['armR', 96.4, 87.6, '#7fe6ff', 0.05, 1], ['head', 56.4, 21.6, '#c8fbff', 0.016, 1], ['head', 63.6, 21.6, '#c8fbff', 0.016, 1]] });
   FIG.tidebound = (o) => PUP.e_tidebound.parts.map((p) => p.svg(o || {})).join('');
   BUST_VB.tidebound = '34 -4 52 52';
+})();
+// ---- art47.js ----
+// ================= ART 47 (20 Dec, V): the Reed King's Rest, its guardians (V's mound concept sheet). ALL FIRST PASS. =================
+//   PUP.e_moundwarden  an undead tomb guard in reed-and-shell armour: a painted clay mask under a short crown of reeds, a reed cuirass
+//                      hung with shells, a reed skirt, dried grey limbs; an obsidian-edged club raised in one hand, a dart in the other.
+//   PUP.e_maskspirit   a floating clay mask (a curse wraith): hollow burning eyes, a crown of reeds and hung shells, and under it a
+//                      body that is only a trailing wisp of blue-violet light.
+//   PUP.e_spiritheron  a bound spirit heron, all teal light: long legs, an S of neck, a long beak, plumes trailing.
+//   PUP.e_marshsnake   a bound spirit snake of teal light: coils on the ground, the neck reared, jaws open.
+//   PUP.e_spirittoad   a bound spirit toad of teal light: squat and wide, great pale eyes.
+//   PUP.e_gravepost    a carved grave post: three stacked faces (heron, snake, toad), wave marks in ochre and blue-green, a string
+//                      of shells, a spiral that glows while it holds its spirit.
+const ART47_FOE_ART = { moundwarden: { w: 1.14, labY: -6 }, maskspirit: { w: 1.0, labY: -8 }, spiritheron: { w: 1.22, labY: -8 }, marshsnake: { w: 1.08, labY: -2 }, spirittoad: { w: 1.14, labY: 4 }, gravepost: { w: 0.92, labY: 2 } };
+(() => {
+  const K = V2K, { OL, RIM, f2, pt, D, U, P, Pt, Pn, Sn, El, En, Ci, Cn, L2, addv, unit, dirv, lin, def, limb, armG, pup } = K;
+  const fr = (x) => { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+  def(lin('ts47Spirit', [[0, '#c8fff6'], [0.45, '#3fe0cc'], [1, '#17807e']], 0, 0, 0.2, 1), lin('ts47SpiritD', [[0, '#6ff2e2'], [0.5, '#1fa79c'], [1, '#0c4a50']], 0, 0, 0.2, 1),
+    lin('ts47Reed', [[0, '#e8cf88'], [0.5, '#b89448'], [1, '#5e431a']], 0, 0, 0, 1), lin('ts47ReedD', [[0, '#a8823a'], [0.6, '#6e5020'], [1, '#33230c']], 0, 0, 0, 1), lin('ts47Clay', [[0, '#e8c890'], [0.45, '#b07c40'], [1, '#4a2c12']], 0, 0, 0.2, 1),
+    lin('ts47Hide', [[0, '#8f9684'], [0.55, '#5c6456'], [1, '#2a302a']], 0, 0, 0.3, 1), lin('ts47Bone', [[0, '#f8f0d8'], [1, '#a8946c']], 0, 0, 0, 1), lin('ts47Wood', [[0, '#7a5230'], [0.5, '#4a2e16'], [1, '#22140a']], 0, 0, 1, 0),
+    lin('ts47Obs', [[0, '#5a6a80'], [0.4, '#1c2230'], [1, '#07090e']], 0, 0, 1, 1), lin('ts47Violet', [[0, '#d8ccff'], [0.4, '#7a6ae8'], [1, '#221c70']], 0, 0, 0, 1),
+    `<linearGradient id="v_ts47Wisp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f7cf6" stop-opacity=".95"/><stop offset="0.55" stop-color="#5a8cf0" stop-opacity=".7"/><stop offset="1" stop-color="#7fe6ff" stop-opacity="0"/></linearGradient>`,
+    `<radialGradient id="v_ts47Glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#eafffa" stop-opacity=".85"/><stop offset="0.4" stop-color="#3fe0cc" stop-opacity=".4"/><stop offset="1" stop-color="#1fb8ac" stop-opacity="0"/></radialGradient>`,
+    `<radialGradient id="v_ts47VGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#f0ecff" stop-opacity=".85"/><stop offset="0.4" stop-color="#8f7cf6" stop-opacity=".42"/><stop offset="1" stop-color="#5a4ad0" stop-opacity="0"/></radialGradient>`);
+  const SP = U('ts47Spirit'), SPD = U('ts47SpiritD'), RD = U('ts47Reed'), RDD = U('ts47ReedD'), CLAY = U('ts47Clay'), HIDE = U('ts47Hide'), BO = U('ts47Bone'), WD = U('ts47Wood'), OBS = U('ts47Obs'), VIO = U('ts47Violet'), GW = U('ts47Glow'), VGW = U('ts47VGlow');
+  const GLOW = '#8ff7ec', CY = '#3fe0cc', TEALP = '#1f9c94', OCH = '#c8862c', SOL = '#0a3c40', VOL = '#1c1658';
+  const soft = (svg, c) => svg.split(`stroke="${OL}"`).join(`stroke="${c || SOL}"`);
+  const lit = (d, w, op) => Sn(d, '#eafffa', w || 0.6, `opacity="${op == null ? 0.7 : op}"`);
+  const dk = (d, w, op) => Sn(d, SOL, w || 0.6, `opacity="${op == null ? 0.5 : op}"`);
+  const wisp = (d, w, op, c) => Sn(d, c || CY, w * 2.6, `opacity="${f2((op || 1) * 0.22)}"`) + Sn(d, c ? '#c8c0ff' : GLOW, w, `opacity="${f2((op || 1) * 0.85)}"`) + Sn(d, '#ffffff', w * 0.34, `opacity="${f2((op || 1) * 0.8)}"`);
+  const motes = (L, c) => L.map(([x, y, r]) => Cn(x, y, r, c || GLOW, 'opacity=".85"')).join('');
+  const reed = (x, y, deg, len, w, c) => { const u = dirv(deg), d = `M${f2(x)} ${f2(y)} L${f2(x + u[0] * len)} ${f2(y + u[1] * len)}`; return Sn(d, OL, w + 1.3) + Sn(d, c || '#c8a24a', w) + Sn(d, '#fff0b4', w * 0.35, 'opacity=".6"'); };
+  const shell = (x, y, len, k) => Sn(`M${x} ${y} L${x} ${f2(+y + len)}`, '#1a1006', 0.7) + Pt(`M${f2(+x - 1.7)} ${f2(+y + len)} Q${x} ${f2(+y + len - 2.2)} ${f2(+x + 1.7)} ${f2(+y + len)} Q${f2(+x + 1.5)} ${f2(+y + len + 3.2)} ${x} ${f2(+y + len + 4.2)} Q${f2(+x - 1.5)} ${f2(+y + len + 3.2)} ${f2(+x - 1.7)} ${f2(+y + len)} Z`, k ? '#7fd8c8' : BO, 0.7);
+  const strip = (x, y, deg, len, w, fill) => { const u = dirv(deg), n = [-u[1], u[0]], at = (k, m) => [x + u[0] * k + n[0] * m, y + u[1] * k + n[1] * m]; return Pt(`M${pt(at(0, -w * 0.5))} L${pt(at(len * 0.8, -w * 0.5))} L${pt(at(len, 0))} L${pt(at(len * 0.8, w * 0.5))} L${pt(at(0, w * 0.5))} Z`, fill, 0.9) + Sn(`M${pt(at(1, 0))} L${pt(at(len * 0.86, 0))}`, '#33230c', 0.4, 'opacity=".55"'); };
+  // a painted clay grave mask about (cx, cy): hollow eyes with a point of light, a small dark mouth, wave marks. k scales it; glowC lights the eyes
+  const clayMask = (cx, cy, k, glowC, grim) => { const X = (x) => f2(cx + x * k), Y = (y) => f2(cy + y * k);
+    let s = P(`M${X(-8)} ${Y(-8)} Q${X(-7.6)} ${Y(-15)} ${X(0)} ${Y(-16)} Q${X(7.6)} ${Y(-15)} ${X(8)} ${Y(-8)} L${X(7.2)} ${Y(4)} Q${X(5)} ${Y(12)} ${X(0)} ${Y(14.6)} Q${X(-5)} ${Y(12)} ${X(-7.2)} ${Y(4)} Z`, CLAY);
+    s += Pn(`M${X(-1.6)} ${Y(-15.6)} L${X(1.6)} ${Y(-15.6)} L${X(1.2)} ${Y(-6)} L${X(0)} ${Y(-4)} L${X(-1.2)} ${Y(-6)} Z`, TEALP) + Sn(`M${X(-7)} ${Y(-9)} Q${X(-4)} ${Y(-12)} ${X(-2.4)} ${Y(-9.4)} M${X(7)} ${Y(-9)} Q${X(4)} ${Y(-12)} ${X(2.4)} ${Y(-9.4)}`, OCH, 1.2 * k) + Sn(`M${X(-6.4)} ${Y(5)} Q${X(-4.6)} ${Y(7.6)} ${X(-3.6)} ${Y(10.6)} M${X(6.4)} ${Y(5)} Q${X(4.6)} ${Y(7.6)} ${X(3.6)} ${Y(10.6)}`, TEALP, 1 * k);
+    s += Sn(`M${X(-7)} ${Y(-5.4)} Q${X(-3.6)} ${Y(grim ? -4.4 : -6.6)} ${X(-1)} ${Y(grim ? -2.4 : -4)} M${X(7)} ${Y(-5.4)} Q${X(3.6)} ${Y(grim ? -4.4 : -6.6)} ${X(1)} ${Y(grim ? -2.4 : -4)}`, '#33200c', 1.3 * k);
+    for (const sg of [-1, 1]) s += Pn(`M${X(sg * 6.4)} ${Y(-3.6)} L${X(sg * 1.4)} ${Y(-1.4)} L${X(sg * 2.2)} ${Y(1.6)} L${X(sg * 5.6)} ${Y(0.6)} Z`, '#0c0806') + `<circle cx="${X(sg * 3.8)}" cy="${Y(-0.8)}" r="${f2(3.2 * k)}" fill="${glowC === 'v' ? VGW : GW}" opacity=".9"/>` + Cn(X(sg * 3.8), Y(-0.8), f2(0.8 * k), '#ffffff');
+    s += Sn(`M${X(0)} ${Y(-1)} L${X(-0.6)} ${Y(4.4)} Q${X(0)} ${Y(5.4)} ${X(0.6)} ${Y(4.4)}`, '#6a4420', 0.8 * k) + Pt(`M${X(-2.4)} ${Y(7.4)} Q${X(0)} ${Y(6.2)} ${X(2.4)} ${Y(7.4)} L${X(1.8)} ${Y(grim ? 12.4 : 10.4)} Q${X(0)} ${Y(grim ? 13.6 : 11.4)} ${X(-1.8)} ${Y(grim ? 12.4 : 10.4)} Z`, '#0c0806', 0.8);
+    s += Sn(`M${X(7.4)} ${Y(-7)} L${X(6.6)} ${Y(4)} Q${X(4.6)} ${Y(11.4)} ${X(0.6)} ${Y(14)}`, RIM, 0.8, 'opacity=".4"') + Sn(`M${X(-5)} ${Y(-11)} L${X(-4)} ${Y(-9)} M${X(4.4)} ${Y(8)} L${X(5.4)} ${Y(6)}`, '#33200c', 0.5, 'opacity=".6"'); // chips and cracks
+    return s; };
+
+  // ---------- the mound warden ----------
+  const MW_L = armG([45.4, 46], [38.6, 59.6], [41, 72.6]), MW_R = armG([74.6, 46], [84.6, 52.6], [88.4, 40]);
+  const deadArm = (g) => limb(g.pts, [4.2, 3.8, 3, 3.2, 2.5], HIDE, 1.5) + Sn(`M${pt(L2(g.S, g.E, 0.3))} L${pt(L2(g.S, g.E, 0.8))} M${pt(L2(g.E, g.W, 0.2))} L${pt(L2(g.E, g.W, 0.7))}`, '#1e241e', 0.6, 'opacity=".6"');
+  const wrap = (g) => { let s = ''; for (let i = 0; i < 4; i++) { const q = L2(g.E, g.W, 0.2 + i * 0.2), n = [-(g.W[1] - g.E[1]), g.W[0] - g.E[0]], l = Math.hypot(n[0], n[1]) || 1; s += Sn(`M${f2(q[0] - n[0] / l * 3.4)} ${f2(q[1] - n[1] / l * 3.4)} L${f2(q[0] + n[0] / l * 3.4)} ${f2(q[1] + n[1] / l * 3.4)}`, OL, 2.6) + Sn(`M${f2(q[0] - n[0] / l * 3.2)} ${f2(q[1] - n[1] / l * 3.2)} L${f2(q[0] + n[0] / l * 3.2)} ${f2(q[1] + n[1] / l * 3.2)}`, '#c8a24a', 1.5); } return s; };
+  PUP.e_moundwarden = pup([
+    ['legs', [60, 86], () => { let s = `<ellipse cx="60" cy="123" rx="24" ry="4" fill="rgba(0,0,0,.3)"/>`;
+      for (const sg of [-1, 1]) { const hip = [60 + sg * 6, 84], knee = [60 + sg * 9, 101], ank = [60 + sg * 8, 115], fx = ank[0] + sg * 1.6, fy = 119.6;
+        s += limb([hip, L2(hip, knee, 0.5), knee, L2(knee, ank, 0.5), ank], [5.2, 4.8, 3.8, 4, 3], HIDE, 1.5);
+        s += Pt(`M${f2(knee[0] - 4.6)} ${f2(knee[1] + 1)} L${f2(knee[0] + 4.6)} ${f2(knee[1] + 1)} L${f2(ank[0] + 3.8)} ${f2(ank[1] - 1)} L${f2(ank[0] - 3.8)} ${f2(ank[1] - 1)} Z`, RDD, 1.1) + Sn(`M${f2(knee[0] - 2)} ${f2(knee[1] + 2)} L${f2(ank[0] - 1.6)} ${f2(ank[1] - 2)} M${f2(knee[0] + 2)} ${f2(knee[1] + 2)} L${f2(ank[0] + 1.6)} ${f2(ank[1] - 2)} M${f2(knee[0])} ${f2(knee[1] + 2)} L${f2(ank[0])} ${f2(ank[1] - 2)}`, '#33230c', 0.6, 'opacity=".7"');
+        s += Pt(`M${f2(fx - 4.6)} ${fy - 3.4} Q${f2(fx)} ${fy - 5.4} ${f2(fx + 4.6)} ${fy - 3} L${f2(fx + sg * 7)} ${fy + 2.6} L${f2(fx - sg * 5)} ${fy + 2.8} Z`, HIDE, 1.3); }
+      return s; }],
+    ['armL', [45.4, 46], () => { const h = MW_L.W; let s = Sn(`M${f2(h[0] - 9)} ${f2(h[1] + 16)} L${f2(h[0] + 3.4)} ${f2(h[1] - 6)}`, OL, 3) + Sn(`M${f2(h[0] - 9)} ${f2(h[1] + 16)} L${f2(h[0] + 3.4)} ${f2(h[1] - 6)}`, '#6a4424', 1.6); // a throwing dart, held low
+      s += Pt(`M${f2(h[0] - 9)} ${f2(h[1] + 16)} L${f2(h[0] - 14.6)} ${f2(h[1] + 21)} L${f2(h[0] - 11.4)} ${f2(h[1] + 13.6)} Z`, OBS, 0.9) + strip(h[0] + 3.4, h[1] - 6, -70, 6, 2.4, RD) + strip(h[0] + 3.4, h[1] - 6, -40, 6, 2.4, RDD);
+      return s + deadArm(MW_L) + wrap(MW_L) + Pt(`M${f2(h[0] - 3.4)} ${f2(h[1] - 2.6)} Q${f2(h[0])} ${f2(h[1] - 4)} ${f2(h[0] + 3.2)} ${f2(h[1] - 2)} L${f2(h[0] + 2.6)} ${f2(h[1] + 3.6)} Q${f2(h[0])} ${f2(h[1] + 4.6)} ${f2(h[0] - 3)} ${f2(h[1] + 3.4)} Z`, HIDE, 1.2); }],
+    ['body', [60, 78], () => {
+      let s = ''; for (let i = 0; i < 9; i++) { const x = 49 + i * 2.75; s += strip(x, 82, 90 + (i - 4) * 5, 15 + fr(i * 3.1) * 4, 3.4, i % 3 === 0 ? RDD : RD); } // the reed skirt
+      s += P('M46.4 44 Q60 39.6 73.6 44 Q75.6 58 71 71 L70 84.6 L50 84.6 L49 71 Q44.4 58 46.4 44 Z', RD) + Sn('M50 46 L51.6 82 M54 44 L54.8 83 M58 43 L58.4 83.6 M62 43 L61.6 83.6 M66 44 L65.2 83 M70 46 L68.4 82', '#5e431a', 0.8, 'opacity=".7"');
+      s += Sn('M47.6 52 Q60 56.6 72.4 52 M47.8 61 Q60 65.6 72.2 61 M49.4 70 Q60 74 70.6 70', '#33230c', 1.3) + Sn('M47.6 52 Q60 56.6 72.4 52 M47.8 61 Q60 65.6 72.2 61', OCH, 0.6);
+      for (let i = 0; i < 6; i++) s += shell(f2(50 + i * 4), f2(53.6 + Math.sin(i / 5 * Math.PI) * 2.2), 2.4, i % 2) ; // shells along the chest cord
+      s += P('M48.4 79 L71.6 79 L71 85.4 L49 85.4 Z', RDD) + `<circle cx="60" cy="82.2" r="5" fill="${GW}" opacity=".7"/>` + Ci(60, 82.2, 2.6, '#1f8a7c', 0.9) + Sn('M60 82.2 Q61.6 81 60.6 80 Q58.6 80.2 58.8 82.4 Q59.6 84.2 61.6 83.4', GLOW, 0.5);
+      for (const sg of [-1, 1]) for (let i = 0; i < 4; i++) s += strip(60 + sg * 13, 45 + i * 0.6, sg > 0 ? -30 + i * 24 : 210 - i * 24, 10 - i, 3, i % 2 ? RDD : RD); // shoulder tufts
+      return s + Sn('M73 45.6 Q75 58 70.6 70', RIM, 0.9, 'opacity=".35"'); }, true],
+    ['head', [60, 42], () => { let s = ''; for (let i = 0; i < 9; i++) { const a = -160 + i * 17.5; s += reed(60 + dirv(a)[0] * 6, 25 + dirv(a)[1] * 7, a, i % 2 ? 9 : 13, 1.1); }
+      s += P('M54.6 38 L65.4 38 L64.6 45 L55.4 45 Z', HIDE) + clayMask(60, 28, 0.86, 't', false) + shell(52.2, 24, 6, 1) + shell(67.8, 24, 6, 0);
+      return s; }],
+    ['armR', [74.6, 46], () => { const h = MW_R.W, a = [h[0] - 2.4, h[1] + 9], b = [h[0] + 9.6, h[1] - 38], u = unit(a, b), n = [-u[1], u[0]], at = (k, m) => [a[0] + u[0] * k + n[0] * m, a[1] + u[1] * k + n[1] * m], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      let s = ''; for (const sg of [-1, 1]) for (let i = 0; i < 5; i++) { const k = L * (0.5 + i * 0.1); s += Pt(`M${pt(at(k - 2, sg * 3))} L${pt(at(k, sg * 7.4))} L${pt(at(k + 2.4, sg * 3))} Z`, OBS, 0.8) + Sn(`M${pt(at(k - 1.2, sg * 4))} L${pt(at(k, sg * 6.6))}`, '#9fb4d0', 0.4, 'opacity=".8"'); } // obsidian teeth
+      s += Pt(`M${pt(at(0, -1.5))} L${pt(at(L * 0.44, -1.8))} L${pt(at(L * 0.5, -3.6))} L${pt(at(L, -3.2))} L${pt(at(L + 2.6, 0))} L${pt(at(L, 3.2))} L${pt(at(L * 0.5, 3.6))} L${pt(at(L * 0.44, 1.8))} L${pt(at(0, 1.5))} Z`, WD, 1.3) + Sn(`M${pt(at(L * 0.52, 0))} L${pt(at(L * 0.98, 0))}`, '#22140a', 0.6, 'opacity=".7"') + Sn(`M${pt(at(L * 0.2, -1.6))} L${pt(at(L * 0.2, 1.6))} M${pt(at(L * 0.26, -1.6))} L${pt(at(L * 0.26, 1.6))} M${pt(at(L * 0.32, -1.7))} L${pt(at(L * 0.32, 1.7))}`, '#c8a24a', 1.1);
+      return s + deadArm(MW_R) + wrap(MW_R) + Pt(`M${f2(h[0] - 3.6)} ${f2(h[1] - 1)} Q${f2(h[0] - 1)} ${f2(h[1] - 4)} ${f2(h[0] + 3)} ${f2(h[1] - 2.6)} L${f2(h[0] + 3.4)} ${f2(h[1] + 2.6)} Q${f2(h[0])} ${f2(h[1] + 4.4)} ${f2(h[0] - 3.2)} ${f2(h[1] + 3)} Z`, HIDE, 1.2); }],
+  ], {
+    idle: (t) => ({ lean: Math.sin(t * 0.5) * 0.012, legs: 0, armL: Math.sin(t * 0.8) * 0.03, head: Math.sin(t * 0.45) * 0.03, armR: Math.sin(t * 0.7 + 1) * 0.04, breathe: Math.sin(t * 1.0) * 0.012 }),
+    attack: () => ({ lean: -0.14, armL: 0.3, head: -0.06, armR: -1.05, breathe: 0.02 }),
+    hurt: () => ({ lean: 0.12, armL: -0.3, head: 0.18, armR: 0.3, breathe: -0.02 }),
+    cheer: () => ({ lean: 0.02, armL: -0.3, head: -0.1, armR: 0.2, breathe: 0.03 }),
+  }, { glows: () => [['head', 56.7, 27.3, GLOW, 0.016, 1], ['head', 63.3, 27.3, GLOW, 0.016, 1], ['body', 60, 82.2, CY, 0.022, 1]] });
+  FIG.moundwarden = (o) => PUP.e_moundwarden.parts.map((p) => p.svg(o || {})).join(''); BUST_VB.moundwarden = '36 6 48 48';
+
+  // ---------- the mask spirit ----------
+  PUP.e_maskspirit = pup([
+    ['tail', [60, 58], () => { let s = `<ellipse cx="60" cy="123" rx="16" ry="3" fill="rgba(0,0,0,.2)"/><ellipse cx="60" cy="70" rx="34" ry="52" fill="${VGW}" opacity=".5"/>`;
+      s += Pn('M48 52 Q44 70 52 84 Q60 96 54 108 Q52 114 55 120 Q60 112 64 104 Q72 90 66 76 Q62 64 72 52 Z', U('ts47Wisp'));
+      s += wisp('M54 56 Q48 72 56 86 Q62 98 57 112', 1.2, 0.9, '#7a6ae8') + wisp('M66 56 Q70 70 63 82 Q58 92 62 102', 0.9, 0.8, '#7a6ae8') + wisp('M44 60 Q36 74 42 90', 0.7, 0.6, '#7a6ae8') + wisp('M76 60 Q84 72 79 88', 0.7, 0.6, '#7a6ae8');
+      return s + motes([[40, 96, 0.8], [81, 94, 0.7], [50, 116, 0.6], [68, 110, 0.7], [36, 70, 0.6], [85, 66, 0.6]], '#c8c0ff'); }],
+    ['mask', [60, 40], () => { let s = ''; for (let i = 0; i < 13; i++) { const a = -170 + i * 13.4; s += reed(60 + dirv(a)[0] * 8, 33 + dirv(a)[1] * 10, a, i % 2 ? 11 : 17, 1.2); }
+      s += clayMask(60, 38, 1.24, 'v', true) + shell(49, 33, 9, 1) + shell(71, 33, 9, 0) + shell(46.6, 30, 5, 0) + shell(73.4, 30, 5, 1);
+      return s; }, true],
+  ], {
+    idle: (t) => ({ lean: Math.sin(t * 0.7) * 0.03, tail: Math.sin(t * 0.9) * 0.08, mask: Math.sin(t * 0.6 + 0.4) * 0.05, breathe: Math.sin(t * 1.3) * 0.02 }),
+    attack: () => ({ lean: -0.14, tail: 0.24, mask: -0.16, breathe: 0.05 }),
+    hurt: () => ({ lean: 0.14, tail: -0.26, mask: 0.22, breathe: -0.03 }),
+    cheer: () => ({ lean: 0, tail: 0.12, mask: -0.1, breathe: 0.04 }),
+  }, { glows: () => [['mask', 55.3, 37, '#b8a8ff', 0.024, 1], ['mask', 64.7, 37, '#b8a8ff', 0.024, 1], ['tail', 60, 80, '#7a6ae8', 0.07, 0]] });
+  FIG.maskspirit = (o) => PUP.e_maskspirit.parts.map((p) => p.svg(o || {})).join(''); BUST_VB.maskspirit = '34 12 52 52';
+
+  // ---------- the bound heron ----------
+  PUP.e_spiritheron = pup([
+    ['legs', [58, 82], () => { let s = `<ellipse cx="58" cy="123" rx="20" ry="3.4" fill="rgba(0,0,0,.22)"/><ellipse cx="60" cy="70" rx="44" ry="56" fill="${GW}" opacity=".3"/>`;
+      for (const [x0, kx, x1] of [[54, 51, 53], [62, 65, 63]]) { const d = `M${x0} 80 L${kx} 100 L${x1} 120`; s += Sn(d, SOL, 3.2) + Sn(d, CY, 2) + Sn(d, '#eafffa', 0.6); s += Sn(`M${x1} 120 L${x1 + 6} 122 M${x1} 120 L${x1 + 3} 123.4 M${x1} 120 L${x1 - 3.4} 122.4`, SOL, 2.4) + Sn(`M${x1} 120 L${x1 + 6} 122 M${x1} 120 L${x1 + 3} 123.4 M${x1} 120 L${x1 - 3.4} 122.4`, GLOW, 1.2); }
+      return s; }],
+    ['body', [58, 74], () => {
+      let s = soft(P('M36 78 Q28 92 24 104 Q34 98 40 90 Q38 100 36 110 Q46 100 50 88 Z', SPD)); // tail plumes
+      s += soft(P('M40 66 Q46 54 60 54 Q74 55 78 66 Q79 76 70 82 Q58 87 46 83 Q38 77 40 66 Z', SP));
+      s += soft(P('M42 66 Q54 58 68 62 Q74 66 73 73 Q62 80 50 79 Q41 75 42 66 Z', SPD)) + lit('M46 67 Q56 62 68 65 M46 71.6 Q56 67 70 69.4 M48 76 Q58 72.6 69 74', 0.7, 0.7) + dk('M52 79 Q50 86 45 91 M58 80 Q57 88 53 95 M64 79 Q64 86 61 92', 0.7, 0.45);
+      s += wisp('M40 70 Q30 76 26 90', 0.8, 0.7) + wisp('M44 80 Q38 92 38 104', 0.7, 0.6);
+      return s + motes([[22, 110, 0.8], [30, 84, 0.6], [44, 108, 0.7], [84, 78, 0.6]]); }, true],
+    ['neck', [70, 64], () => {
+      const d = 'M70 66 Q82 56 74 44 Q66 34 72 24';
+      let s = Sn(d, SOL, 8.6) + Sn(d, CY, 6.4) + Sn(d, '#bffbf2', 2.2, 'opacity=".75"') + dk('M76 54 Q79 50 77 46 M70 38 Q68 34 70 30', 0.7, 0.5);
+      s += soft(P('M56 24 Q48 20 40 24 Q50 22 58 27 Z', SPD)) + soft(P('M58 20 Q52 12 42 12 Q52 14 60 23 Z', SPD)); // the crest, trailing back
+      s += soft(P('M66 24 Q66 15 74 15 Q81 16 82 22 Q82 27 76 28.6 Q68 29 66 24 Z', SP));
+      s += soft(Pt('M80 19.6 L108 24.6 L80 26.6 Z', '#eafffa', 1)) + dk('M82 23.2 L104 24.4', 0.5, 0.6); // the beak
+      s += `<circle cx="74.6" cy="20.6" r="3.4" fill="${GW}"/>` + Cn(74.6, 20.6, 1.3, '#ffffff') + Cn(74.9, 20.6, 0.5, SOL);
+      return s; }],
+  ], {
+    idle: (t) => ({ lean: Math.sin(t * 0.5) * 0.012, legs: 0, neck: Math.sin(t * 0.7) * 0.05, breathe: Math.sin(t * 1.1) * 0.014 }),
+    attack: () => ({ lean: -0.12, neck: -0.5, breathe: 0.02 }),
+    hurt: () => ({ lean: 0.12, neck: 0.3, breathe: -0.02 }),
+    cheer: () => ({ lean: 0.02, neck: 0.22, breathe: 0.03 }),
+  }, { glows: () => [['neck', 74.6, 20.6, GLOW, 0.02, 1], ['body', 58, 70, CY, 0.08, 0]] });
+  FIG.spiritheron = (o) => PUP.e_spiritheron.parts.map((p) => p.svg(o || {})).join(''); BUST_VB.spiritheron = '46 0 56 56';
+
+  // ---------- the bound snake ----------
+  PUP.e_marshsnake = pup([
+    ['coil', [60, 112], () => { let s = `<ellipse cx="60" cy="123" rx="30" ry="4" fill="rgba(0,0,0,.24)"/><ellipse cx="60" cy="86" rx="42" ry="46" fill="${GW}" opacity=".3"/>`;
+      s += soft(P('M30 112 Q30 102 46 100 Q66 98 82 102 Q94 106 90 114 Q84 122 60 122 Q34 122 30 112 Z', SPD)) + soft(P('M38 102 Q40 93 56 92 Q72 92 80 96 Q86 100 82 105 Q74 110 58 110 Q40 110 38 102 Z', SP));
+      s += lit('M36 110 Q48 105 62 106 Q78 106 86 111 M44 99 Q56 96 70 97.6', 0.8, 0.7) + dk('M40 116 Q60 120 82 116 M46 104 L48 108 M56 103 L57 108 M66 103 L66 108 M75 104 L74 108', 0.7, 0.45);
+      s += soft(P('M86 112 Q98 110 104 102 Q102 112 94 118 Q88 120 84 118 Z', SPD)); // the tail tip
+      return s + motes([[26, 100, 0.7], [98, 96, 0.7], [34, 120, 0.6]]); }],
+    ['neck', [60, 98], () => {
+      const d = 'M62 100 Q50 86 60 72 Q70 60 62 48';
+      let s = Sn(d, SOL, 12.6) + Sn(d, CY, 10.4) + Sn(d, '#bffbf2', 3, 'opacity=".6"') + dk('M54 88 Q58 86 62 88 M57 78 Q61 75 66 77 M61 66 Q65 63 68 65 M60 57 Q63 55 66 56', 0.8, 0.5);
+      // the head, jaws open: the skull, the dark mouth, fangs, the lower jaw
+      s += soft(P('M52 42 Q51 32 62 30 Q73 32 72 42 L70.6 47 Q62 50 53.4 47 Z', SP)) + Pt('M54 46 Q62 49 70 46 L68.4 55 Q62 58.6 55.6 55 Z', '#06262a', 1) + soft(P('M55 54 Q62 57.6 69 54 L67 60 Q62 62.6 57 60 Z', SPD));
+      s += Pn('M56 47 L58 47.6 L57.2 53 Z M68 47 L66 47.6 L66.8 53 Z', '#ffffff') + Sn('M62 56 L62 62 M62 62 L60.4 65 M62 62 L63.6 65', '#bffbf2', 0.8);
+      for (const sg of [-1, 1]) s += Pn(`M${62 + sg * 7.4} 36 L${62 + sg * 2.6} 38.4 L${62 + sg * 3.4} 40.6 L${62 + sg * 6.8} 39.6 Z`, '#06262a') + `<circle cx="${62 + sg * 5}" cy="38.4" r="3" fill="${GW}"/>` + Cn(62 + sg * 5, 38.4, 0.8, '#ffffff');
+      s += lit('M56 33.6 Q62 31 68 33.6', 0.7, 0.7) + dk('M60.6 43 L61 44.4 M63.4 43 L63 44.4', 0.6, 0.7);
+      return s; }, true],
+  ], {
+    idle: (t) => ({ lean: Math.sin(t * 0.6) * 0.02, coil: 0, neck: Math.sin(t * 0.8) * 0.07, breathe: Math.sin(t * 1.2) * 0.014 }),
+    attack: () => ({ lean: -0.16, neck: -0.34, breathe: 0.05 }),
+    hurt: () => ({ lean: 0.12, neck: 0.3, breathe: -0.03 }),
+    cheer: () => ({ lean: 0, neck: 0.14, breathe: 0.04 }),
+  }, { glows: () => [['neck', 57, 38.4, GLOW, 0.018, 1], ['neck', 67, 38.4, GLOW, 0.018, 1], ['coil', 60, 106, CY, 0.07, 0]] });
+  FIG.marshsnake = (o) => PUP.e_marshsnake.parts.map((p) => p.svg(o || {})).join(''); BUST_VB.marshsnake = '36 18 52 52';
+
+  // ---------- the bound toad ----------
+  PUP.e_spirittoad = pup([
+    ['body', [60, 116], () => { let s = `<ellipse cx="60" cy="123" rx="34" ry="4.2" fill="rgba(0,0,0,.26)"/><ellipse cx="60" cy="96" rx="46" ry="38" fill="${GW}" opacity=".3"/>`;
+      for (const sg of [-1, 1]) { const X = (x) => f2(60 + sg * x); s += soft(P(`M${X(20)} 100 Q${X(34)} 96 ${X(36)} 110 Q${X(37)} 119 ${X(30)} 121 L${X(16)} 121 Q${X(22)} 112 ${X(20)} 100 Z`, SPD)) + Sn(`M${X(30)} 121 L${X(38)} 123 M${X(27)} 121 L${X(32)} 124 M${X(23)} 121 L${X(25)} 124`, SOL, 2.2) + Sn(`M${X(30)} 121 L${X(38)} 123 M${X(27)} 121 L${X(32)} 124 M${X(23)} 121 L${X(25)} 124`, GLOW, 1); } // the haunches and hind toes
+      s += soft(P('M32 106 Q30 84 46 78 Q60 74 74 78 Q90 84 88 106 Q86 120 60 121 Q34 120 32 106 Z', SP));
+      s += soft(P('M44 108 Q44 98 60 97 Q76 98 76 108 Q74 118 60 118.6 Q46 118 44 108 Z', '#dffff8')) + dk('M48 104 Q60 100 72 104', 0.7, 0.3); // the pale throat
+      for (const [x, y, r] of [[40, 92, 2.2], [47, 86, 1.6], [80, 92, 2.2], [73, 86, 1.6], [36, 102, 1.4], [84, 102, 1.4], [60, 82, 1.8]]) s += Cn(x, y, r, '#17807e', 'opacity=".55"') + Cn(x - r * 0.3, y - r * 0.3, r * 0.4, '#eafffa', 'opacity=".7"');
+      for (const sg of [-1, 1]) { const X = (x) => f2(60 + sg * x); s += soft(P(`M${X(17)} 108 Q${X(24)} 106 ${X(25)} 114 L${X(24)} 121 L${X(14)} 121 Q${X(16)} 114 ${X(17)} 108 Z`, SP)) + Sn(`M${X(22)} 121 L${X(27)} 123.6 M${X(19)} 121 L${X(21)} 124.4 M${X(16)} 121 L${X(14.6)} 124`, SOL, 2.2) + Sn(`M${X(22)} 121 L${X(27)} 123.6 M${X(19)} 121 L${X(21)} 124.4 M${X(16)} 121 L${X(14.6)} 124`, GLOW, 1); } // the fore feet
+      return s + motes([[24, 88, 0.8], [96, 86, 0.7], [18, 104, 0.6], [102, 106, 0.6]]); }, true],
+    ['head', [60, 92], () => {
+      let s = soft(P('M36 88 Q36 74 48 71 Q60 68.6 72 71 Q84 74 84 88 Q82 96 60 97 Q38 96 36 88 Z', SP)) + Sn('M39 91.4 Q60 84.6 81 91.4', SOL, 1.8) + Sn('M39 91.4 Q37 92.6 37.4 95 M81 91.4 Q83 92.6 82.6 95', SOL, 1.4) + lit('M44 76 Q60 71.6 76 76', 0.8, 0.6);
+      for (const sg of [-1, 1]) { const x = 60 + sg * 13.6; s += soft(P(`M${f2(x - 7)} 72 Q${f2(x - 7)} 62 ${f2(x)} 61.6 Q${f2(x + 7)} 62 ${f2(x + 7)} 72 Q${f2(x)} 76 ${f2(x - 7)} 72 Z`, SPD)) + `<circle cx="${f2(x)}" cy="68" r="6" fill="${GW}"/>` + El(x, 68, 4.2, 3.6, '#eafffa', 0.8).split(`stroke="${OL}"`).join(`stroke="${SOL}"`) + Pn(`M${f2(x - 2.6)} 68.6 Q${f2(x)} 67.2 ${f2(x + 2.6)} 68.6 Q${f2(x)} 70 ${f2(x - 2.6)} 68.6 Z`, '#06262a') + Pn(`M${f2(x - 5)} 68 Q${f2(x - 4.6)} 63.6 ${f2(x)} 63.4 Q${f2(x + 4.6)} 63.6 ${f2(x + 5)} 68 Q${f2(x + sg * 1)} ${f2(66.4 - 0)} ${f2(x - sg * 4.6)} ${f2(65.2)} Z`, '#17807e') + Sn(`M${f2(x - sg * 5.4)} 64.6 Q${f2(x)} 66.6 ${f2(x + sg * 5)} 68.4`, SOL, 1.2); }
+      s += dk('M56.6 82 L57 83.6 M63.4 82 L63 83.6', 0.8, 0.7);
+      return s; }],
+  ], {
+    idle: (t) => ({ lean: 0, body: 0, head: Math.sin(t * 0.5) * 0.02, breathe: Math.sin(t * 1.4) * 0.03 }),
+    attack: () => ({ lean: -0.1, head: -0.12, breathe: 0.08 }),
+    hurt: () => ({ lean: 0.1, head: 0.12, breathe: -0.04 }),
+    cheer: () => ({ lean: 0, head: -0.08, breathe: 0.06 }),
+  }, { glows: () => [['head', 46.4, 68, GLOW, 0.026, 1], ['head', 73.6, 68, GLOW, 0.026, 1], ['body', 60, 100, CY, 0.08, 0]] });
+  FIG.spirittoad = (o) => PUP.e_spirittoad.parts.map((p) => p.svg(o || {})).join(''); BUST_VB.spirittoad = '30 52 60 60';
+
+  // ---------- the grave post ----------
+  PUP.e_gravepost = pup([
+    ['post', [60, 122], () => { let s = `<ellipse cx="60" cy="123" rx="18" ry="3.6" fill="rgba(0,0,0,.3)"/><ellipse cx="60" cy="80" rx="26" ry="40" fill="${GW}" opacity=".35"/>`;
+      s += P('M50 122 L51.6 52 Q52 44 60 43 Q68 44 68.4 52 L70 122 Z', WD) + Sn('M54 118 L55 54 M60 120 L60 50 M66 118 L65 54', '#22140a', 0.7, 'opacity=".6"');
+      // the cross-bar and its shells
+      s += Pt('M38 60.6 L82 58.6 L82.4 62 L38.4 64 Z', WD, 1.2) + shell(42, 63.6, 6, 1) + shell(47, 63.4, 9, 0) + shell(73, 62.2, 9, 1) + shell(78, 62, 6, 0);
+      // three carved faces, stacked: heron (a long beak down the post), snake (a wide jaw), toad (round eyes, a wide mouth)
+      s += Pt('M54 47 Q60 44 66 47 L64 53 L60 60 L56 53 Z', CLAY, 1) + Cn(57.4, 49.6, 1, GLOW) + Cn(62.6, 49.6, 1, GLOW) + Sn('M60 52 L60 58', '#4a2c12', 0.7);
+      s += Pt('M53.4 70 Q60 66.6 66.6 70 L66 76 Q60 80 54 76 Z', CLAY, 1) + Cn(56.6, 71.6, 1, GLOW) + Cn(63.4, 71.6, 1, GLOW) + Sn('M55 75 L57 77 L59 75 L61 77 L63 75 L65 77', '#4a2c12', 0.7);
+      s += Pt('M53 88 Q53 83 60 82.6 Q67 83 67 88 Q67 94 60 94.6 Q53 94 53 88 Z', CLAY, 1) + Ci(56.4, 86, 1.6, '#06262a', 0.5) + Ci(63.6, 86, 1.6, '#06262a', 0.5) + Cn(56.4, 86, 0.7, GLOW) + Cn(63.6, 86, 0.7, GLOW) + Sn('M55 90.6 Q60 93 65 90.6', '#4a2c12', 0.8);
+      // wave marks, ochre and blue-green; the spiral that holds the spirit
+      s += Sn('M52.6 64 Q56 61.6 60 64 Q64 66.4 67.4 64 M52.4 82 Q56 79.6 60 82 M53 100 Q56.6 97.6 60 100 Q63.6 102.4 67 100', OCH, 1.2) + Sn('M52.6 66.6 Q56 64.2 60 66.6 Q64 69 67.4 66.6 M53 103 Q56.6 100.6 60 103 Q63.6 105.4 67 103', TEALP, 1.1);
+      s += `<circle cx="60" cy="110" r="7" fill="${GW}"/>` + Ci(60, 110, 4, '#0c4a44', 0.9) + Sn('M60 110 Q62.6 108 61 106.6 Q57.6 106.6 57.6 110.4 Q58.6 113.6 62.6 112.4', GLOW, 0.8) + Cn(60, 110, 0.8, '#ffffff');
+      s += Pn('M50 122 Q52 114 55 118 Q58 112 62 118 Q66 113 70 122 Z', '#3e5a22', 'opacity=".9"') + Sn('M68 52 L69.6 120', RIM, 0.8, 'opacity=".3"');
+      return s; }],
+  ], {
+    idle: (t) => ({ lean: Math.sin(t * 0.4) * 0.006, post: 0 }),
+    attack: () => ({ lean: 0, post: 0 }), hurt: () => ({ lean: 0.06, post: 0.04 }), cheer: () => ({ lean: 0, post: 0 }),
+  }, { glows: () => [['post', 60, 110, CY, 0.04, 1]] });
+  FIG.gravepost = (o) => PUP.e_gravepost.parts.map((p) => p.svg(o || {})).join(''); BUST_VB.gravepost = '34 40 52 52';
 })();
 // ---- gl3.js ----
 // ================= tiny WebGL2 renderer (world preview) =================
@@ -35243,6 +35467,202 @@ HUB_SCENES.dg_cav_spring = async (s) => {
   save(); refreshHud();
   await infoModal('The Spring', scenePara('Old coin gone green, river-worn ore, and what the naiads valued more.') + `<p>${lines.map(esc).join('<br>')}</p>`, 'Done');
 };
+
+// ================= THE REED KING'S REST (20 Dec, V) =================
+// The fourth edge dungeon: "an ancient civilization burial that makes sense to Thornmarch and marshlands and jungles nearby ... more tribal";
+// "the reed king and others are actually spirits and undead since it's a lost ancient tomb"; "great thorns and vines as part of environment".
+// V approved the enemy moves, the five masks, the three rooms and the offering choice AS PLACEHOLDERS. HP, the mask order and the
+// offering numbers are mine. Art: art44.js (the King and his masks), art47.js (the guardians).
+const RKT = { hp: 70, hpAt: (lvl) => 0.8 + 0.04 * lvl, order: ['king', 'heron', 'snake', 'anc', 'toad'], part: { king: 'head', heron: 'headHeron', snake: 'headSnake', toad: 'headToad', anc: 'headAnc' },
+  name: { king: 'Reed King', heron: 'Heron', snake: 'Snake', toad: 'Toad', anc: 'Ancestor' }, toadHeal: 4, toadWards: 2, boundMax: 2, wrath: 3, gold: [90, 40], material: 6, xp: 45, niche: { gold: [30, 16], material: 2 }, favourMax: 3, angerMax: 2 };
+EDGE_DG.fourth = { name: 'The Reed King’s Rest', site: [15.05, 17.95], prop: [14.4, 17.3], back: [15.25, 18.15], loot: [{ item: 'offeringbowl' }, { item: 'ancestormask' }, { item: 'spiritpost' }, { item: 'reedmantle' }] };
+EDGE_DG.built.push('fourth');
+Object.assign(FOE_ART, typeof ART44_FOE_ART !== 'undefined' ? ART44_FOE_ART : {}, typeof ART47_FOE_ART !== 'undefined' ? ART47_FOE_ART : {});
+Object.assign(ENEMIES, {
+  moundwarden: { name: 'Mound Warden', tier: 'regular', role: 'Brute', hp: 16, ten: 1, guard: 1, gCap: 2, fig: 'moundwarden', faction: 'reedtomb', xp: 4, gold: 4, moves: [
+    { name: 'Obsidian Club', kind: 'attack', dt: 'phys', dmg: 3, n: 1, tg: 'random', melee: true, st: { bleeding: 1 }, desc: '3 physical and Bleeding. Melee.' },
+    { name: 'Thrown Dart', kind: 'attack', dt: 'phys', dmg: 2, n: 1, tg: 'lowest', melee: false, desc: '2 physical, at range, at the hero with the least HP.' }],
+    sec: [{ k: 'brace', name: 'Reed Shield', text: 'It raises a Guard.' }], secBrain: [['brace', 'noGuardSelf']] },
+  maskspirit: { name: 'Mask Spirit', tier: 'regular', role: 'Hexer', hp: 9, ward: 1, fig: 'maskspirit', faction: 'reedtomb', xp: 4, gold: 2, oor: 'flying', conj: true, moves: [
+    { name: 'Curse', kind: 'attack', dt: 'magic', dmg: 2, n: 1, tg: 'random', melee: false, st: { weaken: 2 }, desc: '2 magic and Weaken.' }] },
+  spiritheron: { name: 'Bound Heron', tier: 'regular', role: 'Skirmisher', hp: 10, fig: 'spiritheron', faction: 'reedtomb', xp: 3, gold: 0, conj: true, bound: true, beak: true, moves: [
+    { name: 'Spear-Beak', kind: 'attack', dt: 'phys', dmg: 3, n: 1, tg: 'random', melee: true, desc: '3 physical. It ignores Guard.' }] },
+  marshsnake: { name: 'Bound Snake', tier: 'regular', role: 'Hexer', hp: 10, fig: 'marshsnake', faction: 'reedtomb', xp: 3, gold: 0, conj: true, bound: true, moves: [
+    { name: 'Venom Strike', kind: 'attack', dt: 'phys', dmg: 2, n: 1, tg: 'random', melee: true, st: { poison: 2 }, desc: '2 physical and 2 Poison. Melee.' }] },
+  spirittoad: { name: 'Bound Toad', tier: 'regular', role: 'Breaker', hp: 14, fig: 'spirittoad', faction: 'reedtomb', xp: 3, gold: 0, conj: true, bound: true, moves: [
+    { name: 'Tongue Lash', kind: 'debuff', dt: 'phys', dmg: 2, n: 1, tg: 'mostGuard', melee: false, shatterG: 1, st: { slow: 1 }, desc: 'Shatters 1 Guard, then 2 physical and Slow.' }] },
+  gravepost: { name: 'Grave Post', tier: 'object', role: 'Anchor', hp: 6, fig: 'gravepost', faction: 'reedtomb', xp: 0, gold: 0, object: true, anchor: true, moves: [
+    { name: 'Hold the Spirit', kind: 'buff', buff: {}, note: 'While this post stands, its spirit re-forms at half HP the round after it falls. Break the post first.' }] },
+  reedking: { name: 'The Reed King', tier: 'boss', role: 'Mask-changer', hp: RKT.hp, ten: 4, ward: 2, fig: 'reedking', faction: 'reedtomb', xp: 0, gold: 0, boss: true, conj: true, reedking: true, noFallbackSec: true, moves: [
+    { name: 'Spirit Claw', kind: 'attack', dt: 'magic', dmg: 5, n: 1, tg: 'highest', melee: false, when: 'rkKing', desc: 'The Reed King mask: 5 magic at the hero with the most HP.' },
+    { name: 'Heron’s Strike', kind: 'attack', dt: 'phys', dmg: 4, n: 1, tg: 'lowest', melee: false, when: 'rkHeron', desc: 'The Heron mask: he is Hasted this round. 4 physical that ignores Guard, at the hero with the least HP.' },
+    { name: 'Serpent’s Breath', kind: 'attack', dt: 'magic', dmg: 2, n: 'all', tg: 'random', melee: false, st: { poison: 1 }, when: 'rkSnake', rk: 'snake', desc: 'The Snake mask: 2 magic and 1 Poison to every hero, and one hero is Slowed.' },
+    { name: 'Call the Bound', kind: 'buff', buff: {}, when: 'rkAnc', rk: 'anc', desc: `The Ancestor mask: a bound spirit rises at his side (${RKT.boundMax} at most). With ${RKT.boundMax} already standing: ${RKT.wrath} magic to every hero instead.` },
+    { name: 'Toad’s Patience', kind: 'buff', buff: {}, when: 'rkToad', rk: 'toad', desc: `The Toad mask: he heals ${RKT.toadHeal} and gains ${RKT.toadWards} Wards.` }],
+    sec: [] },
+});
+const RK_MASK_TEXT = { king: 'Spirit Claw: 5 magic at the hero with the most HP.', heron: 'He is Hasted this round. Heron’s Strike: 4 physical that ignores Guard, at the hero with the least HP.', snake: 'Serpent’s Breath: 2 magic and 1 Poison to every hero, and one hero is Slowed.', anc: `Call the Bound: a bound spirit rises at his side (${RKT.boundMax} at most).`, toad: `Toad’s Patience: he heals ${RKT.toadHeal} and gains ${RKT.toadWards} Wards.` };
+for (const k of RKT.order) { STATUS['rkm_' + k] = { name: `${RKT.name[k]} mask`, icon: 'buff', color: '#8ff7ec', kind: 'buff', text: `${RK_MASK_TEXT[k]} He changes mask every round, in a fixed order: Reed King, Heron, Snake, Ancestor, Toad.` }; if (typeof BUFFS !== 'undefined') BUFFS.add('rkm_' + k); }
+STATUS.rkawake = { name: 'Awakened', icon: 'sun', color: '#ffd66b', kind: 'buff', text: 'Below half HP he woke: every mask hits 1 harder.' };
+STATUS.rkbound = { name: 'Bound', icon: 'buff', color: '#3fe0cc', kind: 'buff', text: 'Tied to a grave post. While the post stands, this spirit re-forms at half HP the round after it falls.' };
+STATUS.rkfavour = { name: 'Ancestors’ Favour', icon: 'buff', color: '#ffd66b', kind: 'buff', text: 'From the offerings you left in the tomb.' };
+if (typeof BUFFS !== 'undefined') for (const k of ['rkawake', 'rkbound', 'rkfavour']) BUFFS.add(k);
+const rkOf = (C) => C.units.find((u) => isEnemy(u) && u.def && u.def.reedking && up(u));
+const rkBound = (C) => C.units.filter((u) => isEnemy(u) && up(u) && u.def && u.def.bound);
+function rkSetMask(C, e) { if (e.rkRound === C.round && e.rkMask) return; e.rkRound = C.round; const m = RKT.order[(Math.max(1, C.round) - 1) % RKT.order.length]; const was = e.rkMask; e.rkMask = m;
+  for (const k of RKT.order) delete e.st['rkm_' + k]; e.st['rkm_' + m] = { d: 99 }; if (was !== m) emit(C, { t: 'callout', target: e.uid, text: `Mask: ${RKT.name[m]}`, cls: 'gold' });
+  if (m === 'heron' && !e.st.grounded && !e.st.slow) { e.st.haste = { d: 1, pend: false }; } emit(C, { t: 'status', target: e.uid }); }
+function rkAwakeCheck(C, e) { if (!e || !up(e) || !(e.def && e.def.reedking) || e.rkAwake || e.hp > e.maxHp / 2 || C.result) return; e.rkAwake = true; e.st.rkawake = { d: 99 }; emit(C, { t: 'callout', target: e.uid, text: 'The Reed King awakens', cls: 'break' }); emit(C, { t: 'status', target: e.uid }); }
+{ const _ri = rollIntent; rollIntent = function (C, e, fresh) { if (e && e.def && e.def.reedking && up(e)) rkSetMask(C, e); return _ri(C, e, fresh); }; }
+{ const _ec = eCond; eCond = function (C, e, c, it) { switch (c) { case 'rkKing': return e.rkMask === 'king'; case 'rkHeron': return e.rkMask === 'heron'; case 'rkSnake': return e.rkMask === 'snake'; case 'rkAnc': return e.rkMask === 'anc'; case 'rkToad': return e.rkMask === 'toad'; } return _ec(C, e, c, it); }; }
+function rkCall(C, e, id) { const p = spawnEnemy(C, id); if (!p) return null; p.actedRound = true; p.rkCalled = true; emit(C, { t: 'summon', unit: p.uid }); p.intent = rollIntent(C, p, true); emit(C, { t: 'intents' }); return p; }
+{ const _ea = enemyAct; enemyAct = function (C, e) {
+  if (e && e.def && e.def.anchor) { C.act++; e.actedRound = true; return; } // a grave post only stands there
+  if (!(e && e.def && e.def.reedking)) return _ea(C, e);
+  const m = e.intent && e.intent.move, n0 = C.ev.length; const r = _ea(C, e);
+  if (!m || !m.rk || !up(e) || C.result || !C.ev.slice(n0).some((x) => x.t === 'eact' && x.who === e.uid)) return r;
+  if (m.rk === 'snake') { const hs = heroesUp(C).filter((h) => !h.st.slow); const h = hs.length ? pick(hs) : null; if (h) addSt(C, e, h, 'slow', { d: 2 }); }
+  else if (m.rk === 'toad') { emit(C, { t: 'cast', who: e.uid, targets: [e.uid], heal: true }); healU(C, e, e, RKT.toadHeal); eWard(C, e, RKT.toadWards); }
+  else if (m.rk === 'anc') { if (rkBound(C).length < RKT.boundMax) { emit(C, { t: 'callout', target: e.uid, text: 'The bound rise', cls: 'violet' }); rkCall(C, e, pick(['spiritheron', 'marshsnake', 'spirittoad'])); }
+    else { const hs = heroesUp(C); emit(C, { t: 'attack', who: e.uid, targets: hs.map((h) => h.uid), melee: false, dt: 'magic', aoe: true }); for (const h of hs) { if (!up(h) || C.result) continue; hit(C, e, h, { dmg: RKT.wrath, dt: 'magic', attack: true }); } } }
+  return r; }; }
+{ const _hit = hit; hit = function (C, src, tgt, o) {
+  if (src && isEnemy(src) && tgt && isHero(tgt) && o && o.attack) {
+    if (src.def && (src.def.beak || (src.def.reedking && src.rkMask === 'heron')) && (o.dt || 'phys') === 'phys' && !o.bypass) { if (tgt.guard > 0) emit(C, { t: 'callout', target: tgt.uid, text: 'Past the Guard', cls: 'break' }); o = Object.assign({}, o, { bypass: true }); }
+    if (src.def && src.def.reedking && src.rkAwake && o.dmg > 0) o = Object.assign({}, o, { dmg: o.dmg + 1 }); }
+  const r = _hit(C, src, tgt, o); if (tgt && tgt.def && tgt.def.reedking) rkAwakeCheck(C, tgt); return r; }; }
+// the bound and their posts: paired off in order at the start; a spirit that falls while its post stands re-forms next round at half HP
+{ const _sc = startCombat; startCombat = function (G, enc) { const C = _sc(G, enc); const es = C.units.filter(isEnemy), posts = es.filter((u) => u.def && u.def.anchor); let k = 0;
+  for (const e of es) { if (e.def && e.def.bound && k < posts.length) { const p = posts[k++]; e.postUid = p.uid; p.spiritUid = e.uid; e.st.rkbound = { d: 99 }; }
+    if (e.def && e.def.reedking) { if (enc && enc.rk) e.maxHp = e.hp = Math.round(e.def.hp * RKT.hpAt(G.level || 1)); rkSetMask(C, e); e.intent = rollIntent(C, e, true); } }
+  if (enc && enc.rk) { const d = dungeonG(G), f = Math.min(RKT.favourMax, (d.rk && d.rk.favour) || 0); if (f > 0) for (const h of C.units.filter(isHero)) if (up(h)) { h.ward = h.ward + f; h.st.rkfavour = { d: 99, n: f }; } }
+  return C; }; }
+{ const _oz = onZero; onZero = function (C, src, u) { const bound = u && isEnemy(u) && u.def && u.def.bound, post = bound && u.postUid ? byUid(C, u.postUid) : null, n0 = C.kills ? C.kills.length : 0;
+  const r = _oz(C, src, u);
+  if (bound && u.dead) { if (post && up(post)) { (C.rkGone = C.rkGone || []).push({ id: u.id, post: post.uid, round: C.round }); emit(C, { t: 'callout', target: post.uid, text: 'The post holds it', cls: 'violet' }); }
+    if ((u.reformed || u.rkCalled) && C.kills && C.kills.length > n0) C.kills.length = n0; } // only its first fall pays; a called spirit pays nothing
+  if (u && u.def && u.def.anchor && u.dead && u.spiritUid) { const s = byUid(C, u.spiritUid); if (s && up(s)) { delete s.st.rkbound; emit(C, { t: 'callout', target: s.uid, text: 'Unbound', cls: 'break' }); emit(C, { t: 'status', target: s.uid }); } if (C.rkGone) C.rkGone = C.rkGone.filter((g) => g.post !== u.uid); }
+  return r; }; }
+{ const _rs = roundStartHooks; roundStartHooks = function (C) { _rs(C); const k = rkOf(C); if (k) rkAwakeCheck(C, k);
+  const L = (C.rkGone || []).filter((g) => g.round < C.round); if (!L.length) return; C.rkGone = (C.rkGone || []).filter((g) => g.round >= C.round);
+  for (const g of L) { const post = byUid(C, g.post); if (!post || !up(post) || C.result) continue; const p = spawnEnemy(C, g.id); if (!p) continue;
+    p.hp = Math.max(1, Math.ceil(p.maxHp / 2)); p.postUid = post.uid; post.spiritUid = p.uid; p.reformed = true; p.st.rkbound = { d: 99 }; emit(C, { t: 'summon', unit: p.uid }); emit(C, { t: 'callout', target: p.uid, text: 'Re-forms', cls: 'violet' }); p.intent = rollIntent(C, p, true); emit(C, { t: 'intents' }); } }; }
+// in a fight and on his dais, the King shows one mask; the change comes with a swirl of teal light
+{ const _pf = placeFigures; placeFigures = function () { const r = _pf.apply(this, arguments);
+  if (typeof PUP !== 'undefined' && PUP.e_reedking) for (const f of FIGS) if (f.P === PUP.e_reedking) { const act = f.rkMask || 'head'; for (const p of f.parts) if (RK_MASKS.includes(p.def.id) && p.def.id !== act) p.o.hidden = true; }
+  return r; }; }
+{ const _pe = playEvents3; playEvents3 = async function (ev) { const C = UI.C, out = [];
+  for (const e of ev || []) { out.push(e); if (!C || !e || e.t !== 'callout' || !/^Mask: /.test(e.text || '')) continue; const u = C.units.find((x) => x.uid === e.target); if (u && u.def && u.def.reedking) { const m = Object.keys(RKT.name).find((k) => RKT.name[k] === e.text.slice(6)); if (m) out.push({ t: 'attack', who: u.uid, rkSwirl: m }); } }
+  return _pe.call(this, out); }; }
+{ const _aa = animAttack3; animAttack3 = async function (e) { if (!e || !e.rkSwirl) return _aa.apply(this, arguments);
+  const f = figU(e.who); if (!f) return; const part = RKT.part[e.rkSwirl]; if (REDUCED) { f.rkMask = part; return; }
+  try { const c = headP(f), g = [f.x, hAt(f.x, f.z), f.z]; flashGlow(c, '#8ff7ec', 0.5, 0.9);
+    for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283 * 2, r = 0.34; pemit({ p: [c[0] + Math.cos(a) * r, c[1] - 0.16 + i * 0.012, c[2] + 0.04], v: [-Math.sin(a) * 0.9, 0.25, 0], life: rnd(0.4, 0.7), s: 0.03, col: rgb(i % 3 ? '#8ff7ec' : '#ffffff'), a: 1.2, type: 2, fadeIn: true }); }
+    await waitS(0.22); f.rkMask = part; ring(c, '#3fe0cc', 0.1, 2.6); await waitS(0.3); } catch (x) { f.rkMask = part; } }; }
+
+// ---------- the prop: a low stepped mound, overgrown; a stone door between carved posts; great thorns over it ----------
+PROP.tombmound = { vb: [260, 180], h: 2.9, lights: [[130, 132, '#3fe0cc', 0.3], [86, 150, '#ff9a3a', 0.16], [174, 150, '#ff9a3a', 0.16]], svg: () => {
+  const ST = '#57574c', STD = '#383a34', STL = '#7a7a68', OCH = '#c8862c', TL = '#1f9c94', TH = '#2c2018';
+  const Pt = (d, f, w) => `<path d="${d}" fill="${f}" stroke="#170f13" stroke-width="${w}" stroke-linejoin="round"/>`;
+  let s = El(130, 173, 118, 7, 'rgba(10,8,6,.35)');
+  s += P('M6 174 Q10 138 40 118 L64 112 Q78 76 130 70 Q182 76 196 112 L220 118 Q250 138 254 174 Z', G2('moss')); // the mound, grassed over
+  s += Pn('M40 118 L64 112 Q78 76 130 70 Q182 76 196 112 L220 118 Q200 112 184 116 Q172 88 130 84 Q88 88 76 116 Q60 112 40 118 Z', '#3e5a22', 'opacity=".8"') + Sn('M24 150 Q40 132 58 128 M236 150 Q220 132 202 128 M96 80 Q112 74 130 73', '#7aa040', 1.6, 'opacity=".7"');
+  s += P('M70 174 L72 128 L84 118 L176 118 L188 128 L190 174 Z', ST) + Sn('M72 142 L188 142 M72 158 L188 158 M96 120 L96 174 M164 120 L164 174', STD, 1.6, 'opacity=".8"') + Pn('M72 128 L84 118 L176 118 L188 128 L186 132 L74 132 Z', STL, 'opacity=".7"'); // the stepped stone front
+  s += P('M98 174 L98 136 Q98 108 130 104 Q162 108 162 136 L162 174 Z', STD) + P('M106 174 L106 138 Q106 116 130 113 Q154 116 154 138 L154 174 Z', '#05090a') + Pn('M114 174 L114 142 Q114 126 130 124 Q146 126 146 142 L146 174 Z', '#0c3a3c') + Pn('M121 174 L121 148 Q124 138 130 137 Q136 138 139 148 L139 174 Z', '#3fe0cc', 'opacity=".45"'); // the door and the light inside
+  s += Sn('M100 136 Q100 110 130 106 Q160 110 160 136', OCH, 2) + Sn('M103 140 Q104 114 130 110 Q156 114 157 140', TL, 1.6) + Sn('M108 120 Q112 116 116 119 Q120 122 124 118 M136 118 Q140 122 144 119 Q148 116 152 120', OCH, 1.3); // wave marks round the arch
+  for (const x of [84, 176]) { s += P(`M${x - 7} 174 L${x - 6} 120 Q${x} 112 ${x + 6} 120 L${x + 7} 174 Z`, '#4a2e16') + Pt(`M${x - 5} 124 Q${x} 120 ${x + 5} 124 L${x + 3} 130 L${x} 138 L${x - 3} 130 Z`, '#b07c40', 1) + Cn(x - 2, 126, 0.9, '#8ff7ec') + Cn(x + 2, 126, 0.9, '#8ff7ec') + Sn(`M${x - 5} 146 Q${x} 142 ${x + 5} 146 M${x - 5} 158 Q${x} 154 ${x + 5} 158`, OCH, 1.2) + Sn(`M${x - 5} 149 Q${x} 145 ${x + 5} 149`, TL, 1.1) + `<circle cx="${x}" cy="166" r="3" fill="#0c4a44" stroke="#170f13" stroke-width=".8"/>` + Sn(`M${x} 166 Q${x + 2} 164.6 ${x + 0.6} 163.6`, '#8ff7ec', 0.7); } // the carved posts at the door
+  for (const x of [70, 190]) s += P(`M${x - 6} 174 L${x - 4} 160 L${x + 4} 160 L${x + 6} 174 Z`, STD) + Pn(`M${x - 4} 160 Q${x} 150 ${x + 4} 160 Z`, '#ff9a3a') + Pn(`M${x - 2} 160 Q${x} 154 ${x + 2} 160 Z`, '#ffe08a'); // braziers
+  s += Sn('M92 104 L96 96 M100 100 L102 110 M112 96 L112 108 M124 94 L124 104 M136 94 L136 104 M148 96 L148 108 M160 100 L158 110 M168 104 L164 96', '#1a1006', 0.8) + [96, 102, 112, 124, 136, 148, 158, 164].map((x, i) => Pn(`M${x - 1.6} ${i % 2 ? 108 : 104} Q${x} ${i % 2 ? 106 : 102} ${x + 1.6} ${i % 2 ? 108 : 104} Q${x} ${i % 2 ? 113 : 109} ${x - 1.6} ${i % 2 ? 108 : 104} Z`, i % 2 ? '#f8f0d8' : '#7fd8c8')).join(''); // shell chimes over the door
+  // great thorns: three vines thick as a man's body thrown over the mound, their thorns the length of a forearm
+  const vine = (d, w) => Sn(d, '#170f13', w + 2.4) + Sn(d, TH, w) + Sn(d, '#5a4630', w * 0.36, 'opacity=".8"');
+  const thorns = (L) => L.map(([x, y, a, l]) => { const r = a / 57.3, ux = Math.cos(r), uy = Math.sin(r); return Pt(`M${(x - uy * 2.4).toFixed(1)} ${(y + ux * 2.4).toFixed(1)} L${(x + ux * l).toFixed(1)} ${(y + uy * l).toFixed(1)} L${(x + uy * 2.4).toFixed(1)} ${(y - ux * 2.4).toFixed(1)} Z`, TH, 0.9); }).join('');
+  s += thorns([[30, 132, 250, 13], [48, 104, 235, 14], [74, 78, 255, 14], [104, 62, 275, 13], [146, 58, 285, 13], [182, 72, 300, 14], [212, 100, 315, 14], [234, 136, 290, 13], [22, 158, 200, 11], [240, 160, 340, 11], [60, 92, 300, 10], [198, 88, 240, 10]]);
+  s += vine('M10 172 Q20 128 52 102 Q88 66 132 62 Q178 60 208 96 Q238 128 248 172', 7) + vine('M40 174 Q44 142 62 126 Q72 116 70 100', 4.6) + vine('M222 174 Q216 144 200 128 Q190 116 192 102', 4.6);
+  s += Sn('M52 102 Q88 66 132 62 Q178 60 208 96', RIM, 1.2, 'opacity=".25"') + Sn('M14 174 L12 162 M22 174 L24 164 M238 174 L240 163 M246 174 L245 165 M56 174 L55 166 M204 174 L205 166', '#5a7a3a', 2.4);
+  return s;
+} };
+OBR.tombmound = 1.05;
+SPOTS.push({ id: 'dg_reedtomb', kind: 'scene', scene: 'dg_reedtomb', x: EDGE_DG.fourth.site[0], z: EDGE_DG.fourth.site[1], r: 0.9, label: 'An overgrown mound', dg: 'fourth',
+  lx: EDGE_DG.fourth.prop[0], lz: EDGE_DG.fourth.prop[1], ly: 2.8, live: (G) => dungeonOn(G, 'fourth') });
+{ const _dl = dungeonLayout; dungeonLayout = function (add) { _dl(add);
+  const put = (type, x, z, v, k, lean, o) => { add(type, x, z, v, k, lean); const p = PLACE[PLACE.length - 1]; p.south = true; if (o) Object.assign(p, o); return p; };
+  const [x, z] = EDGE_DG.fourth.prop, off = (G) => !dungeonOn(G, 'fourth'), on = (G) => dungeonOn(G, 'fourth');
+  for (let j = PLACE.length - 1; j >= 0; j--) { const p = PLACE[j]; if (['pine', 'oak', 'bush', 'deadtree', 'tuft', 'rock', 'boulder', 'snag', 'reeds'].includes(p.type) && (Math.hypot(p.x - x, p.z - z - 0.2) < 2.1 || (p.x > x - 1.4 && p.x < x + 2 && p.z > z && p.z < z + 2.6))) PLACE.splice(j, 1); }
+  put('tombmound', x, z, 0, 1, 0.05, { hideIf: off }); put('reeds', x - 1.5, z + 0.5, 0, 1, 0.2, { hideIf: off }); put('reeds', x + 1.6, z + 0.4, 1, 1, 0.2, { hideIf: off });
+  put('boulder', x - 0.3, z, 0, 1.3, 0.12, { hideIf: on }); put('bush', x + 0.6, z + 0.1, 0, 1.1, 0.12, { hideIf: on }); }; }
+
+// ---------- inside: the Outer Mound, the Flooded Halls, the Inner Sanctum ----------
+Object.assign(LIGHTS, { reedtomb: { name: 'The Reed King’s Rest', sun: [0.3, 0.56, 0.54], sky: [0.07, 0.15, 0.15], gnd: [0.05, 0.06, 0.045], bg: [0.008, 0.016, 0.016], fog: [0.01, 0.02, 0.02], ld: norm([-0.3, -0.85, -0.4]), lamps: 1.8, flies: 0.8, mist: 1.5, mistCol: [0.2, 0.42, 0.4], mistA: 0.1, clouds: 0, expo: 1.08, vig: 0.62 } });
+const tombProp = (t, fb) => (PROP[t] ? t : fb);
+defHub('reedtomb', { name: 'The Reed King’s Rest', mapr: [0, 0, 18, 23], walk: [0.4, 0.4, 17.6, 22.6], light: 'reedtomb', zoom: 10.5, seed: 91,
+  colors: { void: '#070a09', rock: ['#161a16', '#1c221c', '#101410'], floor: ['#3a3a30', '#46463a', '#2e2e26', '#504e40'], rim: '#101410' },
+  rooms: [[9, 17.6, 3.2, 1.9], [9, 11.8, 3.7, 2.1], [9, 5.0, 4.1, 2.7]], halls: [[9, 22.2, 9, 19.2, 1.8], [9, 16.0, 9, 13.6, 1.5], [9, 10.0, 9, 7.4, 1.7]],
+  pools: [[7.1, 11.6, 1.3, 0.9, 1], [10.9, 12.1, 1.3, 0.9, 1], [9, 10.0, 0.8, 0.5, 1]],
+  paintExtra: (x, P) => { x.save(); // wave marks in ochre and blue-green down the floor of each room; a ring round the King's dais
+    for (const [cz, w] of [[17.6, 2.6], [5.0, 3.4]]) for (const [dz, col] of [[-0.5, '#c8862c'], [0.5, '#1f9c94']]) { x.globalAlpha = 0.3; x.strokeStyle = col; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= 40; i++) { const px = 9 - w + (2 * w) * i / 40, pz = cz + dz + Math.sin(i * 0.9) * 0.16; const [a, b] = P(px, pz); if (i) x.lineTo(a, b); else x.moveTo(a, b); } x.stroke(); }
+    x.globalAlpha = 0.4; x.strokeStyle = '#3fe0cc'; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= 48; i++) { const a0 = i / 48 * 6.283, [a, b] = P(9 + Math.cos(a0) * 1.3, 4.2 + Math.sin(a0) * 0.8); if (i) x.lineTo(a, b); else x.moveTo(a, b); } x.stroke(); x.restore(); },
+  props: (add) => {
+    const TH = tombProp('gthorn_spire', 'roots'), TT = tombProp('gthorn_tangle', 'mire_roots');
+    add(TT, 6.2, 19.6, 0, 0.8); add(TT, 11.8, 19.4, 1, 0.8); add(TH, 5.6, 16.6, 0, 0.8); add(TH, 12.5, 16.4, 1, 0.8); add('brazier', 7.2, 16.2, 0, 0.9, 0.3); add('brazier', 10.8, 16.2, 1, 0.9, 0.3); add('sarcophagus', 11.3, 18.3, 0, 0.8); add('bone_pile', 6.9, 18.6, 0, 0.7); // the Outer Mound
+    for (const [x, z, v] of [[5.6, 10.4, 0], [12.4, 10.4, 1], [5.6, 13.2, 1], [12.4, 13.2, 0]]) add('chapel_pillar', x, z, v, 0.7); add(TT, 4.9, 11.8, 0, 0.8); add(TH, 13.2, 12.0, 1, 0.8); for (const [x, z] of [[6.0, 12.6], [8.4, 10.5], [11.9, 11.0], [10.0, 13.4]]) add('reeds', x, z, 0, 0.8, 0.3); // the Flooded Halls
+    add('brazier', 8.0, 8.9, 0, 0.8, 0.3); add('brazier', 10.0, 8.9, 1, 0.8, 0.3); add('sarcophagus', 10.4, 8.3, 0, 0.7); // the threshold
+    add('brazier', 6.2, 4.0, 0, 1, 0.3); add('brazier', 11.8, 4.0, 1, 1, 0.3); add('sarcophagus', 5.6, 5.9, 0, 0.9); add('sarcophagus', 12.4, 5.9, 1, 0.9); add(TH, 5.0, 3.2, 0, 0.9); add(TH, 13.0, 3.2, 1, 0.9); add(TT, 9, 2.3, 0, 1.0); add('candles', 7.4, 3.2, 0, 0.9, 0.3); add('candles', 10.6, 3.2, 1, 0.9, 0.3); // the Sanctum
+  },
+  spots: [
+    { id: 'rk_out', kind: 'exit', to: 'world', at: EDGE_DG.fourth.back.slice(), x: 9, z: 21.9, r: 0.8, label: 'Way out', lx: 9.6, lz: 22.1, ly: 1.5 },
+    { id: 'rkt1', kind: 'fight', fight: 'rkt1', x: 9, z: 17.6, r: 1.6, arena: [9, 17.5], label: 'The Outer Mound', lx: 9, lz: 16.4, ly: 1.8 },
+    { id: 'rk_niche1', kind: 'scene', scene: 'dg_rk_niche', niche: 1, x: 11.3, z: 18.3, r: 0.7, label: 'Grave goods', lx: 11.3, lz: 18.0, ly: 1.3, live: (G) => !!G.done.rkt1 && !tombG(G).niche[1] },
+    { id: 'rkt2', kind: 'fight', fight: 'rkt2', x: 9, z: 11.8, r: 1.9, arena: [9, 11.8], label: 'The Flooded Halls', lx: 9, lz: 10.3, ly: 1.9, live: (G) => !!G.done.rkt1 },
+    { id: 'rk_niche2', kind: 'scene', scene: 'dg_rk_niche', niche: 2, x: 6.2, z: 12.8, r: 0.7, label: 'Grave goods', lx: 6.0, lz: 12.6, ly: 1.3, live: (G) => !!G.done.rkt2 && !tombG(G).niche[2] },
+    { id: 'rk_niche3', kind: 'scene', scene: 'dg_rk_niche', niche: 3, x: 10.3, z: 8.4, r: 0.7, label: 'The offering stone', lx: 10.4, lz: 8.2, ly: 1.3, live: (G) => !!G.done.rkt2 && !G.done.reedking && !tombG(G).niche[3] },
+    { id: 'rk_dais', kind: 'fight', fight: 'reedking', x: 9, z: 5.2, r: 2.0, arena: [9, 5.4], label: 'The Inner Sanctum', lx: 9, lz: 3.4, ly: 2.8, live: (G) => !!G.done.rkt2 && !G.done.reedking },
+  ],
+  posts: {
+    rkt1: { get ids() { return tombCrew(UI.G, 1); }, at: [[8.0, 17.3], [9.0, 16.9], [10.0, 17.3], [7.3, 18.0], [10.7, 18.0]] },
+    rkt2: { get ids() { return tombCrew(UI.G, 2); }, at: [[7.2, 11.4], [6.4, 10.8], [9.0, 11.0], [9.0, 10.2], [10.8, 11.4], [11.6, 10.8], [8.2, 12.4]] },
+    reedking: { ids: ['reedking'], at: [[9, 4.2]] },
+  },
+});
+function tombG(G) { const d = dungeonG(G); d.rk = d.rk || { niche: {}, anger: 0, favour: 0 }; d.rk.niche = d.rk.niche || {}; return d.rk; }
+const TOMB_CREWS = {
+  1: [['moundwarden', 'maskspirit', 'moundwarden'], ['moundwarden', 'maskspirit', 'moundwarden', 'moundwarden'], ['moundwarden', 'maskspirit', 'moundwarden', 'maskspirit', 'moundwarden']],
+  2: [['spiritheron', 'gravepost', 'spirittoad', 'gravepost'], ['spiritheron', 'gravepost', 'marshsnake', 'gravepost', 'spirittoad', 'gravepost'], ['spiritheron', 'gravepost', 'marshsnake', 'gravepost', 'spirittoad', 'gravepost']],
+};
+function tombCrew(G, room) { const d = dungeonG(G); if (!d) return TOMB_CREWS[room][0]; const t = tombG(G); t.crew = t.crew || {};
+  if (!t.crew[room]) { const L = G.level || 1, tier = L >= 7 ? 2 : L >= 4 ? 1 : 0; t.crew[room] = TOMB_CREWS[room][tier].slice(); }
+  return t.crew[room].concat(room === 2 && t.niche[1] === 'take' ? ['moundwarden'] : []); }
+function tombBossCrew(G) { const t = tombG(G), n = Math.min(RKT.angerMax, t.anger || 0), R = dgRng(G, 0x7EED), pool = ['spiritheron', 'marshsnake', 'spirittoad'], out = ['reedking']; for (let i = 0; i < n; i++) out.push(pool.splice(Math.floor(R() * pool.length), 1)[0]); return out; }
+HUBS.reedtomb.onEnter = async (G) => { const d = dungeonG(G), t = tombG(G); if (t.seen) return; t.seen = true; tombCrew(G, 1); tombCrew(G, 2); save();
+  await infoModal('The Reed King’s Rest', scenePara('Stone under the turf, older than the kingdom’s roads. Wave marks run along the walls in ochre and blue-green, and strings of shell and bone hang from every lintel and turn without any wind. Thorns have come in through the mound, great ones, thick as a man’s body. Whoever was laid here was laid here with care, and has not been left alone since.'), 'Go on'); };
+HUB_SCENES.dg_reedtomb = async (s) => {
+  const G = UI.G, t = tombG(G), done = !!G.done.reedking;
+  const text = done ? 'The mound, and its door standing dark. The chimes over it hang still.' : t.seen ? 'The mound’s door. There is still a teal light somewhere inside, and the chimes are still turning.'
+    : 'A low mound, stepped under its turf and half sunk, with great thorns thrown over it. A stone door stands open between two carved posts: a heron, a snake, a toad, one above another. Shell chimes hang over the lintel. There is no wind, and they are turning.';
+  const v = await pickModal('An Overgrown Mound', esc(text) + `<br><br><span class="dim">The party is at ${partyAlive(G).map((h) => h.hp + '/' + heroMaxHp(h)).join(', ')} HP.</span>`,
+    [{ v: 'go', label: 'Go in', text: done ? 'Nothing is left in there.' : 'Three rooms in a row. You can come back out between them.' }, { v: 'leave', label: 'Leave it' }], { noClose: true });
+  if (v !== 'go') return; EX.busy = false; await changeMap('reedtomb', [9, 21.3], HUBS.reedtomb.name);
+};
+HUB_FIGHTS.rkt1 = { enc: (G) => ({ title: 'The Outer Mound', terrain: 'cave', enemies: tombCrew(G, 1).slice(), kind: 'normal', intro: 'The guards of the door have stood here a very long time. They turn their masks toward you all at once.' }),
+  win: (G, sum, notes) => { notes.push('Past the wardens the floor drops a step, and the next hall is ankle-deep in black water. In an alcove beside you lie the grave goods of whoever these were.'); } };
+HUB_FIGHTS.rkt2 = { enc: (G) => ({ title: 'The Flooded Halls', terrain: 'cave', enemies: tombCrew(G, 2).slice(), kind: 'normal', intro: 'Carved posts stand in the water, and something of light is tied to each: a heron, a toad, a snake. While a post stands, its spirit will not stay down.' + (tombG(G).niche[1] === 'take' ? ' A warden has come down from the door after what you took.' : '') }),
+  win: (G, sum, notes) => { notes.push('The water goes still. Ahead, up three worn steps, is a round chamber and a teal light that does not flicker.'); } };
+HUB_FIGHTS.reedking = { enc: (G) => { const t = tombG(G); return { title: 'The Reed King', terrain: 'cave', enemies: tombBossCrew(G), kind: 'boss', boss: true, rk: true, intro: 'A burial urn stands on the dais, and the light is coming out of it. It stands up out of the urn in a mantle of gold leaves, and it is wearing a mask.' + (t.anger ? ' It knows what you carried off.' : '') + (t.favour ? ' The ancestors remember your offerings.' : '') }; },
+  win: (G, sum, notes) => { sum.gold += RKT.gold[0] + Math.floor(dgRng(G, 0x6B1D)() * RKT.gold[1]); sum.xp += RKT.xp; const drops = dungeonDrops(G, 'fourth'); for (const e of drops) sum.items.push(Object.assign({}, e));
+    notes.push(`The light goes down into the urn and the mask falls beside it, only clay. On the dais, with the King’s own goods: ${drops.map((e) => ITEMS[e.item].name).join(' and ')}.`); } };
+HUB_SCENES.dg_rk_niche = async (s) => {
+  const G = UI.G, t = tombG(G), n = s.niche; if (t.niche[n]) return;
+  const where = n === 1 ? 'An alcove off the Outer Mound: clay bowls, a string of greenstone, a knife of black glass, laid out on a reed mat that has not rotted.' : n === 2 ? 'A ledge above the water line: shell collars, a carved comb, a jar still sealed with wax.' : 'A flat stone at the foot of the Sanctum’s steps, worn hollow in the middle. Gifts were left here once. There are still a few, pushed to the edge.';
+  const next = n === 1 ? 'the Flooded Halls: a warden follows you down' : 'the Reed King: a bound spirit stands with him from the start';
+  const v = await pickModal(n === 3 ? 'The Offering Stone' : 'Grave Goods', esc(where),
+    [{ v: 'take', label: 'Take the grave goods', text: `Gold and ${RKT.niche.material} Material now. It angers ${next}.` },
+     { v: 'offer', label: 'Leave an offering', text: 'Take nothing; lay down something of your own. Each offering: every hero starts the fight with the Reed King holding 1 more Ward.' },
+     { v: 'back', label: 'Not yet' }], { noClose: true });
+  if (v === 'take') { const gold = RKT.niche.gold[0] + Math.floor(dgRng(G, 0x91C0 + n)() * RKT.niche.gold[1]); t.niche[n] = 'take'; t.anger = (t.anger || 0) + (n === 1 ? 0 : 1); G.gold += gold; if (typeof tmKeepAdd === 'function') tmKeepAdd(G, 'material', RKT.niche.material);
+    const extra = typeof fenceBonus === 'function' ? fenceBonus(G, gold) : 0; if (extra) G.gold += extra; save(); refreshHud(); if (typeof syncPosts === 'function' && n === 1) await syncPosts(true);
+    await infoModal('Grave Goods', scenePara('You take what will carry. The chimes over the next doorway turn faster.') + `<p>${esc(`+${gold + extra} gold, +${RKT.niche.material} Material`)}</p>`, 'Go on'); }
+  else if (v === 'offer') { t.niche[n] = 'offer'; t.favour = Math.min(RKT.favourMax, (t.favour || 0) + 1); save();
+    await infoModal('An Offering', scenePara('You leave what you can spare: a coin, a strip of cloth, a little of your bread. For a moment the chimes are still.') + `<p>${esc(`Ancestors’ Favour ${t.favour}: every hero starts the fight with the Reed King holding ${t.favour} more Ward${t.favour > 1 ? 's' : ''}.`)}</p>`, 'Go on'); }
+};
 // ---- fight3d.js ----
 // ================= FIGHT ON THE MAP: the demo's combat engine, played out by the puppets in the diorama =================
 const KIND_COLOR = { phys: '#ffb38a', magic: '#cfb8ff', buff: '#7fdc8a', heal: '#7fdc8a', debuff: '#ff8a8a', summon: '#c9e86a', execute: '#ff5a4a', ult: '#ffd27a' };
@@ -37772,6 +38192,27 @@ function pearlCheck(C, h) { if (!h || !isHero(h) || !up(h) || h.pearlUsed || !h.
   if (tgt && isHero(tgt)) pearlCheck(C, tgt); return r; }; }
 { const _rs = roundStartHooks; roundStartHooks = function (C) { _rs(C); for (const h of heroesAll(C)) pearlCheck(C, h); }; }
 if (typeof GEAR2_WHERE !== 'undefined') for (const id of ['stillpool', 'naiadpearl']) GEAR2_WHERE[id] = ['The spring at the back of the mossy cavern (two of its three pieces a run)'];
+
+// ================= THE REED KING'S LOOT (20 Dec, V approved all four as placeholders; two of the four a run) =================
+// V's rule for these: no super-direct class effects yet (those belong to class gear sets), so three of them work through stats, the basic
+// attack or caster armour. The Offering Bowl is the exception he kept ("leave offering bowl as is also great way test class").
+const RKL = { bowlAt: 4, maskHp: 2, maskSpirit: 10, staffDmg: 3 };
+ITEMS.offeringbowl = { slot: 'trinket', name: 'Offering Bowl', named: true, price: 150, offeringBowl: true, text: `Worn by an Invoker: your first Invoke each fight fires at ${RKL.bowlAt} tokens (the usual number is ${INVOKE_AT}). (Placeholder)` };
+{ const INV0 = INVOKE_AT; const _sc = startCombat; startCombat = function (G, enc) { INVOKE_AT = INV0; const C = _sc(G, enc);
+  if (C.units.some((u) => isHero(u) && u.cls === 'invoker' && u.h && u.h.trinket === 'offeringbowl' && !u.dead)) { INVOKE_AT = Math.min(INV0, RKL.bowlAt); C.bowl = true; } return C; }; }
+{ const _di = doInvoke; doInvoke = function (C, u) { const r = _di.apply(this, arguments); if (C && C.bowl) { C.bowl = false; INVOKE_AT = Math.max(INVOKE_AT, 5); emit(C, { t: 'callout', target: u.uid, text: ITEMS.offeringbowl.name, cls: 'gold' }); } return r; }; }
+ITEMS.ancestormask = { slot: 'trinket', name: 'Ancestor Mask', named: true, price: 130, hp: RKL.maskHp, spiritCheck: RKL.maskSpirit, text: `A clay mask of an elder, worn at the belt. +${RKL.maskHp} max HP, and +${RKL.maskSpirit}% on Spirit checks. (Placeholder)` };
+{ const _hc = heroCheckChance; heroCheckChance = function (G, h, k, mod) { const b = k === 'spirit' && h && h.trinket && ITEMS[h.trinket] && ITEMS[h.trinket].spiritCheck ? ITEMS[h.trinket].spiritCheck : 0; return _hc(G, h, k, (mod || 0) + b); }; }
+ITEMS.spiritpost = { slot: 'weapon', name: 'Spirit-Post Staff', named: true, cat: 'Staff', dmg: RKL.staffDmg, dt: 'phys', range: 'melee', req: { spirit: 5 }, price: 140, spiritPost: true,
+  text: 'A grave post cut down to a staff, its carved faces worn smooth. When you make a basic attack holding no Ward, you gain a Ward (once a round). (Placeholder)' };
+ITEMS.reedmantle = { slot: 'gear', name: 'Reed-and-Shell Mantle', named: true, gCap: 2, wCap: 3, g0: 1, w0: 1, price: 150, reedMantle: true, text: 'Layered reed and river shell, light enough for anyone. When one of your Wards blocks a hit, you gain a Guard (once a round). (Placeholder)' };
+{ const _co = coreO; coreO = function (C, u, extra, consume) { const o = _co(C, u, extra, consume); const wp = consume && o && u ? wpn(u) : null; if (wp && wp.spiritPost && o.isCore !== false) o.spiritPost = true; if (o && o.stillpool && o.isCore === false) delete o.stillpool; return o; }; }
+{ const _hit = hit; hit = function (C, src, tgt, o) { const w0 = tgt && isHero(tgt) ? tgt.ward : 0;
+  if (o && o.spiritPost && src && isHero(src) && src.ward <= 0 && src.spR !== C.round && !(C && C.result)) { src.spR = C.round; emit(C, { t: 'callout', target: src.uid, text: ITEMS.spiritpost.name, cls: 'ward' }); gainWard(C, src, 1); }
+  const r = _hit(C, src, tgt, o);
+  if (tgt && isHero(tgt) && up(tgt) && tgt.h && tgt.h.gear === 'reedmantle' && tgt.ward < w0 && r && r.blocked && tgt.rmR !== C.round && !(C && C.result)) { tgt.rmR = C.round; emit(C, { t: 'callout', target: tgt.uid, text: ITEMS.reedmantle.name, cls: 'gold' }); gainGuard(C, tgt, 1); }
+  return r; }; }
+if (typeof GEAR2_WHERE !== 'undefined') for (const id of ['offeringbowl', 'ancestormask', 'spiritpost', 'reedmantle']) GEAR2_WHERE[id] = ['The Reed King, in his Rest (two of his four pieces a run)'];
 // ---- patrol.js ----
 // ================= PATROLS (30 Oct, V: "you can just walk past them; an encounter or patrol should trigger a battle") =================
 // A hub's fight posts now start their fight when the party comes within reach of any of their figures, not only on the spot
