@@ -27045,109 +27045,191 @@ const ART45_FOE_ART = { grimlocke: { w: 1.62, labY: -12 } };
   BUST_VB.grimlocke = '26 -2 68 62';
 })();
 // ---- art46.js ----
-// ================= ART 46 (20 Dec, V): the water elementals of the mossy cavern (V's five reference images) =================
-//   PUP.e_naiad       a slender water maiden rising out of a swirl of pool water: long hair that streams sideways like a wave, pale
-//                     glowing eyes, one hand raised under a pearl of light. No legs: her waist runs down into the water.
-//   PUP.e_tidebound   a great elemental of cascading water: a heavy torso over a churning wave, wave-crest shoulders, huge forearms
-//                     and fists that glow, a small head with a fin of spray, and a turning core of light in its chest.
-//   Both FIRST PASS, my own designs in the mood of V's images (blue-teal water lit from inside, foam and spray), not copies of them.
-const ART46_FOE_ART = { naiad: { w: 1.02, labY: -8 }, tidebound: { w: 1.66, labY: -16 } };
+// ================= ART 46 (20 Dec, V): the water elementals of the mossy cavern =================
+// SECOND PASS (20 Dec 22:12, V: "I want an improvement on the water elementals art adding inspiration"), from V's two concept sheets
+// ("Water Elementals: Concept Art, Faction Set" and "Hero Concepts, Male & Female").
+//   PUP.e_naiad       after the sheet's Tidal Maiden: a woman of luminous blue water. Long hair that streams out in heavy waves, fin ears,
+//                     pale burning eyes; a silver filigree bodice, arm bands and a pointed girdle; from the girdle a gown of water that
+//                     twists down into a breaking wave. One hand is raised under an orb of water with a ring of spray turning round it.
+//   PUP.e_tidebound   after the sheet's Surge Lord: a tall, heavy-muscled man of water. Hair swept back in spikes like a breaking crest,
+//                     fin ears, a stern face with burning eyes; one great pauldron cut with a swirl, a plated girdle; forearms that break
+//                     into spray and end in claws; below the girdle a torrent that twists into a wave. His raised hand turns a whirlpool.
+//   Deep blue in the shadows, bright azure in the body, white light on the edges and in the foam. The first pass is kept in work/art46.v1.js.
+const ART46_FOE_ART = { naiad: { w: 1.16, labY: -12 }, tidebound: { w: 1.78, labY: -22 } };
 (() => {
   const K = V2K, { OL, RIM, f2, pt, D, U, P, Pt, Pn, Sn, El, En, Ci, Cn, L2, addv, unit, dirv, lin, def, limb, armG, pup } = K;
-  def(lin('wt46Body', [[0, '#dcfcf8'], [0.3, '#7fdde2'], [0.72, '#2c93b8'], [1, '#12507e']], 0, 0, 0.25, 1), lin('wt46Deep', [[0, '#6fcfe2'], [0.5, '#2580b0'], [1, '#0d3564']], 0, 0, 0.2, 1),
-    lin('wt46Hair', [[0, '#1f7fa8'], [0.55, '#7fe0e2'], [1, '#eafffc']], 0, 0, 1, 0.5), lin('wt46Big', [[0, '#c8f6fa'], [0.28, '#5cc4e2'], [0.7, '#1f74b4'], [1, '#0c2f66']], 0, 0, 0.2, 1),
-    `<radialGradient id="v_wt46Glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset="0.4" stop-color="#a8f4ff" stop-opacity=".45"/><stop offset="1" stop-color="#4fd0ff" stop-opacity="0"/></radialGradient>`,
-    `<radialGradient id="v_wt46Pearl" cx="0.38" cy="0.34" r="0.7"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#c8fbff"/><stop offset="1" stop-color="#5ccbe6"/></radialGradient>`);
-  const BODY = U('wt46Body'), DEEP = U('wt46Deep'), HAIR = U('wt46Hair'), BIG = U('wt46Big'), GLOW = U('wt46Glow'), PEARL = U('wt46Pearl'), WOL = '#0b2c4a', FOAM = '#f4fffd', INK = '#0e4a78';
-  const w = (svg) => svg.split(`stroke="${OL}"`).join(`stroke="${WOL}"`); // water gets a deep blue outline in place of ink
-  const drops = (L) => L.map(([x, y, r]) => Cn(x, y, r, '#c8fbff', 'opacity=".9"') + Cn(x - r * 0.3, y - r * 0.3, r * 0.35, '#ffffff')).join('');
-  const foam = (d, sw, op) => Sn(d, FOAM, sw || 1.2, `opacity="${op == null ? 0.75 : op}"`);
-  const flow = (d, sw, op) => Sn(d, INK, sw || 0.7, `opacity="${op == null ? 0.35 : op}"`);
+  def(lin('wt46Skin', [[0, '#e2f8ff'], [0.28, '#86d0ff'], [0.66, '#2f84e6'], [1, '#143f9e']], 0.1, 0, 0.5, 1), lin('wt46Deep', [[0, '#4f9cf0'], [0.5, '#1c54be'], [1, '#0a2670']], 0, 0, 0.3, 1),
+    lin('wt46Hair', [[0, '#0e348e'], [0.45, '#2a78e2'], [0.8, '#7fd2ff'], [1, '#dff6ff']], 1, 0, 0, 0.9), lin('wt46HairR', [[0, '#0e348e'], [0.45, '#2a78e2'], [0.8, '#7fd2ff'], [1, '#dff6ff']], 0, 0, 1, 0.9),
+    lin('wt46Gown', [[0, '#6fbcff'], [0.3, '#2a76dc'], [0.7, '#0f3c9c'], [1, '#2f8ae8']], 0, 0, 0.2, 1), lin('wt46Foam', [[0, '#ffffff'], [0.4, '#a8e4ff'], [1, '#2f86e0']], 0, 0, 0, 1),
+    lin('wt46Silver', [[0, '#ffffff'], [0.5, '#cfeaff'], [1, '#6fa6dc']], 0, 0, 0.4, 1), lin('wt46Plate', [[0, '#f0faff'], [0.4, '#9fd0f6'], [1, '#2f6cc0']], 0, 0, 0.5, 1),
+    `<radialGradient id="v_wt46Glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset="0.35" stop-color="#9fe2ff" stop-opacity=".5"/><stop offset="1" stop-color="#3f9cff" stop-opacity="0"/></radialGradient>`,
+    `<radialGradient id="v_wt46Aura" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#5fb8ff" stop-opacity=".34"/><stop offset="0.6" stop-color="#2f7cf0" stop-opacity=".12"/><stop offset="1" stop-color="#2f7cf0" stop-opacity="0"/></radialGradient>`,
+    `<radialGradient id="v_wt46Orb" cx="0.36" cy="0.32" r="0.75"><stop offset="0" stop-color="#ffffff"/><stop offset="0.35" stop-color="#bfeaff"/><stop offset="0.75" stop-color="#3f9cf4"/><stop offset="1" stop-color="#184cb0"/></radialGradient>`);
+  const SKIN = U('wt46Skin'), DEEP = U('wt46Deep'), HAIR = U('wt46Hair'), HAIRR = U('wt46HairR'), GOWN = U('wt46Gown'), FOAMG = U('wt46Foam'), SILV = U('wt46Silver'), PLATE = U('wt46Plate'), GLOW = U('wt46Glow'), AURA = U('wt46Aura'), ORB = U('wt46Orb');
+  const WOL = '#071c52', INK = '#0b2a7a', LIT = '#f2fcff', CYAN = '#9fe2ff', ENG = '#4f8fd6';
+  const w = (svg) => svg.split(`stroke="${OL}"`).join(`stroke="${WOL}"`); // water wears a deep blue outline in place of ink
+  const hl = (d, sw, op) => Sn(d, LIT, sw || 0.8, `opacity="${op == null ? 0.7 : op}"`);
+  const sh = (d, sw, op) => Sn(d, INK, sw || 0.7, `opacity="${op == null ? 0.4 : op}"`);
+  const drops = (L) => L.map(([x, y, r]) => Cn(x, y, r, CYAN, 'opacity=".95"') + Cn(x - r * 0.3, y - r * 0.3, r * 0.38, '#ffffff')).join('');
+  // a breaking wave about the figure's foot: the back of it (two crests curling in) and, in front, the foam it throws up. k widens it
+  const waveBack = (k) => { const X = (x) => f2(60 + (x - 60) * k);
+    // the swell behind the figure, a tall crest breaking outward on one side and a lower one on the other, fingers of spray between
+    let s = w(P(`M${X(38)} 123 Q${X(33)} 112 ${X(30)} 104 Q${X(27)} 95.6 ${X(20.6)} 95 Q${X(14.4)} 95.6 ${X(12.6)} 103.6 Q${X(16.6)} 100.4 ${X(20.4)} 102.6 Q${X(23.6)} 105 ${X(23)} 111 Q${X(22.4)} 118 ${X(24.6)} 123 Z`, DEEP));
+    s += w(P(`M${X(82)} 123 Q${X(86)} 114.6 ${X(88.6)} 108.6 Q${X(91)} 102.6 ${X(96)} 102.4 Q${X(100.8)} 103 ${X(101.8)} 108.6 Q${X(98.6)} 106.4 ${X(96)} 108 Q${X(93.6)} 110 ${X(94)} 114.6 Q${X(94.4)} 119.4 ${X(93)} 123 Z`, DEEP));
+    s += w(Pt(`M${X(43)} 113 Q${X(40.6)} 104 ${X(44)} 96.6 Q${X(45.4)} 104.6 ${X(48)} 111 Z`, DEEP, 1)) + w(Pt(`M${X(75.4)} 113 Q${X(78.6)} 106 ${X(77)} 100 Q${X(74.4)} 106 ${X(71.6)} 111.6 Z`, DEEP, 1));
+    s += w(P(`M${X(29)} 123 Q${X(33)} 113.6 ${X(43)} 111.4 Q${X(52)} 108.4 60 110 Q${X(68)} 108.4 ${X(77)} 111.4 Q${X(87)} 113.6 ${X(91)} 123 Q${X(75)} 127.6 60 127.6 Q${X(45)} 127.6 ${X(29)} 123 Z`, DEEP));
+    s += hl(`M${X(36)} 119 Q${X(32)} 110 ${X(29.4)} 103.6 Q${X(27)} 97.6 ${X(21)} 96.8 M${X(84)} 119.6 Q${X(87.6)} 112 ${X(90)} 107.6 Q${X(92.6)} 103.6 ${X(96)} 103.8`, 1.1, 0.85) + hl(`M${X(15)} 101 Q${X(17.6)} 98.6 ${X(21)} 100.4 M${X(99.6)} 106.6 Q${X(97.6)} 105 ${X(95.4)} 106.2 M${X(43.6)} 108 Q${X(42.6)} 102.6 ${X(44)} 99 M${X(76)} 109 Q${X(77.4)} 105 ${X(76.8)} 102`, 0.8, 0.8);
+    s += Sn(`M${X(25)} 121 Q${X(24)} 113 ${X(25)} 107 M${X(92)} 121 Q${X(92.6)} 116 ${X(92.4)} 112`, CYAN, 0.8, 'opacity=".55"');
+    return s + drops([[X(10), 96, 1.3], [X(104), 98, 1.1], [X(7.6), 108, 0.9], [X(106), 110, 0.9], [X(17), 88, 0.9], [X(98), 93.6, 0.8], [X(37), 93, 0.8], [X(83), 96, 0.7], [X(27), 86.6, 0.6]]); };
+  const waveFront = (k) => { const X = (x) => f2(60 + (x - 60) * k);
+    // a splash crown: peaks of foam thrown up in front
+    let s = w(P(`M${X(34.6)} 122 L${X(37.6)} 114.6 Q${X(39.6)} 118.6 ${X(42.6)} 117.6 L${X(45.6)} 109.6 Q${X(47.6)} 115.6 ${X(51)} 115 L${X(54.6)} 107.6 Q${X(56.8)} 114 60 113.6 L${X(64.8)} 108 Q${X(66.4)} 114.6 ${X(69.4)} 115.2 L${X(73.8)} 110 Q${X(75.4)} 116.4 ${X(78)} 117.4 L${X(82.6)} 114.6 L${X(85.4)} 122 Q${X(73)} 126.8 60 126.8 Q${X(47)} 126.8 ${X(34.6)} 122 Z`, FOAMG));
+    s += hl(`M${X(38)} 116.6 L${X(39.6)} 120 M${X(46)} 111.6 L${X(47.4)} 117.6 M${X(55)} 109.6 L${X(56.6)} 116 M${X(64.6)} 110 L${X(65.6)} 116.4 M${X(73.6)} 112 L${X(74.6)} 118 M${X(82)} 116.6 L${X(82.6)} 120`, 1.2, 0.95) + Sn(`M${X(41)} 123.6 Q60 126.2 ${X(79)} 123.6`, '#2f7ad8', 0.8, 'opacity=".5"');
+    return s + drops([[X(41), 108, 0.9], [X(50), 103.6, 0.8], [X(60), 101.6, 0.7], [X(69), 104, 0.8], [X(79), 109, 0.9], [X(55), 98, 0.5], [X(66), 97.6, 0.5]]); };
+  // filigree: a small engraved curl about (x, y), turning sg (1 or -1)
+  const curl = (x, y, r, sg, c, sw) => Sn(`M${f2(x - sg * r)} ${f2(y + r * 0.2)} Q${f2(x - sg * r * 0.9)} ${f2(y - r)} ${f2(x)} ${f2(y - r * 0.8)} Q${f2(x + sg * r * 0.9)} ${f2(y - r * 0.5)} ${f2(x + sg * r * 0.5)} ${f2(y + r * 0.3)} Q${f2(x)} ${f2(y + r * 0.7)} ${f2(x - sg * r * 0.2)} ${f2(y)}`, c || ENG, sw || 0.55);
+  // an open hand about a wrist point: a palm and four fingers fanned toward deg, a thumb off to the side
+  const hand = (c, deg, k, fill) => { const u = dirv(deg), n = [-u[1], u[0]], at = (a, b) => [c[0] + u[0] * a * k + n[0] * b * k, c[1] + u[1] * a * k + n[1] * b * k];
+    let s = ''; for (const [b, l, a] of [[-1.5, 5, -10], [-0.5, 5.8, -3], [0.5, 5.6, 4], [1.5, 4.8, 11]]) { const d2 = dirv(deg + a), r0 = at(2.2, b), tip = [r0[0] + d2[0] * l * k * 0.62, r0[1] + d2[1] * l * k * 0.62]; s += Sn(`M${pt(r0)} L${pt(tip)}`, WOL, 1.5 * k) + Sn(`M${pt(r0)} L${pt(tip)}`, '#8fd4ff', 0.8 * k); }
+    const th = at(0.8, -2.4), d3 = dirv(deg - 52), tt = [th[0] + d3[0] * 2.6 * k, th[1] + d3[1] * 2.6 * k]; s += Sn(`M${pt(th)} L${pt(tt)}`, WOL, 1.5 * k) + Sn(`M${pt(th)} L${pt(tt)}`, '#8fd4ff', 0.8 * k);
+    return s + w(Pt(`M${pt(at(-0.6, -2.1))} Q${pt(at(1.6, -2.7))} ${pt(at(3, -2))} L${pt(at(3, 2))} Q${pt(at(1.6, 2.7))} ${pt(at(-0.6, 2.1))} Z`, fill || SKIN, 0.9)); };
 
-  // ---------- the naiad ----------
-  const NA_L = armG([52.6, 52.6], [46.6, 63.6], [42.6, 75]), NA_R = armG([67.4, 52.6], [77, 57], [81.6, 44.6]);
-  const slim = (g) => w(limb(g.pts, [3, 2.9, 2.4, 2.5, 1.9], BODY, 1.3)) + foam(`M${pt(addv(g.S, [-0.8, 1], 1))} Q${pt(addv(L2(g.S, g.E, 0.6), [-1.2, 0], 1))} ${pt(addv(g.E, [-0.9, 0.4], 1))}`, 0.7, 0.55);
+  // ---------- the naiad (the Tidal Maiden) ----------
+  const NA_L = armG([52, 46.6], [45.2, 57.4], [38.8, 66.6]), NA_R = armG([68, 46.6], [77.6, 51.4], [83.2, 40]);
+  const slim = (g) => w(limb(g.pts, [2.9, 2.75, 2.2, 2.3, 1.8], SKIN, 1.2));
+  const band = (g, t) => { const q = L2(g.S, g.E, t), n = [-(g.E[1] - g.S[1]), g.E[0] - g.S[0]], l = Math.hypot(n[0], n[1]) || 1, a = [q[0] + n[0] / l * 3.1, q[1] + n[1] / l * 3.1], b = [q[0] - n[0] / l * 3.1, q[1] - n[1] / l * 3.1]; return Sn(`M${pt(a)} L${pt(b)}`, WOL, 2.8) + Sn(`M${pt(a)} L${pt(b)}`, '#e6f6ff', 1.7) + Sn(`M${pt(a)} L${pt(b)}`, ENG, 0.4, 'opacity=".8"'); };
+  const NA_ORB = [86.8, 26.6];
   PUP.e_naiad = pup([
-    ['hair', [58, 32], () => {
-      let s = w(P('M56 24 Q46 15 33 19.6 Q39.6 24 38 31 Q28 29.6 20.6 40 Q30 38 34 43 Q25 49 24.6 62.6 Q33 53 40 55 Q37 64 43.4 73 Q44 60 51 54 Q57 48 64 44 L68.6 30 Q64 19.6 56 24 Z', HAIR));
-      s += w(P('M65.6 27 Q74.6 27.4 79 36 Q73.6 34 70.6 38.6 Q72.6 45 70 51.6 Q66 45 66 38 Z', HAIR));
-      s += foam('M54 27 Q44 23.6 37 26.6 M52 33.6 Q40 34 30 40 M52 40 Q40 44 32.6 54 M53.6 46 Q46.6 52 43.6 62.6', 0.9, 0.7) + flow('M50 30 Q42 29 36 31 M49 37 Q40 39 33 46 M51 43.6 Q44 48 40.6 56', 0.6, 0.4);
-      return s + drops([[17.6, 44, 1.2], [22, 67, 1], [30, 16, 0.9], [45, 77, 0.9], [81, 31.6, 0.8]]); }],
-    ['base', [60, 118], () => {
-      let s = `<ellipse cx="60" cy="123.6" rx="27" ry="4.2" fill="rgba(0,0,0,.28)"/>`;
-      s += w(P('M36 121 Q29.6 110 38 103.6 Q37 111 43 112 Q47 104 54 102 L66 102 Q73 104 77 112 Q83 111 82 103.6 Q90.4 110 84 121 Q72 125.6 60 125.6 Q48 125.6 36 121 Z', DEEP));
-      s += w(P('M53 77 Q47 92 45 106 Q44 114.6 52 118.6 Q60 121.6 68 118.6 Q76 114.6 75 106 Q73 92 67 77 Z', BODY));
-      s += foam('M52 88 Q59 92.6 67 86.6 M49 98 Q58 104.6 71 96 M47 108 Q58 115 73 106', 0.9, 0.55) + flow('M56 82 Q54 96 56 112 M64 82 Q67 96 64.6 112', 0.6, 0.3);
-      s += foam('M38 118.6 Q44 114 50 118.6 Q56 114 62 118.6 Q68 114 74 118.6 Q79 115 82.6 118.6', 1.5, 0.85) + foam('M36.6 108 Q34.6 112 38 115 M83.4 108 Q85.4 112 82 115', 1, 0.6);
-      return s + drops([[33, 99, 1.2], [87.6, 97, 1], [29.6, 110.6, 0.8], [91.6, 109, 0.9], [44, 99, 0.7]]); }],
-    ['armL', [52.6, 52.6], () => slim(NA_L) + w(P('M40.6 74 Q38 82 40.4 91.6 Q43 85 44.6 76.4 Q43 73 40.6 74 Z', BODY)) + foam('M41.4 77 Q40.4 83 41 88', 0.6, 0.6) + drops([[40, 96, 0.9], [38.4, 101.6, 0.6]])],
-    ['body', [60, 78], () => {
-      let s = w(P('M57.4 44.6 L62.6 44.6 L63.2 51.6 L56.8 51.6 Z', BODY));
-      s += w(P('M51.4 51 Q60 47.6 68.6 51 Q69.6 60 65.4 69 Q67.6 74 68.4 80.6 L51.6 80.6 Q52.4 74 54.6 69 Q50.4 60 51.4 51 Z', BODY));
-      s += foam('M54 54 Q53.4 62 57 69.6', 1, 0.6) + flow('M60 52.6 Q61.6 62 60 73 M64 55 Q65 62 63 68.6 M56.6 71 Q60 73 63.6 71', 0.7, 0.35) + Sn('M67.6 52.6 Q68.4 60 64.6 68.6', RIM, 0.8, 'opacity=".3"');
-      return s; }, true],
-    ['head', [60, 44.6], () => {
-      let s = w(P('M52.8 35.6 Q52.8 26.4 60 25.6 Q67.2 26.4 67.2 35.6 Q66.4 43 60 45.4 Q53.6 43 52.8 35.6 Z', BODY));
-      s += w(P('M52.4 34.6 Q49.6 24 58 20.6 Q66.4 19 69.4 27 Q70.4 31.6 67.6 34.6 Q66 27.6 60 27 Q55 27.6 52.4 34.6 Z', HAIR)) + foam('M54 29 Q57 23.6 63 23.6 M66 26 Q68 28.6 67.6 31.6', 0.7, 0.7);
-      s += `<circle cx="56.6" cy="35.4" r="3" fill="${GLOW}"/><circle cx="63.4" cy="35.4" r="3" fill="${GLOW}"/>` + Pn('M54.4 35.2 Q56.8 33.4 58.8 35.7 Q56.6 36.9 54.4 35.2 Z M65.6 35.2 Q63.2 33.4 61.2 35.7 Q63.4 36.9 65.6 35.2 Z', '#ffffff');
-      s += flow('M58.6 40.8 Q60 41.6 61.4 40.8 M59.6 36.6 L59.4 38.6', 0.7, 0.55) + foam('M65.8 30.6 Q67 35.6 65.4 40.4', 0.7, 0.5);
+    ['hair', [60, 30], () => {
+      let s = `<ellipse cx="60" cy="66" rx="52" ry="62" fill="${AURA}"/>`;
+      const tip = (d) => Sn(d, WOL, 1.9) + Sn(d, '#8fd4ff', 1);
+      // seven heavy locks thrown out on the water: four to the left, three to the right, each tapering to a curl
+      s += w(P('M54 38 Q47.6 48 46 60 Q44.6 72 46.6 82 Q47 88.6 44.4 95 Q51.4 89.6 51.8 80 Q52.2 68 53.2 58 L57.4 42 Z', HAIR)) + w(P('M66 34 Q72 42 73 52 Q74 62 72 70 Q71.6 75 73.8 80 Q67.4 75.6 67 67 Q66.6 57 65.6 49 L63.4 40 Z', HAIRR));
+      s += w(P('M53 32 Q43 37 37 47 Q31.6 58 32.6 70 Q33 78.6 28.6 86 Q37.2 81 39.8 71 Q41.6 60 45.6 52 Q49 45 54.4 42 Z', HAIR)) + w(P('M66 25 Q76 27 81.6 35 Q86.2 43 84.6 53 Q84 59.4 88 64.6 Q80 61.4 78 53 Q76.6 45 72 40 Q69 37 65.6 37 Z', HAIRR));
+      s += w(P('M54 24 Q42 24 32 31 Q22 38.6 18.4 50 Q17.2 56.6 21 61 Q21.6 52 27 46 Q34 38.6 44 36.6 Q50 35.6 54.6 38 Z', HAIR));
+      s += w(P('M57 18 Q46 11.6 36 14.6 Q26.6 17.6 21 27 Q29.6 22.4 38 23.6 Q46 24.6 52.6 30.6 Z', HAIR)) + w(P('M63 18 Q73 12.6 81.4 16.6 Q88.6 20.6 91.6 29 Q84.8 24.4 77.6 25.6 Q70.6 26.6 65.6 31.6 Z', HAIRR));
+      s += hl('M55 20 Q46 15.6 37 17.6 Q30 19.6 25 24.6 M52.6 28 Q42 27.6 33 33.6 Q25 40 21.6 49.6 M52 36 Q43.6 40.6 38.6 49 Q34.6 58 35 68 Q35.2 75 32.6 81 M54.6 42 Q49.6 50.6 48.4 61 Q47.4 72 48.8 81 Q49 86 47.6 90.6', 0.9, 0.8);
+      s += sh('M53 23 Q44 20.6 36 22.6 M51 31.6 Q42 32.6 35 38.6 Q29 44.6 26.6 52 M50.6 39.6 Q44.6 44.6 41.6 52 Q38.6 61 38.8 70', 0.7, 0.45);
+      s += hl('M65 20 Q73 15.6 80.6 18.6 Q86 21 89 26 M67.6 28.6 Q75.6 30.6 79.6 37.6 Q82.6 45 81.6 52.6 M66.6 38 Q70.6 44.6 71 53 Q71.4 62 69.8 69.6', 0.9, 0.75) + sh('M67 23.6 Q74 21 80 23.6 M68.6 32.6 Q74 36 76.6 43', 0.7, 0.4);
+      s += tip('M21 61 Q17.6 65 20.6 68.6 Q23.8 69 23.6 66.4') + tip('M28.6 86 Q25.6 90.6 29.4 93 Q32.4 92.6 31.8 90') + tip('M44.4 95 Q42 99.6 45.8 101.4 Q48.6 100.6 47.6 98.2') + tip('M21 27 Q16.6 28.6 16 33 Q18 35.4 20.2 33.6') + tip('M88 64.6 Q91.8 68 89.4 71.6 Q86.4 72.2 86.6 69.6') + tip('M73.8 80 Q76.6 84 74 87 Q71.2 87 71.6 84.6') + tip('M91.6 29 Q95.6 31 95.6 35.4 Q93.6 37.4 91.8 35.6');
+      return s + drops([[13.6, 44, 1.1], [15, 73, 0.9], [25, 98, 0.9], [93, 58, 0.8], [94, 78, 0.7], [11, 58, 0.6], [97.6, 42, 0.6], [40, 104, 0.6]]); }],
+    ['base', [60, 120], () => `<ellipse cx="60" cy="124" rx="34" ry="4.6" fill="rgba(0,0,0,.28)"/>` + waveBack(1)],
+    ['gown', [60, 72], () => {
+      const rib = (d) => Sn(d, WOL, 3.2) + Sn(d, '#4fa4f4', 2) + Sn(d, LIT, 0.6, 'opacity=".8"');
+      let s = rib('M50 84 Q42 86 38.6 93 Q36.6 98.6 40 102') + rib('M70 83 Q78 84 81.4 90.6 Q83.4 96 80.6 99.6'); // ribbons of water torn off the gown, curling
+      s += w(P('M52.4 68.6 Q47.4 78 49.6 88 Q51.6 98 46 106 Q41 112 38 119 L82 119 Q79 111 74.6 105 Q68 97 70.2 87 Q72.4 77.6 67.6 68.6 Z', GOWN));
+      // the twist of it: bands that cross as they fall
+      s += Pn('M55 71 Q63 79 66.6 89 Q69.6 99 63 110 Q66 99.6 62.6 91 Q59 81.6 52.6 74 Z', '#9fdcff', 'opacity=".5"') + Pn('M65 71 Q57.4 81 55 91 Q52.6 101 58.6 112 Q52 104 51.6 94 Q51.6 82 61.6 71 Z', '#0d368e', 'opacity=".35"') + Pn('M50.6 96 Q57 102 58.6 110 Q59 115 55 119 L47 119 Q52.6 111 50.6 96 Z', '#9fdcff', 'opacity=".4"');
+      s += hl('M54 71.6 Q62 80 66 90 Q69 100 62 111 M50.6 85 Q58 93 60 103 Q61 111 54 118.6 M69 86 Q63.6 95 66 105 Q68 112 74 117.6', 0.95, 0.75) + sh('M64.6 71 Q56.6 82 54.6 92 Q52.6 102 58.6 113 M49.6 78 Q53.6 83.6 54 90 M70 79 Q67.6 84 68 90.6', 0.7, 0.45);
       return s; }],
-    ['armR', [67.4, 52.6], () => { const c = [84.6, 33.4];
-      let s = `<circle cx="${c[0]}" cy="${c[1]}" r="12" fill="${GLOW}"/>` + slim(NA_R);
-      s += w(P('M79 44.6 Q78 40 81.6 38.6 L86.6 39.4 Q88.6 41.6 86.4 44.4 Q83 46.6 79 44.6 Z', BODY)); // the open palm under the pearl
-      s += `<circle cx="${c[0]}" cy="${c[1]}" r="4.4" fill="${PEARL}" stroke="${WOL}" stroke-width=".9"/>` + Cn(c[0] - 1.4, c[1] - 1.5, 1.1, '#ffffff');
-      s += foam(`M${c[0] - 8} ${c[1] + 1} Q${c[0] - 6} ${c[1] - 8} ${c[0] + 2} ${c[1] - 8.6} M${c[0] + 8.4} ${c[1] - 2} Q${c[0] + 7} ${c[1] + 6} ${c[0] + 1} ${c[1] + 8}`, 0.8, 0.75);
-      return s + drops([[c[0] - 9.6, c[1] - 6, 0.7], [c[0] + 9, c[1] + 5, 0.8], [c[0] + 4, c[1] - 11, 0.6]]); }],
+    ['armL', [52, 46.6], () => { const h = NA_L.W;
+      let s = slim(NA_L) + hl(`M${pt(addv(NA_L.S, [-1.2, 1.4], 1))} L${pt(addv(NA_L.E, [-1.6, 0], 1))} L${pt(addv(NA_L.W, [-1.2, -0.6], 1))}`, 0.6, 0.6) + band(NA_L, 0.5) + hand(addv(h, [-0.6, 1], 1), 128, 0.72);
+      s += Sn(`M${f2(h[0] - 3)} ${f2(h[1] + 5)} Q${f2(h[0] - 6)} ${f2(h[1] + 11)} ${f2(h[0] - 4)} ${f2(h[1] + 17)}`, CYAN, 0.9, 'opacity=".7"') + Sn(`M${f2(h[0] - 0.6)} ${f2(h[1] + 6)} Q${f2(h[0] - 1.6)} ${f2(h[1] + 10.6)} ${f2(h[0] + 0.6)} ${f2(h[1] + 14.6)}`, CYAN, 0.7, 'opacity=".55"');
+      return s + drops([[h[0] - 4.4, h[1] + 20, 0.9], [h[0] + 0.8, h[1] + 17.6, 0.7]]); }],
+    ['body', [60, 70], () => {
+      let s = w(P('M57.6 36 L62.4 36 L63.2 43.6 L56.8 43.6 Z', SKIN)) + Pn('M57.6 36.4 L62.4 36.4 L62.6 38.6 Q60 39.8 57.4 38.6 Z', INK, 'opacity=".3"');
+      s += w(P('M50.6 46.8 Q51 43.6 55 43 L65 43 Q69 43.6 69.4 46.8 Q69.6 51.8 67 55.2 Q65 58.8 64.6 61.8 Q66.6 64.8 67.6 69.8 L52.4 69.8 Q53.4 64.8 55.4 61.8 Q55 58.8 53 55.2 Q50.4 51.8 50.6 46.8 Z', SKIN));
+      s += sh('M55.6 44.6 Q58 45.6 59.6 44.6 M60.4 44.6 Q62 45.6 64.4 44.6 M60 56 L60 62.6', 0.6, 0.35) + Cn(60, 63.6, 0.5, INK, 'opacity=".4"') + hl('M52 47.6 Q51.6 52 54 55.6 Q56 59 55.6 62', 0.8, 0.65) + Sn('M68.2 47.6 Q68.6 52 66.2 55.6', RIM, 0.7, 'opacity=".25"');
+      // the bodice: a silver band, two curls and a stone
+      s += w(Pt('M51.8 48.4 Q56 46.4 60 49.2 Q64 46.4 68.2 48.4 Q68.6 52.8 65 54.6 Q62 55.6 60 53.4 Q58 55.6 55 54.6 Q51.4 52.8 51.8 48.4 Z', SILV, 1)) + curl(55.6, 51.2, 1.7, 1) + curl(64.4, 51.2, 1.7, -1) + Ci(60, 51.2, 1.1, '#bff0ff', 0.5) + Cn(59.7, 50.9, 0.4, '#ffffff');
+      // the girdle: pointed, with a drop
+      s += w(Pt('M52.2 65.8 Q56 64 60 66.8 Q64 64 67.8 65.8 L68.2 70.2 Q63.6 70.8 60 77 Q56.4 70.8 51.8 70.2 Z', SILV, 1)) + curl(56, 68, 1.5, 1) + curl(64, 68, 1.5, -1) + Ci(60, 70.4, 1.2, '#bff0ff', 0.5) + Cn(59.7, 70.1, 0.4, '#ffffff') + Sn('M60 72 L60 75.6', ENG, 0.5);
+      return s; }, true],
+    ['head', [60, 40], () => {
+      let s = w(Pt('M53.6 30.4 Q47 27.4 44.4 21.4 Q49.8 23.8 54.4 26.6 Z', DEEP, 1)) + w(Pt('M66.4 30.4 Q73 27.4 75.6 21.4 Q70.2 23.8 65.6 26.6 Z', DEEP, 1)) + hl('M46.6 23.4 Q50 25.6 53 27.6 M73.4 23.4 Q70 25.6 67 27.6', 0.5, 0.7); // fin ears
+      s += w(P('M53.6 28.6 Q53.4 20.6 60 20 Q66.6 20.6 66.4 28.6 Q66.2 33.6 63.4 36.6 Q61.4 38.6 60 38.8 Q58.6 38.6 56.6 36.6 Q53.8 33.6 53.6 28.6 Z', SKIN));
+      s += `<circle cx="57" cy="29.2" r="2.7" fill="${GLOW}"/><circle cx="63" cy="29.2" r="2.7" fill="${GLOW}"/>` + Pn('M54.9 29.3 Q57 27.5 59 29.6 Q57 30.7 54.9 29.3 Z M65.1 29.3 Q63 27.5 61 29.6 Q63 30.7 65.1 29.3 Z', '#ffffff');
+      s += Sn('M54.6 29 Q57 27 59.3 29.3 M65.4 29 Q63 27 60.7 29.3', WOL, 0.7) + Sn('M54.8 26.8 Q57.2 25.4 59.2 26.6 M65.2 26.8 Q62.8 25.4 60.8 26.6', INK, 0.6, 'opacity=".7"');
+      s += sh('M60 30.4 L59.5 32.8 Q60 33.4 60.6 33', 0.5, 0.5) + Sn('M58.5 35 Q60 35.8 61.5 35', INK, 0.8, 'opacity=".75"') + Sn('M59.2 34.6 Q60 34.3 60.8 34.6', LIT, 0.4, 'opacity=".7"') + hl('M65.4 24.6 Q66.2 29 64.6 33.6', 0.6, 0.5);
+      // the hair about her face, and two locks down over the shoulders
+      s += w(P('M52 22 Q53 13.4 60.6 13.2 Q68.6 13.4 69.8 22 Q66 17.6 60.8 17.8 Q55.6 17.6 52 22 Z', HAIR));
+      s += w(P('M61 19.2 Q54 17.4 51.6 23.6 Q50.4 28 52 33.2 Q53 27 55.6 24 Q58 21.4 61 19.2 Z', HAIR)) + w(P('M61 19.2 Q68 16.8 70 23 Q71.4 28 69.4 33.8 Q68.6 27.6 66 24.4 Q63.6 21.6 61 19.2 Z', HAIRR));
+      s += w(P('M52.2 30 Q49.4 38 51.4 46 Q52.4 50 50.2 54.6 Q54.8 51.4 54.8 46 Q54.6 40 54.8 34 Z', HAIR)) + w(P('M67.8 30 Q70.6 38 68.8 45 Q68.2 48.6 70 52 Q65.6 49.8 65.4 45 Q65.4 39.6 65.2 34 Z', HAIRR));
+      s += hl('M54 17.6 Q57 14.8 61 14.6 Q65.6 14.8 68 18 M53 24 Q54.6 21 58 19.6 M68.6 24 Q67 21 63.6 19.6 M52.6 34 Q51.4 40 52.8 46 M67.6 34 Q68.8 39.6 67.6 45', 0.7, 0.75);
+      return s; }],
+    ['armR', [68, 46.6], () => { const c = NA_ORB, h = NA_R.W;
+      let s = `<circle cx="${c[0]}" cy="${c[1]}" r="15" fill="${GLOW}"/>`;
+      s += Sn(`M${c[0] - 9.6} ${c[1] + 1.6} Q${c[0] - 7} ${c[1] - 4.6} ${c[0] + 1} ${c[1] - 5.4} Q${c[0] + 9} ${c[1] - 5.4} ${c[0] + 9.6} ${c[1] - 1.4}`, WOL, 2.2) + Sn(`M${c[0] - 9.6} ${c[1] + 1.6} Q${c[0] - 7} ${c[1] - 4.6} ${c[0] + 1} ${c[1] - 5.4} Q${c[0] + 9} ${c[1] - 5.4} ${c[0] + 9.6} ${c[1] - 1.4}`, '#7fccff', 1.2); // the far half of the ring of spray
+      s += slim(NA_R) + hl(`M${pt(addv(NA_R.S, [1, -1.4], 1))} L${pt(addv(NA_R.E, [0.6, -1.8], 1))}`, 0.6, 0.6) + band(NA_R, 0.52) + hand(addv(h, [0.6, -0.6], 1), -62, 0.72);
+      s += `<circle cx="${c[0]}" cy="${c[1]}" r="5.8" fill="${ORB}" stroke="${WOL}" stroke-width="1"/>` + Sn(`M${c[0] - 2.6} ${c[1] + 1} Q${c[0] - 2} ${c[1] - 3} ${c[0] + 1.6} ${c[1] - 2.6} Q${c[0] + 4} ${c[1] - 1} ${c[0] + 2.6} ${c[1] + 2} Q${c[0] + 0.6} ${c[1] + 3.6} ${c[0] - 1} ${c[1] + 1.6}`, LIT, 0.7, 'opacity=".85"') + Cn(c[0] - 2, c[1] - 2.2, 1.2, '#ffffff');
+      s += Sn(`M${c[0] + 9.6} ${c[1] - 1.4} Q${c[0] + 9} ${c[1] + 4.6} ${c[0] + 1} ${c[1] + 5.6} Q${c[0] - 7.6} ${c[1] + 6} ${c[0] - 9.6} ${c[1] + 1.6}`, WOL, 2.4) + Sn(`M${c[0] + 9.6} ${c[1] - 1.4} Q${c[0] + 9} ${c[1] + 4.6} ${c[0] + 1} ${c[1] + 5.6} Q${c[0] - 7.6} ${c[1] + 6} ${c[0] - 9.6} ${c[1] + 1.6}`, '#bfeaff', 1.4) + hl(`M${c[0] + 8} ${c[1] + 2.6} Q${c[0] + 4} ${c[1] + 5.4} ${c[0] - 2} ${c[1] + 5.6}`, 0.5, 0.9); // the near half
+      return s + drops([[c[0] - 11.6, c[1] - 4, 0.8], [c[0] + 11.6, c[1] + 3, 0.9], [c[0] + 5, c[1] - 10, 0.7], [c[0] - 5, c[1] + 10, 0.6], [c[0] + 12, c[1] - 7, 0.5]]); }],
+    ['foam', [60, 122], () => waveFront(1)],
   ], {
-    idle: (t) => ({ lean: Math.sin(t * 0.6) * 0.012, hair: Math.sin(t * 0.9) * 0.06, base: 0, armL: Math.sin(t * 0.8) * 0.05, head: Math.sin(t * 0.5) * 0.025, armR: Math.sin(t * 0.7 + 1) * 0.05, breathe: Math.sin(t * 1.2) * 0.016 }),
-    attack: () => ({ lean: -0.1, hair: 0.26, armL: 0.3, head: -0.06, armR: -0.62, breathe: 0.02 }),
-    hurt: () => ({ lean: 0.12, hair: -0.24, armL: -0.3, head: 0.16, armR: 0.34, breathe: -0.02 }),
-    cheer: () => ({ lean: 0.02, hair: 0.16, armL: -0.5, head: -0.08, armR: 0.22, breathe: 0.03 }),
-  }, { glows: () => [['armR', 84.6, 33.4, '#9ff7ff', 0.055, 1], ['head', 56.6, 35.4, '#c8fbff', 0.014, 1], ['head', 63.4, 35.4, '#c8fbff', 0.014, 1]] });
+    idle: (t) => ({ lean: Math.sin(t * 0.6) * 0.012, hair: Math.sin(t * 0.9) * 0.05, base: 0, gown: Math.sin(t * 0.7 + 0.6) * 0.025, armL: Math.sin(t * 0.8) * 0.06, head: Math.sin(t * 0.5) * 0.03, armR: Math.sin(t * 0.7 + 1) * 0.05, foam: 0, breathe: Math.sin(t * 1.2) * 0.014 }),
+    attack: () => ({ lean: -0.1, hair: 0.22, gown: -0.06, armL: 0.5, head: -0.08, armR: -0.7, breathe: 0.02 }),
+    hurt: () => ({ lean: 0.12, hair: -0.22, gown: 0.07, armL: -0.4, head: 0.18, armR: 0.36, breathe: -0.02 }),
+    cheer: () => ({ lean: 0.02, hair: 0.14, gown: 0, armL: -0.7, head: -0.1, armR: 0.2, breathe: 0.03 }),
+  }, { glows: () => [['armR', NA_ORB[0], NA_ORB[1], '#9fe2ff', 0.06, 1], ['head', 57, 29.2, '#dff6ff', 0.014, 1], ['head', 63, 29.2, '#dff6ff', 0.014, 1]] });
   FIG.naiad = (o) => PUP.e_naiad.parts.map((p) => p.svg(o || {})).join('');
-  BUST_VB.naiad = '38 14 44 44';
+  BUST_VB.naiad = '36 6 48 48';
 
-  // ---------- the tidebound elemental ----------
-  const TB_L = armG([35, 45], [25.6, 62], [23.6, 79]), TB_R = armG([85, 45], [94.4, 62], [96.4, 79]);
-  const bigArm = (g, sg) => { const f = addv(g.W, [0, 8.6], 1);
-    let s = `<circle cx="${f2(f[0])}" cy="${f2(f[1])}" r="15" fill="${GLOW}" opacity=".8"/>` + w(limb(g.pts, [8.6, 8.2, 6.6, 7.6, 6.6], BIG, 1.7));
-    s += foam(`M${pt(addv(g.S, [-sg * 3, 3], 1))} Q${pt(addv(L2(g.S, g.E, 0.6), [-sg * 4.6, 0], 1))} ${pt(addv(g.E, [-sg * 3.6, 1], 1))} M${pt(addv(g.E, [-sg * 3, 4], 1))} Q${pt(addv(L2(g.E, g.W, 0.5), [-sg * 3.6, 0], 1))} ${pt(addv(g.W, [-sg * 3, 0], 1))}`, 1.1, 0.6) + flow(`M${pt(addv(g.S, [sg * 2, 4], 1))} Q${pt(addv(g.E, [sg * 3.6, -2], 1))} ${pt(addv(g.W, [sg * 2.6, -2], 1))}`, 0.8, 0.35);
-    s += w(P(`M${f2(f[0] - 8.6)} ${f2(f[1] - 3)} Q${f2(f[0] - 9)} ${f2(f[1] - 9.6)} ${f2(f[0])} ${f2(f[1] - 10)} Q${f2(f[0] + 9)} ${f2(f[1] - 9.6)} ${f2(f[0] + 8.6)} ${f2(f[1] - 3)} Q${f2(f[0] + 9)} ${f2(f[1] + 5)} ${f2(f[0] + 4.6)} ${f2(f[1] + 7.6)} L${f2(f[0] - 4.6)} ${f2(f[1] + 7.6)} Q${f2(f[0] - 9)} ${f2(f[1] + 5)} ${f2(f[0] - 8.6)} ${f2(f[1] - 3)} Z`, BIG)); // the fist
-    s += flow(`M${f2(f[0] - 4)} ${f2(f[1] - 2)} L${f2(f[0] - 4)} ${f2(f[1] + 6)} M${f2(f[0])} ${f2(f[1] - 1)} L${f2(f[0])} ${f2(f[1] + 7)} M${f2(f[0] + 4)} ${f2(f[1] - 2)} L${f2(f[0] + 4)} ${f2(f[1] + 6)}`, 0.8, 0.45) + foam(`M${f2(f[0] - 6.6)} ${f2(f[1] - 5.6)} Q${f2(f[0])} ${f2(f[1] - 8.6)} ${f2(f[0] + 6.6)} ${f2(f[1] - 5.6)}`, 1, 0.7);
-    s += w(P(`M${f2(f[0] - 5)} ${f2(f[1] + 7)} Q${f2(f[0] - 6)} ${f2(f[1] + 14)} ${f2(f[0] - 3)} ${f2(f[1] + 20)} Q${f2(f[0] - 1)} ${f2(f[1] + 14)} ${f2(f[0])} ${f2(f[1] + 8)} Q${f2(f[0] + 2)} ${f2(f[1] + 13)} ${f2(f[0] + 4)} ${f2(f[1] + 16)} Q${f2(f[0] + 5.6)} ${f2(f[1] + 11)} ${f2(f[0] + 5)} ${f2(f[1] + 7)} Z`, DEEP)); // water running off the knuckles
-    return s + drops([[f[0] - sg * 12, f[1] + 12, 1.2], [f[0] + sg * 9.6, f[1] + 19, 0.9], [f[0] - sg * 2, f[1] + 25, 0.8]]); };
+  // ---------- the Tidebound (the Surge Lord) ----------
+  const TB_L = armG([37.6, 43], [28, 60], [24.6, 76]), TB_R = armG([82.4, 43], [94.6, 51], [97.6, 34.6]), TB_POOL = [100.6, 11.6];
+  const brawn = (g) => w(limb(g.pts, [8.2, 7.8, 6, 6.8, 5.2], SKIN, 1.6));
+  // a claw of bright water from (x, y) along deg
+  const claw = (x, y, deg, len, wd) => { const u = dirv(deg), n = [-u[1], u[0]], k = wd || 1.5; return w(Pt(`M${f2(x + n[0] * k)} ${f2(y + n[1] * k)} Q${f2(x + u[0] * len * 0.6 + n[0] * k * 0.9)} ${f2(y + u[1] * len * 0.6 + n[1] * k * 0.9)} ${f2(x + u[0] * len)} ${f2(y + u[1] * len)} Q${f2(x + u[0] * len * 0.5 - n[0] * k * 0.4)} ${f2(y + u[1] * len * 0.5 - n[1] * k * 0.4)} ${f2(x - n[0] * k)} ${f2(y - n[1] * k)} Z`, '#bfeaff', 0.8)); };
+  // spray thrown back off a forearm: fins of water along one side of it, from elbow to wrist
+  const spray = (g, sg) => { const n0 = [-(g.W[1] - g.E[1]), g.W[0] - g.E[0]], l = Math.hypot(n0[0], n0[1]) || 1, n = [n0[0] / l * sg, n0[1] / l * sg], d = unit(g.E, g.W); let s = '';
+    for (const [t, len, back] of [[0.02, 17, 11], [0.46, 13, 8], [0.86, 7, 4]]) { const q = L2(g.E, g.W, t), a = [q[0] + n[0] * 4, q[1] + n[1] * 4], tip = [q[0] + n[0] * (4 + len) - d[0] * back, q[1] + n[1] * (4 + len) - d[1] * back], b = [q[0] + n[0] * 4 + d[0] * (4 + len * 0.42), q[1] + n[1] * 4 + d[1] * (4 + len * 0.42)];
+      s += w(Pt(`M${pt(a)} Q${pt([(a[0] + tip[0]) / 2 - d[0] * 2, (a[1] + tip[1]) / 2 - d[1] * 2])} ${pt(tip)} Q${pt([(b[0] + tip[0]) / 2 + d[0] * 1, (b[1] + tip[1]) / 2 + d[1] * 1])} ${pt(b)} Z`, DEEP, 1)) + hl(`M${pt([a[0] + n[0] * 1.2, a[1] + n[1] * 1.2])} L${pt([tip[0] - n[0] * 1.6, tip[1] - n[1] * 1.6])}`, 0.6, 0.8); }
+    return s; };
+  const fistClaws = (c, deg, k) => { const u = dirv(deg), n = [-u[1], u[0]], at = (a, b) => [c[0] + u[0] * a * k + n[0] * b * k, c[1] + u[1] * a * k + n[1] * b * k];
+    let s = ''; for (const [b, a] of [[-3.4, -16], [-1.2, -6], [1.2, 5], [3.4, 15]]) { const r0 = at(3.4, b); s += claw(r0[0], r0[1], deg + a, 8.6 * k, 1.5 * k); }
+    const th = at(0.6, -4.6); s += claw(th[0], th[1], deg - 58, 6.6 * k, 1.4 * k);
+    return s + w(Pt(`M${pt(at(-1.6, -4.4))} Q${pt(at(2, -5.6))} ${pt(at(4.6, -4.2))} L${pt(at(4.6, 4.2))} Q${pt(at(2, 5.6))} ${pt(at(-1.6, 4.4))} Z`, SKIN, 1.3)) + sh(`M${pt(at(3.6, -2.2))} L${pt(at(0.6, -2))} M${pt(at(3.6, 0))} L${pt(at(0.6, 0))} M${pt(at(3.6, 2.2))} L${pt(at(0.6, 2))}`, 0.5, 0.45); };
   PUP.e_tidebound = pup([
-    ['base', [60, 118], () => {
-      let s = `<ellipse cx="60" cy="124.6" rx="42" ry="5.4" fill="rgba(0,0,0,.3)"/>`;
-      s += w(P('M21 123 Q10 108 23 97 Q22 106.6 30.6 108 Q33.6 96 46 92 L74 92 Q86.4 96 89.4 108 Q98 106.6 97 97 Q110 108 99 123 Q80 129 60 129 Q40 129 21 123 Z', DEEP));
-      s += foam('M23 99 Q17.6 107 25 113.6 M97 99 Q102.4 107 95 113.6', 1.3, 0.7) + w(P('M44 73 Q38 90 36 104 Q46 115 60 115 Q74 115 84 104 Q82 90 76 73 Z', BIG));
-      s += foam('M43 86 Q58 94 77 85 M40 97 Q58 106 80 96 M41.6 107 Q58 115 78.6 106.6', 1.1, 0.5) + flow('M52 78 Q49 96 52 111 M60 78 L60 113 M68 78 Q71 96 68 111', 0.8, 0.3);
-      s += foam('M25 119.6 Q32 113 39 119.6 Q46 113 53 119.6 Q60 113 67 119.6 Q74 113 81 119.6 Q88 114 95 119.6', 1.9, 0.9);
-      return s + drops([[14, 96, 1.5], [106, 94.6, 1.3], [9.6, 110, 1], [110.6, 108.6, 1.1], [30, 92.6, 0.9], [90.6, 91, 0.8]]); }],
-    ['armL', [35, 45], () => bigArm(TB_L, 1)],
-    ['body', [60, 76], () => {
-      let s = w(P('M33 41 Q46 30.6 60 30.6 Q74 30.6 87 41 Q91 55 83 67 Q79.6 72.6 77.6 79 L42.4 79 Q40.4 72.6 37 67 Q29 55 33 41 Z', BIG));
-      s += flow('M40 50 Q49 57 59 52 M61 52 Q71 57 80 50 M60 42 L60 46 M47 66 Q53 69 59 66.6 M61 66.6 Q67 69 73 66 M49 73 Q54.6 75 59 73.6 M61 73.6 Q65.4 75 71 73', 1, 0.4) + foam('M37 44 Q34 55 40.6 66', 1.2, 0.6) + Sn('M84.6 43 Q88 55 81 66', RIM, 1, 'opacity=".3"');
-      // the turning core of light in its chest
-      s += `<circle cx="60" cy="56" r="13" fill="${GLOW}"/>` + Sn('M60 56 Q64.6 52 61 48 Q55 46 52.6 52 Q51.6 60 59 63 Q68 64 70 55.6 Q70 46 60.6 43.6', '#eaffff', 1.3, 'opacity=".95"') + Sn('M60 56 Q64.6 52 61 48 Q55 46 52.6 52 Q51.6 60 59 63 Q68 64 70 55.6', '#7fe6ff', 0.6) + Cn(60, 56, 2, '#ffffff');
-      // wave crests on the shoulders
-      for (const sg of [-1, 1]) { const X = (x) => f2(60 + sg * (x - 60)); s += w(P(`M${X(30)} 45 Q${X(23)} 33 ${X(34)} 25.6 Q${X(33)} 32 ${X(40)} 32.6 Q${X(46)} 30 ${X(50)} 33 Q${X(42)} 37 ${X(38)} 45 Z`, DEEP)) + foam(`M${X(27.6)} 36 Q${X(28)} 29.6 ${X(33)} 27.6 M${X(36)} 34.6 Q${X(41)} 33 ${X(46)} 33.6`, 1, 0.75); }
-      return s + drops([[24, 24, 1.1], [96, 23, 1], [20.6, 36, 0.8], [99.6, 35, 0.8]]); }, true],
-    ['head', [60, 31], () => {
-      let s = w(P('M54 14.6 Q51.6 2 60.4 -7 Q59 1 64.6 3.6 Q62.6 8 66.4 14.6 Z', DEEP)) + foam('M56.6 10 Q56 2.6 59.6 -2', 0.9, 0.7); // a fin of spray
-      s += w(P('M52 22 Q52 12 60 11 Q68 12 68 22 Q67.4 29 60 32 Q52.6 29 52 22 Z', BIG));
-      s += `<circle cx="56.4" cy="21.6" r="3.6" fill="${GLOW}"/><circle cx="63.6" cy="21.6" r="3.6" fill="${GLOW}"/>` + Pn('M53.6 20 L59 21.8 L58.2 23.8 L54.4 22.8 Z M66.4 20 L61 21.8 L61.8 23.8 L65.6 22.8 Z', '#ffffff');
-      s += flow('M56.6 27.4 Q60 28.6 63.4 27.4 M52.6 18 Q56 16.6 59 18.6 M67.4 18 Q64 16.6 61 18.6', 0.9, 0.55) + foam('M66.4 15 Q68 21 66 27', 0.8, 0.5);
-      return s + drops([[50, 6, 0.9], [69.6, 4, 0.8], [61, -11, 0.7]]); }],
-    ['armR', [85, 45], () => bigArm(TB_R, -1)],
+    ['base', [60, 120], () => `<ellipse cx="60" cy="72" rx="66" ry="76" fill="${AURA}"/><ellipse cx="60" cy="124.6" rx="46" ry="5.6" fill="rgba(0,0,0,.3)"/>` + waveBack(1.36)],
+    ['torrent', [60, 78], () => {
+      const rib = (d) => Sn(d, WOL, 4) + Sn(d, '#4fa4f4', 2.6) + Sn(d, LIT, 0.7, 'opacity=".8"');
+      let s = rib('M44.6 90 Q33 91.6 28 100 Q25.6 106.6 30 110.6') + rib('M75.4 88.6 Q87 90 92 97.6 Q94.6 103.6 90.6 107.6');
+      s += w(P('M46.4 75 Q39.6 88 43 98 Q46 107 38 114 Q31.6 119 27 123 L93 123 Q88.4 117 82 113 Q73 106 76.4 96 Q79.6 86.6 73.6 75 Z', GOWN));
+      s += Pn('M50.6 78 Q62 88 67 99 Q71 110 63 121 L70 121 Q76 110 71.6 99.6 Q66.6 88 55.6 78 Z', '#9fdcff', 'opacity=".45"') + Pn('M69.4 78 Q58 90 55 101 Q52 112 60 121 L52 121 Q45 112 48.6 100 Q52.6 88 64 78 Z', '#0d368e', 'opacity=".35"') + Pn('M44 100 Q52 106 54 114 Q54.6 119 50 123 L38 123 Q46 114 44 100 Z', '#9fdcff', 'opacity=".4"');
+      s += hl('M50 78.6 Q61.6 88.6 66.6 99.6 Q70.6 110 62.6 121.6 M43.6 92 Q52.6 100 54.6 110 Q55.6 117 49 122.6 M76 94 Q69.6 103 72.6 112 Q75 118 82 122', 1.1, 0.75) + sh('M70 78 Q58.6 90 55.6 101 Q52.6 112 60.6 122 M43.6 84 Q48 89.6 48.6 96 M76.4 84 Q73.6 89.6 74 96', 0.8, 0.45);
+      return s; }],
+    ['armL', [37.6, 43], () => spray(TB_L, -1) + brawn(TB_L) + hl(`M${pt(addv(TB_L.S, [-4.6, 2], 1))} Q${pt(addv(L2(TB_L.S, TB_L.E, 0.6), [-6, 0], 1))} ${pt(addv(TB_L.E, [-4.6, 0], 1))}`, 1, 0.65) + sh(`M${pt(addv(TB_L.S, [2.6, 6], 1))} Q${pt(addv(L2(TB_L.S, TB_L.E, 0.55), [3.6, 2], 1))} ${pt(addv(TB_L.E, [2.6, -1], 1))} M${pt(addv(TB_L.E, [2, 3], 1))} L${pt(addv(TB_L.W, [2.6, -3], 1))}`, 0.8, 0.4) + fistClaws(addv(TB_L.W, [-0.4, 3.6], 1), 100, 1) + drops([[16, 92, 1.2], [26, 96, 0.9], [11, 70, 1], [14, 56, 0.8]])],
+    ['body', [60, 68], () => {
+      let s = w(P('M55.4 26.6 L64.6 26.6 L67 35.6 L53 35.6 Z', SKIN)) + Pn('M55.4 27 L64.6 27 L65 30.6 Q60 32.6 55 30.6 Z', INK, 'opacity=".3"');
+      s += w(P('M36 41 Q40 35.2 53 34 L67 34 Q80 35.2 84 41 Q86.6 48.6 82 56.6 Q78 62.6 75 67.6 Q73 72.6 73.8 77.6 L46.2 77.6 Q47 72.6 45 67.6 Q42 62.6 38 56.6 Q33.4 48.6 36 41 Z', SKIN));
+      // the build of him: collar, chest, the ladder of the belly, the flanks
+      s += sh('M47 37.6 Q53.6 39.6 59 38.4 M61 38.4 Q66.4 39.6 73 37.6 M60 38 L60 50', 0.8, 0.4) + Sn('M40.6 45.6 Q48.6 54.6 59.4 49.4 M60.6 49.4 Q71.4 54.6 79.4 45.6', INK, 1.3, 'opacity=".55"') + hl('M41.6 44 Q48 51.6 58 47.6 M62 47.6 Q72 51.6 78.4 44', 0.7, 0.5);
+      s += sh('M60 51.6 L60 76 M51.4 56.6 Q55.4 58.6 59.2 57 M60.8 57 Q64.6 58.6 68.6 56.6 M51.8 63 Q55.6 64.8 59.2 63.4 M60.8 63.4 Q64.4 64.8 68.2 63 M52.6 69.2 Q56 70.8 59.2 69.6 M60.8 69.6 Q64 70.8 67.4 69.2', 0.9, 0.5);
+      s += sh('M43.6 55.6 Q46.6 60.6 47.6 66.6 M76.4 55.6 Q73.4 60.6 72.4 66.6 M45 60 L48.6 61.6 M75 60 L71.4 61.6', 0.7, 0.4) + hl('M37.4 42.6 Q35.6 49 39.6 56 Q43.6 62 46 68', 1.1, 0.65) + Sn('M82.6 43 Q84.6 49 81 55.6', RIM, 0.9, 'opacity=".25"');
+      // the pauldron: two plates and a fin, cut with a swirl
+      s += w(Pt('M31 29 Q26.6 20 30 12 Q34.6 19.6 38 25.6 Z', PLATE, 1.1)) + w(Pt('M25.6 47 Q31.6 41.6 40 42 Q46.6 42.4 48.6 47 Q41.6 46.6 36 50 Q30.6 53 26.6 52 Z', PLATE, 1.2));
+      s += w(P('M26.4 44.6 Q23 30 35.6 25 Q47.6 22.6 54 32 Q50.6 34.6 48 40.6 Q40.6 39.6 33 44.6 Q29.6 46.6 26.4 44.6 Z', PLATE)) + hl('M27.6 40 Q26.6 30.6 36 27.4 Q44.6 25.6 50.6 31', 1, 0.9);
+      s += Sn('M38 37.6 Q43.6 34 41 30 Q36 28 32.6 32.6 Q30.6 38 36 40.6 Q42 41.6 45.6 37', ENG, 0.9) + Sn('M38 37.6 Q43.6 34 41 30 Q36 28 32.6 32.6', '#ffffff', 0.35, 'opacity=".8"') + Cn(38, 35.6, 0.9, '#bff0ff') + sh('M28.6 48.6 Q34 45.6 40 45.4', 0.6, 0.5);
+      // the girdle
+      s += w(Pt('M45.6 73.6 Q53 71 60 75.6 Q67 71 74.4 73.6 L75 79 Q66.6 80 60 88.6 Q53.4 80 45 79 Z', PLATE, 1.2)) + curl(53, 76.4, 2, 1, ENG, 0.7) + curl(67, 76.4, 2, -1, ENG, 0.7) + Ci(60, 79.6, 1.6, '#bff0ff', 0.6) + Cn(59.6, 79.2, 0.5, '#ffffff') + Sn('M60 81.6 L60 86', ENG, 0.6);
+      return s; }, true],
+    ['head', [60, 30], () => {
+      // hair swept up and back in spikes, like a crest breaking
+      let s = w(P('M52 17 Q46.6 11.6 37 7 Q45.6 7 51 10.6 Q45.6 2.6 38 -8 Q48.6 -4.6 54.6 5 Q52 -5.6 48.6 -16 Q58 -9 60.6 3 Q61.6 -6 58.6 -14.6 Q67.6 -7 67.4 5 Q70 0 69.6 -6.6 Q74.6 2 70.6 11 Q73 9.6 76.6 10 Q72.6 14.6 68.6 18.6 Q64 11 60 11 Q55.6 11 52 17 Z', HAIR));
+      s += hl('M40 7.6 Q46.6 9 51.6 13.6 M41 -5 Q48.6 0 53.6 9 M50.6 -12 Q56 -4 58 7.6 M60.6 -11 Q64.6 -3 64 8 M70.6 -3 Q72 3 68.6 11', 0.9, 0.8) + sh('M46 3 Q50.6 7.6 53.4 13 M54.6 -3 Q57 3 58.6 10 M64.6 -2 Q65.6 4 64.6 10.6', 0.7, 0.45);
+      s += w(Pt('M52.8 19.6 Q45.6 17.6 42.4 11 Q48.4 12.6 53.4 15.8 Z', DEEP, 1)) + w(Pt('M67.2 19.6 Q74.4 17.6 77.6 11 Q71.6 12.6 66.6 15.8 Z', DEEP, 1)); // fin ears
+      s += w(P('M52.6 18 Q52.4 10.4 60 10 Q67.6 10.4 67.4 18 L66.8 23 Q65.4 27.6 62.4 29.8 L60 30.8 L57.6 29.8 Q54.6 27.6 53.2 23 Z', SKIN));
+      s += `<circle cx="56.6" cy="19.6" r="3.2" fill="${GLOW}"/><circle cx="63.4" cy="19.6" r="3.2" fill="${GLOW}"/>` + Pn('M54.2 18.5 L58.9 19.7 L58.3 21 L54.7 20.2 Z M65.8 18.5 L61.1 19.7 L61.7 21 L65.3 20.2 Z', '#ffffff');
+      s += Sn('M53.4 16.6 L59 18.4 M66.6 16.6 L61 18.4', WOL, 1.5) + sh('M60 19.6 L59.4 23.2 L60.8 23.4 M55 23 Q56 26 58.2 27.6 M65 23 Q64 26 61.8 27.6', 0.7, 0.5) + Sn('M57.4 26.2 Q60 25.4 62.6 26.2', WOL, 1) + hl('M66 13 Q67.2 18 66 23.6', 0.7, 0.5);
+      return s + drops([[38, 2, 0.9], [80, 0, 0.8], [60, -17, 0.7], [47, -9, 0.6]]); }],
+    ['armR', [82.4, 43], () => { const c = TB_POOL;
+      let s = `<circle cx="${c[0]}" cy="${c[1]}" r="20" fill="${GLOW}"/>`;
+      s += spray(TB_R, 1) + brawn(TB_R) + hl(`M${pt(addv(TB_R.S, [3, -3], 1))} Q${pt(addv(L2(TB_R.S, TB_R.E, 0.6), [2, -5], 1))} ${pt(addv(TB_R.E, [0, -5.6], 1))}`, 1, 0.65) + sh(`M${pt(addv(TB_R.S, [0, 6], 1))} Q${pt(addv(L2(TB_R.S, TB_R.E, 0.55), [-1, 6], 1))} ${pt(addv(TB_R.E, [-3, 4], 1))}`, 0.8, 0.4) + fistClaws(addv(TB_R.W, [0.6, -3.6], 1), -82, 1);
+      // the whirlpool he turns: a spiral of water seen at a slant, winding in to a bright eye, a ring of it flung wide
+      { const sp = (r0, r1, turns, ph) => { let d = ''; const N = 60; for (let k = 0; k <= N; k++) { const th = ph + k / N * turns * 6.2832, r = r0 + (r1 - r0) * k / N; d += (k ? ' L' : 'M') + f2(c[0] + Math.cos(th) * r) + ' ' + f2(c[1] + Math.sin(th) * r * 0.4); } return d; };
+        const ring = `M${f2(c[0] - 17)} ${c[1]} A17 6.8 0 1 1 ${f2(c[0] + 17)} ${c[1]} A17 6.8 0 1 1 ${f2(c[0] - 17)} ${c[1]}`;
+        s += Sn(ring, WOL, 3.4) + Sn(ring, '#4fa8f8', 2.2) + Sn(`M${f2(c[0] - 15)} ${f2(c[1] - 2.6)} A17 6.8 0 0 1 ${f2(c[0] + 6)} ${f2(c[1] - 6.6)}`, '#ffffff', 0.7, 'opacity=".85"');
+        for (const ph of [0, 3.1416]) { const d = sp(14, 1.4, 1.6, ph); s += Sn(d, WOL, 3) + Sn(d, '#9fdcff', 1.8) + Sn(d, '#ffffff', 0.5, 'opacity=".9"'); } }
+      s += Sn(`M${c[0] + 17} ${c[1]} Q${c[0] + 22.6} ${c[1] - 3} ${c[0] + 21.6} ${c[1] - 10}`, WOL, 2.6) + Sn(`M${c[0] + 17} ${c[1]} Q${c[0] + 22.6} ${c[1] - 3} ${c[0] + 21.6} ${c[1] - 10}`, '#9fdcff', 1.4) + Sn(`M${c[0] - 17} ${c[1]} Q${c[0] - 22.6} ${c[1] + 3} ${c[0] - 21} ${c[1] + 9}`, WOL, 2.6) + Sn(`M${c[0] - 17} ${c[1]} Q${c[0] - 22.6} ${c[1] + 3} ${c[0] - 21} ${c[1] + 9}`, '#9fdcff', 1.4); // spray thrown off its rim
+      return s + Cn(c[0], c[1], 1.6, '#ffffff') + drops([[c[0] - 24, c[1] - 6, 1], [c[0] + 25, c[1] + 5, 1.1], [c[0] + 6, c[1] - 12, 0.8], [c[0] - 8, c[1] + 12, 0.7], [c[0] + 23, c[1] - 14, 0.6]]); }],
+    ['foam', [60, 122], () => waveFront(1.36)],
   ], {
-    idle: (t) => ({ lean: Math.sin(t * 0.5) * 0.01, base: 0, armL: Math.sin(t * 0.7) * 0.035, head: Math.sin(t * 0.45) * 0.02, armR: -Math.sin(t * 0.7 + 0.6) * 0.035, breathe: Math.sin(t * 0.95) * 0.016 }),
-    attack: () => ({ lean: -0.1, armL: -0.95, head: -0.08, armR: 0.95, breathe: 0.03 }),
-    hurt: () => ({ lean: 0.1, armL: 0.22, head: 0.14, armR: -0.22, breathe: -0.02 }),
-    cheer: () => ({ lean: 0.02, armL: -0.5, head: -0.1, armR: 0.5, breathe: 0.03 }),
-  }, { glows: () => [['body', 60, 56, '#9ff7ff', 0.06, 1], ['armL', 23.6, 87.6, '#7fe6ff', 0.05, 1], ['armR', 96.4, 87.6, '#7fe6ff', 0.05, 1], ['head', 56.4, 21.6, '#c8fbff', 0.016, 1], ['head', 63.6, 21.6, '#c8fbff', 0.016, 1]] });
+    idle: (t) => ({ lean: Math.sin(t * 0.5) * 0.01, base: 0, torrent: Math.sin(t * 0.6 + 0.4) * 0.02, armL: Math.sin(t * 0.7) * 0.04, head: Math.sin(t * 0.45) * 0.025, armR: Math.sin(t * 0.7 + 0.6) * 0.04, foam: 0, breathe: Math.sin(t * 0.95) * 0.014 }),
+    attack: () => ({ lean: -0.12, torrent: -0.05, armL: -0.7, head: -0.08, armR: -0.85, breathe: 0.03 }),
+    hurt: () => ({ lean: 0.1, torrent: 0.06, armL: 0.24, head: 0.16, armR: 0.3, breathe: -0.02 }),
+    cheer: () => ({ lean: 0.02, torrent: 0, armL: -0.5, head: -0.12, armR: 0.2, breathe: 0.03 }),
+  }, { glows: () => [['armR', TB_POOL[0], TB_POOL[1], '#9fe2ff', 0.08, 1], ['head', 56.6, 19.6, '#dff6ff', 0.018, 1], ['head', 63.4, 19.6, '#dff6ff', 0.018, 1]] });
   FIG.tidebound = (o) => PUP.e_tidebound.parts.map((p) => p.svg(o || {})).join('');
-  BUST_VB.tidebound = '34 -4 52 52';
+  BUST_VB.tidebound = '30 -14 60 60';
 })();
 // ---- art47.js ----
 // ================= ART 47 (20 Dec, V): the Reed King's Rest, its guardians (V's mound concept sheet). ALL FIRST PASS. =================
@@ -35121,16 +35203,21 @@ function wanderDir(k, G) { const [x, z] = WANDER.at[k][wanderAt(G, k)]; const dx
 // of bandits", "a stash of gold and materials"). To come: the mossy cavern, the ruined monastery, and a fourth still to be named.
 // Until those exist a run can only get the ones that are built, so the shack is in every run for now.
 // The loot's own rules are in dungeonloot.js (after main.js).
-// testAll (20 Dec): while V is testing, every built dungeon is in every run, so he can walk into each one. Set it false for the real rule (pick of the pool).
-const EDGE_DG = { pick: 2, testAll: true, drops: 2, order: ['mcgee', 'cavern', 'monastery', 'fourth'], built: ['mcgee'],
+// testAll: every built dungeon in every run (a testing aid). OFF since 20 Dec 22:12 (V: "I want procedural generation not every dungeoun at once so the two out of the four spawn").
+const EDGE_DG = { pick: 2, testAll: false, drops: 2, order: ['mcgee', 'cavern', 'monastery', 'fourth'], built: ['mcgee'],
   mcgee: { name: 'Old McGee’s Shack', site: [2.15, 17.75], prop: [1.55, 17.55], back: [2.35, 17.95], gold: [70, 30], material: 5,
     loot: [{ tool: 'caltrops' }, { item: 'repeater' }, { item: 'fencescales' }] } };
 const dgRng = (G, salt) => rng((Math.imul(((G && G.seed) | 0) || 7, 0x85EBCA6B) ^ salt) >>> 0);
+function dungeonEntered(G, d, id) { // has the party been inside it (or dealt with it) this run? Such a dungeon is never taken out of a run
+  if (G.map && { mcgee: 'mcgee', monastery: 'grimlocke', cavern: 'cavern', fourth: 'reedtomb' }[id] === G.map) return true; const dn = G.done || {};
+  return id === 'mcgee' ? !!(d.mcgeeSeen || d.mcgeeStash) : id === 'monastery' ? !!(d.gkSeen || d.gkLeft || dn.grimlocke) : id === 'cavern' ? !!(d.cavSeen || d.cavSpring) : id === 'fourth' ? !!((d.rk && d.rk.seen) || dn.reedking) : false; }
 function dungeonG(G) {
-  if (!G) return null; const d = G.dungeons || (G.dungeons = { on: [] });
-  if (d.n !== EDGE_DG.built.length) { d.n = EDGE_DG.built.length; // the first look this run, or a newer build has more dungeons: top the run up, never take one away
+  if (!G) return null; const d = G.dungeons || (G.dungeons = { on: [] }); const cap = EDGE_DG.testAll ? EDGE_DG.built.length : EDGE_DG.pick;
+  if (d.n !== EDGE_DG.built.length || d.cap !== cap) { d.n = EDGE_DG.built.length; d.cap = cap; // the first look this run, a newer build with more dungeons, or the rule changed
     const R = dgRng(G, 0xD06E), ord = EDGE_DG.order.map((id) => [R(), id]).sort((a, b) => a[0] - b[0]).map((a) => a[1]);
-    const cap = EDGE_DG.testAll ? EDGE_DG.built.length : EDGE_DG.pick; for (const id of ord) if (d.on.length < cap && EDGE_DG.built.includes(id) && !d.on.includes(id)) d.on.push(id); }
+    for (const id of ord) if (d.on.length < cap && EDGE_DG.built.includes(id) && !d.on.includes(id)) d.on.push(id);
+    if (d.on.length > cap) { // a save rolled while every dungeon was switched on: back to the rule. Keep any the party has already entered, then the seeded order
+      const keep = d.on.filter((id) => dungeonEntered(G, d, id)); for (const id of ord) if (keep.length < cap && d.on.includes(id) && !keep.includes(id)) keep.push(id); d.on = keep; } }
   return d;
 }
 const dungeonOn = (G, id) => { const d = dungeonG(G); return !!d && d.on.includes(id); };
@@ -35475,7 +35562,7 @@ HUB_SCENES.dg_cav_spring = async (s) => {
 // offering numbers are mine. Art: art44.js (the King and his masks), art47.js (the guardians).
 const RKT = { hp: 70, hpAt: (lvl) => 0.8 + 0.04 * lvl, order: ['king', 'heron', 'snake', 'anc', 'toad'], part: { king: 'head', heron: 'headHeron', snake: 'headSnake', toad: 'headToad', anc: 'headAnc' },
   name: { king: 'Reed King', heron: 'Heron', snake: 'Snake', toad: 'Toad', anc: 'Ancestor' }, toadHeal: 4, toadWards: 2, boundMax: 2, wrath: 3, gold: [90, 40], material: 6, xp: 45, niche: { gold: [30, 16], material: 2 }, favourMax: 3, angerMax: 2 };
-EDGE_DG.fourth = { name: 'The Reed King’s Rest', site: [15.05, 17.95], prop: [14.4, 17.3], back: [15.25, 18.15], loot: [{ item: 'offeringbowl' }, { item: 'ancestormask' }, { item: 'spiritpost' }, { item: 'reedmantle' }] };
+EDGE_DG.fourth = { name: 'The Reed King’s Rest', site: [15.05, 17.95], prop: [14.4, 17.3], back: [15.25, 18.15], loot: [{ item: 'offeringbowl' }, { item: 'ancestormask' }, { item: 'spiritpost' }, { item: 'reedmantle' }, { item: 'urnravenous' }] }; // the Urn joined the pool on 20 Dec 22:12 (V); two of the five drop
 EDGE_DG.built.push('fourth');
 Object.assign(FOE_ART, typeof ART44_FOE_ART !== 'undefined' ? ART44_FOE_ART : {}, typeof ART47_FOE_ART !== 'undefined' ? ART47_FOE_ART : {});
 Object.assign(ENEMIES, {
@@ -38134,8 +38221,8 @@ if (typeof GEAR2_WHERE !== 'undefined') Object.assign(GEAR2_WHERE, { repeater: [
 // ================= GRIMLOCKE'S LOOT (20 Dec, V's own specs; two of the four a run) =================
 const GKL = { ksDR: 5, ksRegen: 2, swCd: 2, swDmg: 3, seisDmg: 2, hideMax: 3 };
 // ---------- Keystone Heart (V: "The hero who wears the keystone"; "at half hp turn to stone until next round taking minus 5 damage from
-// each hit can't attack and have regenerate 2, once per fight"). My reading of "until next round": through the end of the next round, so the
-// round without attacking is a real cost. ----------
+// each hit can't attack and have regenerate 2, once per fight"). It lasts through the end of the next round (V, 22:12: "should last a bit so yes
+// end of next round"). ----------
 ITEMS.keystoneheart = { slot: 'trinket', name: 'Keystone Heart', named: true, price: 150, text: `The first time each fight you are at half HP or less, you turn to stone until the end of the next round: each hit on you deals ${GKL.ksDR} less, you cannot attack, and you have Regeneration ${GKL.ksRegen}. (Placeholder)` };
 STATUS.keystone = { name: 'Turned to Stone', icon: 'guard', color: '#c8bfae', kind: 'buff', text: `Each hit deals ${GKL.ksDR} less. Cannot attack. Regeneration ${GKL.ksRegen}. Ends when the next round ends.` };
 if (typeof BUFFS !== 'undefined') BUFFS.add('keystone');
@@ -38160,7 +38247,7 @@ defAbil('stonewatch', { name: 'Stonewatch', act: 'main', cd: GKL.swCd, tgt: 'ene
   use: (C, u, t) => { const air = !!((t.oor && !t.oorGone) || t.st.flight), dmg = GKL.swDmg + (u.guard > 0 ? 1 : 0) + (air ? 1 : 0);
     emit(C, { t: 'attack', who: u.uid, targets: [t.uid], melee: false, dt: 'magic', color: '#d8b060' }); C.act++;
     const r = hit(C, u, t, { dmg, dt: 'magic', elem: 'earth', attack: true, ranged: true }); if (up(t)) addSt(C, u, t, 'grounded', { d: 2 }); if (r && r.killed) heroKill(C, u, t, 'stonewatch');
-    u.exertNext = true; } }); // Exertion, as the Moonleaf Bow has it: the staff's own attack rests next round
+    u.exertNext = true; } }); // Exertion, as the Moonleaf Bow has it: the staff's own attack rests next round (V, 22:12: "yes correct for exert")
 { const _ab = abilBlock; abilBlock = function (C, u, ab) { if (ab && ab.id === 'attack' && wpn(u) && wpn(u).stonewatch && u.exertRound === C.round && !u.acted.main) return 'Exerted'; return _ab(C, u, ab); }; }
 // ---------- Seismic Gauntlet (V: "fine" as proposed; I dropped the Lore-or-Wits requirement: items can only ask for all of their stats) ----------
 ITEMS.seismicgauntlet = { slot: 'trinket', name: 'Seismic Gauntlet', named: true, price: 140, text: `Once per fight, as your main action: Seismic Wave. Every enemy loses 1 Guard, then takes ${GKL.seisDmg} magic (earth). (Placeholder)` };
@@ -38174,8 +38261,8 @@ if (typeof GEAR2_WHERE !== 'undefined') for (const id of ['keystoneheart', 'garg
 
 // ================= THE MOSSY CAVERN'S LOOT (20 Dec, V; two of the three a run) =================
 const CVL = { springWard: 1, focusDmg: 2, pearlWards: 2 };
-// ---------- Cavern Springwater (V: a new consumable, water themed; "benefit the party in some way"). Thrown: every enemy Drenched. The
-// party's share is MY proposal, not yet answered by V: every standing hero gains a Ward. ----------
+// ---------- Cavern Springwater (V: a new consumable, water themed; "benefit the party in some way"). Thrown: every enemy Drenched; every
+// standing hero gains a Ward (my proposal; V, 22:12: "cavren spring water is fine"). ----------
 CONSUMABLES.springwater = { name: 'Cavern Springwater', max: 2, tgt: 'party', noRest: true, price: 0, text: `Cast the water wide: every enemy is Drenched (Tenacity can block it), and every hero gains ${CVL.springWard} Ward. Not refilled by resting. (Placeholder)`, use: { party: true, ward: CVL.springWard, spring: true } };
 { const _uc = useConsumable; useConsumable = function (C, u, t, slotIdx, replicate) { const s0 = C.G.slots[slotIdx], e = s0 && CONSUMABLES[s0.id] && CONSUMABLES[s0.id].use; _uc(C, u, t, slotIdx, replicate);
   if (e && e.spring) for (const x of enemies(C)) if (up(x) && !x.object) addSt(C, u, x, 'drenched', { d: 2 }); }; }
@@ -38213,6 +38300,47 @@ ITEMS.reedmantle = { slot: 'gear', name: 'Reed-and-Shell Mantle', named: true, g
   if (tgt && isHero(tgt) && up(tgt) && tgt.h && tgt.h.gear === 'reedmantle' && tgt.ward < w0 && r && r.blocked && tgt.rmR !== C.round && !(C && C.result)) { tgt.rmR = C.round; emit(C, { t: 'callout', target: tgt.uid, text: ITEMS.reedmantle.name, cls: 'gold' }); gainGuard(C, tgt, 1); }
   return r; }; }
 if (typeof GEAR2_WHERE !== 'undefined') for (const id of ['offeringbowl', 'ancestormask', 'spiritpost', 'reedmantle']) GEAR2_WHERE[id] = ['The Reed King, in his Rest (two of his four pieces a run)'];
+
+
+// ================= THE URN OF THE RAVENOUS SPIRIT (20 Dec 22:12, V; a fifth piece in the Reed King's pool) =================
+// V: "urn of the ravenous spirit a trinket if your spirit is the highest stat select an action that deals damage that action when used
+// has a chance at 25% chance to deal 25% of your total spirit stat as magic damage to a random target."
+// MY READINGS (placeholders): a tie for highest counts; "an action that deals damage" is any of the hero's actions marked physical or
+// magic (the basic attack, powers, a weapon's own action; not ultimates); the damage is a quarter of Spirit rounded to the nearest (1 at
+// least); the "random target" is a random standing enemy; it rolls once per use of the action. The choice is made on the hero sheet (tap
+// the trinket) and kept on the hero.
+const URN = { chance: 0.25, part: 0.25 };
+ITEMS.urnravenous = { slot: 'trinket', name: 'Urn of the Ravenous Spirit', named: true, price: 160, urn: true,
+  text: `A burial urn no bigger than a fist, and never quite still. If Spirit is your highest stat: choose one of your damage actions (tap this trinket on the hero sheet). Each time you use that action, ${Math.round(URN.chance * 100)}% chance: a random enemy takes magic damage equal to ${Math.round(URN.part * 100)}% of your Spirit. (Placeholder)` };
+STATUS.urnrav = { name: 'Ravenous Spirit', icon: 'buff', color: '#3fe0cc', kind: 'buff', text: 'From the Urn of the Ravenous Spirit: its chosen action has a 25% chance to strike a random enemy with magic damage equal to a quarter of your Spirit.' };
+if (typeof BUFFS !== 'undefined') BUFFS.add('urnrav');
+const urnSpiritTop = (h) => { const sp = heroSkill(h, 'spirit'); return ['might', 'finesse', 'wits', 'lore'].every((k) => heroSkill(h, k) <= sp); };
+const urnDmg = (h) => Math.max(1, Math.round(heroSkill(h, 'spirit') * URN.part));
+function urnActions(h) { // the hero's damage actions, by id: the basic attack, their powers, their weapons' own actions
+  const ids = ['attack'].concat(Object.keys(h.powers || {})); for (const w of [h.weapon, h.weapon2]) { const it = w && ITEMS[w]; if (!it) continue; if (it.stonewatch) ids.push('stonewatch'); if (it.moonfall) ids.push('moonfall'); }
+  return [...new Set(ids)].filter((id) => ABIL[id] && (ABIL[id].kind === 'phys' || ABIL[id].kind === 'magic')); }
+const urnActive = (h) => !!(h && !h.dead && h.trinket === 'urnravenous' && urnSpiritTop(h) && h.urnAct && urnActions(h).includes(h.urnAct));
+{ const _sc = startCombat; startCombat = function (G, enc) { const C = _sc(G, enc); for (const u of C.units) if (isHero(u) && urnActive(u.h)) u.st.urnrav = { d: 99 }; return C; }; }
+function urnAfter(C, u, ab) { if (!u || !isHero(u) || !up(u) || !ab || C.result || !urnActive(u.h) || (ab.pid || ab.id) !== u.h.urnAct && ab.id !== u.h.urnAct) return;
+  if (R() >= URN.chance) return; const L = enemies(C).filter((e) => up(e)); if (!L.length) return; const t = pick(L), dmg = urnDmg(u.h);
+  emit(C, { t: 'callout', target: u.uid, text: 'Ravenous Spirit', cls: 'gold' }); emit(C, { t: 'attack', who: u.uid, targets: [t.uid], melee: false, dt: 'magic', color: '#3fe0cc' });
+  const r = hit(C, u, t, { dmg, dt: 'magic', plain: true, noAmbush: true }); if (r && r.killed) heroKill(C, u, t, 'urnravenous'); }
+{ const _wm = typeof wmAfterAct === 'function' ? wmAfterAct : null; wmAfterAct = function (C, u, ab, t, opt) { if (_wm) _wm(C, u, ab, t, opt); urnAfter(C, u, ab); }; }
+// choosing the action: tap the trinket on the hero sheet
+async function urnChoose(i) { const G = UI.G, h = G.party[i]; if (!h || h.trinket !== 'urnravenous') return;
+  if (!urnSpiritTop(h)) { await infoModal(ITEMS.urnravenous.name, `<p>${esc(`It only wakes for a hero whose highest stat is Spirit. ${CLASSES[h.cls].name}: Spirit ${heroSkill(h, 'spirit')}; highest ${Math.max(...['might', 'finesse', 'wits', 'lore'].map((k) => heroSkill(h, k)))}.`)}</p>`, 'Close'); return; }
+  const ids = urnActions(h), dmg = urnDmg(h);
+  const v = await pickModal(ITEMS.urnravenous.name, esc(`Choose the action the urn feeds on. Each use: ${Math.round(URN.chance * 100)}% chance that a random enemy takes ${dmg} magic damage (a quarter of Spirit ${heroSkill(h, 'spirit')}).`),
+    ids.map((id) => ({ v: id, label: ABIL[id].name + (h.urnAct === id ? ' (chosen)' : ''), text: ABIL[id].kind === 'magic' ? 'Magic' : 'Physical' })));
+  if (v != null && ids.includes(v)) { h.urnAct = v; save(); toast(`The urn feeds on ${ABIL[v].name}.`); } }
+{ const _de = doEquip; doEquip = async function (i, slot) { const G = UI.G, h = G && G.party[i];
+  if (slot === 'trinket' && h && !h.dead && h.trinket === 'urnravenous') { const v = await pickModal(ITEMS.urnravenous.name, esc(h.urnAct && ABIL[h.urnAct] ? `It feeds on ${ABIL[h.urnAct].name}.` : 'No action chosen yet.'), [{ v: 'act', label: 'Choose its action' }, { v: 'swap', label: 'Change trinket' }]);
+    if (v === 'act') { await urnChoose(i); return heroSheet(i); } if (v !== 'swap') return heroSheet(i); }
+  const before = h && h.trinket; const r = await _de.apply(this, arguments);
+  if (slot === 'trinket' && h && h.trinket === 'urnravenous' && before !== 'urnravenous') { await urnChoose(i); return heroSheet(i); }
+  return r; }; }
+if (typeof GEAR2_WHERE !== 'undefined') GEAR2_WHERE.urnravenous = ['The Reed King, in his Rest (two of his five pieces a run)'];
+if (typeof GEAR2_WHERE !== 'undefined') for (const id of ['offeringbowl', 'ancestormask', 'spiritpost', 'reedmantle']) GEAR2_WHERE[id] = ['The Reed King, in his Rest (two of his five pieces a run)'];
 // ---- patrol.js ----
 // ================= PATROLS (30 Oct, V: "you can just walk past them; an encounter or patrol should trigger a battle") =================
 // A hub's fight posts now start their fight when the party comes within reach of any of their figures, not only on the spot

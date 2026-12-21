@@ -50,6 +50,7 @@ Adding a campaign means adding one folder and one entry on the picker.
 - The ruined monastery and Grimlocke were added the same day: his Bestiary card, his four pieces in the Armory, the place entry and a change note.
 - The mossy cavern was added the same day: the naiad and the Tidebound in the Bestiary, its three pieces in the Armory, the place entry and a change note.
 - The Reed King's Rest was added the same day: the Reed King, the Mound Warden, the Mask Spirit, the three bound spirits and the Grave Post in the Bestiary, its four pieces in the Armory, the place entry and a change note.
+- Later the same day: edge dungeons went back to two a run (of four); the Urn of the Ravenous Spirit joined the Reed King's pool (two of five drop); the naiad and the Tidebound were redrawn from V's Water Elementals concept sheets.
 - Also on 20 Dec Jin's wares (three items, five consumables) were added to the Armory, with a change note for them and for the south land's chests. The codex's chest counts and place lists still show the old map.
 
 ## Thornmarch build on file
