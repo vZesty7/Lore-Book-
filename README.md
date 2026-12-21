@@ -58,6 +58,7 @@ Adding a campaign means adding one folder and one entry on the picker.
 - 21 Dec, art: the Nemesis redrawn from a new concept sheet (it shared a hood-and-eyes drawing with the Harbinger); shoulder scales fixed to the body; an Ascended pulse on its halo, eyes and gems. Codex updated.
 - 21 Dec, art: the Paragon redrawn from a new concept sheet; every Zealot's Ascended form reworked (larger realm forms that move, bits circling the hero, a ground wave, motes beside the figure, a pulse for the Paragon). Codex updated.
 - 21 Dec, art: the Aether Ascended form is a storm (clouds, lightning, wind); it had shared its wings with Zenith. Its lightning strikes and flickers; it is not drawn still.
+- 21 Dec, rules: the Verdict Longbow is a set piece only (a new Nemesis is no longer handed it); it deals 2, plus 2 against an enemy carrying its wielder's own debuff or mark. The Nemesis's ranged weapon attack and ranged weapon actions have a 30% chance to destroy 1 Tenacity pip. Codex updated.
 - Also on 20 Dec Jin's wares (three items, five consumables) were added to the Armory, with a change note for them and for the south land's chests. The codex's chest counts and place lists still show the old map.
 
 ## Thornmarch build on file

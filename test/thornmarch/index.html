@@ -3502,14 +3502,18 @@ Object.assign(CLASSES, {
     powers: ['seeds', 'roots', 'command'], specs: ['keeper', 'beastmaster'], ult: 'heartwild' },
 });
 CLASS_IDS.push('zealot', 'druid');
+// (21 Dec, V) The Verdict Longbow: a set piece only (not handed over with the specialization); 2 damage, +2 to an enemy carrying a debuff or
+// mark of the wielder's own. The Nemesis: with a ranged weapon in hand, the weapon's attack and ranged weapon actions have a 30% chance to
+// destroy one Tenacity pip on the target. Rules in verdict.js. Placeholders until V's final OK.
+const VDT = { dmg: 2, own: 2, pip: 0.3 };
 Object.assign(SPECS, {
   paragon: { name: 'Paragon', text: 'Champion’s Mantle: while Ascended, when an enemy hit damages an ally, you absorb 1 of it (they take 1 less; you take 1). The absorbed point isn’t a hit on you: your Guards and Wards don’t block it, and it doesn’t trigger your Retaliation; an area attack that hits two allies sends you 2. Heroes only, and it never drops you below 1 HP. At the start of each round you also Taunt the enemy with the biggest attack.', up: { name: 'Unbreakable', text: 'While Ascended, +1 Tenacity cap and 1 pip (refilled each time you Enter). You also gain +1 max HP for good when you take this upgrade.' } }, // (3 Nov, V; Final Judgment replaced the Enter-turn hunter’s shot the same evening)
-  nemesis: { name: 'Nemesis', text: 'Relentless Slayer: while Ascended, you reach any enemy. Final Judgment: when your form ends, you fire a shot at any enemy you choose: one [Weapon] hit dealing 1 for each different debuff or mark on it (each kind once: your Seal, Anima, a Deadeye mark, Burn, Poison and so on; Taunt doesn’t count; no cap). Your usual weapon bonuses apply, and Guards and Wards can block it. It fires when you release the form, fail to Maintain, or are Staggered out of it, but not when you’re downed or Stunned. Comes with the Verdict Longbow.', up: { name: 'Wrathful Volley', text: 'When you Enter, up to 3 other enemies take 2 and gain your realm’s status.' } }, // (3 Nov, V)
+  nemesis: { name: 'Nemesis', text: 'Relentless Slayer: while Ascended, you reach any enemy. Final Judgment: when your form ends, you fire a shot at any enemy you choose: one [Weapon] hit dealing 1 for each different debuff or mark on it (each kind once: your Seal, Anima, a Deadeye mark, Burn, Poison and so on; Taunt doesn’t count; no cap). Your usual weapon bonuses apply, and Guards and Wards can block it. It fires when you release the form, fail to Maintain, or are Staggered out of it, but not when you’re downed or Stunned.' + ` With a bow or another ranged weapon in hand, your weapon’s attack and its ranged weapon actions each have a ${Math.round(VDT.pip * 100)}% chance to destroy 1 Tenacity pip on the target. (Placeholder)`, up: { name: 'Wrathful Volley', text: 'When you Enter, up to 3 other enemies take 2 and gain your realm’s status.' } }, // (3 Nov, V)
   keeper: { name: 'Grove Keeper', text: 'Verdant Field: each green spell you cast (Seeds of Life, Grasping Roots) grows the field 1 level, up to 5 (0 at the start of each fight); it acts at the end of your turn. Heals go only to wounded allies; lashes are magic and not boosted by Empower. A round with no green spell drops it 2 levels. Level 1: a random wounded ally heals 1. Level 2: also lashes a random enemy for 1. Level 3: heals two wounded allies 1 each and lashes two enemies 1 each. Level 4: each time you reach it, the field blooms (the lowest-HP ally heals 3, an enemy takes 3). Level 5: a Treant rises and casts a base Grasping Roots or Seeds of Life each round (alternating, Roots first); its Seeds count toward your 3. It leaves when the field drops below 5.', up: { name: 'Evergreen Bond', text: 'Your companion regenerates 1 each round, and the first time it would fall each fight, it’s restored at half HP.' } },
   beastmaster: { name: 'Beastmaster', text: 'Savage Aspect, from your companion: Ironhide (Bear), Great Wolf, Elder Stag, Stormtalon (Owl), Locust Plague (Swarm) or Wild Vines (Sapling).', up: { name: 'Apex Predator', text: 'Against a target at 33% HP or less (of its max, rounded down), your companion and your core attacks deal +1.' } },
 });
 Object.assign(ITEMS, {
-  verdictbow: { slot: 'weapon', name: 'Verdict Longbow', named: true, cat: 'Ranged', dmg: 3, dt: 'phys', range: 'ranged', req: { might: 5 }, price: 0, text: 'The Nemesis’s great bow, lit by your realm. (Experimental)' }, // EXPERIMENTAL: taken up when a Zealot becomes a Nemesis
+  verdictbow: { slot: 'weapon', name: 'Verdict Longbow', named: true, cat: 'Ranged', dmg: VDT.dmg, dt: 'phys', range: 'ranged', req: { might: 5 }, price: 100, verdict: true, text: `The Nemesis’s great bow, lit by your realm. Your hits with it deal +${VDT.own} to an enemy that carries a debuff or mark of your own: your Seal, or a status you put on it. (Placeholder)` }, // (21 Dec, V) was 3 damage and handed to every new Nemesis; now a piece of The Verdict only
   warhammer: { slot: 'weapon', name: 'Oath Hammer', cat: 'Standard', dmg: 3, dt: 'phys', range: 'melee', req: { might: 5 }, price: 45, text: 'A devotee’s hammer.' },
   thornstaff: { slot: 'weapon', name: 'Thornwood Staff', cat: 'Staff', dmg: 2, dt: 'magic', range: 'ranged', req: { lore: 4 }, price: 40, text: 'Living wood that bites.' },
   oathmail: { slot: 'gear', name: 'Oath Mail', gCap: 2, wCap: 2, g0: 1, w0: 1, price: 55, text: 'Mail under a realm tabard.' },
@@ -37478,7 +37482,7 @@ async function doChooseSpec(i) {
     if (sw === 'C') h.passive.r3 = 'C';
   }
   if (v === 'deadeye' && !['shortbow', 'siegebow'].includes(h.weapon)) { addToBag(UI.G, { item: h.weapon }); h.weapon = 'shortbow'; toast('The Deadeye takes up a Shortbow. Your daggers went to the bag.'); }
-  if (v === 'nemesis' && h.weapon !== 'verdictbow') { addToBag(UI.G, { item: h.weapon }); h.weapon = 'verdictbow'; toast('The Nemesis takes up the Verdict Longbow. Your hammer went to the bag.'); } // EXPERIMENTAL
+  // (21 Dec, V) the Nemesis is no longer handed the Verdict Longbow: it is a piece of The Verdict set, forged or found like the rest (verdict.js)
   if (v === 'engineer') { // (2 Nov, V) pick the Construct's module now (it can still be changed at the inn)
     const m = await pickModal('Construct module', 'Your Construct is a new main power. Pick how it fights (change it later at the inn).', [{ v: 'turret', label: 'Turret', text: 'Shoots a random enemy each round: 1 damage plus your active catalyst’s harmful side.' }, { v: 'bulwark', label: 'Bulwark', text: 'Starts with a Guard and Taunts an enemy each round, pulling hits off the party.' }, { v: 'hammer', label: 'Hammer', text: 'Smashes an enemy each round for 2 melee damage and chips a Tenacity pip.' }]);
     if (!m) return heroSheet(i); h.module = m;
@@ -40116,7 +40120,7 @@ const GS_PIECE = {}; // item id -> set id
     if (GS_NEW[id] && !ITEMS[id]) ITEMS[id] = Object.assign({}, GS_NEW[id]);
     const it = ITEMS[id]; if (!it) continue;
     it.set = sid; GS_PIECE[id] = sid;
-    if (it.price !== 0) it.price = slot === 'trinket' ? 80 : 100; // sells for 40 or 50: never more than its forging gold (the Verdict Longbow stays 0: the Nemesis gets it free)
+    if (it.price !== 0) it.price = slot === 'trinket' ? 80 : 100; // sells for 40 or 50: never more than its forging gold (21 Dec: the Verdict Longbow was 0 while the Nemesis got it free; verdict.js prices it like the other set weapons)
     it.text = (it.text ? it.text.replace(/\s*$/, ' ') : '') + gsSetLine(sid);
   }
   // the class trinkets (and the other old class pieces) leave the shops: they come from the smith or as drops now
@@ -40353,8 +40357,65 @@ function gsSheetHtml(h) {
 // ---------- where it comes from (the item info and the codex) ----------
 if (typeof GEAR2_WHERE !== 'undefined') for (const [id, sid] of Object.entries(GS_PIECE)) {
   const slot = ITEMS[id].slot; GEAR2_WHERE[id] = [`Forged by Dorran the smith in Brackenford for a party with a ${SPECS[sid] ? SPECS[sid].name : sid}: ${GS.matPiece[slot]} Material and ${GS.goldPiece[slot]} gold (the whole set ${GS.matSet} and ${GS.goldSet})`,
-    `A rare drop for a party with a ${SPECS[sid] ? SPECS[sid].name : sid}: elites ${Math.round(GS.dropElite * 100)}%, bosses ${Math.round(GS.dropBoss * 100)}%; Morrow always drops one`].concat(id === 'verdictbow' ? ['Given to every Nemesis when the specialization is chosen'] : []);
+    `A rare drop for a party with a ${SPECS[sid] ? SPECS[sid].name : sid}: elites ${Math.round(GS.dropElite * 100)}%, bosses ${Math.round(GS.dropBoss * 100)}%; Morrow always drops one`]; // (21 Dec, V) the Verdict Longbow is no longer given with the specialization
 }
+// ---- verdict.js ----
+// verdict.js (21 Dec, V): the Verdict Longbow's own-mark bonus, and the Nemesis's ranged rule. Numbers: VDT (classes2.js).
+// V: "base damage 2 plus 2 damage if the enemy has a debuff or mark on it of yours" and "the Nemesis when they use a bow or a range weapon
+// and use the weapon or a ranged weapon action they have a 30% chance to destroy one tenacity pip on the target".
+// The bow is no longer handed over with the specialization (fight3d.js, classes2.js, gearsets.js): it is a piece of The Verdict only.
+// Everything here is a placeholder until V's final OK. My readings, each told to V:
+//   "of yours"      = put there by this hero (not by an ally);
+//   "destroy a pip" = the pip goes the way a blocked debuff takes one (chipPip): the last one leaves the enemy Broken, the maximum stays;
+//   "the weapon"    = the weapon's own attack (the basic attack); "a ranged weapon action" = an action the ranged weapon in hand brings.
+//                     Final Judgment and Wrathful Volley are class shots, not the weapon's attack: they do not roll.
+
+// ---- whose status is it? A few statuses already remember who put them on (the Seal, a Deadeye's mark, a brand: .by). For the rest, each
+// hero who lands a status on an enemy is noted on the status itself, so the note goes when the status goes.
+{ const _add = addSt; addSt = function (C, src, tgt, k, o) {
+  const s0 = tgt && tgt.st ? tgt.st[k] : null, had = s0 && s0.srcs ? s0.srcs : null;
+  const r = _add(C, src, tgt, k, o);
+  if (r && src && tgt && tgt.st && isHero(src) && isEnemy(tgt)) { const s = tgt.st[k]; if (s && typeof s === 'object') s.srcs = Object.assign({}, had, { [src.uid]: 1 }); }
+  return r; }; }
+// A debuff or mark on t that u put there: the same kinds Final Judgment counts (Taunt and Broken don't count). Returns its key, or null.
+function vdOwn(t, u) {
+  if (!t || !t.st || !u) return null;
+  for (const k of Object.keys(t.st)) { const S = STATUS[k], s = t.st[k];
+    if (!S || !s || k === 'taunt' || k === 'broken' || k === 'stunspent' || k === 'cripspent') continue;
+    if ((k === 'chill' || k === 'poison') && !(s.n > 0)) continue;
+    if (!(S.kind === 'debuff' || S.kind === 'control' || S.kind === 'mark')) continue;
+    if (s.by === u.uid || (s.srcs && s.srcs[u.uid])) return k; }
+  return null; }
+// ---- the Verdict Longbow: its hits deal +2 to an enemy carrying a debuff or mark of the wielder's own
+{ const _ib = itemHitBonus; itemHitBonus = function (C, u, t, o) {
+  let d = _ib(C, u, t, o);
+  if (o && o.weapon && u && u.weapons && wpn(u) && wpn(u).verdict && vdOwn(t, u)) d += VDT.own;
+  return d; }; }
+
+// ---- the Nemesis: a ranged weapon's attack and its ranged weapon actions have a chance to destroy a Tenacity pip on the target
+const VD_WACTS = ['impale', 'lastcommand', 'dryadlash', 'confluence', 'stonewatch', 'moonfall']; // the actions weapons bring; an action can also carry wact: true
+const vdArcher = (u) => !!(u && isHero(u) && u.h && u.h.spec === 'nemesis' && u.weapons && wpn(u) && wpn(u).range === 'ranged');
+function vdPip(C, u, t) { // one roll for each such action; never a second pip in one action (the Tenacity rule)
+  if (!t || !isEnemy(t) || !up(t) || t.st.broken || !(t.ten > 0) || t.chipAct === C.act) return false;
+  if (R() >= VDT.pip) return false;
+  chipPip(C, t);
+  if (!t.st.broken) emit(C, { t: 'callout', target: t.uid, text: 'Pip destroyed', cls: 'gold' });
+  return true; }
+// the shot is only counted when the action really struck its target
+{ const _hit = hit; hit = function (C, src, tgt, o) {
+  const r = _hit(C, src, tgt, o);
+  if (src && src.vdShot && tgt && tgt.uid === src.vdShot.t && o && o.attack && !(r && r.missed)) src.vdShot.hit = true;
+  return r; }; }
+function vdWrap(ab) { if (!ab || ab.vdWrapped || typeof ab.use !== 'function') return; const use0 = ab.use; ab.vdWrapped = true;
+  ab.use = function (C, u, t, opt) {
+    if (!vdArcher(u) || !t || t.uid == null) return use0.call(this, C, u, t, opt);
+    const prev = u.vdShot, rec = { t: t.uid, hit: false }; u.vdShot = rec;
+    const r = use0.call(this, C, u, t, opt);
+    u.vdShot = prev;
+    if (rec.hit && !C.result) vdPip(C, u, t);
+    return r; }; }
+vdWrap(ABIL.attack);
+for (const id of Object.keys(ABIL)) if (id !== 'attack' && (VD_WACTS.includes(id) || ABIL[id].wact)) vdWrap(ABIL[id]);
 // ---- gsetlooks.js ----
 // ================= GSETLOOKS (11 Dec, V): how the twenty class gear sets look =================
 // V: "I want the gear sets to have artwork or recolors whichever makes more sense but there should be a fair uniqueness to them as well
