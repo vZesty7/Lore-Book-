@@ -27681,6 +27681,10 @@ const NEMESIS_ART = (() => {
 // drawing in two colours. Aether is now a storm: thunderheads at the shoulders and a bank behind the head, forked lightning from the
 // clouds to the ground, curls of wind; in a fight small clouds circle the hero with arcs between them, bolts strike the ground
 // beside the hero, and gusts blow across. It stands with the ground forms (it drifts, it does not beat like wings).
+// (21 Dec 13:56, V: "The lighting shouldn't be static should flicker and appear otherwise looks like random lines") The drawn bolts are
+// no longer part of the storm's picture. Each of four bolts is its own layer, hidden until it strikes: a bolt appears at random (now
+// and then two), flashes twice and a third time faintly inside a third of a second, and is gone; its cloud lights up with it and the
+// ground flashes where it lands. Under reduced motion there are no bolts at all.
 // Gradient ids here start with v_p9 (Paragon) and v_za (Ascended forms).
 const PARAGON_ART = (() => {
   const K = V2K, { OL, RIM, f2, pt, D, U, P, Pt, Pn, Sn, El, En, Cn, Ci, L2, addv, dirv, mirX, xf, lin, radg, glowG, def, shade, limb, plate, edge, rivet, armG, handAt, SH, ARM, plateArm, plateTorso, sun } = K;
@@ -27842,8 +27846,7 @@ const PARAGON_ART = (() => {
   const BOLT = '#f0b814'; // a deeper yellow than the realm's glow, so it still reads yellow once the fight has lit it
   // the four that stand on the ground (they pivot at the feet): flames, ice, thorn-vines, smoke; and the Aether storm, which drifts with them
   const GROUND = {
-    aether: () => zigL([[8, 22], [-1, 44], [8, 49], [-6, 76], [4, 81], [-8, 122]], BOLT, 2) + zigL([[8, 49], [18, 64], [12, 69], [22, 90]], BOLT, 1.2) +
-      cloud(8, 24, 1.3) + cloud(-8, 58, 0.72) +
+    aether: () => cloud(8, 24, 1.3) + cloud(-8, 58, 0.72) +
       gust('M-20 98 Q4 86 22 95 Q32 101 27 108 Q22 114 16 109 Q12 104 19 101', 2) + gust('M-22 40 Q-8 34 2 39 Q8 43 4 47 Q0 50 -3 46', 1.6) + gust('M2 112 Q16 106 30 110', 1.4),
     caldera: () => [[12, 124, 96, 11], [-4, 124, 62, 8.4], [27, 124, 48, 7]].map(([x, y, h, w]) => P(flameD(x, y, h, w), U('zaFlame')) + Pn(flameD(x + w * 0.1, y, h * 0.56, w * 0.5), U('zaFlameIn'), 'opacity=".9"')).join('') +
       [[2, 44, 1.6], [20, 18, 1.3], [-8, 78, 1.2]].map(([x, y, k]) => Pt(D`M${x} ${y - k * 2} L${x + k} ${y} L${x} ${y + k * 2} L${x - k} ${y} Z`, '#ffd66b', 0.7)).join(''),
@@ -27854,9 +27857,8 @@ const PARAGON_ART = (() => {
     veil: () => [[10, 124, 104, 12], [-6, 124, 66, 9], [26, 124, 52, 7.4]].map(([x, y, h, w]) => P(flameD(x, y, h, w), U('zaVeil')) + Sn(flameD(x, y, h, w), '#b48cff', 0.7, 'opacity=".55"')).join('') +
       [[4, 36, 3], [18, 10, 2.4], [-8, 70, 2.2]].map(([x, y, k]) => Cn(x, y, k * 2.2, '#b48cff', 'opacity=".3"') + Cn(x, y, k, '#d8c0ff') + Cn(x, y, k * 0.4, '#ffffff')).join(''),
   };
-  // the storm's right half is not the left one mirrored: lightning in a mirror looks made
-  const GROUND_R = { aether: () => zigL([[14, 34], [22, 52], [13, 57], [24, 84], [16, 89], [28, 122]], BOLT, 1.7) + zigL([[13, 57], [2, 70], [8, 75], [-4, 96]], BOLT, 1.1) +
-      cloud(12, 36, 1.05) + cloud(-6, 12, 0.8) + gust('M-22 74 Q-2 64 14 72 Q22 77 18 83 Q13 88 8 83 Q5 79 11 77', 1.9) + gust('M-16 112 Q0 104 18 110', 1.5) + gust('M-14 28 Q-2 22 8 27', 1.3) };
+  // the storm's right half is not the left one mirrored
+  const GROUND_R = { aether: () => cloud(12, 36, 1.05) + cloud(-6, 12, 0.8) + gust('M-22 74 Q-2 64 14 72 Q22 77 18 83 Q13 88 8 83 Q5 79 11 77', 1.9) + gust('M-16 112 Q0 104 18 110', 1.5) + gust('M-14 28 Q-2 22 8 27', 1.3) };
   const mirror = (s) => (s ? `<g transform="translate(120 0) scale(-1 1)">${s}</g>` : '');
   const air = (o) => (o.asc && AIR[zr(o)] ? AIR[zr(o)]() : ''), ground = (o) => (o.asc && GROUND[zr(o)] ? GROUND[zr(o)]() : '');
   // the centre: the realm's soft light, and Zenith's ring behind the head
@@ -27864,8 +27866,32 @@ const PARAGON_ART = (() => {
     return `<circle cx="60" cy="62" r="66" fill="${U('zaG_' + r)}"/>` + (r === 'zenith' ? `<circle cx="60" cy="27" r="20" fill="none" stroke="${gc}" stroke-width="2.2" opacity=".85"/><circle cx="60" cy="27" r="20" fill="none" stroke="#ffffff" stroke-width=".7" opacity=".8"/>` : '') +
       (r === 'aether' ? cloud(40, 16, 1.2) + cloud(82, 14, 1.15) + cloud(60, 8, 1.5) : '') +
       (r === 'pool' ? `<ellipse cx="60" cy="27" rx="22" ry="7.4" fill="none" stroke="#9fe6ff" stroke-width="2.6" opacity=".9"/>` : ''); });
-  A21K.addPart(Zk, ['aura'], { id: 'auraGR', pv: [60, 124], svg: (o) => { o = o || {}; const R = o.asc && GROUND_R[zr(o)]; return mirror(R ? R() : ground(o)); } });
-  A21K.addPart(Zk, ['aura'], { id: 'auraGL', pv: [60, 124], svg: (o) => ground(o || {}) });
+  // Aether's lightning: four bolts (drawn in the left half's space; side 1 is mirrored to the right), each from a cloud to the ground
+  const BOLTS = [
+    { id: 'auraZ1', side: -1, main: [[8, 22], [-1, 44], [8, 49], [-6, 76], [4, 81], [-8, 122]], fork: [[8, 49], [18, 64], [12, 69], [22, 90]] },
+    { id: 'auraZ2', side: -1, main: [[-8, 57], [-17, 78], [-9, 82], [-19, 104], [-11, 108], [-17, 122]], fork: [[-9, 82], [2, 94], [-3, 98], [5, 113]] },
+    { id: 'auraZ3', side: 1, main: [[14, 34], [22, 52], [13, 57], [24, 84], [16, 89], [28, 122]], fork: [[13, 57], [2, 70], [8, 75], [-4, 96]] },
+    { id: 'auraZ4', side: 1, main: [[-6, 11], [-15, 34], [-7, 39], [-17, 64], [-9, 69], [-19, 98], [-12, 102], [-18, 122]], fork: [[-9, 69], [2, 82], [-4, 86], [3, 100]] } ];
+  const BOLT_BY = Object.fromEntries(BOLTS.map((b) => [b.id, b]));
+  const boltArt = (b) => { const d = 'M' + b.main.map(pt).join(' L'), s = Sn(d, BOLT, 6, 'opacity=".26"') + zigL(b.main, BOLT, 2.4) + zigL(b.fork, BOLT, 1.3); return b.side > 0 ? mirror(s) : s; };
+  const STRIKE = { gap: [0.25, 0.95], dur: 0.3, two: 0.3 }; // seconds between strikes, a strike's length, the chance of a second bolt with it
+  const lit = (t) => t >= 0 && (t < 0.06 || (t > 0.1 && t < 0.2) || (t > 0.25 && t < 0.29)); // two flashes and a faint third
+  const striking = (u) => { const st = u && u._zaBolt; return !!st && !A21K.reduced() && lit(A21K.now() - st.t0); };
+  const cloudTint = (u) => (striking(u) ? [1, 0.95, 0.72, 0.3] : null); // the thunderheads light up with the bolt
+  A21K.addPart(Zk, ['aura'], { id: 'auraGR', pv: [60, 124], tint: cloudTint, svg: (o) => { o = o || {}; const R = o.asc && GROUND_R[zr(o)]; return mirror(R ? R() : ground(o)); } });
+  A21K.addPart(Zk, ['aura'], { id: 'auraGL', pv: [60, 124], tint: cloudTint, svg: (o) => ground(o || {}) });
+  for (const b of BOLTS) A21K.addPart(Zk, ['auraGR'], { id: b.id, pv: [60, 124], svg: (o) => (o && o.asc && zr(o) === 'aether' ? boltArt(b) : '') });
+  // every frame, after the figures are placed: each Ascended Aether Zealot's bolts stay hidden but the one (or two) striking now
+  if (typeof placeFigures === 'function') { const _pf = placeFigures; // (a function declaration in figs.js: hoisted)
+    placeFigures = function () { const ret = _pf.apply(this, arguments);
+      for (const u of FIGS) { const sp = u.spec, o = sp && sp.figO; if (!o || !o.asc || sp.pup !== Zk || zr(o) !== 'aether' || u.hidden) continue;
+        const T = A21K.now(); let st = u._zaBolt;
+        if (!st || T >= st.next || T < st.t0) { const i = Math.floor(Math.random() * BOLTS.length), on = [BOLTS[i].id];
+          if (Math.random() < STRIKE.two) on.push(BOLTS[(i + 1 + Math.floor(Math.random() * (BOLTS.length - 1))) % BOLTS.length].id);
+          st = u._zaBolt = { t0: T, on, next: T + STRIKE.dur + STRIKE.gap[0] + Math.random() * (STRIKE.gap[1] - STRIKE.gap[0]), fresh: true }; }
+        const show = striking(u);
+        for (const p of u.parts) if (BOLT_BY[p.def.id]) p.o.hidden = !(show && st.on.includes(p.def.id)); }
+      return ret; }; }
   A21K.addPart(Zk, ['aura'], { id: 'auraR', pv: [64, 52], svg: (o) => mirror(air(o || {})) });
   A21K.addPart(Zk, ['aura'], { id: 'auraL', pv: [56, 52], svg: (o) => air(o || {}) });
   // they move on the fight's clock in every pose: the wings beat, the ground forms sway (still under reduced motion)
@@ -27895,7 +27921,7 @@ const PARAGON_ART = (() => {
     return g; });
 
   // ---- the live effects, every frame, for each Ascended Zealot on the field ----
-  const FX = { orbit: { n: 5, rx: 0.6, rz: 0.46, w: 1.15, y: [0.28, 0.92] }, ground: { r: 0.78, a: 0.22 }, rise: 9, arcs: 3, strikes: 0.9, gusts: 2.2 };
+  const FX = { orbit: { n: 5, rx: 0.6, rz: 0.46, w: 1.15, y: [0.28, 0.92] }, ground: { r: 0.78, a: 0.22 }, rise: 9, arcs: 3, strikes: 0.45, gusts: 2.2 };
   const hex3 = (h) => (typeof rgb === 'function' ? rgb(h) : [1, 1, 1]);
   // how each realm's bit looks as it circles: [sprite type, size, alpha, turn speed, colour (solid sprites take the colour as it is)]
   const BIT = { zenith: [2, 0.12, 1.3, 0], caldera: [5, 0.16, 1.25, 0], aether: [20, 0.17, 0.85, 0, '#6a78b0'], pool: [1, 0.1, 1.25, 0],
@@ -27931,6 +27957,13 @@ const PARAGON_ART = (() => {
     // a short trail behind each bit, and the realm's motes rising beside the figure (never from inside it)
     u._zaT = (u._zaT || 0) + dt * 14; while (u._zaT > 1) { u._zaT -= 1; const p = pts[Math.floor(Math.random() * N)]; pemit({ p: p.slice(), v: [0, rnd(-0.03, 0.05), 0], life: rnd(0.3, 0.5), s: rnd(0.02, 0.032) * top, col: c, a: 0.9, type: 0, drag: 1 }); }
     u._zaR = (u._zaR || 0) + dt * FX.rise; while (u._zaR > 1) { u._zaR -= 1; const sd = Math.random() < 0.5 ? -1 : 1; RISE[r]([gx + sd * top * rnd(0.42, 0.74), gy + rnd(0.02, 0.3) * top, gz + rnd(0.04, 0.3)], c, sd); }
+    // Aether: a lit bolt glows at its cloud and where it lands, and the ground flashes as it lands
+    if (r === 'aether' && u._zaBolt) { const st = u._zaBolt, on = striking(u);
+      for (const id of st.on) { const b = BOLT_BY[id], X = (x) => (b.side > 0 ? 120 - x : x), a = b.main[0], z = b.main[b.main.length - 1], pa = artPoint(u, id, X(a[0]), a[1] + 2), pz = artPoint(u, id, X(z[0]), z[1] - 1);
+        if (on) { sprPush(pa, 0.2 * top, [1, 0.95, 0.72], 1.15, 0); sprPush(pz, 0.24 * top, [1, 0.93, 0.6], 1.2, 0); sprPush([pz[0], gy + 0.03, pz[2]], 0.36 * top, c, 0.9, 10); }
+        if (st.fresh) { pemit({ p: [pz[0], gy + 0.03, pz[2]], v: [0, 0, 0], life: 0.34, s: 0.42 * top, col: c, a: 1.1, type: 10 });
+          for (let i = 0; i < 5; i++) pemit({ p: pz.slice(), v: [rnd(-0.7, 0.7), rnd(0.3, 1.1), rnd(-0.1, 0.3)], life: rnd(0.2, 0.36), s: rnd(0.03, 0.05), col: c, a: 1.4, type: 3, g: 2 }); } }
+      st.fresh = false; }
     // Aether: arcs leap between the circling clouds, now and then a bolt strikes the ground from one, and more gusts blow than motes rise
     if (r === 'aether' && typeof zap === 'function') {
       u._zaZ = (u._zaZ || 0) + dt * FX.arcs; while (u._zaZ > 1) { u._zaZ -= 1; const i = Math.floor(Math.random() * N); zap(pts[i], pts[(i + 1) % N], gc, { life: 0.14, s: 0.03 }); }
