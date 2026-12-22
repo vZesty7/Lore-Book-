@@ -40468,6 +40468,63 @@ if (typeof GEAR2_WHERE !== 'undefined') {
   GEAR2_WHERE.thornarc = [`Thorn dryads: a rare drop when you win a fight against them (${Math.round(THA.dryad * 100)}%)`, 'Hidden chests, a rare find among their other rares', `Any ordinary fight’s spoils (${Math.round(THA.fight * 100)}%), and it can be what the lost adventurer’s pack holds`];
   GEAR2_WHERE.oathbow = ['Handed to a Zealot who becomes a Nemesis (the weapon in hand goes to the bag)'];
 }
+// ---- rangedgear.js ----
+// rangedgear.js (21 Dec). V: "Feel free to create me two range items right now that are different and can work well with the artifact
+// [Artificer] class and some other good range weapon." I read that as two items: one built around the Artificer, one good all-round ranged
+// weapon. Both are mine from top to bottom (names, numbers, rules, prices, where they are sold): placeholders until V's final OK.
+//
+// Why these two. The Artificer (Wits 8) primes: a Bomb leaves its catalyst's status on the target. Almost every other class has a power
+// that detonates; the Artificer has none until Bomb's rank 3 (Satchel Charge). And Bomb is ready every other round, so on the round between
+// the Artificer fires the crossbow.
+//   Sparklock Crossbow   Flashpoint detonates: Bomb one round, Flashpoint the next, and the Artificer's own Volatile Mix and Transmutation
+//                        go off without waiting for an ally. Anyone with Wits 6 can use it as a second detonator.
+//   Rangefinder Crossbow each shot in a row at the same enemy hits harder. It counts shots, not rounds, so a hero who shoots every other
+//                        round (the Artificer) keeps the count; a Deadeye on a marked enemy gets it fastest.
+// Following V's earlier steer on loot, neither names a class or a class power: they work through detonation, the basic attack and Wits.
+// Until now the only Wits weapons outside the class sets were the Hand Crossbow and the Smuggler's Repeater.
+const RGX = { spark: { dmg: 2, wits: 6, cd: 1, price: 150 }, zero: { dmg: 2, wits: 5, step: 1, max: 2, price: 140 } };
+
+// ---------- Sparklock Crossbow ----------
+ITEMS.sparklock = { slot: 'weapon', name: 'Sparklock Crossbow', named: true, cat: 'Ranged', dmg: RGX.spark.dmg, dt: 'phys', range: 'ranged', req: { wits: RGX.spark.wits }, price: RGX.spark.price, sparklock: true,
+  text: `A dwarven crossbow with a flint wheel under the rail; its bolt leaves trailing sparks. Flashpoint (main action, Exertion, ${RGX.spark.cd}-round cooldown): a weapon attack that also detonates (up to two statuses on the target burst for +2 each). The crossbow’s own attack rests next round. (Placeholder)` };
+defAbil('flashpoint', { name: 'Flashpoint', act: 'main', cd: RGX.spark.cd, tgt: 'enemy', range: 'weapon', kind: 'phys', wact: true,
+  avail: (C, u) => !!(wpn(u) && wpn(u).sparklock),
+  text: () => `Exertion, ${RGX.spark.cd}-round cooldown. A weapon attack that also detonates: up to two statuses on the target burst for +2 each. The crossbow’s own attack rests next round.`,
+  use: (C, u, t) => { const o = coreO(C, u, { isCore: false, detonate: true }, true);
+    emit(C, { t: 'attack', who: u.uid, targets: [t.uid], melee: o.melee, dt: o.dt, color: '#ffb347', heavy: true });
+    const r = hit(C, u, t, o); if (r && r.killed) heroKill(C, u, t, 'flashpoint');
+    u.exertNext = true; } }); // Exertion, as the other weapon actions have it
+{ const _hal = heroActionList; heroActionList = function (C, u) { const out = _hal(C, u); const ab = ABIL.flashpoint; if (ab && ab.avail(C, u) && !out.includes(ab)) out.push(ab); return out; }; }
+{ const _ab = abilBlock; abilBlock = function (C, u, ab) { if (ab && ab.id === 'attack' && wpn(u) && wpn(u).sparklock && u.exertRound === C.round && !u.acted.main) return 'Exerted'; return _ab(C, u, ab); }; }
+if (typeof urnActions === 'function') { const _ua = urnActions; urnActions = function (h) { const ids = _ua(h); for (const wn of [h.weapon, h.weapon2]) if (wn && ITEMS[wn] && ITEMS[wn].sparklock && !ids.includes('flashpoint')) ids.push('flashpoint'); return ids; }; }
+if (typeof vdWrap === 'function') vdWrap(ABIL.flashpoint); // a ranged weapon's own action (the Nemesis's rule, should one ever hold it)
+
+// ---------- Rangefinder Crossbow ----------
+ITEMS.rangefinder = { slot: 'weapon', name: 'Rangefinder Crossbow', named: true, cat: 'Ranged', dmg: RGX.zero.dmg, dt: 'phys', range: 'ranged', req: { wits: RGX.zero.wits }, price: RGX.zero.price, rangefinder: true,
+  text: `A crossbow with a brass sighting glass and a notched range wheel. Each shot in a row at the same enemy deals +${RGX.zero.step} more than the last (up to +${RGX.zero.max}). Shooting a different enemy starts the count over. (Placeholder)` };
+// The count lives on the shooter for the fight: zero = { t: the enemy, n: shots already put on it in a row (capped) }. It is this crossbow's
+// count only: shots with a second weapon neither add to it nor reset it. A shot counts whether or not a Guard stops it.
+const rgZero = (u, t) => (u && u.zero && t && u.zero.t === t.uid ? Math.min(RGX.zero.max, u.zero.n) * RGX.zero.step : 0);
+{ const _ib = itemHitBonus; itemHitBonus = function (C, u, t, o) {
+  let d = _ib(C, u, t, o);
+  if (o && o.weapon && u && u.weapons && wpn(u) && wpn(u).rangefinder) d += rgZero(u, t);
+  return d; }; }
+{ const _hit = hit; hit = function (C, src, tgt, o) {
+  const on = !!(o && o.weapon && !o.plain && src && isHero(src) && src.weapons && wpn(src) && wpn(src).rangefinder && tgt && isEnemy(tgt));
+  if (on) { const b = rgZero(src, tgt); if (b > 0) emit(C, { t: 'callout', target: tgt.uid, text: `Zeroed in +${b}`, cls: 'gold' }); }
+  const r = _hit(C, src, tgt, o);
+  if (on) { const z = src.zero; // one step an action, however many bolts it loosed
+    if (!z || z.t !== tgt.uid) src.zero = { t: tgt.uid, n: 1, act: C.act };
+    else if (z.act !== C.act) { z.n = Math.min(RGX.zero.max, z.n + 1); z.act = C.act; } }
+  return r; }; }
+
+// ---------- where they are sold (placeholders) ----------
+if (typeof DWARF_STOCK !== 'undefined' && !DWARF_STOCK.includes('sparklock')) DWARF_STOCK.push('sparklock');       // the Firebeard Machinist
+if (typeof MARKET_GUILD !== 'undefined' && !MARKET_GUILD.includes('rangefinder')) MARKET_GUILD.push('rangefinder'); // the guild stalls at the market
+if (typeof GEAR2_WHERE !== 'undefined') {
+  GEAR2_WHERE.sparklock = [`Sold by the Firebeard Machinist (${RGX.spark.price} gold)`];
+  GEAR2_WHERE.rangefinder = [`Sold at the market’s guild stalls (${RGX.zero.price} gold); it can also be what the lost adventurer’s pack holds`];
+}
 // ---- gsetlooks.js ----
 // ================= GSETLOOKS (11 Dec, V): how the twenty class gear sets look =================
 // V: "I want the gear sets to have artwork or recolors whichever makes more sense but there should be a fair uniqueness to them as well

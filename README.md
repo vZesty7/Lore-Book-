@@ -60,6 +60,7 @@ Adding a campaign means adding one folder and one entry on the picker.
 - 21 Dec, art: the Aether Ascended form is a storm (clouds, lightning, wind); it had shared its wings with Zenith. Its lightning strikes and flickers; it is not drawn still.
 - 21 Dec, rules: the Verdict Longbow is a set piece only (a new Nemesis is no longer handed it); it deals 2, plus 2 against an enemy carrying its wielder's own debuff or mark. The Nemesis's ranged weapon attack and ranged weapon actions have a 30% chance to destroy 1 Tenacity pip. Codex updated.
 - 21 Dec, later: a new Nemesis is handed a plain bow, the Oath Bow (the hammer goes to the bag). New rare bow, the Thorn Arc (3 physical, Might 4; Thorn Burst: 1 to the target and each enemy beside it, Retaliation 1 until your next turn), dropped by thorn dryads or found in hidden chests and other random loot. Codex updated.
+- 21 Dec, evening: two new crossbows. Sparklock Crossbow (Wits 6; Flashpoint: a weapon attack that also detonates), sold by the Firebeard Machinist; Rangefinder Crossbow (Wits 5; each shot in a row at the same enemy deals +1 more, up to +2), sold at the market's guild stalls. Codex updated.
 - Also on 20 Dec Jin's wares (three items, five consumables) were added to the Armory, with a change note for them and for the south land's chests. The codex's chest counts and place lists still show the old map.
 
 ## Thornmarch build on file
