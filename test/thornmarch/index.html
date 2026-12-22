@@ -8763,7 +8763,7 @@ const DEFS8 = [
   rad('swarmG', '#e8ff9a', '#7a9a2a', '#1a2a06'),
 ].join('');
 const ZTONE = { // tabard, trim, glow per realm
-  zenith: ['#f2e2a8', '#c89a2a', 'gold'], caldera: ['#b8341e', '#ff8a2a', 'fire'], fathom: ['#1e3a5a', '#7fd8ff', 'frost'], aether: ['#3a5aa0', '#ffe066', 'storm'],
+  zenith: ['#f2e2a8', '#c89a2a', 'gold'], caldera: ['#b8341e', '#ff8a2a', 'fire'], fathom: ['#1f3059', '#82a4fc', 'frost'], aether: ['#3a5aa0', '#ffe066', 'storm'],
   void: ['#5a0e1e', '#ff4a5a', 'red'], wild: ['#3a6a2a', '#b7e36a', 'leaf'], veil: ['#2e1a4a', '#b48cff', 'violet'], pool: ['#2a6a8a', '#9fe6ff', 'cyan'],
 };
 const zRealm = (o) => (o && ZTONE[o.realm] ? o.realm : 'zenith');
@@ -9886,7 +9886,7 @@ Object.assign(HERO_BUST, { warrior: '33 2 56 56', mage: '33 2 56 56', invoker: '
 
   // ---------------- ZEALOT: realm x (base / Paragon / Nemesis) x Ascended ----------------
   const ZT = { // tabard, trim, glow, cape
-    zenith: ['#f2e2a8', '#c89a2a', '#ffd66b', '#2c4078'], caldera: ['#b8341e', '#ff8a2a', '#ff8a3a', '#4a120a'], fathom: ['#1e3a5a', '#7fd8ff', '#9fe6ff', '#0e2234'], aether: ['#3a5aa0', '#ffe066', '#ffe066', '#1e2c58'],
+    zenith: ['#f2e2a8', '#c89a2a', '#ffd66b', '#2c4078'], caldera: ['#b8341e', '#ff8a2a', '#ff8a3a', '#4a120a'], fathom: ['#1f3059', '#82a4fc', '#a0bafd', '#0f1933'], aether: ['#3a5aa0', '#ffe066', '#ffe066', '#1e2c58'],
     void: ['#5a0e1e', '#ff4a5a', '#ff5a6a', '#26060e'], wild: ['#3a6a2a', '#b7e36a', '#b7e36a', '#1c3412'], veil: ['#2e1a4a', '#b48cff', '#b48cff', '#170c2a'], pool: ['#2a6a8a', '#9fe6ff', '#9fe6ff', '#123446'] };
   for (const [r, [tab, , gc, cp]] of Object.entries(ZT)) def(lin('zTab_' + r, [[0, shade(tab, 0.15)], [0.6, tab], [1, shade(tab, -0.45)]], 0, 0, 0, 1), lin('zCape_' + r, [[0, shade(cp, 0.18)], [0.5, cp], [1, shade(cp, -0.7)]], 0, 0, 0, 1), glowG('zEye_' + r, gc));
   def(lin('zIvory', [[0, '#fffaf0'], [0.55, '#e8dcc0'], [1, '#8a7c5e']], 0, 0, 0, 1), lin('zHood', [[0, '#4a3a40'], [0.6, '#221418'], [1, '#0a0406']], 0, 0, 0, 1), lin('zFeather', [[0, '#ffffff'], [1, '#c8c0b0']], 0, 0, 1, 1));
@@ -13012,7 +13012,7 @@ const MOONBOW_LOOK = (() => { // { wrap(cls), WPN, NEAR, ARMMAP }: a class puppe
   };
 
   // ---------- each class's own sleeve on the bow arm (and on the far arm where it now draws an arrow) ----------
-  const ZTR = { zenith: '#c89a2a', caldera: '#ff8a2a', fathom: '#7fd8ff', aether: '#ffe066', void: '#ff4a5a', wild: '#b7e36a', veil: '#b48cff', pool: '#9fe6ff' };
+  const ZTR = { zenith: '#c89a2a', caldera: '#ff8a2a', fathom: '#82a4fc', aether: '#ffe066', void: '#ff4a5a', wild: '#b7e36a', veil: '#b48cff', pool: '#9fe6ff' };
   const zTrim = (o) => ZTR[o.realm] || ZTR.zenith, nem = (o) => o.spec === 'nemesis';
   const mEl = (o) => (o.elem && MAGE_T[o.elem] ? o.elem : 'fire'), iR = (o) => (INV_T[o.realm] ? o.realm : 'zenith');
   const bellSleeve = (g, fill, cuff) => { const A = K.fullArm(g, 0.9), W = addv(g.W, g.d, 0.6), n = [-g.d[1], g.d[0]], pt = (p) => `${f2(p[0])} ${f2(p[1])}`;
@@ -15053,7 +15053,7 @@ const GLOOM_LOOK = (() => {
   const dress = (cls, sg, o, sleeve, glove) => (o.demon ? [reArm(cls, sleeve) + lames(sg, DM), reArm(cls, glove)] : [sleeve, glove]);
   const lampArm = (cls, o) => { const N = MOONBOW_LOOK.NEAR[cls]; if (!N) return ''; const [s, gl] = dress(cls, 1, o, ...N(G, o)); return s + lamp() + V2K.grip(F, -89, gl, 6.8, 5.6); };
   // the Nemesis's far arm (it held an arrow of light for its bow): black plate hanging, the hand open
-  const ZTR = { zenith: '#c89a2a', caldera: '#ff8a2a', fathom: '#7fd8ff', aether: '#ffe066', void: '#ff4a5a', wild: '#b7e36a', veil: '#b48cff', pool: '#9fe6ff' };
+  const ZTR = { zenith: '#c89a2a', caldera: '#ff8a2a', fathom: '#82a4fc', aether: '#ffe066', void: '#ff4a5a', wild: '#b7e36a', veil: '#b48cff', pool: '#9fe6ff' };
   const nemArm = (o) => { const tr = ZTR[o.realm] || ZTR.zenith, [s, gl] = dress('zealot', -1, o, plateArm(ARM.L, { plate: U('blk'), trim: tr }) + lames(-1, { plate: U('blk'), plateD: U('blkD'), trim: tr }), U('blkD'));
     return s + V2K.fistEnd(handAt(ARM.L, 2.6), 95, gl, 6.4, 5.4); };
   // which parts go dark (the near-hand weapon; the Zealot has a hammer arm and a bow arm, one per spec)
@@ -15684,7 +15684,7 @@ const SFORK_LOOK = (() => {
   const dress = (cls, sg, o, sleeve, glove) => (o.demon ? [reArm(cls, sleeve) + lames(sg, DM), reArm(cls, glove)] : [sleeve, glove]);
   const forkArm = (cls, o) => { const N = MOONBOW_LOOK.NEAR[cls]; if (!N) return ''; const [s, gl] = dress(cls, 1, o, ...N(G, o)); return s + FK.s + V2K.grip(F, -84, gl, 6.8, 5.6); };
   // the Nemesis's far arm (it held an arrow of light for its bow): black plate hanging, the hand open
-  const ZTR = { zenith: '#c89a2a', caldera: '#ff8a2a', fathom: '#7fd8ff', aether: '#ffe066', void: '#ff4a5a', wild: '#b7e36a', veil: '#b48cff', pool: '#9fe6ff' };
+  const ZTR = { zenith: '#c89a2a', caldera: '#ff8a2a', fathom: '#82a4fc', aether: '#ffe066', void: '#ff4a5a', wild: '#b7e36a', veil: '#b48cff', pool: '#9fe6ff' };
   const nemArm = (o) => { const tr = ZTR[o.realm] || ZTR.zenith, [s, gl] = dress('zealot', -1, o, plateArm(ARM.L, { plate: U('blk'), trim: tr }) + lames(-1, { plate: U('blk'), plateD: U('blkD'), trim: tr }), U('blkD'));
     return s + V2K.fistEnd(handAt(ARM.L, 2.6), 95, gl, 6.4, 5.4); };
   const EMPTY = (cls) => (cls === 'zealot' ? ['hammer', 'bow'] : [MOONBOW_LOOK.WPN[cls]]);
@@ -16027,7 +16027,7 @@ const SHELFCAP_LOOK = (() => {
   const dress = (cls, sg, o, sleeve, glove) => (o.demon ? [reArm(cls, sleeve) + lames(sg, DM), reArm(cls, glove)] : [sleeve, glove]);
   const nearOf = (cls, o) => { const N = MOONBOW_LOOK.NEAR[cls]; return N ? dress(cls, 1, o, ...N(G, o)) : null; };
   // the off arm, when the off hand grips the shield: only the sleeve (the shield covers the hand)
-  const ZTR = { zenith: '#c89a2a', caldera: '#ff8a2a', fathom: '#7fd8ff', aether: '#ffe066', void: '#ff4a5a', wild: '#b7e36a', veil: '#b48cff', pool: '#9fe6ff' };
+  const ZTR = { zenith: '#c89a2a', caldera: '#ff8a2a', fathom: '#82a4fc', aether: '#ffe066', void: '#ff4a5a', wild: '#b7e36a', veil: '#b48cff', pool: '#9fe6ff' };
   const ARM_DL = armG(SH.L, [40.4, 60.8], [42.6, 74.6]);
   const heldArm = (cls, o) => {
     if (cls === 'warrior') return dress('warrior', -1, o, ...K.warriorSleeve(ARM.L, o, -1))[0];
@@ -17242,7 +17242,7 @@ const VIGIL_LOOK = (() => {
   const dress = (cls, sg, o, sleeve, glove) => (o.demon ? [reArm(cls, sleeve) + lames(sg, DM), reArm(cls, glove)] : [sleeve, glove]);
   const swordArm = (cls, o) => { const N = MOONBOW_LOOK.NEAR[cls]; if (!N) return ''; const [s, gl] = dress(cls, 1, o, ...N(G, o)); return s + swordBack + V2K.grip(F, DEG, gl, 6.8, 5.6) + swordFront; };
   // the Nemesis's far arm (it held an arrow of light for its bow): black plate hanging, the hand open
-  const ZTR = { zenith: '#c89a2a', caldera: '#ff8a2a', fathom: '#7fd8ff', aether: '#ffe066', void: '#ff4a5a', wild: '#b7e36a', veil: '#b48cff', pool: '#9fe6ff' };
+  const ZTR = { zenith: '#c89a2a', caldera: '#ff8a2a', fathom: '#82a4fc', aether: '#ffe066', void: '#ff4a5a', wild: '#b7e36a', veil: '#b48cff', pool: '#9fe6ff' };
   const nemArm = (o) => { const tr = ZTR[o.realm] || ZTR.zenith, [s, gl] = dress('zealot', -1, o, plateArm(ARM.L, { plate: U('blk'), trim: tr }) + lames(-1, { plate: U('blk'), plateD: U('blkD'), trim: tr }), U('blkD'));
     return s + V2K.fistEnd(handAt(ARM.L, 2.6), 95, gl, 6.4, 5.4); };
   const EMPTY = (cls) => (cls === 'zealot' ? ['hammer', 'bow'] : [MOONBOW_LOOK.WPN[cls]]);
@@ -23265,7 +23265,7 @@ const BRIARBANE_LOOK = (() => {
   const dress = (cls, sg, o, sleeve, glove) => (o.demon ? [reArm(cls, sleeve) + lames(sg, DM), reArm(cls, glove)] : [sleeve, glove]);
   const armSvg = (cls, o) => { const N = nearOf(cls, o); return N ? dress(cls, 1, o, ...N)[0] : ''; };
   const rifleSvg = (cls, o) => { const N = nearOf(cls, o); const gl = N ? dress(cls, 1, o, ...N)[1] : U('leaD'); return RIFLE + V2K.fist2(F, DEG, gl, 6.6, 5.6, true); }; // a gun: the fingers go round the trigger-guard side (the rifle's +y)
-  const ZTR = { zenith: '#c89a2a', caldera: '#ff8a2a', fathom: '#7fd8ff', aether: '#ffe066', void: '#ff4a5a', wild: '#b7e36a', veil: '#b48cff', pool: '#9fe6ff' };
+  const ZTR = { zenith: '#c89a2a', caldera: '#ff8a2a', fathom: '#82a4fc', aether: '#ffe066', void: '#ff4a5a', wild: '#b7e36a', veil: '#b48cff', pool: '#9fe6ff' };
   const nemArm = (o) => { const tr = ZTR[o.realm] || ZTR.zenith, [s, gl] = dress('zealot', -1, o, plateArm(ARM.L, { plate: U('blk'), trim: tr }) + lames(-1, { plate: U('blk'), plateD: U('blkD'), trim: tr }), U('blkD'));
     return s + V2K.fistEnd(handAt(ARM.L, 2.6), 95, gl, 6.4, 5.4); };
   const EMPTY = (cls) => (cls === 'zealot' ? ['hammer', 'bow'] : [MOONBOW_LOOK.WPN[cls]]);
@@ -23417,7 +23417,7 @@ const THORNHUNTER_LOOK = (() => {
   // ---------- which forearm each arm part has, and its sleeve (to slip the bracer in under the weapon and the hand) ----------
   const NEAR = (cls, g, o) => { const N = MOONBOW_LOOK.NEAR[cls]; return N ? N(g, o)[0] : null; };
   const SB = { plate: U('sbPlate'), plateD: U('sbPlateD'), trim: U('silver'), under: '#3a3656', mail: false };
-  const ZTR = { zenith: '#c89a2a', caldera: '#ff8a2a', fathom: '#7fd8ff', aether: '#ffe066', void: '#ff4a5a', wild: '#b7e36a', veil: '#b48cff', pool: '#9fe6ff' };
+  const ZTR = { zenith: '#c89a2a', caldera: '#ff8a2a', fathom: '#82a4fc', aether: '#ffe066', void: '#ff4a5a', wild: '#b7e36a', veil: '#b48cff', pool: '#9fe6ff' };
   const G_MB = armG(SH.R, [81, 60.6], [90, 66]), G_MD = armG(SH.L, [42.6, 61], [41, 75.8]);
   const G_C = armG(SH.L, [40.6, 61], [38.8, 75.4]), G_X = armG(SH.L, [41.2, 61.2], [40.2, 75.6]), G_B = armG(SH.R, [79.8, 61], [85, 72.4]);
   const G_DR = armG(SH.R, [80.6, 60.4], [89.8, 66.2]), G_DL = armG(SH.L, [40.4, 60.8], [42.6, 74.6]), G_ZB = armG(SH.R, [81.4, 60.2], [90.4, 65.6]);
@@ -24588,7 +24588,7 @@ const FATHOM_K = (() => {
   const DM = { plate: U('dmIron'), plateD: U('dmIronD'), trim: U('dmEmber') };
   const reArm = (cls, s) => { for (const k of MOONBOW_LOOK.ARMMAP[cls] || []) { if (k instanceof RegExp) s = s.replace(new RegExp('url\\(#' + k.source + '\\)', 'g'), 'url(#v_dmIron)'); else s = s.split(`url(#v_${k})`).join(`url(#v_${/D$/.test(k) || k === 'dHide2' ? 'dmIronD' : 'dmIron'})`); } return s; };
   const sleeveOf = (cls, g, o) => { const N = MOONBOW_LOOK.NEAR[cls]; if (!N) return null; const [s, gl] = N(g, o); return o.demon ? [reArm(cls, s) + K.lames(1, DM), reArm(cls, gl)] : [s, gl]; };
-  const ZTR = { zenith: '#c89a2a', caldera: '#ff8a2a', fathom: '#7fd8ff', aether: '#ffe066', void: '#ff4a5a', wild: '#b7e36a', veil: '#b48cff', pool: '#9fe6ff' };
+  const ZTR = { zenith: '#c89a2a', caldera: '#ff8a2a', fathom: '#82a4fc', aether: '#ffe066', void: '#ff4a5a', wild: '#b7e36a', veil: '#b48cff', pool: '#9fe6ff' };
   // the Nemesis's far arm (it held an arrow of light for its bow): black plate hanging, the hand open (as art21/art35)
   const nemArm = (o) => { const tr = ZTR[o.realm] || ZTR.zenith; let s = K.plateArm(K.ARM.L, { plate: U('blk'), trim: tr }) + K.lames(-1, { plate: U('blk'), plateD: U('blkD'), trim: tr }), gl = U('blkD');
     if (o.demon) { s = reArm('zealot', s) + K.lames(-1, DM); gl = reArm('zealot', gl); } return s + V2K.fistEnd(K.handAt(K.ARM.L, 2.6), 95, gl, 6.4, 5.4); };
@@ -27236,6 +27236,170 @@ const ART46_FOE_ART = { naiad: { w: 1.16, labY: -12 }, tidebound: { w: 1.78, lab
   FIG.tidebound = (o) => PUP.e_tidebound.parts.map((p) => p.svg(o || {})).join('');
   BUST_VB.tidebound = '30 -14 60 60';
 })();
+// ---- sigils.js ----
+// ================= SIGILS (22 Dec, V): THE REALM CRESTS =================
+// V (22 Dec 11:30, of my first shield symbols: sun, flame, drop ...): "These are very basic and don't really give a unique realm flavor."
+// V (22 Dec 11:47, with his concept sheets: eight realm crests with banners, Aether and Veil devotion sigils, a Wild altar):
+//   "Added some ideas for realm symbols, crest, heraldry. Can add symbols on shield or somewhere or something maybe on the clothing"
+// The eight crests below follow his main sheet, redrawn in the game's flat ink style:
+//   Zenith   a winged sun: a ringed disc, a flame over it, feathers swept up, a spike below
+//   Pool     a drop over rings of ripples, held in a horned cup that runs down to a point
+//   Aether   a bolt and a four-point star in sweeping crescents of wind
+//   Wild     a rooted tree, its boughs branching like antlers (his Wild altar's rune)
+//   Caldera  horned flames over a cracked volcano
+//   Fathom   a crown of ice shards over a long icicle, an eye at its heart
+//   Void     a broken ring of thorns split by a jagged bolt, shards flung off it
+//   Veil     an empty hood, its cloth trailing off in wisps
+// (22 Dec 12:32, V) "For void want something more like that chaos like a cracking lighting or crack as if something breaks and a great beyond
+//   is peering behind, aether synbols added some inspirations need a bit of change and also I really likes those for veil particularly the
+//   mask also would adjust the colors from pool and fathom slightly to easier make a difference"
+//   Void     now a breach: the ring of thorns broken by a forked, jagged crack, the dark of the beyond in its widest part and a glint looking out
+//   Veil     now his Silent Mask (veil); his Hollow Gate (veil_gate) and the first hood (veil_hood) are kept as other versions
+//   Aether   his four devotion sigils drawn as versions to choose from: aether_gale, aether_sail, aether_current, aether_wind (aether = the first, bolt and star)
+//   (15:17, V: "Keep colors for pool chmage for fathom") Fathom's crest is the colder blue now; Pool's is unchanged
+// PLACEHOLDERS, all of them. (22 Dec 15:17, V) IN THE GAME: the Paragon's shield (art49) and the Nemesis's banner (art48) carry their realm's crest.
+// Not drawn: his Veil Twilight Seal and Spirit Knot (the knot is close to a trinity knot, which a faith class must not carry), and the star-and-winds Aether of his vector sheet.
+// Each crest is drawn in a 100 x 100 box. realmSigil(realm, cx, cy, size, opt) places it: opt.ink = outline width in the caller's units
+// (default 0.5), opt.small = leave out the hairline detail (a shield in a fight is about 15 px across).
+const SIGCOL = { // main, light, deep, hollow
+  zenith: ['#f6c23e', '#fff0b0', '#b8801a', '#141018'], pool: ['#58d6de', '#d4fcff', '#1f8fa2', '#0a2228'], aether: ['#ffe066', '#fff8c8', '#c89a1e', '#141018'], wild: ['#b7e36a', '#efffb8', '#6c9c2c', '#10180c'],
+  caldera: ['#ff8a2a', '#ffd88a', '#b8301a', '#1c0806'], fathom: ['#9db6ff', '#eef2ff', '#3c5cc8', '#090f2e'], void: ['#ff4a5a', '#ffb8bc', '#9a1626', '#140608'], veil: ['#b48cff', '#ead8ff', '#6238ac', '#120a20'] };
+const SIGILS = (() => {
+  const f = (n) => Math.round(n * 10) / 10;
+  // a curved blade from a base of width w to a point; bend pushes its spine sideways (left of the direction of travel when positive)
+  const blade = (x0, y0, x1, y1, w, bend) => { const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = dy / L, ny = -dx / L, b = bend || 0, mx = (x0 + x1) / 2 + nx * b, my = (y0 + y1) / 2 + ny * b;
+    return `M${f(x0 + nx * w / 2)} ${f(y0 + ny * w / 2)} Q${f(mx + nx * w * 0.46)} ${f(my + ny * w * 0.46)} ${f(x1)} ${f(y1)} Q${f(mx - nx * w * 0.46)} ${f(my - ny * w * 0.46)} ${f(x0 - nx * w / 2)} ${f(y0 - ny * w / 2)} Z`; };
+  // a straight-edged shard (a kite): widest a third of the way along
+  const kite = (x0, y0, x1, y1, w) => { const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, nx = dy / L, ny = -dx / L, mx = x0 + dx * 0.3, my = y0 + dy * 0.3;
+    return `M${f(x0)} ${f(y0)} L${f(mx + nx * w / 2)} ${f(my + ny * w / 2)} L${f(x1)} ${f(y1)} L${f(mx - nx * w / 2)} ${f(my - ny * w / 2)} Z`; };
+  // a leaf: a pointed oval from its stem
+  const leaf = (x, y, ang, len, w) => { const a = ang * Math.PI / 180, tx = x + Math.cos(a) * len, ty = y - Math.sin(a) * len, nx = Math.sin(a), ny = Math.cos(a), mx = (x + tx) / 2, my = (y + ty) / 2;
+    return `M${f(x)} ${f(y)} Q${f(mx + nx * w)} ${f(my + ny * w)} ${f(tx)} ${f(ty)} Q${f(mx - nx * w)} ${f(my - ny * w)} ${f(x)} ${f(y)} Z`; };
+  // a ribbon along a curve through pts, its width given at each point (0 = it comes to a point); straight = no smoothing (a jagged crack)
+  const rib = (pts, ws, straight) => { const P = [], n = pts.length, at = (i) => pts[Math.max(0, Math.min(n - 1, i))];
+    if (straight) pts.forEach((q, i) => P.push([q[0], q[1], ws[i]]));
+    else { for (let i = 0; i < n - 1; i++) { const a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2), K = 8; for (let k = 0; k < K; k++) { const t = k / K, t2 = t * t, t3 = t2 * t, cr = (j) => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t2 + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t3);
+          P.push([cr(0), cr(1), ws[i] + (ws[i + 1] - ws[i]) * (t * t * (3 - 2 * t))]); } } P.push([pts[n - 1][0], pts[n - 1][1], ws[n - 1]]); }
+    const L = [], R = []; P.forEach((q, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1, h = q[2] / 2; L.push([q[0] - dy / m * h, q[1] + dx / m * h]); R.push([q[0] + dy / m * h, q[1] - dx / m * h]); });
+    return 'M' + L.concat(R.reverse()).map((q) => f(q[0]) + ' ' + f(q[1])).join(' L') + ' Z'; };
+  const bolt = (pts, ws) => { const L = [], R = [], n = pts.length, dir = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1; return [dx / m, dy / m]; };
+    pts.forEach((q, i) => { const d0 = dir(pts[Math.max(0, i - 1)], pts[Math.max(1, i)]), d1 = dir(pts[Math.min(n - 2, i)], pts[Math.min(n - 1, i + 1)]); let bx = d0[1] + d1[1], by = -(d0[0] + d1[0]); const bm = Math.hypot(bx, by) || 1; bx /= bm; by /= bm;
+      const cos = Math.max(0.42, bx * d0[1] - by * d0[0]), h = ws[i] / 2 / cos; L.push([q[0] + bx * h, q[1] + by * h]); R.push([q[0] - bx * h, q[1] - by * h]); });
+    return 'M' + L.concat(R.reverse()).map((q) => f(q[0]) + ' ' + f(q[1])).join(' L') + ' Z'; };
+  const star4 = (x, y, r, w) => `M${f(x)} ${f(y - r)} Q${f(x + w)} ${f(y - w)} ${f(x + r * 0.62)} ${f(y)} Q${f(x + w)} ${f(y + w)} ${f(x)} ${f(y + r)} Q${f(x - w)} ${f(y + w)} ${f(x - r * 0.62)} ${f(y)} Q${f(x - w)} ${f(y - w)} ${f(x)} ${f(y - r)} Z`;
+  const disc = (x, y, r) => `M${f(x - r)} ${f(y)} a${r} ${r} 0 1 0 ${f(r * 2)} 0 a${r} ${r} 0 1 0 ${f(-r * 2)} 0 Z`;
+  const oval = (x, y, rx, ry) => `M${f(x - rx)} ${f(y)} a${rx} ${ry} 0 1 0 ${f(rx * 2)} 0 a${rx} ${ry} 0 1 0 ${f(-rx * 2)} 0 Z`;
+  const gem = (x, y, r) => `M${f(x)} ${f(y - r)} L${f(x + r * 0.62)} ${f(y)} L${f(x)} ${f(y + r)} L${f(x - r * 0.62)} ${f(y)} Z`;
+  // an arc of a ring, thin at both ends, with thorns pointing out: degrees, counter-clockwise from the right
+  const thornArc = (cx, cy, R, a0, a1, th, thorns) => { const out = [], inn = [], N = 90; for (let i = 0; i <= N; i++) { const t = i / N, deg = a0 + (a1 - a0) * t, a = deg * Math.PI / 180, w = th * Math.sin(Math.PI * t) ** 0.6;
+      let ro = R + w, ri = R - w; for (const [ta, tl, hw] of thorns || []) { const d = Math.abs(deg - ta), H = hw || 4; if (d < H) { if (tl > 0) ro += tl * (1 - d / H); else ri += tl * (1 - d / H); } }
+      out.push([cx + Math.cos(a) * ro, cy - Math.sin(a) * ro]); inn.push([cx + Math.cos(a) * ri, cy - Math.sin(a) * ri]); }
+    return 'M' + out.concat(inn.reverse()).map((p) => f(p[0]) + ' ' + f(p[1])).join(' L') + ' Z'; };
+  // layers: ['p', d, role] a filled shape; ['s', d, role, width] a line. Flags after that: 'fine' leaves the layer out of the small version;
+  // 'own' gives the layer its own ink edge, drawn over what came before (overlapping feathers, a ribbon crossing a ribbon); 'bare' = no ink edge (a highlight).
+  // sym = drawn on the right and mirrored to the left; one = drawn once.
+  return {
+    zenith: { sym: [
+        ['p', 'M62 41 C72 37 82 25 85 8 C90 27 84 43 66 49 Z', 'main'], ['p', 'M66 51 C78 49 90 41 97 27 C98 43 88 57 68 58 Z', 'main'], ['p', 'M67 60 C78 61 88 57 95 48 C93 61 84 69 66 66 Z', 'main'],
+        ['p', 'M62 67 C69 71 77 71 84 68 C79 77 70 79 60 72 Z', 'deep'], ['p', 'M55 66 C61 72 61 82 56 90 C56 81 54 73 53 67 Z', 'deep'],
+        ['s', 'M68 44 C76 38 82 28 85 14 M71 54 C81 50 90 42 95 32 M72 62 C80 62 88 58 93 52', 'light', 1.3, 'fine']],
+      one: [['p', 'M50 5 C56 14 58 20 55 26 C59 24 61 20 60 16 C65 24 63 32 50 34 C37 32 35 24 40 16 C39 20 41 24 45 26 C42 20 44 14 50 5 Z', 'main'], ['p', 'M50 14 C53 20 54 24 52 29 L48 29 C46 24 47 20 50 14 Z', 'light', 'fine'],
+        ['p', 'M50 58 L55.5 70 L50 98 L44.5 70 Z', 'main'], ['p', disc(50, 47, 14.5), 'deep'], ['p', disc(50, 47, 10.6), 'main'], ['p', disc(47, 44, 4.4), 'light']] },
+    pool: { sym: [
+        ['p', 'M50 98 C51 83 58 71 72 62 C86 53 94 41 89 25 C87 18 82 12 76 8 C81 18 83 28 79 38 C75 48 66 55 58 62 C53 68 51 79 50 89 Z', 'main'],
+        ['p', blade(72, 34, 63, 17, 5, -2.5), 'deep'], ['s', 'M84 26 C87 38 82 50 70 58', 'light', 1.4, 'fine']],
+      one: [['s', oval(50, 55, 30, 6.4), 'main', 2.6], ['s', oval(50, 55, 19, 4), 'light', 2.2], ['s', oval(50, 55, 8.5, 1.8), 'main', 2, 'fine'],
+        ['p', 'M50 4 C55 14 61.5 21 61.5 28.5 A11.5 11.5 0 0 1 38.5 28.5 C38.5 21 45 14 50 4 Z', 'main'], ['s', 'M44.5 27 Q44.8 33.4 50 35.4', 'light', 2.2]] },
+    aether: { sym: [], one: [
+        ['p', 'M7 78 Q-4 26 46 21 Q13 36 7 78 Z', 'main'], ['p', 'M20 86 Q12 54 40 41 Q23 58 20 86 Z', 'deep'], ['p', 'M3 46 Q4 12 32 5 Q11 20 3 46 Z', 'deep'],
+        ['p', 'M97 36 Q102 86 48 97 Q88 82 97 36 Z', 'main'], ['p', 'M86 46 Q89 74 55 84 Q80 71 86 46 Z', 'deep'],
+        ['p', 'M74 8 L42 50 L56 50 L28 93 L72 44 L58 44 Z', 'main'], ['s', 'M70 15 L50 43', 'light', 1.6, 'fine'],
+        ['p', 'M40 3 Q41.8 14.2 53 16 Q41.8 17.8 40 29 Q38.2 17.8 27 16 Q38.2 14.2 40 3 Z', 'light']] },
+    // (the boughs fork and lean, each a different way: a row of upright prongs read as a branched candlestick, which a faith class must not carry)
+    wild: { sym: [
+        ['s', 'M51 58 C56 47 66 43 72 31', 'main', 5.2], ['s', 'M65 42 C74 41 84 37 90 27', 'main', 3.8], ['s', 'M72 31 C72 23 70 17 66 11', 'main', 3.6], ['s', 'M72 31 C78 27 82 21 83 13', 'main', 3.4],
+        ['s', 'M53 64 C64 62 76 60 86 53', 'main', 4.2], ['s', 'M86 53 C90 49 93 45 94 39', 'main', 3, 'fine'], ['s', 'M77 58 C83 60 90 60 96 57', 'main', 3, 'fine'],
+        ['p', leaf(66, 12, 118, 9, 3), 'light'], ['p', leaf(83, 14, 78, 9, 3), 'light'], ['p', leaf(90, 28, 52, 9, 3), 'light'], ['p', leaf(94, 40, 76, 8, 2.6), 'light'], ['p', leaf(96, 57, 8, 8, 2.6), 'light'],
+        ['p', leaf(78, 24, 20, 7, 2.4), 'light', 'fine'], ['p', leaf(62, 26, 150, 7, 2.4), 'light', 'fine'], ['p', leaf(80, 40, 80, 7, 2.4), 'light', 'fine'], ['p', leaf(70, 61, -50, 7, 2.4), 'light', 'fine'],
+        ['p', blade(53, 80, 93, 84, 6, -4), 'deep'], ['p', blade(52, 82, 76, 98, 6, -3), 'deep'], ['p', blade(64, 82, 84, 94, 3, -1), 'deep', 'fine']],
+      one: [['s', 'M50 60 C50 48 52 38 50 24', 'main', 5.4], ['s', 'M50.6 38 C55 33 58 27 58 19', 'main', 3.2], ['s', 'M50 42 C45 37 42 31 41 23', 'main', 3.2],
+        ['p', leaf(50, 25, 90, 12, 3.4), 'light'], ['p', leaf(58, 20, 84, 8, 2.6), 'light'], ['p', leaf(41, 24, 98, 8, 2.6), 'light'],
+        ['p', 'M44.5 86 C47 76 46.6 66 45.6 56 L54.4 56 C53.4 66 53 76 55.5 86 Z', 'main'], ['p', blade(50, 82, 50, 99.5, 8, 0), 'deep'], ['s', 'M50 60 L50 82', 'deep', 1.4, 'fine']] },
+    caldera: { sym: [
+        ['p', 'M50 64 L57 68 L64 60 L95 96 L50 96 Z', 'deep'],
+        ['p', 'M54 60 C74 62 92 50 90 31 C89 19 81 10 71 4 C78 15 80 25 76 34 C72 44 62 47 54 45 Z', 'main'], ['p', blade(57, 48, 68, 24, 8, 3), 'light'], ['p', blade(53, 48, 61, 32, 6, 2), 'main'],
+        ['s', 'M56 69 L66 82 L71 95', 'light', 2.2], ['s', 'M63 70 L80 86', 'main', 1.6, 'fine']],
+      one: [['p', 'M50 18 C55 27 58 35 55 46 L45 46 C42 35 45 27 50 18 Z', 'main'], ['p', 'M50 28 C52.6 34 53.6 39 52.4 45 L47.6 45 C46.4 39 47.4 34 50 28 Z', 'light', 'fine'], ['s', 'M50 63 L48 75 L52 84 L50 96', 'light', 2.4]] },
+    fathom: { sym: [
+        ['p', kite(54, 44, 68, 7, 9.5), 'main'], ['p', kite(57, 46, 87, 15, 9.5), 'main'], ['p', kite(59, 49, 98, 33, 8.5), 'main'], ['p', kite(58, 54, 88, 57, 7), 'deep'], ['p', kite(54, 60, 69, 81, 7), 'deep'],
+        ['p', kite(66, 24, 78, 6, 4.5), 'main', 'fine'], ['p', kite(78, 30, 96, 20, 4.5), 'main', 'fine'],
+        ['s', 'M56 40 L67 10 M60 44 L85 18 M62 49 L95 34', 'light', 1.2, 'fine']],
+      one: [['p', kite(50, 46, 50, 2, 11), 'main'], ['s', 'M50 40 L50 6', 'light', 1.2, 'fine'], ['p', 'M40 50 L60 50 L55.5 68 L50 99 L44.5 68 Z', 'main'], ['s', 'M50 60 L50 94', 'light', 1.2, 'fine'],
+        ['p', 'M36 46 Q50 34 64 46 Q50 58 36 46 Z', 'deep'], ['p', 'M39.5 46 Q50 37.5 60.5 46 Q50 54.5 39.5 46 Z', 'dark'], ['p', disc(50, 46, 4.2), 'light']] },
+    // (22 Dec 14:07, V: "Void also needs to improve perhaps the lighting can even be made to almost look like an eye") The crack now splits in
+    // two jagged forks that bow apart and close again: an eye-shaped tear lying along the crack, the dark of the beyond inside it and a slit of
+    // light for a pupil. The broken ring of thorns stays round it, the crack's ends run out through its two gaps.
+    void: { sym: [], one: [
+        ['p', thornArc(50, 50, 34, 66, 214, 3.6, [[94, 13, 3.2], [146, 14, 3.2], [198, 13, 3.2], [120, -7, 3], [172, -7, 3]]), 'deep'],
+        ['p', thornArc(50, 50, 34, -114, 34, 3.6, [[-86, 13, 3.2], [-34, 14, 3.2], [14, 13, 3.2], [-60, -7, 3], [-8, -7, 3]]), 'deep'],
+        ['p', 'M75 25 L62 26.6 L58 33 L47 33.6 L44 41 L36 44.6 L35 56 L29 71 L44 64.6 L55.6 63.4 L58 55 L65.6 52 L66 41 L72.6 37 Z', 'dark'],
+        ['p', bolt([[47, 33.6], [40.6, 26], [42, 21]], [3.4, 2.4, 0]), 'main', 'fine'], ['p', bolt([[36, 44.6], [27, 41.6], [23, 44.6]], [3.4, 2.4, 0]), 'main', 'fine'],
+        ['p', bolt([[65.6, 52], [74.6, 57.4], [77, 62.4]], [3.4, 2.4, 0]), 'main', 'fine'], ['p', bolt([[55.6, 63.4], [60.4, 72], [58.6, 77]], [3.4, 2.4, 0]), 'main', 'fine'],
+        ['p', bolt([[86, 11.4], [75, 4], [71.6, 8.4]], [3.6, 2.6, 0]), 'main', 'fine'], ['p', bolt([[30.6, 70], [35, 81], [31.4, 84.6], [37, 99.5]], [5, 4.2, 3.4, 0]), 'main'],
+        ['p', bolt([[98, -0.5], [86, 11], [90.4, 14.6], [75, 25]], [0, 3.8, 4.8, 5.4]), 'main'], ['p', bolt([[29, 71], [19, 75], [22.4, 79.4], [2, 95]], [5.4, 4.8, 3.8, 0]), 'main'],
+        ['p', bolt([[75, 25], [62, 26.6], [58, 33], [47, 33.6], [44, 41], [36, 44.6], [35, 56], [29, 71]], [4, 4.4, 4.6, 4.8, 4.8, 4.6, 4.4, 4]), 'main'],
+        ['p', bolt([[75, 25], [72.6, 37], [66, 41], [65.6, 52], [58, 55], [55.6, 63.4], [44, 64.6], [29, 71]], [4, 4.4, 4.6, 4.8, 4.8, 4.6, 4.4, 4]), 'main'],
+        ['s', 'M75 25 L62 26.6 L58 33 L47 33.6 L44 41 L36 44.6 L35 56 L29 71 M75 25 L72.6 37 L66 41 L65.6 52 L58 55 L55.6 63.4 L44 64.6 L29 71 M96 2 L86 11 L90.4 14.6 L75 25 M29 71 L19 75 L22.4 79.4 L5 93', 'light', 1, 'fine', 'bare'],
+        ['p', 'M43.6 39 Q54.6 44.6 60.4 57 Q49.4 51.4 43.6 39 Z', 'light', 'own'], ['p', disc(57.6, 43.6, 1.2), 'light', 'fine', 'bare'],
+        ['p', gem(6, 48, 6), 'main'], ['p', gem(95, 50, 5), 'main'], ['p', gem(66, 95, 4.8), 'main', 'fine'], ['p', gem(27, 8, 4), 'main', 'fine']] },
+    // V's Silent Mask. (22 Dec 14:07, V, of my first one: "Mask is a bit of a miss to wide and stretched out the mask is very slim , narrower,
+    // majestic like") Redrawn about seven tenths as wide as it is tall: the feathers sweep steeply up beside a tall spike, the eyes are slanted
+    // almonds, and the face runs down in a long narrow point between two close-set outer crescents.
+    veil: { sym: [
+        ['p', 'M84 30 C91 48 84.6 70 61.6 93 C73.6 76 81.6 56 84 30 Z', 'deep', 'own'],
+        ['p', 'M51.4 49 C56 38 66 23 72.4 4 C75.4 25 68.6 43 55 54.6 Z', 'main', 'own'], ['p', 'M54.6 56 C62 47 74 35 82.6 16 C85.6 36 76 50 58.6 60.6 Z', 'main', 'own'],
+        ['p', 'M50 62 C54 66.6 58 67.6 62 66 C70 62.6 77 55 82 45.6 C82.6 58 75 68.4 63.6 72.4 C57 75 52.6 86 50 100 Z', 'main', 'own'],
+        ['p', 'M56 61.4 C62 54 71 49.6 80.6 44.6 C78.6 54.6 68.6 63 56 61.4 Z', 'dark'],
+        ['s', 'M57 47 C61 37 67 25 71 12 M61 54 C67 46 75 36 81 23 M64 69.4 C71 65 77 57 80.6 50', 'light', 1.2, 'fine', 'bare']],
+      one: [['p', 'M50 42 C52.6 50 54 57 53.6 63 L50 69.4 L46.4 63 C46 57 47.4 50 50 42 Z', 'main', 'own'],
+        ['p', 'M50 0 C51 9 52.8 14 53.8 18 C52.4 27 51 36 50 46 C49 36 47.6 27 46.2 18 C47.2 14 49 9 50 0 Z', 'light', 'own'], ['s', 'M50 71 L50 94', 'deep', 1.2, 'fine', 'bare']] },
+    // V's Hollow Gate: a pointed arch with flared shoulders, a star hung in it, its legs trailing off in wisps
+    veil_gate: { sym: [
+        ['p', rib([[70, 38], [74, 54], [67, 68], [72, 80], [66, 90], [57, 97]], [9, 9, 7, 6, 4, 0]), 'deep', 'own'],
+        ['p', rib([[90, 34], [91, 52], [86, 68], [84, 80]], [0, 3.6, 3, 0]), 'deep', 'fine'],
+        ['p', 'M50 1 C53 16 68 27 96 31 C86 34 78 37 73 45 C68 36 60 28 50 25 Z', 'main', 'own'], ['s', 'M54 16 C60 24 70 29 84 31', 'light', 1.4, 'fine', 'bare']],
+      one: [['s', 'M50 6 L50 36', 'light', 1.5], ['p', 'M50 33 L54 45 L50 63 L46 45 Z', 'light', 'own']] },
+    veil_hood: { sym: [
+        ['p', 'M50 20 C60 22 66 31 66 43 C66 52 67 60 70 68 C72 76 68 84 61 87 C56 83 53 79 50 76 Z', 'dark'],
+        ['p', 'M50 2 C60 9 82 16 82 40 C82 52 92 60 98 75 C91 70 85 72 83 78 C81 89 70 93 61 87 C70 85 74 77 70 68 C66 60 66 50 66 42 C66 30 60 22 50 20 Z', 'main'],
+        ['p', 'M74 31 C78 44 74 56 80 66 C76 61 70 58 68 50 C68 42 70 37 74 31 Z', 'deep'], ['s', 'M57 12 C69 17 76 27 77 39', 'light', 1.6, 'fine'],
+        ['p', blade(84, 80, 92, 96, 4, 3), 'deep', 'fine']],
+      one: [['p', 'M50 74 C56 81 55 90 48 98 C50 91 47 87 44.5 84 C47 82 49 78 50 74 Z', 'main']] },
+    // V's four Aether devotion sigils, as versions of the crest
+    aether_gale: { sym: [], one: [
+        ['p', rib([[3, 97], [28, 78], [52, 58], [72, 40], [88, 22], [82, 8], [68, 8], [63, 20]], [0, 5, 7.6, 8.6, 8, 6.4, 5, 0]), 'main'],
+        ['p', rib([[12, 62], [34, 52], [54, 44], [70, 28], [60, 13], [46, 19], [48, 36], [62, 50], [82, 56]], [0, 6, 7.6, 7.6, 7, 6, 6, 5.6, 0]), 'deep', 'own']] },
+    aether_sail: { sym: [], one: [
+        ['p', 'M90 12 Q64 17 39 27 Q58 31 69 36 Z', 'main', 'own'], ['p', 'M67 36 Q45 41 24 50 Q40 53 49 56 Z', 'main', 'own'], ['p', 'M47 57 Q31 61 13 69 Q25 72 31 74 Z', 'main', 'own'],
+        ['p', rib([[3, 96], [38, 62], [70, 32], [97, 4]], [0, 4.4, 5.6, 0]), 'deep', 'own'],
+        ['s', 'M82 17 Q62 22 46 28 M60 40 Q44 45 31 50 M41 60 Q30 64 20 68', 'light', 1.3, 'fine', 'bare']] },
+    aether_current: { sym: [], one: [
+        ['p', rib([[12, 74], [3, 58], [16, 38], [38, 38], [57, 54], [76, 62], [92, 46], [96, 24]], [0, 5, 7.4, 8.4, 8.4, 8, 6, 0]), 'main'],
+        ['p', rib([[8, 36], [22, 60], [42, 64], [60, 48], [78, 38], [91, 50], [84, 62]], [0, 6, 8, 8.4, 7, 5, 0]), 'deep', 'own']] },
+    aether_wind: { sym: [], one: [
+        ['p', rib([[4, 90], [26, 77], [50, 71], [70, 73]], [0, 6, 7.4, 0]), 'deep'], ['p', rib([[6, 69], [32, 58], [58, 55], [79, 49]], [0, 6.4, 7.6, 0]), 'main', 'own'],
+        ['p', rib([[21, 51], [46, 42], [72, 36], [90, 22], [87, 8], [73, 5], [65, 15], [73, 24], [81, 19]], [0, 6.4, 8.4, 8.4, 7, 6, 5, 3.6, 0]), 'main', 'own']] },
+  };
+})();
+const realmSigil = (key, cx, cy, size, opt) => { const S = SIGILS[key] || SIGILS[String(key).split('_')[0]] || SIGILS.zenith, realm = String(key).split('_')[0], o = opt || {}, k = size / 100, [main, light, deep, dark] = o.cols || SIGCOL[realm] || SIGCOL.zenith, ink = o.inkCol || '#1c1418', sw = (o.ink == null ? 0.5 : o.ink) / k;
+  const col = { main, light, deep, dark }, flag = (L, x) => L.slice(L[0] === 's' ? 4 : 3).includes(x), keep = (L) => !(o.small && flag(L, 'fine'));
+  const under = (L) => (L[0] === 'p' ? `<path d="${L[1]}" fill="${ink}" stroke="${ink}" stroke-width="${(sw * 2).toFixed(2)}" stroke-linejoin="round"/>` : `<path d="${L[1]}" fill="none" stroke="${ink}" stroke-width="${(L[3] + sw * 2).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`);
+  const over = (L) => (L[0] === 'p' ? `<path d="${L[1]}" fill="${col[L[2]]}"/>` : `<path d="${L[1]}" fill="none" stroke="${col[L[2]]}" stroke-width="${L[3]}" stroke-linecap="round" stroke-linejoin="round"/>`);
+  // layers are drawn in runs: ink under the whole run, then its fills; a layer flagged 'own' starts a run of its own
+  const draw = (list) => { const runs = []; for (const L of list.filter(keep)) { if (flag(L, 'own') || !runs.length || runs[runs.length - 1].own) runs.push({ own: flag(L, 'own'), a: [L] }); else runs[runs.length - 1].a.push(L); }
+    return runs.map((r) => (sw > 0 ? r.a.filter((L) => !flag(L, 'bare') && L[2] !== 'dark').map(under).join('') : '') + r.a.map(over).join('')).join(''); };
+  const a = draw(S.sym), b = draw(S.one);
+  return `<g transform="translate(${(cx - size / 2).toFixed(2)} ${(cy - size / 2).toFixed(2)}) scale(${k.toFixed(4)})">${a ? `<g>${a}</g><g transform="translate(100 0) scale(-1 1)">${a}</g>` : ''}${b}</g>`; };
 // ---- art47.js ----
 // ================= ART 47 (20 Dec, V): the Reed King's Rest, its guardians (V's mound concept sheet). ALL FIRST PASS. =================
 //   PUP.e_moundwarden  an undead tomb guard in reed-and-shell armour: a painted clay mask under a short crown of reeds, a reed cuirass
@@ -27455,11 +27619,13 @@ const ART47_FOE_ART = { moundwarden: { w: 1.14, labY: -6 }, maskspirit: { w: 1.0
 const NEMESIS_ART = (() => {
   const K = V2K, { OL, RIM, f2, pt, D, U, P, Pt, Pn, Sn, El, En, Cn, Ci, L2, addv, dirv, mirX, xf, lin, radg, glowG, def, shade, limb, plate, edge, rivet, armG, handAt, SH, ARM, plateArm, sun } = K;
   // trim, glow, cloth (the Zealot's own realm table, art8 ZT; the Zenith cloth is taken a step toward indigo, as V's sheet has it)
-  const NZ = { zenith: ['#c89a2a', '#ffd66b', '#26275e'], caldera: ['#ff8a2a', '#ff8a3a', '#4a120a'], fathom: ['#7fd8ff', '#9fe6ff', '#12304a'], aether: ['#ffe066', '#ffe066', '#1e2c58'],
+  const NZ = { zenith: ['#c89a2a', '#ffd66b', '#26275e'], caldera: ['#ff8a2a', '#ff8a3a', '#4a120a'], fathom: ['#82a4fc', '#a0bafd', '#132249'], aether: ['#ffe066', '#ffe066', '#1e2c58'],
     void: ['#ff4a5a', '#ff5a6a', '#3a0c16'], wild: ['#b7e36a', '#b7e36a', '#1c3412'], veil: ['#b48cff', '#b48cff', '#26143e'], pool: ['#9fe6ff', '#9fe6ff', '#123446'] };
   const nr = (o) => (NZ[o.realm] ? o.realm : 'zenith');
   // (22 Dec, V) The Verdict set on: the trim lines are blood-red in every realm (the filled trim is recoloured by gsetlooks.js); the glow stays the realm's
-  const nz = (o) => { const z = NZ[nr(o)]; return o && o.lookSet === 'nemesis' ? ['#b8202a', z[1], z[2]] : z; };
+  const nz = (o) => { const z = NZ[nr(o)], L = o && o.lookSet && typeof LOOK_SETS !== 'undefined' ? LOOK_SETS[o.lookSet] : null; return L && L.spec === 'nemesis' && L.redLines ? ['#b8202a', z[1], z[2]] : z; };
+  // a look may name another helm for the head (gsetlooks.js: The Verdict's, a preview)
+  const helmOf = (o) => { const L = o && o.lookSet && typeof LOOK_SETS !== 'undefined' ? LOOK_SETS[o.lookSet] : null; return (L && L.helm) || null; };
   for (const [r, [tr, gc, cl]] of Object.entries(NZ)) def(
     // (the fight lights a figure to about twice its drawn brightness by day, so the cloth is drawn darker than it should read:
     // on the first film the Zenith indigo came out royal blue)
@@ -27514,8 +27680,16 @@ const NEMESIS_ART = (() => {
     h += Sn('M54.4 31 L58.6 33.4 L61 38.6 L63.4 33.4 L67.6 31', tr, 0.7, 'opacity=".9"') + Sn('M61 30.6 L61 38.4', '#aab0c4', 0.5, 'opacity=".7"');
     h += Sn('M56.6 34 L58 36 M58.2 33.8 L59.2 36.4 M65.4 34 L64 36 M63.8 33.8 L62.8 36.4', '#000', 0.5, 'opacity=".8"');
     // the gold brow: a chevron rising to a crest spike
+    if (helmOf(o) === 'verdict') { // (22 Dec 15:17, V: "perhaps maybe a different helmet I'll add the art": his hood studies) PREVIEW. The Verdict's helm:
+      // a tall blade down the middle of the face, from above the brow to a point under the chin, feathered brow wings swept up either side,
+      // and lines under the eyes; all in the realm's trim.
+      for (const sg of [-1, 1]) { const X = (k) => f2(61 + sg * k);
+        h += Pt(D`M${X(1.2)} 26 L${X(7.4)} 24.4 L${X(8.8)} 17 L${X(5.9)} 21.4 L${X(4.5)} 18.4 L${X(3.4)} 22 L${X(1.2)} 22.8 Z`, U('n8Trim_' + r), 0.9) + Sn(D`M${X(2)} 24.6 L${X(6.8)} 23.4`, '#000', 0.45, 'opacity=".3"')
+          + Sn(D`M${X(6.4)} 30.8 L${X(2.6)} 32.2 L${X(1.2)} 36.6`, tr, 0.7, 'opacity=".9"'); }
+      h += Pt('M61 11.6 L62.9 20.6 L64 25.4 L62.5 30.6 L61 40.8 L59.5 30.6 L58 25.4 L59.1 20.6 Z', U('n8Trim_' + r), 0.9) + Sn('M61 13.6 L61 39.6', '#000', 0.5, 'opacity=".35"') + hi('M60.3 15.4 L59.1 24.8 L60 30', 0.45, 0.8);
+    } else {
     h += Pt('M53.6 24.6 L59.9 26.2 L61 27.6 L62.1 26.2 L68.4 24.6 L67.6 22 L62.7 23.2 L61 14.8 L59.3 23.2 L54.4 22 Z', U('n8Trim_' + r), 0.9);
-    h += hi('M54.8 22.9 L59.6 24.1 L60.8 17.6', 0.5, 0.8) + Sn('M62.4 24.6 L67.6 23.2', '#000', 0.45, 'opacity=".3"');
+    h += hi('M54.8 22.9 L59.6 24.1 L60.8 17.6', 0.5, 0.8) + Sn('M62.4 24.6 L67.6 23.2', '#000', 0.45, 'opacity=".3"'); }
     h += Pn('M53.4 20.8 C55.2 16.6 58.4 14.2 61 13 C63.6 14.2 66.8 16.6 68.6 20.8 L68.8 23.6 C66.4 20 63.4 18.6 61 18.4 C58.6 18.6 55.6 20 53.2 23.6 Z', '#000', 'opacity=".34"'); // the hood's shadow on the crown
     s += `<g clip-path="url(#v_n8op)">${h}</g>`;
     // the hood's front, the opening cut out: the far side in shadow, the near crown lit, a gather at the neck (the Rogue pass's cloth)
@@ -27524,6 +27698,7 @@ const NEMESIS_ART = (() => {
     v += Pn('M50.2 18.4 C52.4 13.6 56.4 9.6 60.8 6 C57.2 10.2 54.4 14.2 53 20.4 Z', lip, 'opacity=".3"') + Pn('M48.6 26 C48.8 23.4 49.4 21.4 50.2 19.6 L51.4 22 C50.4 25 50.2 28.8 50.4 33.6 Z', lip, 'opacity=".16"');
     v += Pn('M52 36.4 Q50.4 39.2 48.4 41 L51.2 42.4 Q53 40 54.6 37.8 Z M70 36.4 Q71.6 39.2 73.6 41 L70.8 42.4 Q69 40 67.4 37.8 Z', '#000', 'opacity=".22"');
     s += `<g clip-path="url(#v_n8hc)">${v}</g>`;
+    if (helmOf(o) === 'verdict') s += Sn(OPEN, tr, 1.9, 'opacity=".9"'); // the hood's opening edged in the trim, thinly
     s += Sn(HOOD, OL, 1.6) + Sn(OPEN, OL, 1.1);
     s += Sn('M61.2 6.2 Q58 10.8 56.6 17.2 M63.4 9.6 Q65.6 13 66.6 17.4 M50.4 20 Q49.2 27 49.8 36.4 M72.2 21 Q73.2 27.4 72.4 35.4 M52.8 37 Q51.6 39.4 50.2 40.8 M69.2 37 Q70.4 39.4 71.8 40.8', '#000', 0.8, 'opacity=".5"');
     s += Sn('M49 21.6 C50.6 15 55.6 10 60.4 5.8', RIM, 0.75, 'opacity=".32"') + Sn('M48.5 26 Q48.2 32.6 48.6 39', RIM, 0.9, 'opacity=".26"');
@@ -27564,7 +27739,7 @@ const NEMESIS_ART = (() => {
     s += P(BANNER, cl) + Sn('M55.4 68 L53.9 97.2 L55.6 102 L57.8 96.8 L60 104 L62.2 96.8 L64.4 102 L66.1 97.2 L64.6 68', tr, 0.9);
     s += Sn('M57.6 70 Q57 84 57.4 95 M62.6 70 Q63.2 84 62.8 95', '#000', 0.8, 'opacity=".3"');
     for (const [x, y] of [[55.4, 105.2], [60, 107.4], [64.6, 105.2]]) s += Pt(D`M${x - 1.5} ${y - 4} L${x} ${y} L${x + 1.5} ${y - 4} Q${x} ${y - 5.4} ${x - 1.5} ${y - 4} Z`, gold, 0.8);
-    s += sign(r, 60, 84.6, 1, asc ? '#fff6d8' : tr);
+    s += realmSigil(r, 60, 83.6, 9.8, { ink: 0.5, small: true }); // (22 Dec 15:17, V) the realm's crest on the banner, in the realm's own colours (it was a sun or a round sign)
     // the belt and its diamond buckle
     s += P('M47.8 63.2 L72.2 63.2 L72.4 67.2 L47.6 67.2 Z', '#2a2026') + Sn('M48.6 64 L71.4 64', '#ffffff', 0.5, 'opacity=".18"');
     s += Pt('M60 60.6 L64.2 65.2 L60 69.8 L55.8 65.2 Z', gold, 1.1) + Pt('M60 62.8 L62 65.2 L60 67.6 L58 65.2 Z', '#1a1418', 0.6) + Cn(60, 65.2, 0.8, gc);
@@ -27696,8 +27871,12 @@ const NEMESIS_ART = (() => {
 const PARAGON_ART = (() => {
   const K = V2K, { OL, RIM, f2, pt, D, U, P, Pt, Pn, Sn, El, En, Cn, Ci, L2, addv, dirv, mirX, xf, lin, radg, glowG, def, shade, limb, plate, edge, rivet, armG, handAt, SH, ARM, plateArm, plateTorso, sun } = K;
   // tabard, trim, glow, cape (the Zealot's realm table, art8 ZT)
-  const ZT = { zenith: ['#f2e2a8', '#c89a2a', '#ffd66b', '#2c4078'], caldera: ['#b8341e', '#ff8a2a', '#ff8a3a', '#4a120a'], fathom: ['#1e3a5a', '#7fd8ff', '#9fe6ff', '#0e2234'], aether: ['#3a5aa0', '#ffe066', '#ffe066', '#1e2c58'],
+  const ZT = { zenith: ['#f2e2a8', '#c89a2a', '#ffd66b', '#2c4078'], caldera: ['#b8341e', '#ff8a2a', '#ff8a3a', '#4a120a'], fathom: ['#1f3059', '#82a4fc', '#a0bafd', '#0f1933'], aether: ['#3a5aa0', '#ffe066', '#ffe066', '#1e2c58'],
     void: ['#5a0e1e', '#ff4a5a', '#ff5a6a', '#26060e'], wild: ['#3a6a2a', '#b7e36a', '#b7e36a', '#1c3412'], veil: ['#2e1a4a', '#b48cff', '#b48cff', '#170c2a'], pool: ['#2a6a8a', '#9fe6ff', '#9fe6ff', '#123446'] };
+  // (22 Dec 15:17, V: "Keep colors for pool chmage for fathom") Pool and Fathom were four degrees of hue apart and shared one pale blue.
+  // Fathom is now a colder blue (hue 223): tabard, trim, glow, cape, its Ascended ice and pulse. Pool is as it was. Done for the Zealot
+  // (here, art48, art8, art6 and the ZTR tables of the legendary looks) and the crests. NOT yet: the Invoker's Fathom robe (art4), the
+  // Warlock's Fathom patron (art6 PCOL, art8 PT), the Fathom totem (art18, classes4). The Frost element and Chill keep their pale cyan.
   const zr = (o) => (ZT[o && o.realm] ? o.realm : 'zenith');
   // the deep cloth (cape lining, shield field): drawn dark, since a fight lights a figure to about twice its drawn brightness by day
   // (22 Dec) the shield's field has a ramp of its own, the same colours, so a gear set can colour the shield and the cape lining apart (gsetlooks.js)
@@ -27776,10 +27955,14 @@ const PARAGON_ART = (() => {
   // ---------- the arms: a tall kite shield, a double-faced maul ----------
   const armTop = (g) => plate([L2(g.S, g.E, 0.26), L2(g.S, g.E, 0.38), L2(g.S, g.E, 0.5)], [4.1, 4.3, 4.2], STEEL, 1.4); // under the scales at rest; it shows when the arm is raised
   const SHIELD = 'M16.4 57.6 L32 53.4 L47.6 57.6 L47.6 74 Q47.6 89.6 32 99.4 Q16.4 89.6 16.4 74 Z', FIELD = 'M20.6 60.6 L32 57.6 L43.4 60.6 L43.4 74 Q43.4 86.6 32 94.2 Q20.6 86.6 20.6 74 Z';
+  // (22 Dec, V) The shield carries the realm's crest (sigils.js). 08:38: "what if we also gave the shields a realm symbol"; 11:47: his crest
+  // sheets; 15:17: "for the paragon and Nemsis add the crests where they belong paragon gets a shield , for paragon the set colors stay but
+  // the crest color for realm and shape stay same". So: the crest on the shield in place of the sunburst, always in the realm's colours;
+  // the tabard keeps its sunburst. The crests themselves are still placeholders.
   const offSvg = (o) => { const r = zr(o), [, tr, gc] = ZT[r], asc = !!o.asc;
     let s = plateArm(ARM.L, {}) + armTop(ARM.L);
     s += P(SHIELD, GOLD) + Pt(FIELD, U('p9Field_' + r), 1.2) + Sn('M22.8 62.4 L32 60 L41.2 62.4 L41.2 74 Q41.2 85.2 32 91.6 Q22.8 85.2 22.8 74 Z', tr, 0.6, 'opacity=".75"');
-    s += burst(32, 73.4, 1.18, GOLD, asc ? '#ffffff' : gc);
+    s += realmSigil(r, 32, 74.6, 20.5, { ink: 0.55, small: true }); // (22 Dec 15:17, V) the realm's crest, in the realm's own colours whatever set is worn (it was a sunburst)
     s += hi('M18.4 59.4 L32 55.6 L44 58.8', 0.9, 0.75) + Sn('M46.2 60 L46.2 74 Q46.2 88 33 97', RIM, 1.2, 'opacity=".55"') + Sn('M18.6 62 L18.6 74 Q18.6 86 27 93', '#000', 0.6, 'opacity=".25"');
     for (const [x, y] of [[19.4, 59.6], [44.6, 59.6], [18.6, 76], [45.4, 76], [32, 96.4], [32, 55.8]]) s += rivet(x, y, 0.7, '#fff0c0');
     return s; };
@@ -27821,7 +28004,7 @@ const PARAGON_ART = (() => {
   // ---- the art: the realm's form in two halves (the right is the left, mirrored), larger than the figure ----
   for (const [r, [, tr, gc]] of Object.entries(ZT)) def(lin('zaF_' + r, [[0, shade(gc, 0.6)], [0.45, gc], [1, shade(gc, -0.3)]], 0, 0, 1, 1), radg('zaG_' + r, [[0, gc, 0.5], [0.6, gc, 0.16], [1, gc, 0]], 0.5, 0.5, 0.5));
   def(lin('zaFlame', [[0, '#ff5a1e'], [0.45, '#ff9a2a'], [1, '#fff0b0']], 0, 0, 0, 1), lin('zaFlameIn', [[0, '#ffd66b'], [1, '#ffffff']], 0, 0, 0, 1),
-    lin('zaIce', [[0, '#ffffff'], [0.5, '#bfe9ff'], [1, '#5aa8e0']], 0, 0, 1, 1), lin('zaWater', [[0, '#e6fbff'], [1, '#3a9ae0']], 0, 0, 0, 1),
+    lin('zaIce', [[0, '#ffffff'], [0.5, '#c0d2fe'], [1, '#5d81dd']], 0, 0, 1, 1), lin('zaWater', [[0, '#e6fbff'], [1, '#3a9ae0']], 0, 0, 0, 1),
     lin('zaVeil', [[0, '#6a3aa8'], [0.5, '#2a1648'], [1, '#0e0618']], 0, 0, 0, 1), lin('zaCloud', [[0, '#7c88b2'], [0.45, '#36416e'], [1, '#0e1228']], 0, 0, 0, 1), /* the cloud is drawn dark: a fight lights it to about twice this */ lin('zaVine', [[0, '#7a9a3a'], [1, '#2e4418']], 0, 0, 0, 1), lin('zaLeaf', [[0, '#d6f08a'], [1, '#4f8a2a']], 0, 0, 1, 1));
   const blade = (base, dir, len, wid, fill, line, sw) => { const tip = addv(base, dir, len), q = [-dir[1], dir[0]], m = addv(base, dir, len * 0.42);
     return Pt(D`M${base[0] + q[0] * wid} ${base[1] + q[1] * wid} Q${m[0] + q[0] * wid * 1.15} ${m[1] + q[1] * wid * 1.15} ${tip[0]} ${tip[1]} Q${m[0] - q[0] * wid * 0.85} ${m[1] - q[1] * wid * 0.85} ${base[0] - q[0] * wid} ${base[1] - q[1] * wid} Z`, fill, sw || 1.2) +
@@ -27933,7 +28116,7 @@ const PARAGON_ART = (() => {
   const hex3 = (h) => (typeof rgb === 'function' ? rgb(h) : [1, 1, 1]);
   // how each realm's bit looks as it circles: [sprite type, size, alpha, turn speed, colour (solid sprites take the colour as it is)]
   const BIT = { zenith: [2, 0.12, 1.3, 0], caldera: [5, 0.16, 1.25, 0], aether: [20, 0.17, 0.85, 0, '#6a78b0'], pool: [1, 0.1, 1.25, 0],
-    fathom: [21, 0.13, 1, 1.6, '#bfe9ff'], void: [21, 0.135, 1, -2.2, '#5a0a16'], wild: [21, 0.115, 1, 2.6, '#7fc24a'], veil: [20, 0.15, 0.7, 0, '#3a1e62'] };
+    fathom: [21, 0.13, 1, 1.6, '#c0d2fe'], void: [21, 0.135, 1, -2.2, '#5a0a16'], wild: [21, 0.115, 1, 2.6, '#7fc24a'], veil: [20, 0.15, 0.7, 0, '#3a1e62'] };
   const RISE = { // a mote sent up beside the figure: p is the spot, c the realm's colour
     zenith: (p, c) => pemit({ p, v: [rnd(-0.04, 0.04), rnd(0.3, 0.5), 0], life: rnd(1.1, 1.7), s: rnd(0.028, 0.044), col: c, a: 1.2, type: 2, fadeIn: true, drag: 0.3 }),
     caldera: (p, c) => pemit({ p, v: [rnd(-0.12, 0.12), rnd(0.45, 0.8), 0], life: rnd(0.8, 1.3), s: rnd(0.03, 0.05), col: hex3(Math.random() < 0.5 ? '#ff8a2a' : '#ffcf6a'), a: 1.3, type: 2, fadeIn: true, drag: 0.25 }),
@@ -40671,10 +40854,10 @@ if (typeof GEAR2_WHERE !== 'undefined') for (const [id, a] of Object.entries(AMM
     return hex(((H % 360) + 360) % 360, Math.max(0, Math.min(1, S)), Math.max(0, Math.min(1, L))); };
   const stopsOf = (all, gid) => { const m = all.match(new RegExp('<(linearGradient|radialGradient)[^>]*id="' + gid + '"[^>]*>([\\s\\S]*?)</\\1>')); return m ? [...m[2].matchAll(/stop-color="([^"]+)"/g)].map((x) => x[1]) : null; };
   // register one set: grads { gid: op | [stops] }, lits { '#hex': op | '#hex' }, pieces [{ at, slot, before, svg }]
-  const GL = (sid, card) => { const all = FIGDEFS(), grads = {}, lits = {};
+  const GL = (sid, card, key) => { const all = FIGDEFS(), grads = {}, lits = {}; // key: a second version of the set under its own name (the previews of 22 Dec)
     for (const [gid, op] of Object.entries(card.grads || {})) { const st = stopsOf(all, gid); if (!st) continue; grads[gid] = Array.isArray(op) ? st.map((c, i) => op[Math.min(i, op.length - 1)]) : st.map((c) => tone(c, op)); }
     for (const [c, op] of Object.entries(card.lits || {})) lits[c.toLowerCase()] = tone(c, op);
-    const S = GSETS[sid]; lookRegister('set', sid, { name: S.name, cls: S.cls, spec: sid, claims: ['colours'].concat((card.pieces || []).map((p) => p.slot)), palette: { grads, lits }, pieces: card.pieces || [] }); };
+    const S = GSETS[sid]; lookRegister('set', key || sid, Object.assign({ name: S.name, cls: S.cls, spec: sid, claims: ['colours'].concat((card.pieces || []).map((p) => p.slot)), palette: { grads, lits }, pieces: card.pieces || [] }, card.more || {})); };
   const EL = Object.keys(ELEMENTS), RL = Object.keys(REALMS);
   const each = (pre, list, op, post = '') => Object.fromEntries(list.map((k) => [pre + k + post, op]));
   const glow = (x, y, rx, ry, c, a) => `<ellipse cx="${f2(x)}" cy="${f2(y)}" rx="${rx}" ry="${ry}" fill="${c}" opacity="${a}"/>`;
@@ -40756,19 +40939,43 @@ if (typeof GEAR2_WHERE !== 'undefined') for (const [id, a] of Object.entries(AMM
   // (22 Dec, V: the sets of the redrawn classes must show on the new art) On the new Paragon the tabard is sky-blue in every realm (it used to keep
   // each realm's own darkness), the kite shield's field is sky-blue under its gold sunburst, and the cape's lining is a deep azure.
   const SKY = stopsOf(FIGDEFS(), 'v_zTab_zenith').map((c) => tone(c, { h: 205, s: 0.62 }));
-  GL('paragon', { grads: Object.assign(each('v_zTab_', RL, SKY), each('v_p9Field_', RL, ['#d2ecff', '#7fbdee', '#2f6cae']), each('v_p9Deep_', RL, ['#2a5a94', '#173a6a', '#08182e']), { v_steel: { h: 44, s: 0.36, lm: 0.96 }, v_steelV: { h: 44, s: 0.34, lm: 0.96 }, v_steelD: { h: 40, s: 0.3 }, v_zIvory: { h: 205, s: 0.55, lm: 0.92 } }),
+  // (22 Dec 07:07, V: "Each realm keep its colors or soemthing distinct enough so can still tell or atlest give me a good side by side with
+  // animations so I can tell how I would like to proceed") Three versions of how much of the realm shows under a Zealot's set were drawn for
+  // him: set (the set's colours win), mix, realm (the realm keeps its colours). AEGIS and VERDICT below still take the version's name.
+  // (15:17) He chose: Paragon = set, with the realm's crest on the shield; Nemesis = a new direction (see The Verdict).
+  // (15:17, V) "I think going forward for sets should either be some recolor in combination with something physically changed or added on."
+  // The rule for every set look from here: a recolour together with a physical change or an added piece, not a recolour alone.
+  const AEGIS = (m) => ({ grads: Object.assign({ v_steel: { h: 44, s: 0.36, lm: 0.96 }, v_steelV: { h: 44, s: 0.34, lm: 0.96 }, v_steelD: { h: 40, s: 0.3 } },
+      m === 'realm' ? {} : { v_zIvory: { h: 205, s: 0.55, lm: 0.92 } },                                           // the cape: sky-blue, or the plain ivory
+      m === 'set' ? Object.assign(each('v_zTab_', RL, SKY), each('v_p9Field_', RL, ['#d2ecff', '#7fbdee', '#2f6cae']), each('v_p9Deep_', RL, ['#2a5a94', '#173a6a', '#08182e']))
+        : m === 'mix' ? each('v_p9Field_', RL, { l: 0.16, sm: 1.15 }) : {}),                                     // mix: the shield in the realm's colour, brightened; tabard and lining the realm's
     pieces: [{ at: 'body', slot: 'charm', svg: () => { const x = 70.4, y = 76.4; let s = Sn(D`M${x - 0.4} ${y - 5} L${x} ${y - 2.6}`, '#c89a2a', 0.6) + glow(x, y, 3.6, 3.8, '#ffb04a', 0.4) + Cn(x, y, 1.5, '#ff9a3a') + Cn(x, y - 0.2, 0.7, '#fff0a8');
       s += Sn(D`M${x - 1.8} ${y - 2.2} Q${x - 2.6} ${y} ${x - 1.8} ${y + 2.2} M${x} ${y - 2.6} L${x} ${y + 2.6} M${x + 1.8} ${y - 2.2} Q${x + 2.6} ${y} ${x + 1.8} ${y + 2.2}`, '#e8b956', 0.55);
       return s + Pt(D`M${x - 2} ${y - 2.9} L${x + 2} ${y - 2.9} L${x + 1.6} ${y - 2.1} L${x - 1.6} ${y - 2.1} Z`, U('gold'), 0.45) + Pt(D`M${x - 1.6} ${y + 2.1} L${x + 1.6} ${y + 2.1} L${x + 1} ${y + 3} L${x - 1} ${y + 3} Z`, U('gold'), 0.45); } }] });
+  // (22 Dec 15:17, V: "for paragon the set colors stay but the crest color for realm and shape stay same") The set's colours win; the realm
+  // shows in the crest on the shield, which keeps the realm's colours (art49). The mix and realm versions are no longer registered.
+  GL('paragon', AEGIS('set'));
 
   // ---------- 14. Nemesis, The Verdict: black steel kept, blood-red for its gold and an oxblood hood; a heavy chain across the chest to a padlock at the hip
   // (22 Dec, V) On the new Nemesis the trim is the realm's colour, so only Zenith's gold turned red. Now the trim is blood-red in every realm, and the
   // cloth one oxblood; the realm still shows in the eyes, the gems and the thin lines.
   const BLOOD = stopsOf(FIGDEFS(), 'v_n8Trim_zenith').map((c) => tone(c, { h: 354, s: 0.7, lm: 0.85 })), OXB = stopsOf(FIGDEFS(), 'v_n8Cloth_zenith').map((c) => tone(c, { h: 352, s: 0.55 })), OXD = stopsOf(FIGDEFS(), 'v_n8ClothD_zenith').map((c) => tone(c, { h: 352, s: 0.55 }));
-  GL('nemesis', { grads: Object.assign({ v_zHood: { h: 352, s: 0.55 }, v_gold: { h: 354, s: 0.7, lm: 0.85 }, v_n8Eye_zenith: { h: 4 } }, each('v_n8Trim_', RL, BLOOD), each('v_n8Cloth_', RL, OXB), each('v_n8ClothD_', RL, OXD)), lits: { '#c89a2a': '#b8202a', '#ffd66b': '#ff6a5a' },
+  // The three versions (see the Paragon's): set = blood-red trim, filled and lined, and Zenith's gold glow turned red; mix = the filled trim (spikes, spines)
+  // blood-red, the trim lines the realm's colour; realm = the realm's trim throughout. The hood and cape are oxblood in all three.
+  const VERDICT = (m) => ({ grads: Object.assign({ v_zHood: { h: 352, s: 0.55 } }, each('v_n8Cloth_', RL, OXB), each('v_n8ClothD_', RL, OXD),
+      m === 'realm' ? {} : Object.assign({ v_gold: { h: 354, s: 0.7, lm: 0.85 } }, each('v_n8Trim_', RL, BLOOD)), m === 'set' ? { v_n8Eye_zenith: { h: 4 } } : {}),
+    lits: m === 'set' ? { '#c89a2a': '#b8202a', '#ffd66b': '#ff6a5a' } : {}, more: { redLines: m === 'set' },
     pieces: [{ at: 'body', slot: 'charm', svg: () => { let s = ''; const a = [49.4, 46.2], b = [70.8, 69.4], n = 11; const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
       for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n; s += i % 2 ? `<ellipse cx="${f2(x)}" cy="${f2(y)}" rx="1.5" ry=".55" fill="${U('steelV')}" stroke="${OL}" stroke-width=".45" transform="rotate(${f2(ang)} ${f2(x)} ${f2(y)})"/>` : `<ellipse cx="${f2(x)}" cy="${f2(y)}" rx="1.5" ry="1" fill="none" stroke="${OL}" stroke-width="1.2" transform="rotate(${f2(ang)} ${f2(x)} ${f2(y)})"/><ellipse cx="${f2(x)}" cy="${f2(y)}" rx="1.5" ry="1" fill="none" stroke="#9aa3ad" stroke-width=".5" transform="rotate(${f2(ang)} ${f2(x)} ${f2(y)})"/>`; }
       return s + Sn('M70.2 70.6 Q71.6 68.2 73 70.6', OL, 1.4) + Sn('M70.2 70.6 Q71.6 68.2 73 70.6', '#9aa3ad', 0.55) + Pt('M69.4 70.4 L73.8 70.4 L73.6 74 L69.6 74 Z', U('iron'), 0.6) + Cn(71.6, 72, 0.45, '#120808'); } }] });
+  GL('nemesis', VERDICT('set'));
+  // (22 Dec 15:17, V) The Verdict is to change: "for Nemsis realm colors and creat stay but maybe the armor shade changes and perhaps maybe a
+  // different helmet I'll add the art" (his hood studies). PREVIEW ONLY, in two shades of plate for him to choose from; the game wears the
+  // look above until he does. Realm cloth, trim and crest untouched; the plate (the shared black steel, recoloured for this figure alone) in
+  // another shade; the helm of art48 (helm: 'verdict'); the chain and padlock as before.
+  { const V0 = VERDICT('realm'), mk = (ops) => ({ grads: ops, pieces: V0.pieces, more: { helm: 'verdict' } });
+    GL('nemesis', mk({ v_blk: { h: 222, s: 0.16, l: 0.14 }, v_blkD: { h: 222, s: 0.16, l: 0.1 } }), 'nemesis_v2ash'); // ashen steel: a lighter gunmetal
+    GL('nemesis', mk({ v_blk: { h: 354, s: 0.5, l: 0.06 }, v_blkD: { h: 354, s: 0.5, l: 0.035 } }), 'nemesis_v2ox'); } // oxblood steel: the set's old red, in the plate
 
   // ---------- 15. Keeper, Grovetender's: a lighter spring-green robe, pale birch for hide; a garland of blossoms across the shoulders
   GL('keeper', { grads: { v_dRobe2: { h: 158, s: 0.34, l: 0.02 }, v_dRobeD2: { h: 158, s: 0.32 }, v_dHide2: { h: 40, s: 0.2, l: 0.12 } },
@@ -40837,7 +41044,7 @@ if (typeof GEAR2_WHERE !== 'undefined') for (const [id, a] of Object.entries(AMM
     witchdoctor: { add: [['body', 'body', 60, 70, '#ff7a1a', 0.04, 0, '#ffa04a', 'wisp']] },
   };
   for (const cls of [...new Set(Object.values(GSETS).map((x) => x.cls))]) A21K.reGlows(cls, (g, o) => {
-    const F = o && o.lookSet && GSFX[o.lookSet]; if (!F) return g; const taken = lookTaken(o);
+    const F = o && o.lookSet && (GSFX[o.lookSet] || (LOOK_SETS[o.lookSet] && GSFX[LOOK_SETS[o.lookSet].spec])); if (!F) return g; const taken = lookTaken(o); // a preview version of a set keeps its set's lights
     let out = g; if (F.map) out = g.map((q) => (q.some((v) => typeof v === 'string' && F.map[v.toLowerCase()]) ? q.map((v) => (typeof v === 'string' && F.map[v.toLowerCase()]) || v) : q));
     return out.concat((F.add || []).filter((a) => !taken[a[0]]).map((a) => a.slice(1))); });
   // Fight figures read FIGDEFS() when they are cut, so they see these ramps. The page's own defs (portraits, previews) were written by boot()
