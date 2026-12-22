@@ -2185,7 +2185,7 @@ const SPECS = {
   battlemage: { name: 'Battle Mage', text: 'Arcane Armory (secondary, 2-round cooldown): conjure a floating weapon for yourself or an ally (one at a time; enemies can Purge it). At the end of the holder’s turn the weapon pings a random enemy for 1 magic damage. The holder can Exhaust it (secondary) for a burst.', up: { name: 'Spellfury', text: 'When an enemy attacks you, gain 1 Arcane Charge (once per round).' } },
   witchhunter: { name: 'Witch Hunter', text: 'Arcane Strike becomes Silver Flame: Shatter up to 2 Wards and Purge a buff first; the target is Silvered for 2 rounds: it takes 2 whenever it gains a buff, and 3 each time you gain an Arcane Charge.', up: { name: 'Witchsense', text: 'At the start of each round your pistol fires at every enemy with a magic intent, a debuff or a buff: 1 physical damage each (a magic intent also has its target revealed).' } }, // (8 Nov, V) placeholder
   assassin: { name: 'Assassin', text: 'Assassinate: an Ambush on a target at or below 33% HP kills regulars and minions; elites and bosses take +5.', up: { name: 'Shadowveil and Creeping Death', text: 'Shadowveil: once per fight, the first single-target attack on you misses and you become Hidden. Creeping Death: whenever you become Hidden, 1 Poison on an enemy (the one you pick for Smoke Bomb; after Shadowveil, the attacker; after Lingering Shadows, the enemy nearest a Poison burst).' } },
-  deadeye: { name: 'Deadeye', text: 'Marked for Death: mark an enemy at the start of each fight (moving the mark costs your secondary). Opening Shot: your first ranged attack on it is an Ambush with a Called Shot (Cripple, Stagger, Ground or Purge a buff; Tenacity gates it; on an elite or boss the Cripple is its one Cripple this fight). Afterward your ranged attacks on it ignore cover and Hidden (you can always target it) and deal +1. Comes with a Shortbow.', up: { name: 'Fade Away', text: 'After a ranged Ambush, you are Out of Reach until the end of the round (melee can’t target you).' } },
+  deadeye: { name: 'Deadeye', text: 'Marked for Death: mark an enemy at the start of each fight (moving the mark costs your secondary). Opening Shot: your first ranged attack on each marked enemy is an Ambush, even when you are not Hidden. Your ranged attacks on the marked enemy ignore cover and Hidden (you can always target it) and deal +1. Ammo belt: your toolbelt also carries two kinds of special shot. Load (secondary) readies one, and your next ranged [Weapon] attack carries it. Comes with a Shortbow and Armor-Piercing Shots. (Placeholder)', up: { name: 'Overwatch', text: 'Once a round, when your Marked enemy is about to attack, you shoot it first with your ranged weapon: its damage, +1 for the Mark, and it carries a loaded shot if you have one. This shot is never an Ambush and does not end Hidden. If it kills or Cripples the enemy, the attack never happens. (Placeholder)' } }, // (21 Dec, V) Overwatch replaces Fade Away (deadeye.js)
 };
 const PATRONS = {
   caldera: { name: 'The Caldera', elem: 'fire', from: 'fire', twist: '+2 on your Fire hits while you’re below half HP.', creature: 'Imp' },
@@ -3146,7 +3146,7 @@ function buildHeroUnit(C, G, h, i) {
     u.tool = h.tool; u.toolUses = h.tool ? TOOLS[h.tool].uses + (g.tools || 0) : 0; u.toolMax = u.toolUses;
     u.st.hidden = { d: 99 };
     if (h.spec === 'assassin') u.assassinate = true;
-    if (h.spec === 'deadeye') { u.calledShot = h.calledShot || 'cripple'; if (h.specUp) u.fadeAway = true; }
+    if (h.spec === 'deadeye') { if (h.specUp) u.overwatch = true; } // (21 Dec, V) the Called Shot menu is gone (the ammo belt replaces it) and Overwatch replaces Fade Away: deadeye.js
   }
   if (h.cls === 'warrior') {
     if (h.spec === 'champion' && h.specUp) u.champRet = true;
@@ -37346,6 +37346,7 @@ function heroSheet(i) {
   s += gr('gear', 'Gear', h.gear) + gr('trinket', 'Trinket', h.trinket, 'Rings, charms and relics.');
   if (typeof gsSheetHtml === 'function') s += gsSheetHtml(h); // (10 Dec) gear sets: pieces worn and what is on
   if (h.cls === 'rogue') s += `<button class="gearrow" data-act="equip" data-h="${i}" data-slot="tool"><span class="slotlbl">Tool</span><span class="tx">${h.tool ? esc(TOOLS[h.tool].name) : '<span class="dim">Empty</span>'}<small>${h.tool ? esc(TOOLS[h.tool].text) : ''}</small></span></button>`;
+  if (typeof ammoBelt === 'function' && isDeadeye(h)) { const B = ammoBelt(h); for (let k = 0; k < DQ.slots; k++) s += `<button class="gearrow" data-act="equip" data-h="${i}" data-slot="ammo${k}"><span class="slotlbl">Ammo ${k + 1}</span><span class="tx">${B[k] ? esc(TOOLS[B[k]].name) : '<span class="dim">Empty</span>'}<small>${B[k] ? `${TOOLS[B[k]].uses} a fight. ${esc(TOOLS[B[k]].text)}` : 'Room for another kind of shot.'}</small></span></button>`; } // (21 Dec, V) the Deadeye's ammo belt (deadeye.js)
   // kit
   s += `<h3>Kit</h3><div class="kit">`;
   const p = h.passive;
@@ -37423,7 +37424,7 @@ function specOptionsHtml(h, i) {
   let s = '';
   if (h.spec === 'warlord') s += `<div class="cfg-note">Banner ally:</div><div class="cfg-row">${UI.G.party.filter((x) => x !== h && !x.dead).map((x) => `<button class="pill ${h.bannerCls === x.cls ? 'on' : ''}" data-act="setOpt" data-h="${i}" data-k="bannerCls" data-v="${x.cls}">${x.name}</button>`).join('')}</div>`;
   if (h.cls === 'warrior') s += heraldRowHtml(h, i); // herald.js: the Warlord's banner, the Champion's shield
-  if (h.spec === 'deadeye') s += `<div class="cfg-note">Called Shot:</div><div class="cfg-row">${[['cripple', 'Cripple'], ['frostbite', 'Stagger'], ['ground', 'Ground'], ['purge', 'Purge a buff']].map(([v, l]) => `<button class="pill ${h.calledShot === v ? 'on' : ''}" data-act="setOpt" data-h="${i}" data-k="calledShot" data-v="${v}">${l}</button>`).join('')}</div>`;
+  // (21 Dec, V) the Deadeye's Called Shot picker is gone: the ammo belt replaces it (deadeye.js)
   if (h.spec === 'engineer') { const MOD = { turret: 'shoots a random enemy each round: 1 damage plus your active catalyst’s harmful side', bulwark: 'starts with a Guard and Taunts an enemy each round', hammer: 'smashes an enemy each round for 2 melee damage and chips a Tenacity pip' }; const mod = h.module || 'turret';
     s += `<div class="cfg-note"><b>Construct</b> (main power, 2-round cooldown, on your action bar in fights): builds a 6-HP ${cap1(mod)} that lasts the fight and ${MOD[mod]}. Module: <b>${cap1(mod)}</b> (change at the inn).${h.specUp ? ` Calibrated Weapon: your weapon hits also apply ${CATALYSTS[h.cat || 'tox'].bad.charAt(0).toLowerCase() + CATALYSTS[h.cat || 'tox'].bad.slice(1)} (your active catalyst, ${CATALYSTS[h.cat || 'tox'].name}).` : ''}</div>`; }
   if (h.spec === 'beastmaster') s += `<div class="cfg-note">Savage Aspect now: <b>${COMPANIONS[h.companion].aspect}</b>: ${COMPANIONS[h.companion].at}</div>`;
@@ -37484,6 +37485,7 @@ async function doChooseSpec(i) {
     if (sw === 'C') h.passive.r3 = 'C';
   }
   if (v === 'deadeye' && !['shortbow', 'siegebow'].includes(h.weapon)) { addToBag(UI.G, { item: h.weapon }); h.weapon = 'shortbow'; toast('The Deadeye takes up a Shortbow. Your daggers went to the bag.'); }
+  if (v === 'deadeye' && typeof ammoBelt === 'function') { const had = Array.isArray(h.ammo); ammoBelt(h); if (!had) toast(`${TOOLS[DQ.starter].name}s are on the ammo belt.`); } // (21 Dec, V) the ammo belt; the starter shots are my placeholder
   // (21 Dec, V) the Nemesis is no longer handed the Verdict Longbow: it is a piece of The Verdict set, forged or found like the rest (verdict.js)
   if (v === 'nemesis' && !(ITEMS[h.weapon] && ITEMS[h.weapon].range === 'ranged')) { const was = ITEMS[h.weapon] ? ITEMS[h.weapon].name : 'weapon'; addToBag(UI.G, { item: h.weapon }); h.weapon = 'oathbow'; toast(`The Nemesis takes up an Oath Bow. Your ${was} went to the bag.`); } // (21 Dec, V: "Plain bow at pick") a plain bow, as the Deadeye gets a Shortbow; a Nemesis already holding a ranged weapon keeps it
   if (v === 'engineer') { // (2 Nov, V) pick the Construct's module now (it can still be changed at the inn)
@@ -37498,8 +37500,20 @@ async function doChooseSpec(i) {
 function refreshAfterUpgrade() { refreshHud(); refreshPartyLooks(); }
 async function doEquip(i, slot) {
   const G = UI.G; const h = G.party[i]; if (h.dead) return;
+  if (/^ammo\d$/.test(slot) && typeof ammoBelt === 'function') { // (21 Dec, V) the Deadeye's ammo belt (deadeye.js)
+    const k = +slot.slice(4), belt = ammoBelt(h).slice();
+    const list = G.bag.map((b, j) => ({ b, j })).filter(({ b }) => b.tool && isAmmo(b.tool) && !belt.includes(b.tool));
+    const opts = list.map(({ b, j }) => ({ v: String(j), label: TOOLS[b.tool].name, text: `${TOOLS[b.tool].uses} a fight. ${TOOLS[b.tool].text}` }));
+    if (belt[k]) opts.push({ v: 'off', label: 'Take it off the belt', text: `${TOOLS[belt[k]].name} goes back to the bag.` });
+    if (!opts.length) return toast('No other ammo in the bag. The back alley in town sells it.');
+    const v = await pickModal('Ammo belt', belt[k] ? `Swap ${TOOLS[belt[k]].name}.` : 'Put a kind of shot on the belt.', opts);
+    if (v == null) return heroSheet(i);
+    if (v === 'off') { if (!addToBag(G, { tool: belt[k] }, true)) { toast('The bag is full.'); return heroSheet(i); } belt.splice(k, 1); }
+    else { const j = +v, b = G.bag[j]; G.bag.splice(j, 1); if (belt[k]) G.bag.push({ tool: belt[k] }); belt[k] = b.tool; }
+    h.ammo = belt.filter(Boolean); save(); return heroSheet(i);
+  }
   if (slot === 'tool') {
-    const list = G.bag.map((b, k) => ({ b, k })).filter(({ b }) => b.tool);
+    const list = G.bag.map((b, k) => ({ b, k })).filter(({ b }) => b.tool && !(TOOLS[b.tool] && TOOLS[b.tool].ammo));
     if (!list.length) return toast('No tools in the bag. The back alley in town sells them.');
     const v = await pickModal('Toolbelt', 'Swap your tool.', list.map(({ b, k }) => ({ v: String(k), label: TOOLS[b.tool].name, text: TOOLS[b.tool].text })));
     if (v == null) return heroSheet(i);
@@ -37960,17 +37974,18 @@ function openShop(kind, tab) {
       if (h.spec === 'primalist' && h.ctLost) s += row(`Re-carve the Creation Totem${nm}`, 'It was given to Reincarnation.', 'Re-carve', 'benchCT', `data-i="${i}"`, false);
     }
   } else if (kind === 'alley') {
-    for (const [id, T_] of Object.entries(TOOLS)) { if (!T_.price) continue; s += row(T_.name, `${T_.uses} use${T_.uses === 1 ? '' : 's'} per fight. ${T_.text}`, pr(T_.price) + 'g', 'buyTool', `data-id="${id}"`, G.gold < pr(T_.price) || G.bag.length >= BAG_MAX); }
+    for (const [id, T_] of Object.entries(TOOLS)) { if (!T_.price || (T_.at && T_.at !== 'alley')) continue; s += row(T_.name, `${T_.uses} use${T_.uses === 1 ? '' : 's'} per fight. ${T_.text}`, pr(T_.price) + 'g', 'buyTool', `data-id="${id}"`, G.gold < pr(T_.price) || G.bag.length >= BAG_MAX); }
   } else if (t === 'buy') {
     const stock = kind === 'market' ? marketStock(G) : kind === 'dwarves' ? DWARF_STOCK : kind === 'crow' ? crowStock(G) : kind === 'smith' ? smithStock(G) : kind === 'ninefold' ? ninefoldStock(G) : merchantStock(G);
     if (kind === 'ninefold' && !stock.length) s += `<p class="dim">"Sold out! You have cleaned me out, friend."</p>`;
     if (kind === 'crow' && !stock.length) s += `<p class="dim">"The fork? Sold. One of a kind, that was." The crow preens.</p>`;
     for (const id of stock) s += row(itemName(id), esc(itemLine(id)) + whoFits(G, id), pr(ITEMS[id].price) + 'g', 'buyItem', `data-id="${id}" data-k="${kind}"`, G.gold < pr(ITEMS[id].price) || G.bag.length >= BAG_MAX);
+    for (const [id, T_] of Object.entries(TOOLS)) if (T_.price && T_.at === kind) s += row(T_.name, `${T_.uses} use${T_.uses === 1 ? '' : 's'} per fight. ${T_.text}`, pr(T_.price) + 'g', 'buyTool', `data-id="${id}"`, G.gold < pr(T_.price) || G.bag.length >= BAG_MAX); // (21 Dec, V) a special shot the Firebeards sell
   } else if (t === 'sell') {
     if (!G.bag.length) s += `<p class="dim">The bag is empty.</p>`;
     G.bag.forEach((b, i) => {
       if (b.item) s += row(itemName(b.item), esc(itemLine(b.item)), sellPrice(b.item) + 'g', 'sellItem', `data-i="${i}" data-k="${kind}"`, false);
-      else if (b.tool) s += row(esc(TOOLS[b.tool].name), 'Tool', '5g', 'sellItem', `data-i="${i}" data-k="${kind}"`, false);
+      else if (b.tool) s += row(esc(TOOLS[b.tool].name), TOOLS[b.tool].ammo ? 'Ammo' : 'Tool', '5g', 'sellItem', `data-i="${i}" data-k="${kind}"`, false);
       else if (b.cons) s += row(esc(CONSUMABLES[b.cons].name), `${b.charges} charges`, '5g', 'sellItem', `data-i="${i}" data-k="${kind}"`, false);
       else if (b.goods && typeof GOODS !== 'undefined' && GOODS[b.goods]) s += goodsSellRow(b, i, kind); // (2 Nov) goods stack: sell one, or all (thorns.js)
     });
@@ -38012,7 +38027,7 @@ function bagModal() {
   if (!G.bag.length) s += `<p class="dim">Empty. Loot and purchases land here; equip them from a hero’s sheet.</p>`;
   G.bag.forEach((b, i) => {
     if (b.item) s += `<div class="shop-row"><span class="tx">${itemName(b.item)}<small>${ITEMS[b.item].slot} · ${esc(itemLine(b.item))}</small></span></div>`;
-    else if (b.tool) s += `<div class="shop-row"><span class="tx">${esc(TOOLS[b.tool].name)}<small>Tool · ${esc(TOOLS[b.tool].text)}</small></span></div>`;
+    else if (b.tool) s += `<div class="shop-row"><span class="tx">${esc(TOOLS[b.tool].name)}<small>${TOOLS[b.tool].ammo ? 'Ammo' : 'Tool'} · ${esc(TOOLS[b.tool].text)}</small></span></div>`;
     else if (b.cons && CONSUMABLES[b.cons].bag) s += `<div class="shop-row"><span class="tx">${esc(CONSUMABLES[b.cons].name)}<small>${esc(CONSUMABLES[b.cons].text)}</small></span><button class="btn small" data-act="useBagCons" data-i="${i}" ${MODE !== 'map' || CUR_MAP !== 'world' ? 'disabled' : ''}>Read it</button></div>`;
     else if (b.cons) s += `<div class="shop-row"><span class="tx">${esc(CONSUMABLES[b.cons].name)}<small>${b.charges} charges</small></span><button class="btn small" data-act="slotCons" data-i="${i}">To slot</button></div>`;
     else if (b.goods && typeof GOODS !== 'undefined' && GOODS[b.goods]) s += `<div class="shop-row"><span class="tx">${esc(GOODS[b.goods].name)}${goodsN(b) > 1 ? ' ×' + goodsN(b) : ''}<small>Trade good · ${esc(GOODS[b.goods].text)}</small></span></div>`;
@@ -38312,7 +38327,7 @@ const ACT = {
   buyCons: (d) => buyCons(d.id).then(refreshHud),
   refillCons: (d) => { const G = UI.G; const s = G.slots.find((x) => x && x.id === d.id); const rc = consCost(G, UI.lastShop || 'market', refillCost(d.id)); if (!s || G.gold < rc) return; G.gold -= rc; s.charges = CONSUMABLES[d.id].max; save(); openShop(UI.lastShop || 'market', 'cons'); refreshHud(); },
   buyCat: (d) => { const G = UI.G; const art = partyAlive(G).find((h) => h.cls === 'artificer'); const c = CATALYSTS[d.c]; const price = shopCost(G, 'bench', c.price); if (!art || G.gold < price || art.cats.includes(d.c)) return; G.gold -= price; art.cats.push(d.c); save(); toast(`Learned ${c.name}.${art.cats.length > CAT_CARRY ? ' Pick which 3 to carry on the hero sheet.' : ''}`); openShop('bench'); refreshHud(); },
-  buyTool: (d) => { const G = UI.G; const t = TOOLS[d.id]; const price = shopCost(G, 'alley', t.price); if (G.gold < price) return; if (!addToBag(G, { tool: d.id }, true)) return toast('The bag is full.'); G.gold -= price; save(); toast(`Bought ${esc(t.name)}. Swap it in from the Rogue's sheet.`); openShop('alley'); refreshHud(); },
+  buyTool: (d) => { const G = UI.G; const t = TOOLS[d.id]; const kind = t.at && UI.lastShop === t.at ? t.at : 'alley'; const price = shopCost(G, kind, t.price); if (G.gold < price) return; if (!addToBag(G, { tool: d.id }, true)) return toast('The bag is full.'); G.gold -= price; save(); toast(t.ammo ? `Bought ${esc(t.name)}. Put it on the Deadeye's ammo belt from the hero sheet.` : `Bought ${esc(t.name)}. Swap it in from the Rogue's sheet.`); openShop(kind); refreshHud(); }, // (21 Dec) ammo, and the Machinist's shot
   board: () => questBoard(),
   acceptQ: (d) => { acceptQuest(UI.G, d.q); save(); toast(`Accepted: ${QUESTS[d.q].name}.`); questBoard(); refreshHud(); },
   journal: () => journal(),
@@ -40525,6 +40540,107 @@ if (typeof GEAR2_WHERE !== 'undefined') {
   GEAR2_WHERE.sparklock = [`Sold by the Firebeard Machinist (${RGX.spark.price} gold)`];
   GEAR2_WHERE.rangefinder = [`Sold at the market’s guild stalls (${RGX.zero.price} gold); it can also be what the lost adventurer’s pack holds`];
 }
+// ---- deadeye.js ----
+// deadeye.js (21 Dec, V): the Deadeye's ammo belt.
+// V: "Keep marked shot have it count as an ambush when target first time a target even if not hidden, can move mark as secondary action.
+// Let's grant the deadeye extension to the tool belt with various ammo rounds / arrows bolts or shots. Can be Armor Piercing as a secondary
+// action loads it in for next range attack, crippling shots, poison shots, shredding shots apply bleed can get creative here and fill in
+// blanks can also possibly find and or purchase unique shots maybe something from the fire beards clan can sell you special shot."
+//
+// V's: the Mark stays (its first shot an Ambush even when not Hidden; moving it is a secondary); the Called Shot menu goes; an ammo belt on
+// the toolbelt; Load is a secondary action and the next ranged attack carries the shot; Armor-Piercing, Crippling, Poison and Shredding
+// (Bleed) shots; a special shot sold by the Firebeards.
+// Mine, every one a placeholder until V's final OK: two kinds of shot on the belt; each shot's uses, price and exact effect; the Snare
+// Shot (the old Called Shot could Ground, so that is kept as a shot); what the Firebeard Blast Shot does; Armor-Piercing shots handed over
+// with the Shortbow so the belt is not empty; and these readings:
+//   "first time a target"  = once for each enemy in a fight: marking an enemy you already opened on does not arm a second Ambush
+//                            (before, moving the Mark away and back did). The Longshot set's free Mark move still says its shot is ready.
+//   "next range attack"    = your next ranged [Weapon] hit: the bow's own attack, Serpent's Kiss, Eviscerate, the Bounty. One hit only.
+//   a use is spent when the shot is loaded; a loaded shot waits until it is fired; loading a different one puts the first back.
+//   Crippling, Venom, Shredding, Snare and the Blast's Burn need the shot to get past the Guard (that is what Armor-Piercing is for,
+//   though one Load carries one shot).
+// The upgrade. V (21 Dec, 23:13): "Let's do overwatch the damage is based of your base weapon damage plus the mark and if you loaded any
+// type of shot in." Overwatch replaces Fade Away: once a round, when the Marked enemy is about to attack, the Deadeye shoots it first.
+// V's: Overwatch, and what the shot deals (the weapon's damage, the Mark's +1, a loaded shot if there is one). Mine (placeholders): once a
+// round; "about to attack" = its turn comes and it has an attack, a debuff or an execute lined up and is not already Stunned or Crippled;
+// the shot is never an Ambush, does not spend the Opening Shot and does not end Hidden (V's sum has no Ambush in it); a weapon resting
+// from an Exertion cannot fire it; and if the shot kills or Cripples the enemy, its attack does not happen.
+const DQ = { slots: 2, starter: 'apshot' };
+const AMMO_DEF = {
+  apshot:      { name: 'Armor-Piercing Shot', uses: 2, price: 30, text: 'Deadeye ammo. A Guard or Ward does not stop this shot (it stays where it is).' },
+  crippleshot: { name: 'Crippling Shot', uses: 1, price: 35, text: 'Deadeye ammo. If the shot gets through, the target is Crippled: it loses its next main action. Tenacity blocks it; on an elite or boss it counts as its one Cripple this fight.' },
+  venomshot:   { name: 'Venom Shot', uses: 2, price: 30, text: 'Deadeye ammo. If the shot gets through, 2 Poison on the target.' },
+  shredshot:   { name: 'Shredding Shot', uses: 2, price: 30, text: 'Deadeye ammo. If the shot deals damage, the target Bleeds: 1 at the end of each round for 2 rounds.' },
+  snareshot:   { name: 'Snare Shot', uses: 1, price: 30, text: 'Deadeye ammo. If the shot gets through, the target is Grounded for 3 rounds: an Out of Reach or flying enemy comes into reach, and it can’t be Hasted.' },
+  blastshot:   { name: 'Firebeard Blast Shot', uses: 1, price: 45, at: 'dwarves', text: 'Deadeye ammo. A Firebeard powder charge on the head: +1 damage. If the shot gets through, the target Burns and each enemy beside it takes 1.' },
+};
+for (const [id, a] of Object.entries(AMMO_DEF)) { TOOLS[id] = Object.assign({ ammo: true }, a, { text: a.text + ' (Placeholder)' });
+  STATUS['load_' + id] = { name: 'Loaded: ' + a.name, icon: 'mark', color: '#e8c36a', kind: 'buff', text: `Your next ranged [Weapon] attack carries it. ${a.text.replace(/^Deadeye ammo\. /, '')}` };
+  if (typeof BUFFS !== 'undefined') BUFFS.add('load_' + id); }
+const isAmmo = (id) => !!(id && TOOLS[id] && TOOLS[id].ammo);
+const isDeadeye = (h) => !!(h && h.cls === 'rogue' && h.spec === 'deadeye');
+// the belt on a hero: up to DQ.slots kinds. A Deadeye from before the belt (no ammo field at all) is handed the starter once.
+function ammoBelt(h) { if (!isDeadeye(h)) return []; if (!Array.isArray(h.ammo)) h.ammo = [DQ.starter]; h.ammo = h.ammo.filter(isAmmo).slice(0, DQ.slots); return h.ammo; }
+
+// ---- in a fight: the belt's shots, the Load action, and the shot riding on the next ranged weapon hit
+{ const _sc = startCombat; startCombat = function (G, enc) { const C = _sc(G, enc);
+  for (const u of C.units) if (isHero(u) && u.h && isDeadeye(u.h)) { u.ammo = ammoBelt(u.h).map((id) => ({ id, uses: TOOLS[id].uses })); u.loaded = null; u.calledShot = null; }
+  return C; }; }
+const dqRanged = (u) => !!(u && u.weapons && wpn(u) && wpn(u).range === 'ranged');
+function dqUnload(C, u, back) { if (!u.loaded) return; const a = (u.ammo || []).find((x) => x.id === u.loaded); if (back && a) a.uses += 1; delete u.st['load_' + u.loaded]; u.loaded = null; }
+defAbil('load', { name: 'Load', cls: 'rogue', act: 'sec', tgt: 'none', kind: 'buff',
+  avail: (C, u) => !!(u.h && isDeadeye(u.h) && dqRanged(u) && (u.ammo || []).some((a) => a.uses > 0 && a.id !== u.loaded)),
+  opts: (C, u) => (u.ammo || []).filter((a) => a.uses > 0 && a.id !== u.loaded).map((a) => ({ v: a.id, label: `${TOOLS[a.id].name} (${a.uses} left)`, text: TOOLS[a.id].text.replace(/^Deadeye ammo\. /, '').replace(' (Placeholder)', '') })),
+  text: (u) => `Ready a special shot: your next ranged [Weapon] attack carries it.${u.loaded ? ` Loaded now: ${TOOLS[u.loaded].name}.` : ''} On the belt: ${(u.ammo || []).map((a) => `${TOOLS[a.id].name} ${a.uses}`).join(', ') || 'nothing'}.`,
+  use: (C, u, t, opt) => { const L = (u.ammo || []).filter((a) => a.uses > 0 && a.id !== u.loaded); const a = L.find((x) => x.id === opt) || L[0]; if (!a) return;
+    dqUnload(C, u, true); a.uses -= 1; u.loaded = a.id; u.st['load_' + a.id] = { d: 99 };
+    emit(C, { t: 'callout', target: u.uid, text: 'Loaded: ' + TOOLS[a.id].name, cls: 'gold' }); emit(C, { t: 'status', target: u.uid }); } });
+{ const _hal = heroActionList; heroActionList = function (C, u) { const out = _hal(C, u); const ab = ABIL.load; if (ab && ab.avail(C, u) && !out.includes(ab)) { const k = out.indexOf(ABIL.mark); out.splice(k >= 0 ? k + 1 : out.length, 0, ab); } return out; }; }
+{ const _hit = hit; hit = function (C, src, tgt, o) {
+  const id = src && src.loaded && o && o.weapon && o.ranged && !o.plain && isHero(src) && tgt && isEnemy(tgt) ? src.loaded : null;
+  if (!id) return _hit(C, src, tgt, o);
+  dqUnload(C, src, false); emit(C, { t: 'status', target: src.uid });
+  emit(C, { t: 'callout', target: tgt.uid, text: TOOLS[id].name, cls: 'gold' });
+  if (id === 'apshot') o = Object.assign({}, o, { bypass: true });
+  if (id === 'blastshot') o = Object.assign({}, o, { bonus: (o.bonus || 0) + 1 });
+  const beside = id === 'blastshot' ? adjacentOf(C, tgt).filter((e) => up(e)) : [];
+  const r = _hit(C, src, tgt, o); const through = !(r && r.blocked);
+  if (through && up(tgt) && !C.result) {
+    if (id === 'crippleshot') addSt(C, src, tgt, 'cripple', {});
+    else if (id === 'venomshot') addSt(C, src, tgt, 'poison', { n: 2 });
+    else if (id === 'shredshot') { if (r && r.dealt > 0) addSt(C, src, tgt, 'bleeding', {}); }
+    else if (id === 'snareshot') addSt(C, src, tgt, 'grounded', { d: 3 });
+    else if (id === 'blastshot') addSt(C, src, tgt, 'burn', {}); }
+  if (id === 'blastshot' && through) for (const e of beside) { if (!up(e) || C.result) continue; const b = _hit(C, src, e, { dmg: 1, dt: 'phys', attack: true, ranged: true, plain: true }); if (b && b.killed) heroKill(C, src, e, 'load'); }
+  return r; }; }
+
+// ---- Overwatch (the upgrade): before the Marked enemy's attack, its Deadeye shoots first
+function dqWatcher(C, e) { // the Deadeye whose Overwatch answers this enemy's turn, or null
+  const m = e && e.st && e.st.marked; if (!m || !up(e) || C.result) return null;
+  const u = byUid(C, m.by); if (!u || !isHero(u) || !up(u) || !u.overwatch || u.owRound === C.round) return null;
+  if (!dqRanged(u) || u.st.stun || u.exertRound === C.round) return null;
+  if (e.st.stun || e.st.cripple || !e.intent || !e.intent.move) return null; // it is not going to attack this turn anyway
+  const k = e.intent.move.kind; return k === 'attack' || k === 'debuff' || k === 'execute' ? u : null; }
+function dqOverwatch(C, u, e) {
+  u.owRound = C.round; C.act++;
+  emit(C, { t: 'callout', target: u.uid, text: 'Overwatch', cls: 'gold' });
+  const hid = u.st.hidden || null;
+  const o = coreO(C, u, { isCore: false, noAmbush: true }, false);
+  emit(C, { t: 'attack', who: u.uid, targets: [e.uid], melee: false, dt: o.dt, color: '#e8c36a' });
+  const r = hit(C, u, e, o); if (r && r.killed) heroKill(C, u, e, 'overwatch');
+  if (hid && up(u) && !u.st.hidden) { u.st.hidden = hid; emit(C, { t: 'status', target: u.uid }); } // a snap shot from cover: still Hidden
+  if (typeof checkEnd === 'function') checkEnd(C);
+  return r; }
+{ const _ea = enemyAct; enemyAct = function (C, e) {
+  const u = dqWatcher(C, e); if (u) dqOverwatch(C, u, e);
+  if (!e || !up(e) || C.result) return; // the shot dropped it: the attack never happens
+  return _ea(C, e); }; }
+
+// ---- the Mark: the first shot at each marked enemy is an Ambush, once for each enemy in a fight
+{ const ab = ABIL.mark, use0 = ab.use; ab.use = function (C, u, t, opt) { const was = t && t.openedBy; const r = use0.call(this, C, u, t, opt); if (t && was === u.uid) t.openedBy = was; return r; }; }
+
+// ---- where the shots are sold
+if (typeof GEAR2_WHERE !== 'undefined') for (const [id, a] of Object.entries(AMMO_DEF)) GEAR2_WHERE[id] = [a.at === 'dwarves' ? `Sold by the Firebeard Machinist (${a.price} gold)` : `Sold in the back alley in town (${a.price} gold)`].concat(id === DQ.starter ? ['Handed to a Rogue who becomes a Deadeye, with the Shortbow'] : []);
 // ---- gsetlooks.js ----
 // ================= GSETLOOKS (11 Dec, V): how the twenty class gear sets look =================
 // V: "I want the gear sets to have artwork or recolors whichever makes more sense but there should be a fair uniqueness to them as well
