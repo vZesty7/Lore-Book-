@@ -63,6 +63,7 @@ Adding a campaign means adding one folder and one entry on the picker.
 - 21 Dec, evening: two new crossbows. Sparklock Crossbow (Wits 6; Flashpoint: a weapon attack that also detonates), sold by the Firebeard Machinist; Rangefinder Crossbow (Wits 5; each shot in a row at the same enemy deals +1 more, up to +2), sold at the market's guild stalls. Codex updated.
 - 21 Dec, night: the Deadeye is reworked. An ammo belt replaces the Called Shot menu (Load, a secondary action, readies a special shot for the next ranged weapon attack; six kinds, one sold by the Firebeard Machinist), and Overwatch replaces Fade Away (once a round the Deadeye shoots the Marked enemy before it attacks). Codex updated.
 - 21 Dec, late: on V's word the test build became the playable build (`thornmarch/`): everything above is in the game. The playable page keeps a one-time copy of the saves it finds before it first runs, since an older save is re-fitted to the larger map when loaded.
+- 22 Dec, test build only: the class sets of the redrawn classes sit on the new art (Paragon's Aegis and The Verdict recoloured for the new Paragon and Nemesis in every realm). Codex updated.
 - Also on 20 Dec Jin's wares (three items, five consumables) were added to the Armory, with a change note for them and for the south land's chests. The codex's chest counts and place lists still show the old map.
 
 ## Thornmarch build on file
