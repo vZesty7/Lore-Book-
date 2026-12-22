@@ -3536,7 +3536,7 @@ DEBUFFS.add('sunbrand');
 const ZREALM = {
   zenith: { st: 'burn', burst: 'Sun Spear', bt: '5 magic and Sunfire; you or an ally gains a Guard.', boon: 'Aerial', boont: 'Aerial, and you can target Out of Reach enemies.', form: 'Sunfire', formt: 'Your Sunfire is renewed each turn you Maintain; if detonated, it’s gone until you Enter again.', glow: '#ffd66b' },
   caldera: { st: 'burn', burst: 'War Leap', bt: '5 and Burn; adjacent enemies take 1 and Burn.', boon: 'Bloodrage', boont: '+1 damage per 3 HP missing (up to +3); you can’t be Slowed or Staggered.', form: 'Pyre of War', formt: 'You take 1 at the end of each round; heal 2 when you defeat an enemy.', glow: '#ff6a2a' },
-  fathom: { st: 'chill', burst: 'Undertow', bt: '4 magic, 2 Chill, and the target is Slowed.', boon: 'Abyssal Plate', boont: '+1 Guard cap and +1 Ward cap; a Guard on entry.', form: 'Secrets of the Deep', formt: 'Chilled enemies reveal their intent’s target.', glow: '#7fd8ff' },
+  fathom: { st: 'chill', burst: 'Undertow', bt: '4 magic, 2 Chill, and the target is Slowed.', boon: 'Abyssal Plate', boont: '+1 Guard cap and +1 Ward cap; a Guard on entry.', form: 'Secrets of the Deep', formt: 'Chilled enemies reveal their intent’s target.', glow: '#82a4fc' },
   aether: { st: 'shock', burst: 'Tempest Ascent', bt: '4 magic and Shock, arcing 2 to another enemy; you and one ally gain Aerial and Haste (the ally’s for one turn).', boon: 'Skyborne', boont: 'Aerial while transformed.', form: 'Stormcall', formt: 'At the end of each of your turns, lightning strikes an enemy for 1 and Shocks it, then arcs to a different enemy per Aerial unit on your side, you included (up to 4).', glow: '#ffe066' },
   void: { st: 'shock', burst: 'Riftbreak', bt: '4 magic and Shock; 3 random enemies take 1.', boon: 'Gaze of Madness', boont: 'Once per round, when a Shocked enemy attacks you, its Shock pulses (1), arcs to an adjacent enemy (1, Shocked), and it strikes itself or a neighbour for 1.', form: 'Rift Spill', formt: 'At the end of each of your turns, a random enemy takes 1 and is Shocked.', glow: '#ff4a5a' },
   wild: { st: 'poison', burst: 'Rose Bloom', bt: 'Allies heal 2; you gain Regeneration 1 for 3 rounds.', boon: 'Verdant Ward', boont: 'A Ward on entry; +1 Retaliation (melee).', form: 'Thornlash', formt: 'At the start of each of your turns, a random enemy takes 1 and Poison; Aerial and Out of Reach enemies are Grounded.', glow: '#9be85f' },
@@ -4560,7 +4560,7 @@ const TOTEM = {
   zenith: { side: 'ally', fel: false, col: '#ffd66b', text: (p) => `Strength and Empower until the end of their next turn${p ? `, and heal ${p}` : ''}` },
   veil: { side: 'foe', fel: true, col: '#9be85f', text: (p) => `${1 + p} damage and Weakened; if it lands, your most wounded hero heals 1 (Siphon)` },
   caldera: { side: 'foe', fel: true, col: '#ff6a2a', text: (p) => `${1 + p} damage and Burned` },
-  fathom: { side: 'foe', fel: true, col: '#7fe0ff', text: (p) => `${1 + p} damage and 2 Chill` },
+  fathom: { side: 'foe', fel: true, col: '#82a4fc', text: (p) => `${1 + p} damage and 2 Chill` },
   void: { side: 'foe', fel: true, col: '#ff3b3b', text: (p) => `${3 + p} bolts of 1 damage at random enemies` },
 };
 const TOTEM_EMP = ['wild', 'pool', 'aether', 'zenith'], TOTEM_FEL = ['veil', 'caldera', 'fathom', 'void'];
@@ -7226,11 +7226,11 @@ const scaleAt = (k, inner, ax, ay) => `<g transform="translate(${f1((ax || 60) -
 
 const GLOWS = {
   gold: '#ffd66b', violet: '#a855f7', magenta: '#f04adf', red: '#ff3b2f', ember: '#ff8a2a', venom: '#9be85f',
-  white: '#ffffff', leaf: '#b7e36a', cyan: '#48e3ff', amber: '#ffb52e', frost: '#bdf0ff', teal: '#5fe6de',
+  white: '#ffffff', leaf: '#b7e36a', cyan: '#48e3ff', amber: '#ffb52e', frost: '#bdf0ff', teal: '#5fe6de', deep: '#a0bafd', /* (22 Dec 18:23, V: "fathoms blue changes everywhere") Fathom's colder blue (hue 223), as on the Zealot since 15:17. deep = the Fathom realm's glow; frost stays the Frost element's */
   swamp: '#b8f04a', glass: '#6fe0cf', bone: '#efe4c8', arcane: '#8f7bff', fire: '#ff7a2a', storm: '#ffe066',
 };
 const ELEM_GLOW = { fire: 'fire', frost: 'frost', lightning: 'storm', shadow: 'violet', poison: 'venom', earth: 'amber', water: 'cyan' };
-const REALM_GLOW = { zenith: 'gold', caldera: 'fire', pool: 'cyan', fathom: 'frost', aether: 'storm', void: 'red', wild: 'leaf', veil: 'violet' };
+const REALM_GLOW = { zenith: 'gold', caldera: 'fire', pool: 'cyan', fathom: 'deep', aether: 'storm', void: 'red', wild: 'leaf', veil: 'violet' };
 function defsSvg() {
   let g = '';
   for (const [k, c] of Object.entries(GLOWS)) {
@@ -7915,7 +7915,7 @@ const DEFS4 = [
   lin('mRobe', [[0, '#34489a'], [0.6, '#1c2a5e'], [1, '#0c1230']], 0, 0, 0, 1), lin('mPanel', [[0, '#4a62b8'], [1, '#1e2c66']], 0, 0, 1, 1), lin('mMantle', [[0, '#2a3466'], [1, '#0c1028']], 0, 0, 0, 1),
   lin('mCloak', [[0, '#1e2852'], [1, '#080c1e']], 0, 0, 0, 1), lin('mBeard', [[0, '#f4f6fa'], [1, '#9aa2b0']], 0, 0, 0, 1), lin('woodS', [[0, '#8a6440'], [0.5, '#5a3e24'], [1, '#2a1a0e']], 0, 0, 1, 0),
   lin('skin', [[0, '#e6b892'], [1, '#a8724e']], 0, 0, 0, 1), lin('silver', [[0, '#ffffff'], [0.5, '#c8ced8'], [1, '#6a7280']], 0, 0, 1, 1),
-  rad('orbFire', '#fff6d0', '#ff8a3a', '#9a2a08'), rad('orbFrost', '#ffffff', '#9fe6ff', '#2a6aa8'), rad('orbStorm', '#ffffff', '#ffe066', '#a87a10'), rad('orbShadow', '#ffffff', '#c8a8ff', '#4a2a8a'),
+  rad('orbFire', '#fff6d0', '#ff8a3a', '#9a2a08'), rad('orbFrost', '#ffffff', '#9fe6ff', '#2a6aa8'), rad('orbDeep', '#ffffff', '#a0bafd', '#2d4fa5'), rad('orbStorm', '#ffffff', '#ffe066', '#a87a10'), rad('orbShadow', '#ffffff', '#c8a8ff', '#4a2a8a'),
   lin('iRobe', [[0, '#fbf3dc'], [0.55, '#dccca4'], [1, '#8a7a56']], 0, 0, 0, 1), lin('iRobeD', [[0, '#c8b68c'], [1, '#6a5a3a']], 0, 0, 0, 1), lin('iSash', [[0, '#a03448'], [1, '#3a0c18']], 0, 0, 0, 1),
   lin('aCoat', [[0, '#8a6442'], [1, '#3a2414']], 0, 0, 0, 1), lin('aCoatL', [[0, '#a07850'], [1, '#5a3c22']], 0, 0, 1, 1), lin('aApron', [[0, '#5a7068'], [1, '#22302c']], 0, 0, 0, 1), lin('brass', [[0, '#fff0b0'], [0.45, '#d8a848'], [1, '#6a4818']], 0, 0, 1, 1),
   lin('aBoot', [[0, '#4a3828'], [1, '#1a120a']], 0, 0, 0, 1), lin('aHair', [[0, '#4a3628'], [1, '#160e08']], 0, 0, 0, 1), rad('aBomb', '#6a6a6a', '#2e2e2e', '#0a0a0a'),
@@ -8110,7 +8110,7 @@ const INV_T = {
   zenith: { robe: ['#fbf3dc', '#dccca4', '#8a7a56'], robeD: ['#c8b68c', '#6a5a3a'], sash: ['#a03448', '#3a0c18'], trim: '#e0b45a' },
   caldera: { robe: ['#64524c', '#302422', '#100a08'], robeD: ['#3a2a26', '#140c0a'], sash: ['#e2602a', '#5a1608'], trim: '#ff9a3a' },
   pool: { robe: ['#f2fcff', '#b4dce8', '#5a8ca0'], robeD: ['#a0c8d8', '#4a7a8e'], sash: ['#3aa8c8', '#0e3a50'], trim: '#e8f8ff' },
-  fathom: { robe: ['#40627e', '#1a2e48', '#08121e'], robeD: ['#24405a', '#0a1622'], sash: ['#3a8a7a', '#0a2a28'], trim: '#9fe6ff' },
+  fathom: { robe: ['#41527d', '#1b2747', '#080e1e'], robeD: ['#253459', '#0a1122'], sash: ['#3a8a7a', '#0a2a28'], trim: '#a0bafd' }, // (22 Dec 18:23, V: "fathoms blue changes everywhere") Fathom's colder blue (hue 223), as on the Zealot since 15:17. Robe and trim; the kelp-teal sash and tendrils stay.
   aether: { robe: ['#f6faff', '#c4d4ec', '#6a7ea0'], robeD: ['#a8b8d4', '#5a6a8a'], sash: ['#5a7ab8', '#1a2a50'], trim: '#ffe066' },
   void: { robe: ['#3e3238', '#1a1418', '#060406'], robeD: ['#241c22', '#080608'], sash: ['#c0222c', '#3a060a'], trim: '#ff5a4a' },
   wild: { robe: ['#d4c494', '#8a7a4e', '#3e3420'], robeD: ['#a89868', '#5a4c2c'], sash: ['#5e8e3a', '#1e3a12'], trim: '#b7e36a' },
@@ -8193,7 +8193,7 @@ function invHalo(r) {
   const ray = (i, n, r0, r1, col, w) => { const a = Math.PI + (i + 0.5) * Math.PI / n; return Sn(`M${f1(60 + Math.cos(a) * r0)} ${f1(40 + Math.sin(a) * r0)} L${f1(60 + Math.cos(a) * r1)} ${f1(40 + Math.sin(a) * r1)}`, col, w, 'opacity=".9"'); };
   if (r === 'caldera') { s += Curve('M38 40 A22 22 0 1 1 82 40', 2.6, '#3a1a10'); for (let i = 0; i < 7; i++) { const a = Math.PI + (i + 0.5) * Math.PI / 7, x = 60 + Math.cos(a) * 24, y = 40 + Math.sin(a) * 24; s += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a * 57.3 + 90)})">${flame(0, 3, i % 2 ? 11 : 14, 4.4, G2('flameG'))}</g>`; } return s; }
   if (r === 'pool') { s += Curve('M37 40 A23 23 0 1 1 83 40', 3.4, '#7fd0ef', 'opacity=".85"') + Curve('M41 40 A19 19 0 1 1 79 40', 1.2, '#e8fbff', 'opacity=".7"'); for (let i = 0; i < 5; i++) { const a = Math.PI + (i + 0.5) * Math.PI / 5, x = 60 + Math.cos(a) * 28, y = 40 + Math.sin(a) * 28; s += P(`M${f1(x)} ${f1(y - 3.6)} Q${f1(x + 2.6)} ${f1(y + 0.4)} ${f1(x)} ${f1(y + 2.2)} Q${f1(x - 2.6)} ${f1(y + 0.4)} ${f1(x)} ${f1(y - 3.6)} Z`, G2('waterG')); } return s; }
-  if (r === 'fathom') { for (let i = 0; i < 6; i++) { const a = Math.PI + (i + 0.5) * Math.PI / 6, x0 = 60 + Math.cos(a) * 14, y0 = 40 + Math.sin(a) * 14, x1 = 60 + Math.cos(a) * 32, y1 = 40 + Math.sin(a) * 32; const cx = (x0 + x1) / 2 + Math.cos(a + 1.57) * 6, cy = (y0 + y1) / 2 + Math.sin(a + 1.57) * 6; s += Curve(`M${f1(x0)} ${f1(y0)} Q${f1(cx)} ${f1(cy)} ${f1(x1)} ${f1(y1)}`, 2.4, '#3a8a7a') + Cn(x1, y1, 1.8, '#9fe6ff'); } return s; }
+  if (r === 'fathom') { for (let i = 0; i < 6; i++) { const a = Math.PI + (i + 0.5) * Math.PI / 6, x0 = 60 + Math.cos(a) * 14, y0 = 40 + Math.sin(a) * 14, x1 = 60 + Math.cos(a) * 32, y1 = 40 + Math.sin(a) * 32; const cx = (x0 + x1) / 2 + Math.cos(a + 1.57) * 6, cy = (y0 + y1) / 2 + Math.sin(a + 1.57) * 6; s += Curve(`M${f1(x0)} ${f1(y0)} Q${f1(cx)} ${f1(cy)} ${f1(x1)} ${f1(y1)}`, 2.4, '#3a8a7a') + Cn(x1, y1, 1.8, '#a0bafd'); } return s; }
   if (r === 'aether') { for (let i = 0; i < 9; i++) { const a = Math.PI + (i + 0.5) * Math.PI / 9; s += Ci(60 + Math.cos(a) * 25, 40 + Math.sin(a) * 25, i % 2 ? 4.6 : 5.6, G2('cloudG')); } s += zig([[42, 22], [39, 27], [43, 28], [39, 34]], '#ffe066', 1.6) + zig([[78, 22], [81, 27], [77, 28], [81, 34]], '#ffe066', 1.6) + zig([[60, 12], [58, 7], [62, 6], [60, 1]], '#fff6c0', 1.4); return s; }
   if (r === 'void') { s += Ci(60, 38, 24, 'none') + `<circle cx="60" cy="38" r="22.5" fill="none" stroke="#c0222c" stroke-width="2.6" stroke-dasharray="26 6 40 5 60" opacity=".95"/>` + Glow(60, 38, 12, 'red', 0.35) + zig([[44, 24], [47, 28], [45, 31]], '#ff5a4a', 1.1) + zig([[77, 22], [74, 27], [76, 30]], '#ff5a4a', 1.1); return s; }
   if (r === 'wild') { s += Curve('M52 34 Q44 22 46 10 M47 22 Q40 18 38 12 M46 15 Q50 10 50 4', 2.6, '#c8b88e') + Curve('M68 34 Q76 22 74 10 M73 22 Q80 18 82 12 M74 15 Q70 10 70 4', 2.6, '#c8b88e'); for (const [x, y, a] of [[40, 28, -40], [80, 28, 40], [36, 38, -70], [84, 38, 70], [60, 16, 0]]) s += `<g transform="translate(${x} ${y}) rotate(${a})">${P('M0 -6 Q4 -2 0 6 Q-4 -2 0 -6 Z', G2('leafG'))}</g>`; return s; }
@@ -8217,7 +8217,7 @@ function invStaffTop(r) {
   const c = GLOWS[REALM_GLOW[r]] || '#ffd66b', gl = REALM_GLOW[r] || 'gold';
   if (r === 'caldera') return Glow(97, 18, 14, gl, 0.9) + P('M91 26 L93 12 L96 20 L98 6 L100 20 L103 11 L104 26 Z', G2('obsid')) + Ci(97.5, 21, 3.6, G2('orbFire'));
   if (r === 'pool') return Glow(97, 18, 14, gl, 0.9) + `<circle cx="97" cy="16" r="8" fill="none" stroke="${OL}" stroke-width="4.6"/><circle cx="97" cy="16" r="8" fill="none" stroke="#e8fbff" stroke-width="2"/>` + Ci(97, 16, 4, G2('waterG'));
-  if (r === 'fathom') return Glow(97, 18, 13, gl, 0.85) + Curve('M96.5 26 Q92 18 90 12 M96.5 24 Q100 16 104 12 M96.5 26 Q97 16 97 8', 2.2, '#3a8a7a') + Ci(97, 16, 3.6, G2('orbFrost'));
+  if (r === 'fathom') return Glow(97, 18, 13, gl, 0.85) + Curve('M96.5 26 Q92 18 90 12 M96.5 24 Q100 16 104 12 M96.5 26 Q97 16 97 8', 2.2, '#3a8a7a') + Ci(97, 16, 3.6, G2('orbDeep'));
   if (r === 'aether') return Glow(97, 16, 15, gl, 0.9) + Curve('M96.5 26 L92 14 M96.5 26 L102 14 M96.5 26 L97 9', 2, '#c8ccd4') + Ci(97, 16, 3.6, G2('orbStorm')) + zig([[92, 12], [95, 8], [93, 5]], '#fff6c0', 1.1) + zig([[102, 12], [99, 8], [101, 5]], '#fff6c0', 1.1);
   if (r === 'void') return Glow(97, 16, 13, gl, 0.85) + P('M97 4 L102 16 L97 28 L92 16 Z', G2('obsid')) + Sn('M97 8 L99 16 L97 24', '#ff5a4a', 1.2) + Cn(97, 16, 1.6, '#ff8a7a');
   if (r === 'wild') return Glow(97, 16, 13, gl, 0.85) + Curve('M96.5 26 Q90 18 94 10 Q98 6 100 12 Q102 18 98 20', 2.6, '#6a4a2a') + `<g transform="translate(91 12) rotate(-40)">${P('M0 -5 Q3.4 -1.6 0 5 Q-3.4 -1.6 0 -5 Z', G2('leafG'))}</g><g transform="translate(103 10) rotate(40)">${P('M0 -5 Q3.4 -1.6 0 5 Q-3.4 -1.6 0 -5 Z', G2('leafG'))}</g>` + Ci(97, 15, 2.8, '#d8ff9a');
@@ -8234,7 +8234,7 @@ PUP.invoker = {
       let s = P('M44 52 Q37 92 34 123 L86 123 Q83 92 76 52 Q60 45 44 52 Z', G2('iRobe_' + r)) + Pn('M46 60 Q40 92 38 121 L46 121 Q46 92 50 60 Z', G2('iRobeD_' + r), 'opacity=".6"');
       if (r === 'caldera') s += Sn('M42 92 L46 100 L44 108 M78 88 L74 98 L77 110 M48 70 L50 78', '#ff7a2a', 1.3, 'opacity=".85"');
       if (r === 'wild') s += Pn('M36 116 Q42 108 48 116 Q54 108 60 116 Q66 108 72 116 Q78 108 84 116 L86 123 L34 123 Z', '#4a6a2a', 'opacity=".75"');
-      if (r === 'veil' || r === 'fathom') s += Pn('M35 118 Q44 112 52 120 Q60 112 68 120 Q76 112 85 118 L86 123 L34 123 Z', r === 'veil' ? '#1c1826' : '#0a1622', 'opacity=".8"');
+      if (r === 'veil' || r === 'fathom') s += Pn('M35 118 Q44 112 52 120 Q60 112 68 120 Q76 112 85 118 L86 123 L34 123 Z', r === 'veil' ? '#1c1826' : '#0a1122', 'opacity=".8"');
       s += P('M53 54 L67 54 L70.5 123 L49.5 123 Z', G2('iSash_' + r)) + Sn('M53.6 56 L50.6 121 M66.4 56 L69.4 121', T.trim, 1.1, 'opacity=".9"');
       s += invEmblem(r, 60, 74);
       for (const y of [96, 108]) s += lozenge(60, y, 2.6, T.trim);
@@ -8763,12 +8763,12 @@ const DEFS8 = [
   rad('swarmG', '#e8ff9a', '#7a9a2a', '#1a2a06'),
 ].join('');
 const ZTONE = { // tabard, trim, glow per realm
-  zenith: ['#f2e2a8', '#c89a2a', 'gold'], caldera: ['#b8341e', '#ff8a2a', 'fire'], fathom: ['#1f3059', '#82a4fc', 'frost'], aether: ['#3a5aa0', '#ffe066', 'storm'],
+  zenith: ['#f2e2a8', '#c89a2a', 'gold'], caldera: ['#b8341e', '#ff8a2a', 'fire'], fathom: ['#1f3059', '#82a4fc', 'deep'], aether: ['#3a5aa0', '#ffe066', 'storm'],
   void: ['#5a0e1e', '#ff4a5a', 'red'], wild: ['#3a6a2a', '#b7e36a', 'leaf'], veil: ['#2e1a4a', '#b48cff', 'violet'], pool: ['#2a6a8a', '#9fe6ff', 'cyan'],
 };
 const zRealm = (o) => (o && ZTONE[o.realm] ? o.realm : 'zenith');
 const zGlowC = (o) => GLOWS[ZTONE[zRealm(o)][2]] || '#ffd66b';
-const PCOL = { caldera: ['#3a0a06', '#ff5a2a', 'fire'], fathom: ['#061a2e', '#7fd8ff', 'frost'], void: ['#2a0612', '#ff4a5a', 'red'], veil: ['#14082a', '#b48cff', 'violet'] };
+const PCOL = { caldera: ['#3a0a06', '#ff5a2a', 'fire'], fathom: ['#07122d', '#82a4fc', 'deep'], void: ['#2a0612', '#ff4a5a', 'red'], veil: ['#14082a', '#b48cff', 'violet'] };
 const pTone = (o) => PCOL[(o && o.patron) || 'veil'] || PCOL.veil;
 const feather = (x, y, len, ang, col) => { const a = ang * Math.PI / 180, dx = Math.cos(a) * len, dy = Math.sin(a) * len, nx = -Math.sin(a) * len * 0.22, ny = Math.cos(a) * len * 0.22;
   return P(`M${f1(x)} ${f1(y)} Q${f1(x + dx * 0.5 + nx)} ${f1(y + dy * 0.5 + ny)} ${f1(x + dx)} ${f1(y + dy)} Q${f1(x + dx * 0.5 - nx)} ${f1(y + dy * 0.5 - ny)} ${f1(x)} ${f1(y)} Z`, col); };
@@ -10241,7 +10241,7 @@ Object.assign(HERO_BUST, { warrior: '33 2 56 56', mage: '33 2 56 56', invoker: '
   // ---------------- MAGE: element (fire / frost / lightning) x (base / Elementalist / Warlock by patron) ----------------
   const ME = { fire: '#ff8a3a', frost: '#9fe6ff', lightning: '#ffe066', shadow: '#b48cff' };
   const mEl = (o) => (o.elem && MAGE_T[o.elem] ? o.elem : 'fire');
-  const PT = { caldera: ['#3a0a06', '#ff5a2a'], fathom: ['#061a2e', '#7fd8ff'], void: ['#2a0612', '#ff4a5a'], veil: ['#14082a', '#b48cff'] };
+  const PT = { caldera: ['#3a0a06', '#ff5a2a'], fathom: ['#07122d', '#82a4fc'], void: ['#2a0612', '#ff4a5a'], veil: ['#14082a', '#b48cff'] };
   for (const [k, t] of Object.entries(MAGE_T)) def(lin('mSleeve_' + k, [[0, t.robe[0]], [1, t.robe[2]]], 0, 0, 1, 1), glowG('mOrb_' + k, ME[k]));
   for (const [k, [d, c]] of Object.entries(PT)) def(lin('mHood_' + k, [[0, shade(d, 0.35)], [0.6, d], [1, shade(d, -0.6)]], 0, 0, 0, 1), glowG('mPat_' + k, c));
   def(lin('mFlame', [[0, '#fff6c8'], [0.35, '#ffcf6a'], [0.7, '#ff7a2a'], [1, '#c8301a']], 0, 1, 0, 0), lin('mIce', [[0, '#ffffff'], [0.4, '#d8f6ff'], [1, '#4a8ac0']], 0, 0, 1, 1), lin('mTome', [[0, '#5a2a1a'], [1, '#1a0806']], 0, 0, 1, 1));
@@ -11293,9 +11293,9 @@ const V2SUM = (() => {
       const u = h.u, n = [-u[1], u[0]], at = (k, m) => [top[0] + u[0] * k + n[0] * m, top[1] + u[1] * k + n[1] * m];
       s += Pt(`M${pt(at(-2, -8))} Q${pt(at(1.6, 0))} ${pt(at(-2, 8))} L${pt(at(0.6, 8))} Q${pt(at(3.8, 0))} ${pt(at(0.6, -8))} Z`, U('sBronze'), 1.4);
       for (const m of [-7, 0, 7]) { const L = m ? 13 : 16; s += Pt(`M${pt(at(1, m - 1.3))} L${pt(at(L - 3.6, m - 1.1))} L${pt(at(L - 5, m - 3))} L${pt(at(L, m))} L${pt(at(L - 5, m + 3))} L${pt(at(L - 3.6, m + 1.1))} L${pt(at(1, m + 1.3))} Z`, U('sBronze'), 1.2); }
-      s += Sn(`M${pt(at(2, -0.6))} L${pt(at(13, -0.4))}`, '#fff6e0', 0.6, 'opacity=".85"') + Ci(...at(-2.6, 0), 1.6, '#7fd8ff', 1);
+      s += Sn(`M${pt(at(2, -0.6))} L${pt(at(13, -0.4))}`, '#fff6e0', 0.6, 'opacity=".85"') + Ci(...at(-2.6, 0), 1.6, '#82a4fc', 1);
       return s + fist(F, deg, U('skinB'), 7, 5.6); }],
-  ], posesOf('e_creature_fathom'), { glows: () => [['head', 57.8, 27, '#bdf0ff', 0.022], ['head', 64.6, 27, '#bdf0ff', 0.022], ['body', 60, 58, '#48e3ff', 0, 0, '#9fe6ff', 'bubble'], ['armR', ...(() => { const u = tri.h.u, p = [tri.top[0] - u[0] * 2.6, tri.top[1] - u[1] * 2.6]; return [f2(p[0]), f2(p[1])]; })(), '#7fd8ff', 0.035]],
+  ], posesOf('e_creature_fathom'), { glows: () => [['head', 57.8, 27, '#bdf0ff', 0.022], ['head', 64.6, 27, '#bdf0ff', 0.022], ['body', 60, 58, '#48e3ff', 0, 0, '#9fe6ff', 'bubble'], ['armR', ...(() => { const u = tri.h.u, p = [tri.top[0] - u[0] * 2.6, tri.top[1] - u[1] * 2.6]; return [f2(p[0]), f2(p[1])]; })(), '#82a4fc', 0.035]],
     tip: () => ['armR', f2(tri.top[0] + tri.h.u[0] * 15), f2(tri.top[1] + tri.h.u[1] * 15)] });
 
   // VOIDLING (the Void): a floating shell of void-stone split by red rifts around one great eye, trailing hooked tentacles
@@ -13948,8 +13948,8 @@ const MOONBOW_LOOK = (() => { // { wrap(cls), WPN, NEAR, ARMMAP }: a class puppe
     lin('ttChar', [[0, '#5e463e'], [0.5, '#32221e'], [1, '#100806']], 0, 0, 1, 0), lin('ttLava', [[0, '#fff2a8'], [0.4, '#ffa040'], [1, '#d03a12']], 0, 0, 0, 1),
     radg('ttFireG', [[0, '#ffe8a0', 0.85], [0.5, '#ff8a3a', 0.35], [1, '#ff5a1a', 0]]),
     // Fathom
-    lin('ttBIce', [[0, '#5a7a9a'], [0.45, '#22324a'], [1, '#080e18']], 0, 0, 1, 0), lin('ttIce', [[0, '#f0fcff'], [0.4, '#a8e0f8'], [1, '#3a7ab0']], 0, 0, 1, 1),
-    radg('ttFrostG', [[0, '#f0fbff', 0.8], [0.5, '#9fe0ff', 0.3], [1, '#6fc0ff', 0]]),
+    lin('ttBIce', [[0, '#5b6d99'], [0.45, '#232e49'], [1, '#080d18']], 0, 0, 1, 0), lin('ttIce', [[0, '#f0f4ff'], [0.4, '#aabff6'], [1, '#3c5cae']], 0, 0, 1, 1), // (22 Dec 18:23, V: "fathoms blue changes everywhere") Fathom's colder blue (hue 223), as on the Zealot since 15:17.
+    radg('ttFrostG', [[0, '#f0f4ff', 0.8], [0.5, '#a1bbfd', 0.3], [1, '#7299fc', 0]]),
     // Void
     lin('ttVoid', [[0, '#5e3e4e'], [0.5, '#2c1824'], [1, '#0a0408']], 0, 0, 1, 0), lin('ttVoidH', [[0, '#7a5a64'], [0.6, '#2a1820'], [1, '#060304']], 0, 0, 1, 0),
     radg('ttVoidG', [[0, '#ffd0d8', 0.8], [0.45, '#ff3b4a', 0.35], [1, '#c81a2a', 0]]),
@@ -14038,16 +14038,16 @@ const MOONBOW_LOOK = (() => { // { wrap(cls), WPN, NEAR, ARMMAP }: a class puppe
     // a carving of black ice: a grim face, frost spikes jutting up from the sides, a crown of ice crystals
     fathom: () => {
       let s = halo_(60, 80, 26, 'ttFrostG');
-      s += P('M42 122.4 Q44 117 51 116 L69 116 Q76 117 78 122.4 Z', U('ttBIce')) + Sn('M44 118.8 Q52 115.8 60 116.6 Q68 115.8 76 118.8', '#e8f8ff', 1, 'opacity=".75"');
+      s += P('M42 122.4 Q44 117 51 116 L69 116 Q76 117 78 122.4 Z', U('ttBIce')) + Sn('M44 118.8 Q52 115.8 60 116.6 Q68 115.8 76 118.8', '#e8efff', 1, 'opacity=".75"');
       s += Pt('M42.6 122.4 L45 113.2 L48.8 122.4 Z', U('ttIce'), 1.1) + Pt('M71.4 122.4 L75.6 111.6 L77.8 122.4 Z', U('ttIce'), 1.1) + Pt('M47.6 122.4 L49.4 117.4 L51.6 122.4 Z', U('ttIce'), 1);
       s += Pt('M52.4 89.4 L39.2 76.8 L52.8 82.6 Z', U('ttIce'), 1.2) + Pt('M52.2 105 L41.8 96.4 L52.4 99.8 Z', U('ttIce'), 1.1) + Pt('M67.6 93.6 L80.6 82 L67.4 87.4 Z', U('ttIce'), 1.2) + Pt('M68 109.2 L77.8 101.2 L67.8 104 Z', U('ttIce'), 1.1) + Sn('M50.4 85.4 L42 78.4 M65.8 89.4 L78.4 83.2', '#ffffff', 0.7, 'opacity=".85"');
       s += Pt('M57.2 66 L55.4 55.4 L59.6 64 Z', U('ttIce'), 1.1) + Pt('M62.4 66.2 L65.8 54.8 L64.6 66.6 Z', U('ttIce'), 1.1) + Pt('M58.4 65 L60.4 47.6 L62.8 65 Z', U('ttIce'), 1.2) + Sn('M59.6 62 L60.2 51', '#ffffff', 0.7, 'opacity=".9"');
       s += P('M51.4 117 L52.4 96 L51 84 L53.6 70 L57.6 64 L62.4 64 L66.4 70 L69 84 L67.6 96 L68.6 117 Z', U('ttBIce'));
-      s += Pn('M53.6 70 L57.6 64 L60 64 L58 72 L54.6 84 L53.6 96 L54.4 116 L52.4 116 L52.4 96 L51.4 84 Z', '#a8d8f4', 'opacity=".25"') + Pn('M66.4 70 L69 84 L67.6 96 L68.4 116 L65.6 116 L65.4 96 L66.6 84 Z', '#000', 'opacity=".3"');
-      s += Sn('M54.6 74.6 L58.8 76.4 M65.4 74.6 L61.2 76.4', '#e8f8ff', 1) + Pn('M54.6 77 L58.8 78 L58.2 80.4 L55 79.6 Z M65.4 77 L61.2 78 L61.8 80.4 L65 79.6 Z', '#04080e') + Cn(56.8, 78.8, 0.9, '#bff0ff') + Cn(63.2, 78.8, 0.9, '#bff0ff');
-      s += Pn('M55 88.6 L65 88.6 L64.2 91.2 L55.8 91.2 Z', '#04080e') + Pt('M56.4 88.6 L57.2 91 L58 88.6 Z M59.4 88.6 L60.2 91.4 L61 88.6 Z M62.2 88.6 L63 91 L63.8 88.6 Z', '#e8fbff', 0.5);
-      s += Pt('M52.6 71 L57.8 64.2 L62.4 64.2 L66.8 71 L64.6 69.8 L63.4 72.4 L61.2 69.4 L59 72.8 L57.4 69.4 L55.4 72 L54.4 69.8 Z', '#eefaff', 0.9) + Sn('M53.4 100 L55.6 104 L54.6 108 M66.4 98 L64.6 102.4', '#9fd8f8', 0.7, 'opacity=".7"') + Sn('M53 86 L55 84 M66.6 84 L64.8 82.4', '#ffffff', 0.7, 'opacity=".7"');
-      s += Pt('M45.4 81.4 L46 85.4 L46.8 81.8 Z M72.6 88 L73.2 92 L74 88.4 Z M47 99.2 L47.6 102.6 L48.2 99.4 Z', '#e8fbff', 0.5);
+      s += Pn('M53.6 70 L57.6 64 L60 64 L58 72 L54.6 84 L53.6 96 L54.4 116 L52.4 116 L52.4 96 L51.4 84 Z', '#aabef2', 'opacity=".25"') + Pn('M66.4 70 L69 84 L67.6 96 L68.4 116 L65.6 116 L65.4 96 L66.6 84 Z', '#000', 'opacity=".3"');
+      s += Sn('M54.6 74.6 L58.8 76.4 M65.4 74.6 L61.2 76.4', '#e8efff', 1) + Pn('M54.6 77 L58.8 78 L58.2 80.4 L55 79.6 Z M65.4 77 L61.2 78 L61.8 80.4 L65 79.6 Z', '#04080e') + Cn(56.8, 78.8, 0.9, '#c0d2fe') + Cn(63.2, 78.8, 0.9, '#c0d2fe');
+      s += Pn('M55 88.6 L65 88.6 L64.2 91.2 L55.8 91.2 Z', '#04080e') + Pt('M56.4 88.6 L57.2 91 L58 88.6 Z M59.4 88.6 L60.2 91.4 L61 88.6 Z M62.2 88.6 L63 91 L63.8 88.6 Z', '#e8efff', 0.5);
+      s += Pt('M52.6 71 L57.8 64.2 L62.4 64.2 L66.8 71 L64.6 69.8 L63.4 72.4 L61.2 69.4 L59 72.8 L57.4 69.4 L55.4 72 L54.4 69.8 Z', '#eef3ff', 0.9) + Sn('M53.4 100 L55.6 104 L54.6 108 M66.4 98 L64.6 102.4', '#a1b9f6', 0.7, 'opacity=".7"') + Sn('M53 86 L55 84 M66.6 84 L64.8 82.4', '#ffffff', 0.7, 'opacity=".7"');
+      s += Pt('M45.4 81.4 L46 85.4 L46.8 81.8 Z M72.6 88 L73.2 92 L74 88.4 Z M47 99.2 L47.6 102.6 L48.2 99.4 Z', '#e8efff', 0.5);
       return s; },
     // a horned demon face carved in dark stone, red eyes, red lightning crackling round the horns
     void: () => {
@@ -14077,7 +14077,7 @@ const MOONBOW_LOOK = (() => { // { wrap(cls), WPN, NEAR, ARMMAP }: a class puppe
       return s; },
   };
   const TGLOW = { wild: [60, 77, '#8fd86a', '#c8ff8a', 'leaf'], pool: [60, 62, '#6fc8ff', '#d8f6ff', 'drop'], aether: [60, 70, '#ffe066', '#fff6c0', 'spark'], zenith: [60, 63.6, '#ffd66b', '#fff2c0', 'spark'],
-    caldera: [60, 60, '#ff6a2a', '#ffb050', 'ember'], fathom: [60, 72, '#7fe0ff', '#e8f8ff', 'snow'], void: [60, 73, '#ff3b3b', '#ff8a9a', 'spark'], veil: [60, 85, '#9be85f', '#c8a0ff', 'wisp'] };
+    caldera: [60, 60, '#ff6a2a', '#ffb050', 'ember'], fathom: [60, 72, '#82a4fc', '#e8efff', 'snow'], void: [60, 73, '#ff3b3b', '#ff8a9a', 'spark'], veil: [60, 85, '#9be85f', '#c8a0ff', 'wisp'] };
   const TEYES = { wild: [[56.6, 76.4], [63.4, 76.4]], fathom: [[56.8, 78.8], [63.2, 78.8]], void: [[55.8, 73.6], [64.2, 73.6]], caldera: [[56.4, 85.6], [63.6, 85.6]], veil: [[57.6, 85.4], [63.2, 85.4]] };
   for (const r of Object.keys(TOT)) {
     PUP['tot_' + r] = pup([['all', [60, 122], () => TOT[r](), true]], {
@@ -27622,9 +27622,8 @@ const NEMESIS_ART = (() => {
   const NZ = { zenith: ['#c89a2a', '#ffd66b', '#26275e'], caldera: ['#ff8a2a', '#ff8a3a', '#4a120a'], fathom: ['#82a4fc', '#a0bafd', '#132249'], aether: ['#ffe066', '#ffe066', '#1e2c58'],
     void: ['#ff4a5a', '#ff5a6a', '#3a0c16'], wild: ['#b7e36a', '#b7e36a', '#1c3412'], veil: ['#b48cff', '#b48cff', '#26143e'], pool: ['#9fe6ff', '#9fe6ff', '#123446'] };
   const nr = (o) => (NZ[o.realm] ? o.realm : 'zenith');
-  // (22 Dec, V) The Verdict set on: the trim lines are blood-red in every realm (the filled trim is recoloured by gsetlooks.js); the glow stays the realm's
-  const nz = (o) => { const z = NZ[nr(o)], L = o && o.lookSet && typeof LOOK_SETS !== 'undefined' ? LOOK_SETS[o.lookSet] : null; return L && L.spec === 'nemesis' && L.redLines ? ['#b8202a', z[1], z[2]] : z; };
-  // a look may name another helm for the head (gsetlooks.js: The Verdict's, a preview)
+  const nz = (o) => NZ[nr(o)]; // (the Verdict set once turned the trim lines blood-red here; since 22 Dec 15:17 a set keeps the realm's colours)
+  // a look may name another helm for the head (gsetlooks.js: The Verdict's)
   const helmOf = (o) => { const L = o && o.lookSet && typeof LOOK_SETS !== 'undefined' ? LOOK_SETS[o.lookSet] : null; return (L && L.helm) || null; };
   for (const [r, [tr, gc, cl]] of Object.entries(NZ)) def(
     // (the fight lights a figure to about twice its drawn brightness by day, so the cloth is drawn darker than it should read:
@@ -27666,7 +27665,56 @@ const NEMESIS_ART = (() => {
   const HOOD = 'M47.6 41 C47 34.6 47.4 27.6 48.6 23.2 C50.4 14.8 56.8 9.4 61.6 4.4 C65.4 9.6 72.2 15 73.6 23.6 C74.6 28 74.8 34.8 74.4 41 Q67.6 44 61 43.6 Q54.4 44 47.6 41 Z';
   const OPEN = 'M53.4 36.8 C51.6 31.6 51.6 25.4 53.4 20.8 C55.2 16.6 58.4 14.2 61 13 C63.6 14.2 66.8 16.6 68.6 20.8 C70.4 25.4 70.4 31.6 68.6 36.8 Q61 40.4 53.4 36.8 Z';
   def(`<clipPath id="v_n8hc"><path d="${HOOD} ${OPEN}" clip-rule="evenodd"/></clipPath>`, `<clipPath id="v_n8op"><path d="${OPEN}"/></clipPath>`);
-  const headSvg = (o) => { const r = nr(o), [tr, gc] = nz(o), asc = !!o.asc, cl = U('n8Cloth_' + r), lip = shade(NZ[r][2], 0.5);
+  // ---------- The Verdict's head (22 Dec 18:23, V, on the first try: "Let's try again with the face plate take a better look make it
+  // resemble it more and notice the smaller beady eyes in the dark"). Redrawn from the middle one of his hood studies. PLACEHOLDER until his OK.
+  //   the hood   sits down over the helm's crown (no dark gap above the brow), a crease down its middle, its drape edged in the trim
+  //   the crown  one piece in the trim standing on the hood: a broad spearhead in the middle, a horn swept up at each temple a little
+  //              lower than its point, a dip between; a dark panel set into each horn, a pale lozenge stone on each flank
+  //   the blade  a ridge from the spearhead's point down between the eyes to a point under the chin, its near half lit, its far half dark
+  //   the brow   the crown's lower edge: two bars slanting down to the bridge of the nose
+  //   the eyes   wide black sockets under the brow, and in each a small bead of light (they were long burning slits)
+  //   the mask   dark plate (the set's ashen steel) narrowing to the chin, a line under each socket and two down each cheek in the trim
+  const VFACE = 'M52.2 23.4 C50.8 27.6 51 32.8 53 37.4 Q61 44 69 37.4 C71 32.8 71.2 27.6 69.8 23.4 L61 26 Z';
+  def(`<clipPath id="v_n8hcV"><path d="${HOOD} ${VFACE}" clip-rule="evenodd"/></clipPath>`, `<clipPath id="v_n8opV"><path d="${VFACE}"/></clipPath>`);
+  const VEYE = [4.2, 28.7]; // a bead's place: 61 -/+ 4.2 (the glows below sit on the same spot)
+  const verdictHead = (o) => { const r = nr(o), [tr, gc] = nz(o), asc = !!o.asc, cl = U('n8Cloth_' + r), lip = shade(NZ[r][2], 0.5), gold = U('n8Trim_' + r);
+    let s = P(HOOD, cl) + Pn(VFACE, '#040409'); // the hood, and the dark inside its drape
+    // the mask: the set's plate, in the hood's shadow
+    const MASK = 'M52.2 23.6 C51.2 27 51.6 31 53.6 35 L57 39.2 L61 40.9 L65 39.2 L68.4 35 C70.4 31 70.8 27 69.8 23.6 L61 26.4 Z'; // it fills the drape at the temples and narrows to the chin
+    let h = Pt(MASK, BLK, 0.9) + Pn(MASK, '#000', 'opacity=".56"');
+    h += Pn('M61 26.4 L69.8 23.6 C70.8 27 70.4 31 68.4 35 L65 39.2 L61 40.9 Z', '#000', 'opacity=".26"') + hi('M53 30.6 Q53.6 33.6 55.6 36.6', 0.5, 0.2);
+    for (const sg of [-1, 1]) { const X = (k) => f2(61 + sg * k), ex = X(VEYE[0]), ey = VEYE[1];
+      h += Pn(D`M${X(1.6)} 29.4 L${X(7.4)} 25.6 Q${X(7.2)} 28.8 ${X(4.6)} 30.2 Q${X(2.8)} 30.6 ${X(1.6)} 29.4 Z`, '#010103'); // the socket: a slanted almond under the brow
+      h += Sn(D`M${X(1.5)} 29.9 Q${X(2.8)} 31.1 ${X(4.7)} 30.7 Q${X(7.4)} 29.3 ${X(7.8)} 26.2`, tr, 0.36, 'opacity=".9"'); // the socket's lower rim
+      h += Sn(D`M${X(7.9)} 30.2 C${X(7.7)} 33.6 ${X(5.6)} 37 ${X(2.2)} 39.4`, tr, 0.38, 'opacity=".85"') + Sn(D`M${X(5.2)} 32.6 C${X(4.9)} 34.8 ${X(3.6)} 36.6 ${X(1.9)} 37.9`, tr, 0.32, 'opacity=".7"'); // the cheek
+      h += `<ellipse cx="${ex}" cy="${ey}" rx="${asc ? 1.4 : 0.85}" ry="${asc ? 1.1 : 0.7}" fill="${U('n8Eye_' + r)}"/><ellipse cx="${ex}" cy="${ey}" rx=".42" ry=".3" fill="${gc}" transform="rotate(${-sg * 16} ${ex} ${ey})"/><ellipse cx="${ex}" cy="${ey}" rx=".18" ry=".14" fill="#ffffff"/>`; } // the bead
+    s += `<g clip-path="url(#v_n8opV)">${h}</g>`;
+    // the hood's cloth: the far side in shadow, the near crown lit, a gather at the neck (as on the plain head), and the crease
+    let v = Pn('M64.6 8.4 C70.6 12.6 73.8 17.4 74.4 24.4 C75.2 29.4 75.4 35.4 75 42 L70 43.6 C70.6 36.4 70.6 30 70 25 C69.4 18.6 67.4 13 63.4 8.6 Z', '#000', 'opacity=".28"');
+    v += Pn('M50.2 18.4 C52.4 13.6 56.4 9.6 60.8 6 C57.2 10.2 54.4 14.2 53 20.4 Z', lip, 'opacity=".3"') + Pn('M48.6 26 C48.8 23.4 49.4 21.4 50.2 19.6 L51.4 22 C50.4 25 50.2 28.8 50.4 33.6 Z', lip, 'opacity=".16"');
+    v += Pn('M61 8 C63.6 11 65.2 14 66 18.4 L61 22 Z', '#000', 'opacity=".2"') + Pn('M52 36.4 Q50.4 39.2 48.4 41 L51.2 42.4 Q53 40 54.6 37.8 Z M70 36.4 Q71.6 39.2 73.6 41 L70.8 42.4 Q69 40 67.4 37.8 Z', '#000', 'opacity=".22"');
+    s += `<g clip-path="url(#v_n8hcV)">${v}</g>`;
+    s += Sn('M51.5 23.9 C50.1 28 50.3 33 52.4 37.7 M70.5 23.9 C71.9 28 71.7 33 69.6 37.7', tr, 0.7, 'opacity=".9"'); // the drape's edge in the trim
+    s += Sn(HOOD, OL, 1.6) + Sn('M52.2 23.4 C50.8 27.6 51 32.8 53 37.4 Q61 44 69 37.4 C71 32.8 71.2 27.6 69.8 23.4', OL, 0.9);
+    s += Sn('M61.5 5.8 Q60.8 9.6 61 13.4 M57.6 9.8 Q55.6 12.6 55 15.8 M49.4 22 Q48.5 27.6 49.1 36 M73.1 22.6 Q73.9 27.8 73.2 35 M52.4 38.2 Q51.4 40 50.2 41 M69.6 38.2 Q70.6 40 71.8 41', '#000', 0.8, 'opacity=".45"');
+    s += Sn('M49 21.6 C50.6 15 55.6 10 60.4 5.8', RIM, 0.75, 'opacity=".32"') + Sn('M48.5 26 Q48.2 32.6 48.6 39', RIM, 0.9, 'opacity=".26"');
+    // the crown and the brow, a side at a time: spearhead flank, dip, a tall horn, and the brow slanting down to the nose
+    for (const sg of [-1, 1]) { const X = (k) => f2(61 + sg * k);
+      const crown = D`M61 14.6 L${X(3.4)} 21.6 Q${X(4.4)} 22.7 ${X(5.4)} 21.4 C${X(6.3)} 20.2 ${X(7.4)} 18.2 ${X(8)} 15.6 C${X(8.9)} 17.6 ${X(9.9)} 20.4 ${X(9.5)} 22.8 L${X(8.9)} 24.2 L${X(1.3)} 28.6 L61 28.6 Z`;
+      const panel = D`M${X(8)} 18.3 C${X(8.7)} 19.8 ${X(9.1)} 21.4 ${X(8.9)} 22.7 L${X(6.5)} 23.7 C${X(7)} 22.2 ${X(7.6)} 20.4 ${X(8)} 18.3 Z`;
+      const stone = D`M${X(3.1)} 21.6 L${X(4.1)} 23.4 L${X(3.3)} 25.9 L${X(2.4)} 23.6 Z`;
+      s += Pt(crown, gold, 0.8) + (sg > 0 ? Pn(crown, '#000', 'opacity=".26"') : '');
+      s += Pn(panel, cl) + Sn(panel, '#000', 0.35, 'opacity=".6"');
+      s += Pn(stone, BLK) + Sn(stone, '#000', 0.35, 'opacity=".65"') + Sn(D`M${X(3.1)} 22.5 L${X(3.6)} 23.6`, '#ffffff', 0.28, 'opacity=".55"');
+      s += Sn(D`M${X(2.1)} 27.4 L${X(8.5)} 23.7`, '#000', 0.4, 'opacity=".4"') + Sn(D`M${X(5.2)} 22.6 L${X(6.2)} 24.6`, '#000', 0.35, 'opacity=".35"');
+      if (sg < 0) s += hi(D`M${X(0.9)} 16.6 L${X(3.2)} 21.3 M${X(8)} 17 Q${X(9.1)} 19.6 ${X(9.2)} 22.6`, 0.4, 0.55); }
+    // the blade: over the crown, down between the eyes, to a point under the chin; its near half lit, its far half dark
+    const BLADE_R = 'M61 13.8 L62.7 23.4 L62.25 28.8 L61.95 35.4 L61 43.4 Z';
+    s += Pt('M61 13.8 L62.7 23.4 L62.25 28.8 L61.95 35.4 L61 43.4 L60.05 35.4 L59.75 28.8 L59.3 23.4 Z', gold, 0.8);
+    s += Pn(BLADE_R, '#000', 'opacity=".38"') + hi('M60.7 16.4 L59.75 23.4 L60.15 28.8 L60.4 35.2', 0.35, 0.75);
+    if (asc) s += `<ellipse cx="61" cy="1.6" rx="11" ry="3" fill="none" stroke="${gc}" stroke-width="2" opacity=".95"/><ellipse cx="61" cy="1.6" rx="11" ry="3" fill="none" stroke="#ffffff" stroke-width=".7" opacity=".9"/>`;
+    return s; };
+  const headSvg = (o) => { if (helmOf(o) === 'verdict') return verdictHead(o); const r = nr(o), [tr, gc] = nz(o), asc = !!o.asc, cl = U('n8Cloth_' + r), lip = shade(NZ[r][2], 0.5);
     let s = P(HOOD, cl) + Pn(OPEN, '#05050b'); // the hood behind, its inside in shadow
     // the helm: a black dome and a pointed chin guard
     let h = Pt('M53.8 34.4 C52.4 30 52.6 24.6 54.2 21.2 C55.8 18 58.6 16.2 61 15.6 C63.4 16.2 66.2 18 67.8 21.2 C69.4 24.6 69.6 30 68.2 34.4 L64.8 37.4 L61 39 L57.2 37.4 Z', BLK, 0.9);
@@ -27680,16 +27728,8 @@ const NEMESIS_ART = (() => {
     h += Sn('M54.4 31 L58.6 33.4 L61 38.6 L63.4 33.4 L67.6 31', tr, 0.7, 'opacity=".9"') + Sn('M61 30.6 L61 38.4', '#aab0c4', 0.5, 'opacity=".7"');
     h += Sn('M56.6 34 L58 36 M58.2 33.8 L59.2 36.4 M65.4 34 L64 36 M63.8 33.8 L62.8 36.4', '#000', 0.5, 'opacity=".8"');
     // the gold brow: a chevron rising to a crest spike
-    if (helmOf(o) === 'verdict') { // (22 Dec 15:17, V: "perhaps maybe a different helmet I'll add the art": his hood studies) PREVIEW. The Verdict's helm:
-      // a tall blade down the middle of the face, from above the brow to a point under the chin, feathered brow wings swept up either side,
-      // and lines under the eyes; all in the realm's trim.
-      for (const sg of [-1, 1]) { const X = (k) => f2(61 + sg * k);
-        h += Pt(D`M${X(1.2)} 26 L${X(7.4)} 24.4 L${X(8.8)} 17 L${X(5.9)} 21.4 L${X(4.5)} 18.4 L${X(3.4)} 22 L${X(1.2)} 22.8 Z`, U('n8Trim_' + r), 0.9) + Sn(D`M${X(2)} 24.6 L${X(6.8)} 23.4`, '#000', 0.45, 'opacity=".3"')
-          + Sn(D`M${X(6.4)} 30.8 L${X(2.6)} 32.2 L${X(1.2)} 36.6`, tr, 0.7, 'opacity=".9"'); }
-      h += Pt('M61 11.6 L62.9 20.6 L64 25.4 L62.5 30.6 L61 40.8 L59.5 30.6 L58 25.4 L59.1 20.6 Z', U('n8Trim_' + r), 0.9) + Sn('M61 13.6 L61 39.6', '#000', 0.5, 'opacity=".35"') + hi('M60.3 15.4 L59.1 24.8 L60 30', 0.45, 0.8);
-    } else {
     h += Pt('M53.6 24.6 L59.9 26.2 L61 27.6 L62.1 26.2 L68.4 24.6 L67.6 22 L62.7 23.2 L61 14.8 L59.3 23.2 L54.4 22 Z', U('n8Trim_' + r), 0.9);
-    h += hi('M54.8 22.9 L59.6 24.1 L60.8 17.6', 0.5, 0.8) + Sn('M62.4 24.6 L67.6 23.2', '#000', 0.45, 'opacity=".3"'); }
+    h += hi('M54.8 22.9 L59.6 24.1 L60.8 17.6', 0.5, 0.8) + Sn('M62.4 24.6 L67.6 23.2', '#000', 0.45, 'opacity=".3"');
     h += Pn('M53.4 20.8 C55.2 16.6 58.4 14.2 61 13 C63.6 14.2 66.8 16.6 68.6 20.8 L68.8 23.6 C66.4 20 63.4 18.6 61 18.4 C58.6 18.6 55.6 20 53.2 23.6 Z', '#000', 'opacity=".34"'); // the hood's shadow on the crown
     s += `<g clip-path="url(#v_n8op)">${h}</g>`;
     // the hood's front, the opening cut out: the far side in shadow, the near crown lit, a gather at the neck (the Rogue pass's cloth)
@@ -27698,7 +27738,6 @@ const NEMESIS_ART = (() => {
     v += Pn('M50.2 18.4 C52.4 13.6 56.4 9.6 60.8 6 C57.2 10.2 54.4 14.2 53 20.4 Z', lip, 'opacity=".3"') + Pn('M48.6 26 C48.8 23.4 49.4 21.4 50.2 19.6 L51.4 22 C50.4 25 50.2 28.8 50.4 33.6 Z', lip, 'opacity=".16"');
     v += Pn('M52 36.4 Q50.4 39.2 48.4 41 L51.2 42.4 Q53 40 54.6 37.8 Z M70 36.4 Q71.6 39.2 73.6 41 L70.8 42.4 Q69 40 67.4 37.8 Z', '#000', 'opacity=".22"');
     s += `<g clip-path="url(#v_n8hc)">${v}</g>`;
-    if (helmOf(o) === 'verdict') s += Sn(OPEN, tr, 1.9, 'opacity=".9"'); // the hood's opening edged in the trim, thinly
     s += Sn(HOOD, OL, 1.6) + Sn(OPEN, OL, 1.1);
     s += Sn('M61.2 6.2 Q58 10.8 56.6 17.2 M63.4 9.6 Q65.6 13 66.6 17.4 M50.4 20 Q49.2 27 49.8 36.4 M72.2 21 Q73.2 27.4 72.4 35.4 M52.8 37 Q51.6 39.4 50.2 40.8 M69.2 37 Q70.4 39.4 71.8 40.8', '#000', 0.8, 'opacity=".5"');
     s += Sn('M49 21.6 C50.6 15 55.6 10 60.4 5.8', RIM, 0.75, 'opacity=".32"') + Sn('M48.5 26 Q48.2 32.6 48.6 39', RIM, 0.9, 'opacity=".26"');
@@ -27825,12 +27864,13 @@ const NEMESIS_ART = (() => {
     return A21K.live(g, { 3: () => (A21K.reduced() ? gc : A21K.mixHex(gc, '#ffffff', 0.55 * beat(yy))) }); };
   const MOTE = { zenith: 'ember', caldera: 'ember', fathom: 'snow', aether: 'spark', void: 'spark', wild: 'leaf', veil: 'wisp', pool: 'snow' };
   const nGlows = (o) => { const r = nr(o), gc = NZ[r][1], asc = !!o.asc, Z = zBow(), gem = Z.at(0, 7.6), out = [];
-    if (!asc) { out.push(['body', 60, 84.6, gc, 0.025], ['head', 57.4, 28.1, gc, 0.012], ['head', 64.6, 28.1, gc, 0.012]);
+    const bead = helmOf(o) === 'verdict', ey = bead ? VEYE[1] : 28.1, ex0 = bead ? f2(61 - VEYE[0]) : 57.4, ex1 = bead ? f2(61 + VEYE[0]) : 64.6; // the Verdict's eyes are beads: smaller lights
+    if (!asc) { out.push(['body', 60, 84.6, gc, 0.025], ['head', ex0, ey, gc, bead ? 0.006 : 0.012], ['head', ex1, ey, gc, bead ? 0.006 : 0.012]);
       if (!wpnLook(o)) out.push(['bow', f2(gem[0]), f2(gem[1]), gc, 0.03], ['bow', f2(Z.mid[0]), f2(Z.mid[1]), gc, 0.02]);
       return out; }
     for (const [x, y, k] of [[50.6, 1.9, 0.03], [55.6, 3.9, 0.036], [61, 4.6, 0.04], [66.4, 3.9, 0.036], [71.4, 1.9, 0.03]]) out.push(pg('head', x, y, gc, k, 2, x === 61 ? MOTE[r] : null)); // the halo's near arc
     out.push(pg('head', 61, 1.6, gc, 0.11, 2)); // the halo's own light
-    out.push(pg('head', 57.4, 28.1, gc, 0.032, 28), pg('head', 64.6, 28.1, gc, 0.032, 28), pg('head', 61, 16.4, gc, 0.016, 16)); // the eyes, the crest
+    out.push(pg('head', ex0, ey, gc, bead ? 0.02 : 0.032, 28), pg('head', ex1, ey, gc, bead ? 0.02 : 0.032, 28), pg('head', 61, 16.4, gc, 0.016, 16)); // the eyes, the crest
     out.push(pg('body', 60, 53, gc, 0.032, 53), pg('body', 60, 65.2, gc, 0.014, 65), pg('body', 60, 84.6, gc, 0.06, 85)); // the breast gem, the buckle, the sign
     if (!wpnLook(o)) out.push(pg('bow', gem[0], gem[1], gc, 0.08, 66, MOTE[r]), pg('bow', Z.mid[0], Z.mid[1], gc, 0.04, 66), pg('bow', Z.T[0], Z.T[1], gc, 0.02, 20), pg('bow', Z.B[0], Z.B[1], gc, 0.02, 112));
     return out; };
@@ -40941,7 +40981,7 @@ if (typeof GEAR2_WHERE !== 'undefined') for (const [id, a] of Object.entries(AMM
   const SKY = stopsOf(FIGDEFS(), 'v_zTab_zenith').map((c) => tone(c, { h: 205, s: 0.62 }));
   // (22 Dec 07:07, V: "Each realm keep its colors or soemthing distinct enough so can still tell or atlest give me a good side by side with
   // animations so I can tell how I would like to proceed") Three versions of how much of the realm shows under a Zealot's set were drawn for
-  // him: set (the set's colours win), mix, realm (the realm keeps its colours). AEGIS and VERDICT below still take the version's name.
+  // him: set (the set's colours win), mix, realm (the realm keeps its colours). AEGIS below still takes the version's name.
   // (15:17) He chose: Paragon = set, with the realm's crest on the shield; Nemesis = a new direction (see The Verdict).
   // (15:17, V) "I think going forward for sets should either be some recolor in combination with something physically changed or added on."
   // The rule for every set look from here: a recolour together with a physical change or an added piece, not a recolour alone.
@@ -40956,26 +40996,16 @@ if (typeof GEAR2_WHERE !== 'undefined') for (const [id, a] of Object.entries(AMM
   // shows in the crest on the shield, which keeps the realm's colours (art49). The mix and realm versions are no longer registered.
   GL('paragon', AEGIS('set'));
 
-  // ---------- 14. Nemesis, The Verdict: black steel kept, blood-red for its gold and an oxblood hood; a heavy chain across the chest to a padlock at the hip
-  // (22 Dec, V) On the new Nemesis the trim is the realm's colour, so only Zenith's gold turned red. Now the trim is blood-red in every realm, and the
-  // cloth one oxblood; the realm still shows in the eyes, the gems and the thin lines.
-  const BLOOD = stopsOf(FIGDEFS(), 'v_n8Trim_zenith').map((c) => tone(c, { h: 354, s: 0.7, lm: 0.85 })), OXB = stopsOf(FIGDEFS(), 'v_n8Cloth_zenith').map((c) => tone(c, { h: 352, s: 0.55 })), OXD = stopsOf(FIGDEFS(), 'v_n8ClothD_zenith').map((c) => tone(c, { h: 352, s: 0.55 }));
-  // The three versions (see the Paragon's): set = blood-red trim, filled and lined, and Zenith's gold glow turned red; mix = the filled trim (spikes, spines)
-  // blood-red, the trim lines the realm's colour; realm = the realm's trim throughout. The hood and cape are oxblood in all three.
-  const VERDICT = (m) => ({ grads: Object.assign({ v_zHood: { h: 352, s: 0.55 } }, each('v_n8Cloth_', RL, OXB), each('v_n8ClothD_', RL, OXD),
-      m === 'realm' ? {} : Object.assign({ v_gold: { h: 354, s: 0.7, lm: 0.85 } }, each('v_n8Trim_', RL, BLOOD)), m === 'set' ? { v_n8Eye_zenith: { h: 4 } } : {}),
-    lits: m === 'set' ? { '#c89a2a': '#b8202a', '#ffd66b': '#ff6a5a' } : {}, more: { redLines: m === 'set' },
+  // ---------- 14. Nemesis, The Verdict: ashen steel for the black plate, a crowned helm, a heavy chain across the chest to a padlock at the hip
+  // (22 Dec, V) 15:17: "for Nemsis realm colors and creat stay but maybe the armor shade changes and perhaps maybe a different helmet I'll add
+  // the art"; 18:23, from two shades: "color ashen steel". So the realm's cloth, trim, glow and crest are untouched in every realm; the plate
+  // (the shared black steel, recoloured for this figure alone) is a lighter gunmetal; the head is the Verdict's of art48 (helm: 'verdict',
+  // from his hood study, PLACEHOLDER until his OK); the chain and padlock as before. Earlier versions (blood-red trim and oxblood cloth in
+  // every realm; an oxblood plate) are gone.
+  GL('nemesis', { grads: { v_blk: { h: 222, s: 0.16, l: 0.14 }, v_blkD: { h: 222, s: 0.16, l: 0.1 } }, more: { helm: 'verdict' },
     pieces: [{ at: 'body', slot: 'charm', svg: () => { let s = ''; const a = [49.4, 46.2], b = [70.8, 69.4], n = 11; const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
       for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, y = a[1] + (b[1] - a[1]) * i / n; s += i % 2 ? `<ellipse cx="${f2(x)}" cy="${f2(y)}" rx="1.5" ry=".55" fill="${U('steelV')}" stroke="${OL}" stroke-width=".45" transform="rotate(${f2(ang)} ${f2(x)} ${f2(y)})"/>` : `<ellipse cx="${f2(x)}" cy="${f2(y)}" rx="1.5" ry="1" fill="none" stroke="${OL}" stroke-width="1.2" transform="rotate(${f2(ang)} ${f2(x)} ${f2(y)})"/><ellipse cx="${f2(x)}" cy="${f2(y)}" rx="1.5" ry="1" fill="none" stroke="#9aa3ad" stroke-width=".5" transform="rotate(${f2(ang)} ${f2(x)} ${f2(y)})"/>`; }
       return s + Sn('M70.2 70.6 Q71.6 68.2 73 70.6', OL, 1.4) + Sn('M70.2 70.6 Q71.6 68.2 73 70.6', '#9aa3ad', 0.55) + Pt('M69.4 70.4 L73.8 70.4 L73.6 74 L69.6 74 Z', U('iron'), 0.6) + Cn(71.6, 72, 0.45, '#120808'); } }] });
-  GL('nemesis', VERDICT('set'));
-  // (22 Dec 15:17, V) The Verdict is to change: "for Nemsis realm colors and creat stay but maybe the armor shade changes and perhaps maybe a
-  // different helmet I'll add the art" (his hood studies). PREVIEW ONLY, in two shades of plate for him to choose from; the game wears the
-  // look above until he does. Realm cloth, trim and crest untouched; the plate (the shared black steel, recoloured for this figure alone) in
-  // another shade; the helm of art48 (helm: 'verdict'); the chain and padlock as before.
-  { const V0 = VERDICT('realm'), mk = (ops) => ({ grads: ops, pieces: V0.pieces, more: { helm: 'verdict' } });
-    GL('nemesis', mk({ v_blk: { h: 222, s: 0.16, l: 0.14 }, v_blkD: { h: 222, s: 0.16, l: 0.1 } }), 'nemesis_v2ash'); // ashen steel: a lighter gunmetal
-    GL('nemesis', mk({ v_blk: { h: 354, s: 0.5, l: 0.06 }, v_blkD: { h: 354, s: 0.5, l: 0.035 } }), 'nemesis_v2ox'); } // oxblood steel: the set's old red, in the plate
 
   // ---------- 15. Keeper, Grovetender's: a lighter spring-green robe, pale birch for hide; a garland of blossoms across the shoulders
   GL('keeper', { grads: { v_dRobe2: { h: 158, s: 0.34, l: 0.02 }, v_dRobeD2: { h: 158, s: 0.32 }, v_dHide2: { h: 40, s: 0.2, l: 0.12 } },
@@ -41035,7 +41065,7 @@ if (typeof GEAR2_WHERE !== 'undefined') for (const [id, a] of Object.entries(AMM
     assassin: { add: [['colours', 'head', 61, 27.4, '#ffd84a', 0.028, 1], ['charm', 'body', 60, 74, '#3a1448', 0.32, 0, '#d65aff', 'wisp']] },
     deadeye: { map: { '#ffae42': '#7ac8ff' }, add: [['headAcc', 'head', 47.6, 14, '#5a7ac8', 0.018, 1]] },
     paragon: { add: [['charm', 'body', 70.4, 76.4, '#ff9a3a', 0.04, 1, '#ffc06a', 'ember'], ['colours', 'body', 60, 62, '#14283e', 0.5, 0]] },
-    nemesis: { add: [['charm', 'body', 71.6, 72, '#ff2a2a', 0.03, 1, '#c8202a', 'drop'], ['colours', 'body', 60, 60, '#3a0808', 0.45, 0]] },
+    nemesis: { add: [['charm', 'body', 71.6, 72, '#ff2a2a', 0.03, 1, '#c8202a', 'drop'], ['colours', 'body', 60, 60, '#20242e', 0.45, 0]] }, // (22 Dec) the wash was dark red, from the blood-red Verdict
     keeper: { add: [['charm', 'body', 60, 50, '#a8ff8a', 0.03, 0, '#8ae05a', 'leaf']] },
     beastmaster: { add: [['colours', 'head', 56.6, 13, '#ffb43a', 0.014, 1], ['colours', 'head', 65, 13, '#ffb43a', 0.014, 1]] },
     geomancer: { add: [['shoulders', 'off', 45, 39, '#b06aff', 0.035, 1, '#d8b0ff', 'spark']] },
