@@ -1452,6 +1452,7 @@ function hit(C, src, tgt, o) {
     return { blocked: true, dealt: pr ? pr.dealt : 0, killed: pr ? pr.killed : false };
   }
   if (tgt.st.holdline && src && isEnemy(src) && d > 0) { d -= 1; delete tgt.st.holdline; emit(C, { t: 'callout', target: tgt.uid, text: 'Hold the Line −1', cls: 'gold' }); emit(C, { t: 'status', target: tgt.uid }); } // the Warrior's War Cry A
+  if (tgt.st.buckler && src && isEnemy(src) && dt === 'phys' && d > 0) { d -= tgt.st.buckler.v || 1; if (d < 0) d = 0; delete tgt.st.buckler; emit(C, { t: 'callout', target: tgt.uid, text: 'Buckler −1', cls: 'gold' }); emit(C, { t: 'status', target: tgt.uid }); } // (23 Dec, V) the Rapier & Buckler's Guarded Thrust (newgear.js): the next physical attack that gets past Guard
   // detonation
   let detN = 0;
   if (o.detonate) {
@@ -7094,8 +7095,8 @@ function applyFx(G, fx, h) {
   if (fx.item && addToBag(G, { item: fx.item })) out.push(`Found: ${ITEMS[fx.item].name}`);
   if (fx.hurtAll) for (const x of G.party.filter((p) => !p.dead)) { const d = hurtHero(G, x, fx.hurtAll); out.push(`${x.name} takes ${d}`); }
   if (fx.loseCharge) { const sl = G.slots.filter((x) => x && x.charges > 0); if (sl.length) { const x = pick(sl); x.charges -= 1; out.push(`${CONSUMABLES[x.id].name} −1 charge`); } }
-  if (fx.randomTrinket) { const id = pick(['coin', 'wolftooth', 'emberring', 'bloodstone']); if (addToBag(G, { item: id })) out.push(`Found: ${ITEMS[id].name}`); }
-  if (fx.randomGear) { const id = pick(['greathammer', 'brigandine', 'shortbow', 'chainmail', 'emberbrand']); if (addToBag(G, { item: id })) out.push(`Found: ${ITEMS[id].name}`); }
+  if (fx.randomTrinket) { const id = pick(ROAD_TRINKETS); if (addToBag(G, { item: id })) out.push(`Found: ${ITEMS[id].name}`); }
+  if (fx.randomGear) { const id = pick(ROAD_GEAR); if (addToBag(G, { item: id })) out.push(`Found: ${ITEMS[id].name}`); }
   if (fx.revealPoi && POIS[fx.revealPoi]) { if (typeof fogRevealPoi === 'function') fogRevealPoi(G, fx.revealPoi, 5.5); out.push(`${POIS[fx.revealPoi].name} marked on your map`); }
   if (fx.chart) { const L = typeof leader === 'function' ? leader() : null; const P = L && CUR_MAP === 'world' ? L : G.worldPos || G.pos; const names = fogSurvey(G, P.x, P.z, 13, 2); out.push('The chart fills in the land around you' + (names.length ? ` · marked: ${names.join(', ')}` : '')); } // EXPERIMENTAL
   if (fx.accept) acceptQuest(G, fx.accept);
@@ -7194,6 +7195,10 @@ function chestTrap(G, key) {
 function chestLook(G, key) { const k = chestKind(G, key); return k === 'mimic' ? 'plain' : k; } // what the prop shows: a mimic passes for a plain chest
 
 // what hidden chests can hold: rares and uniques found nowhere else, and some shop items (weights; owned named items drop out)
+// (23 Dec) what the road events' "random trinket" and "random gear" finds draw from: named lists now, so later gear can join them (newgear.js)
+const ROAD_TRINKETS = ['coin', 'wolftooth', 'emberring', 'bloodstone'];
+const ROAD_GEAR = ['greathammer', 'brigandine', 'shortbow', 'chainmail', 'emberbrand'];
+const FIGHT_FINDS = ['longsword', 'shortbow', 'brigandine', 'robes', 'leathers', 'coin', 'wolftooth', 'axes', 'wand']; // the common find after an ordinary fight (fight3d.js rolls it)
 const CHEST_POOL = { ghoulbane: 3, beastspear: 3, goblinsplitter: 3, hearthcoal: 3, duskweave: 3, firstblood: 2, sunstone: 2, thornband: 2, owlbrooch: 1, mendercharm: 1,
   rimering: 1, stormring: 1, umbralring: 1, stonering: 1, tidering: 1, emberring: 1, fenbane: 1, coin: 1, wolftooth: 1, bloodstone: 1, scalemail: 1, wayfarer: 1, hatchets: 1, longbow: 1, warpick: 1, witchwand: 1 };
 function chestItemPick(G) {
@@ -27257,7 +27262,8 @@ const ART46_FOE_ART = { naiad: { w: 1.16, labY: -12 }, tidebound: { w: 1.78, lab
 //   Veil     now his Silent Mask (veil); his Hollow Gate (veil_gate) and the first hood (veil_hood) are kept as other versions
 //   Aether   his four devotion sigils drawn as versions to choose from: aether_gale, aether_sail, aether_current, aether_wind (aether = the first: a bolt in sweeping winds; it had a small star until 22 Dec 20:22)
 //   (15:17, V: "Keep colors for pool chmage for fathom") Fathom's crest is the colder blue now; Pool's is unchanged
-// PLACEHOLDERS, all of them. (22 Dec 15:17, V) IN THE GAME: the Paragon's shield (art49) and the Nemesis's banner (art48) carry their realm's crest.
+// The Void and the Veil mask: APPROVED by V, 22 Dec 22:10 ("Yes ok for verdict and eye flash void and veil creat are fine"). The other six are still PLACEHOLDERS (the Aether lost its small star on V's word at 20:22).
+// (22 Dec 15:17, V) IN THE GAME: the Paragon's shield (art49) and the Nemesis's banner (art48) carry their realm's crest.
 // Not drawn: his Veil Twilight Seal and Spirit Knot (the knot is close to a trinity knot, which a faith class must not carry), and the star-and-winds Aether of his vector sheet.
 // Each crest is drawn in a 100 x 100 box. realmSigil(realm, cx, cy, size, opt) places it: opt.ink = outline width in the caller's units
 // (default 0.5), opt.small = leave out the hairline detail (a shield in a fight is about 15 px across).
@@ -27667,7 +27673,7 @@ const NEMESIS_ART = (() => {
   const OPEN = 'M53.4 36.8 C51.6 31.6 51.6 25.4 53.4 20.8 C55.2 16.6 58.4 14.2 61 13 C63.6 14.2 66.8 16.6 68.6 20.8 C70.4 25.4 70.4 31.6 68.6 36.8 Q61 40.4 53.4 36.8 Z';
   def(`<clipPath id="v_n8hc"><path d="${HOOD} ${OPEN}" clip-rule="evenodd"/></clipPath>`, `<clipPath id="v_n8op"><path d="${OPEN}"/></clipPath>`);
   // ---------- The Verdict's head (22 Dec 18:23, V, on the first try: "Let's try again with the face plate take a better look make it
-  // resemble it more and notice the smaller beady eyes in the dark"). Redrawn from the middle one of his hood studies. PLACEHOLDER until his OK.
+  // resemble it more and notice the smaller beady eyes in the dark"). Redrawn from the middle one of his hood studies. APPROVED by V, 22 Dec 22:10 ("Yes ok for verdict and eye flash void and veil creat are fine").
   //   the hood   sits down over the helm's crown (no dark gap above the brow), a crease down its middle, its drape edged in the trim
   //   the crown  one piece in the trim standing on the hood: a broad spearhead in the middle, a horn swept up at each temple a little
   //              lower than its point, a dip between; a dark panel set into each horn, a pale lozenge stone on each flank
@@ -27864,7 +27870,7 @@ const NEMESIS_ART = (() => {
   const pg = (part, x, y, gc, size, yy, mote) => { const g = [part, f2(x), f2(y), gc, size, 0, mote ? gc : null, mote || null, pulse(yy)];
     return A21K.live(g, { 3: () => (A21K.reduced() ? gc : A21K.mixHex(gc, '#ffffff', 0.55 * beat(yy))) }); };
   // (22 Dec 19:15, V: "When ascend for the new set have the beady eyes flicker and flash with a bright flash when ascending") The Verdict's
-  // beads, Ascended. PLACEHOLDER numbers.
+  // beads, Ascended. APPROVED by V, 22 Dec 22:10 ("Yes ok for verdict and eye flash void and veil creat are fine"): the flicker, the flash and their numbers stand.
   //   flicker  they gutter instead of keeping the slow beat of the other lights: BEAD.rate steps a second, most near full, about one in
   //            five dipped almost out, about one in six flared to two or three times the light (and whiter); both eyes together, as one gaze
   //   flash    on Ascending the two beads burst white: BEAD.wait seconds after the moment (so the form's own burst of light, which
@@ -37298,7 +37304,7 @@ async function endFight3() {
   if (ctx.group) { G.enc3 = (G.enc3 || []).filter((e) => e.id !== ctx.group.def.id); ctx.group.gone = true; }
   if (!ctx.poi && R() < 0.3) {
     const roll = R();
-    if (roll < 0.5) { const id = pick(['longsword', 'shortbow', 'brigandine', 'robes', 'leathers', 'coin', 'wolftooth', 'axes', 'wand']); sum.items.push({ item: id }); }
+    if (roll < 0.5) { const id = pick(typeof FIGHT_FINDS !== 'undefined' ? FIGHT_FINDS : ['longsword', 'shortbow', 'brigandine', 'robes', 'leathers', 'coin', 'wolftooth', 'axes', 'wand']); sum.items.push({ item: id }); }
     else if (roll < 0.67) { const s = G.slots.filter((x) => x && x.charges < CONSUMABLES[x.id].max && !CONSUMABLES[x.id].noRest && !CONSUMABLES[x.id].nightRefill); if (s.length) { const x = pick(s); x.charges += 1; notes.push(`Found supplies: +1 ${CONSUMABLES[x.id].name} charge`); } } // (7 Nov, V) about 1 fight in 20 (was 1 in 7)
   }
   if (!ctx.poi && typeof thornArcFind === 'function') thornArcFind(G, sum, notes); // (21 Dec, V) the Thorn Arc: a rare find wherever random loot turns up (thornarc.js)
@@ -40885,6 +40891,179 @@ function dqOverwatch(C, u, e) {
 
 // ---- where the shots are sold
 if (typeof GEAR2_WHERE !== 'undefined') for (const [id, a] of Object.entries(AMMO_DEF)) GEAR2_WHERE[id] = [a.at === 'dwarves' ? `Sold by the Firebeard Machinist (${a.price} gold)` : `Sold in the back alley in town (${a.price} gold)`].concat(id === DQ.starter ? ['Handed to a Rogue who becomes a Deadeye, with the Shortbow'] : []);
+// ---- newgear.js ----
+// newgear.js (23 Dec, V): 22 new pieces of gear that fill gaps in what the game had.
+// V asked what gear was missing and for "about 20 new items ranging from wands, daggers and focus, various weapons new armor, robes,
+// trinkets and other gear. Majority to fill missing blanks ... but not exactly heavily invent new mechanics". I proposed 20; V edited
+// them and added two (11:26): "Hazel prayer wand at start of each fight heal one Hp to lowest hero. Duskfang daggers if you ambush a
+// weakened enemy deal an extra plus one damage. Rapier and buckler exert 2 strike with a basic attack next physical attack you take
+// reduce the damage by 1. Censer and ward shield in addition to 2 damage ward cap plus one. Tinkers wrench exert 1 fix a construct heal
+// it 2 Hp. Spellsteel Hammer- 2 physical and 2 magic hit Pilgrim's Habit can't be slowed. Iron silk Robes 3/1 plus one max HP start
+// with 1/1. For armor remember it needs guard ward caps and how much guard ward it provides on own. Edit these and what is missing and
+// add into game any skill requirements".
+//
+// V's: the rules quoted above, the Spellsteel Hammer and the Iron Silk Robes. Mine, each a PLACEHOLDER until V's final OK: every other
+// name and rule (from the list V read), every requirement, every price, each armour's caps and starting Guard and Ward (bar the Iron
+// Silk Robes'), the two action names (Guarded Thrust, Quick Fix), where each piece turns up, and these readings:
+//   "exert 2" / "exert 1" = a main action that is an Exertion with a 2- / 1-round cooldown (as on the Thorn Arc and the Stonewatcher
+//                           Staff): the weapon's own attack rests the round after.
+//   "lowest hero"         = the hero with the least HP left as a share of their own (the Dawnwarden Mace's measure).
+//   "next physical attack you take" = it waits for the next physical attack that gets past your Guard, however long that takes.
+//   "a construct"         = the Artificer's Construct or Alembic, whoever on your side built it.
+//   "3/1 ... start with 1/1" = Guard cap 3, Ward cap 1; starts with 1 Guard and 1 Ward.
+// The relic merchant V asked for is not built (who he is and how he looks are still open): until he is, three of his seven pieces a
+// run sit on the travelling merchant's wagon.
+const NGX = { heal: 1, dusk: 1, thrustCd: 2, thrustCut: 1, fixCd: 1, fix: 2, bracer: 1, check: 10, chest: 2, relicN: 3 };
+const NG_FIXABLE = ['construct', 'alembic'];
+const NG_PH = ' (Placeholder)';
+
+Object.assign(ITEMS, {
+  // ---------- wands and a focus ----------
+  prayerwand: { slot: 'weapon', name: 'Hazel Prayer-Wand', cat: 'Weapon + focus', dmg: 2, dt: 'magic', range: 'ranged', req: { spirit: 5 }, price: 60, prayerHeal: NGX.heal,
+    text: `A hazel switch wound with prayer-cord. At the start of each fight, the hero with the lowest HP heals ${NGX.heal}.` + NG_PH },
+  rimewand: { slot: 'weapon', name: 'Rimewood Wand', named: true, cat: 'Weapon + focus', dmg: 2, dt: 'magic', range: 'ranged', req: { lore: 5 }, price: 120, elem: 'frost', chillOnce: true,
+    text: 'A wand of frost-bitten rowan that never thaws. It strikes with Frost; your first hit with it each turn applies Chill.' + NG_PH },
+  wardorb: { slot: 'weapon', name: 'Warding Orb', named: true, cat: 'Weapon + focus', dmg: 2, dt: 'magic', range: 'ranged', req: { lore: 5 }, price: 120, wardStart: 1,
+    text: 'A glass orb with a slow light turning inside it. Start each fight with +1 Ward (up to your Ward cap).' + NG_PH },
+  // ---------- blades ----------
+  fendarts: { slot: 'weapon', name: 'Fen Darts', cat: 'Ranged', dmg: 2, dt: 'phys', range: 'ranged', req: { finesse: 4 }, price: 45, ambush: 1,
+    text: 'A roll of weighted marsh darts. Ambush +1.' + NG_PH },
+  duskfang: { slot: 'weapon', name: 'Duskfang Daggers', named: true, cat: 'Dual wield', dmg: 2, dt: 'phys', range: 'melee', req: { finesse: 6 }, price: 130, ambush: 1, duskfang: true,
+    text: `Two blackened fangs of steel. Ambush +1. An Ambush on a Weakened enemy deals +${NGX.dusk} more.` + NG_PH },
+  rapierbuckler: { slot: 'weapon', name: 'Rapier & Buckler', cat: 'Standard', dmg: 3, dt: 'phys', range: 'melee', req: { finesse: 5 }, price: 80, shield: true, guardThrust: true,
+    text: `A slim blade and a small steel buckler. Guarded Thrust (main action, Exertion, ${NGX.thrustCd}-round cooldown): strike with your basic attack; the next physical attack that hits you deals ${NGX.thrustCut} less. The rapier’s own attack rests next round.` + NG_PH },
+  censershield: { slot: 'weapon', name: 'Censer & Ward-Shield', cat: 'Standard', dmg: 2, dt: 'phys', range: 'melee', req: { spirit: 5 }, price: 70, shield: true, wPlus: 1,
+    text: 'A weighted censer on a chain, and a shield painted with warding signs. +1 Ward cap.' + NG_PH },
+  tinkerwrench: { slot: 'weapon', name: 'Tinker’s Wrench', cat: 'Standard', dmg: 3, dt: 'phys', range: 'melee', req: { wits: 5 }, price: 50, quickFix: true,
+    text: `A long iron wrench, heavy enough to settle an argument. Quick Fix (main action, Exertion, ${NGX.fixCd}-round cooldown): repair a Construct or an Alembic on your side, healing it ${NGX.fix}. The wrench’s own attack rests next round.` + NG_PH },
+  fenglaive: { slot: 'weapon', name: 'Fen Glaive', cat: 'Heavy', dmg: 4, dt: 'phys', range: 'melee', req: { finesse: 6 }, price: 120, reach: true,
+    text: 'A reed-cutter’s long blade on a pole. It reaches Out of Reach foes.' + NG_PH },
+  hexsaber: { slot: 'weapon', name: 'Hexsteel Saber', named: true, cat: 'Standard', dmg: 2, dt: 'phys', range: 'melee', req: { finesse: 5, lore: 4 }, price: 130, hybrid: 1,
+    text: 'A saber with hex-lines etched down the flat. Core attack: 2 physical and 1 magic.' + NG_PH },
+  spellhammer: { slot: 'weapon', name: 'Spellsteel Hammer', named: true, cat: 'Heavy', dmg: 2, dt: 'phys', range: 'melee', req: { might: 5, lore: 3 }, price: 160, hybrid: 2,
+    text: 'A war hammer with a head of spell-quenched steel. Core attack: 2 physical and 2 magic.' + NG_PH },
+  // ---------- armour and robes: gCap / wCap are the caps, g0 / w0 what it starts each fight with ----------
+  gambeson: { slot: 'gear', name: 'Quilted Gambeson', gCap: 2, wCap: 1, g0: 1, w0: 1, price: 90, immune: 'bleeding',
+    text: 'Layered linen, stitched tight. Immune to Bleeding.' + NG_PH },
+  scholarrobes: { slot: 'gear', name: 'Scholar’s Robes', gCap: 0, wCap: 3, g0: 0, w0: 2, req: { lore: 4 }, price: 70, hp: 2,
+    text: 'Good wool, deep sleeves, ink on the cuffs. +2 max HP.' + NG_PH },
+  pilgrimhabit: { slot: 'gear', name: 'Pilgrim’s Habit', gCap: 1, wCap: 3, g0: 1, w0: 1, req: { spirit: 5 }, price: 90, immune: 'slow',
+    text: 'A road-worn habit, belted for walking. Immune to Slow.' + NG_PH },
+  hexweave: { slot: 'gear', name: 'Hexweave Robes', named: true, gCap: 1, wCap: 3, g0: 0, w0: 2, req: { lore: 5 }, price: 130, immune: 'weaken',
+    text: 'Robes with counter-hexes sewn into the lining. Immune to Weaken.' + NG_PH },
+  cinderwool: { slot: 'gear', name: 'Cinderwool Cloak', gCap: 2, wCap: 2, g0: 1, w0: 0, price: 90, immune: 'burn',
+    text: 'A cloak of wool felted with ash; sparks die on it. Immune to Burn.' + NG_PH },
+  ironsilk: { slot: 'gear', name: 'Iron Silk Robes', gCap: 3, wCap: 1, g0: 1, w0: 1, req: { lore: 5 }, price: 110, hp: 1,
+    text: 'Silk spun with iron thread: it hangs like a robe and turns a blade like mail. +1 max HP.' + NG_PH },
+  // ---------- trinkets ----------
+  strongbelt: { slot: 'trinket', name: 'Strongman’s Belt', price: 60, statCheck: { might: NGX.check }, text: `+${NGX.check}% on your Might checks.` + NG_PH },
+  sagemonocle: { slot: 'trinket', name: 'Sage’s Monocle', price: 60, statCheck: { lore: NGX.check }, text: `+${NGX.check}% on your Lore checks.` + NG_PH },
+  wardknot: { slot: 'trinket', name: 'Warding Knot', price: 70, wardStart: 1, text: 'Start each fight with +1 Ward (up to your Ward cap).' + NG_PH },
+  marksbracer: { slot: 'trinket', name: 'Marksman’s Bracer', price: 90, rangedNoGuard: NGX.bracer, text: `Your ranged weapon hits deal +${NGX.bracer} to an enemy with no Guard.` + NG_PH },
+  ironwill: { slot: 'trinket', name: 'Iron Will Band', named: true, price: 130, tCap: 1, text: '1 Tenacity pip at the start of every fight.' + NG_PH },
+});
+const NG_IDS = ['prayerwand', 'rimewand', 'wardorb', 'fendarts', 'duskfang', 'rapierbuckler', 'censershield', 'tinkerwrench', 'fenglaive', 'hexsaber', 'spellhammer',
+  'gambeson', 'scholarrobes', 'pilgrimhabit', 'hexweave', 'cinderwool', 'ironsilk', 'strongbelt', 'sagemonocle', 'wardknot', 'marksbracer', 'ironwill'];
+
+// ---------- armour that adds max HP (until now only a trinket could) ----------
+{ const _mh = heroMaxHp; heroMaxHp = function (h) { let v = _mh(h); const g = h && h.gear ? ITEMS[h.gear] : null; if (g && g.slot === 'gear' && g.hp) v += g.hp; return v; }; }
+
+// ---------- the stat-check trinkets (Wits and Spirit had theirs: the Night-Watch Lantern, the Ancestor Mask) ----------
+if (typeof heroCheckChance === 'function') { const _hc = heroCheckChance; heroCheckChance = function (G, h, k, mod) {
+  const T = h && h.trinket ? ITEMS[h.trinket] : null; return _hc(G, h, k, (mod || 0) + (T && T.statCheck && T.statCheck[k] ? T.statCheck[k] : 0)); }; }
+
+// ---------- fight start: the Censer's Ward cap, the Orb's and the Knot's Ward, the Prayer-Wand's heal ----------
+{ const _b2 = buildHeroUnit2; buildHeroUnit2 = function (C, h, u) {
+  _b2(C, h, u); const w = ITEMS[h.weapon], tr = h.trinket ? ITEMS[h.trinket] : null;
+  if (w && w.wPlus) { u.wCapBase += w.wPlus; recalcCaps(C, u); }
+  for (const it of [w, tr]) if (it && it.wardStart && u.ward < u.wCap) u.ward = Math.min(u.wCap, u.ward + it.wardStart); }; } // up to the cap: it never takes a Ward an over-cap charm gave
+{ const _f2 = fightStart2; fightStart2 = function (C) {
+  _f2(C);
+  for (const u of heroesUp(C)) { const w = u.weapons ? ITEMS[u.weapons[0]] : null; if (!w || !w.prayerHeal) continue;
+    const t = heroesUp(C).slice().sort((a, b) => hpPct(a) - hpPct(b))[0]; if (!t || t.hp >= t.maxHp) continue; // everyone whole: nothing to mend
+    emit(C, { t: 'callout', target: u.uid, text: 'Prayer-Wand', cls: 'heal' }); healU(C, u, t, w.prayerHeal); } }; }
+
+// ---------- the Rimewood Wand: the first hit each turn applies Chill (Emberbrand's rule, in Frost) ----------
+{ const _wr = weaponRiders; weaponRiders = function (C, src, tgt, o) {
+  _wr(C, src, tgt, o); if (!isHero(src) || !src.weapons || !up(tgt)) return;
+  const w = wpn(src), key = C.round + ':' + C.tier;
+  if (w && w.chillOnce && src.chillTurn !== key) { src.chillTurn = key; addSt(C, src, tgt, 'chill', { n: 1 }); } }; }
+
+// ---------- hit bonuses: the Duskfang Daggers (an Ambush on a Weakened enemy), the Marksman's Bracer (a ranged hit on an enemy with no Guard) ----------
+{ const _ib = itemHitBonus; itemHitBonus = function (C, u, t, o) {
+  let d = _ib(C, u, t, o); if (!o || !u || !u.weapons || !t) return d;
+  const w = wpn(u), tr = u.h && u.h.trinket ? ITEMS[u.h.trinket] : null;
+  if (w && w.duskfang && o.weapon && o.ambush && t.st && t.st.weaken) { d += NGX.dusk; emit(C, { t: 'callout', target: t.uid, text: `Duskfang +${NGX.dusk}`, cls: 'gold' }); }
+  if (tr && tr.rangedNoGuard && o.weapon && o.ranged && t.guard <= 0) d += tr.rangedNoGuard;
+  return d; }; }
+
+// ---------- the Rapier & Buckler: Guarded Thrust ----------
+// The cut itself is one line in engine.js's hit(), beside Hold the Line: it comes off the next physical attack that gets past Guard.
+STATUS.buckler = { name: 'Buckler Up', icon: 'guard', color: '#c9d2dc', kind: 'buff', text: `The next physical attack that hits it deals ${NGX.thrustCut} less.` };
+if (typeof BUFFS !== 'undefined') BUFFS.add('buckler');
+defAbil('guardedthrust', { name: 'Guarded Thrust', act: 'main', cd: NGX.thrustCd, tgt: 'enemy', range: 'weapon', kind: 'phys',
+  avail: (C, u) => !!(u.weapons && wpn(u) && wpn(u).guardThrust),
+  text: () => `Exertion, ${NGX.thrustCd}-round cooldown. Strike with your basic attack; the next physical attack that hits you deals ${NGX.thrustCut} less. The rapier’s own attack rests next round.`,
+  use: (C, u, t) => { ABIL.attack.use(C, u, t); // the basic attack, with everything that rides on it
+    if (up(u)) { u.st.buckler = { by: u.uid, v: NGX.thrustCut }; emit(C, { t: 'callout', target: u.uid, text: 'Buckler up', cls: 'gold' }); emit(C, { t: 'status', target: u.uid }); }
+    u.exertNext = true; } });
+
+// ---------- the Tinker's Wrench: Quick Fix ----------
+const ngFixable = (C) => C.units.filter((x) => x.side === 'H' && x.kind === 'summon' && up(x) && NG_FIXABLE.includes(x.sid));
+defAbil('quickfix', { name: 'Quick Fix', act: 'main', cd: NGX.fixCd, tgt: 'ally', kind: 'heal',
+  avail: (C, u) => !!(u.weapons && wpn(u) && wpn(u).quickFix),
+  valid: (C, u, x) => x.kind === 'summon' && NG_FIXABLE.includes(x.sid),
+  text: () => `Exertion, ${NGX.fixCd}-round cooldown. Repair a Construct or an Alembic on your side: it heals ${NGX.fix}. The wrench’s own attack rests next round.`,
+  use: (C, u, t) => { if (!t || t.kind !== 'summon' || !NG_FIXABLE.includes(t.sid)) return;
+    emit(C, { t: 'callout', target: t.uid, text: 'Quick Fix', cls: 'heal' }); healU(C, u, t, NGX.fix);
+    u.exertNext = true; } });
+
+{ const _hal = heroActionList; heroActionList = function (C, u) { const out = _hal(C, u); for (const id of ['guardedthrust', 'quickfix']) { const ab = ABIL[id]; if (ab && ab.avail(C, u) && !out.includes(ab)) out.push(ab); } return out; }; }
+{ const _ab = abilBlock; abilBlock = function (C, u, ab) {
+  if (ab && ab.id === 'attack' && u.weapons && wpn(u) && (wpn(u).guardThrust || wpn(u).quickFix) && u.exertRound === C.round && !u.acted.main) return 'Exerted';
+  if (ab && ab.id === 'quickfix' && !ngFixable(C).length) return 'Nothing to fix';
+  return _ab(C, u, ab); }; }
+// the Urn of the Ravenous Spirit can be bound to Guarded Thrust (a damage action), as to the other weapon actions
+if (typeof urnActions === 'function') { const _ua = urnActions; urnActions = function (h) { const ids = _ua(h); for (const wn of [h.weapon, h.weapon2]) if (wn && ITEMS[wn] && ITEMS[wn].guardThrust && !ids.includes('guardedthrust')) ids.push('guardedthrust'); return ids; }; }
+
+// ---------- where they turn up (every list and number a placeholder) ----------
+const NG_AT = {
+  market: ['prayerwand', 'tinkerwrench', 'gambeson', 'scholarrobes', 'strongbelt', 'sagemonocle'], // Brackenford market
+  guild: ['rapierbuckler', 'censershield', 'pilgrimhabit', 'ironsilk'],                            // its guild stalls, once the caravan is freed
+  dwarves: ['tinkerwrench'],                                                                       // the Firebeard Machinist
+  loot: ['fendarts', 'fenglaive', 'cinderwool', 'wardknot', 'marksbracer'],                        // hidden chests and finds on the road
+  relic: ['rimewand', 'wardorb', 'duskfang', 'hexsaber', 'spellhammer', 'hexweave', 'ironwill'],   // the relic merchant's own (see below)
+};
+const ngAdd = (L, ids) => { if (L) for (const id of ids) if (!L.includes(id)) L.push(id); };
+if (typeof MARKET_BASE !== 'undefined') ngAdd(MARKET_BASE, NG_AT.market);
+if (typeof MARKET_GUILD !== 'undefined') ngAdd(MARKET_GUILD, NG_AT.guild);
+if (typeof DWARF_STOCK !== 'undefined') ngAdd(DWARF_STOCK, NG_AT.dwarves);
+if (typeof CHEST_POOL !== 'undefined') for (const id of NG_AT.loot) CHEST_POOL[id] = NGX.chest;
+if (typeof ROAD_TRINKETS !== 'undefined') ngAdd(ROAD_TRINKETS, NG_AT.loot.filter((id) => ITEMS[id].slot === 'trinket'));
+if (typeof ROAD_GEAR !== 'undefined') ngAdd(ROAD_GEAR, NG_AT.loot.filter((id) => ITEMS[id].slot !== 'trinket'));
+if (typeof FIGHT_FINDS !== 'undefined') ngAdd(FIGHT_FINDS, ['fendarts']);
+// The relic merchant's pieces. He is not in the game yet, so the travelling merchant's wagon carries three of the seven each run
+// (picked from the run's seed, beside the wagon's own four). They are kept out of MERCHANT_POOL on purpose: that pool also fills the
+// wagon's own four and the lost adventurer's pack.
+function ngSeeded(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function relicStock(G) {
+  if (!G) return [];
+  if (!G.relicStock) { const Rr = ngSeeded((Math.imul((G.seed | 0) || 7, 0x9E3779B1) ^ 0x7e11c) >>> 0), p = NG_AT.relic.slice();
+    for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Rr() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+    G.relicStock = p.slice(0, NGX.relicN); }
+  return G.relicStock.filter((id) => ITEMS[id]);
+}
+if (typeof merchantStock === 'function') { const _ms = merchantStock; merchantStock = function (G) { const l = _ms(G); return l.concat(relicStock(G).filter((id) => !l.includes(id))); }; }
+
+if (typeof GEAR2_WHERE !== 'undefined') {
+  const pr = (id) => `${ITEMS[id].price} gold`;
+  for (const id of NG_AT.market) GEAR2_WHERE[id] = [`Brackenford market (${pr(id)})`];
+  for (const id of NG_AT.guild) GEAR2_WHERE[id] = [`Brackenford market, once the caravan is freed (${pr(id)})`];
+  GEAR2_WHERE.tinkerwrench.push(`The Firebeard Machinist (${pr('tinkerwrench')})`);
+  for (const id of NG_AT.loot) GEAR2_WHERE[id] = ['Hidden chests', 'Found at random on the road'];
+  GEAR2_WHERE.fendarts.push('Random loot after a fight');
+  for (const id of NG_AT.relic) GEAR2_WHERE[id] = [`The travelling merchant’s wagon: ${NGX.relicN} of these ${NG_AT.relic.length} pieces a run (${pr(id)}). They are meant for the relic merchant, who is not in the game yet`];
+}
 // ---- gsetlooks.js ----
 // ================= GSETLOOKS (11 Dec, V): how the twenty class gear sets look =================
 // V: "I want the gear sets to have artwork or recolors whichever makes more sense but there should be a fair uniqueness to them as well
@@ -41018,7 +41197,7 @@ if (typeof GEAR2_WHERE !== 'undefined') for (const [id, a] of Object.entries(AMM
   // (22 Dec, V) 15:17: "for Nemsis realm colors and creat stay but maybe the armor shade changes and perhaps maybe a different helmet I'll add
   // the art"; 18:23, from two shades: "color ashen steel". So the realm's cloth, trim, glow and crest are untouched in every realm; the plate
   // (the shared black steel, recoloured for this figure alone) is a lighter gunmetal; the head is the Verdict's of art48 (helm: 'verdict',
-  // from his hood study, PLACEHOLDER until his OK); the chain and padlock as before. Earlier versions (blood-red trim and oxblood cloth in
+  // from his hood study; the look APPROVED by V, 22 Dec 22:10 ("Yes ok for verdict and eye flash void and veil creat are fine")); the chain and padlock as before. Earlier versions (blood-red trim and oxblood cloth in
   // every realm; an oxblood plate) are gone.
   GL('nemesis', { grads: { v_blk: { h: 222, s: 0.16, l: 0.14 }, v_blkD: { h: 222, s: 0.16, l: 0.1 } }, more: { helm: 'verdict' },
     pieces: [{ at: 'body', slot: 'charm', svg: () => { let s = ''; const a = [49.4, 46.2], b = [70.8, 69.4], n = 11; const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
