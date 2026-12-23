@@ -1418,9 +1418,15 @@ function hit(C, src, tgt, o) {
   if (tgt.swarm) d = Math.min(d, 1);
   d = Math.max(0, d);
   if (typeof wardenIntercept === 'function') { const ic = wardenIntercept(C, src, tgt, d, o); if (ic) { if (ic.absorbed) { flushRet(C); return { blocked: true, dealt: 0, killed: false, intercepted: true }; } d = ic.left; } } // the Warden's Dome guardian (experimental)
+  // (23 Dec, V) the Rapier & Buckler's Guarded Thrust (newgear.js). V: "the next before guard so it's possible to reduce damage so
+  // [it] doesn't break a guard". The cut comes off the next physical attack BEFORE Guard is looked at. An attack it cuts to nothing is
+  // turned aside whole: no Guard is spent and nothing it carried lands. An attack with damage left meets Guard as usual.
+  let parried = false;
+  if (tgt.st.buckler && src && isEnemy(src) && dt === 'phys' && d > 0) { d = Math.max(0, d - (tgt.st.buckler.v || 1)); delete tgt.st.buckler; parried = d <= 0 && mg <= 0;
+    emit(C, { t: 'callout', target: tgt.uid, text: parried ? 'Buckler: turned aside' : 'Buckler −1', cls: 'gold' }); emit(C, { t: 'status', target: tgt.uid }); }
   // block (a hybrid hit: each part meets its own token; both stopped is a blocked hit, one stopped lets the other part through)
   let blocked = false, partB = null;
-  if (!o.bypass) {
+  if (!o.bypass && !parried) {
     if (mg > 0) {
       const b1 = dt === 'phys' ? (tgt.guard > 0 ? 'guard' : null) : (tgt.ward > 0 ? 'ward' : null);
       if (b1 === 'guard') tgt.guard -= 1; else if (b1 === 'ward') tgt.ward -= 1;
@@ -1451,8 +1457,8 @@ function hit(C, src, tgt, o) {
     flushRet(C);
     return { blocked: true, dealt: pr ? pr.dealt : 0, killed: pr ? pr.killed : false };
   }
+  if (parried) { chargedAnswer(C, src, tgt); flushRet(C); return { blocked: true, dealt: 0, killed: false, parried: true }; } // the buckler turned it aside (above)
   if (tgt.st.holdline && src && isEnemy(src) && d > 0) { d -= 1; delete tgt.st.holdline; emit(C, { t: 'callout', target: tgt.uid, text: 'Hold the Line −1', cls: 'gold' }); emit(C, { t: 'status', target: tgt.uid }); } // the Warrior's War Cry A
-  if (tgt.st.buckler && src && isEnemy(src) && dt === 'phys' && d > 0) { d -= tgt.st.buckler.v || 1; if (d < 0) d = 0; delete tgt.st.buckler; emit(C, { t: 'callout', target: tgt.uid, text: 'Buckler −1', cls: 'gold' }); emit(C, { t: 'status', target: tgt.uid }); } // (23 Dec, V) the Rapier & Buckler's Guarded Thrust (newgear.js): the next physical attack that gets past Guard
   // detonation
   let detN = 0;
   if (o.detonate) {
@@ -36598,6 +36604,80 @@ HUB_SCENES.dg_rk_niche = async (s) => {
   else if (v === 'offer') { t.niche[n] = 'offer'; t.favour = Math.min(RKT.favourMax, (t.favour || 0) + 1); save();
     await infoModal('An Offering', scenePara('You leave what you can spare: a coin, a strip of cloth, a little of your bread. For a moment the chimes are still.') + `<p>${esc(`Ancestors’ Favour ${t.favour}: every hero starts the fight with the Reed King holding ${t.favour} more Ward${t.favour > 1 ? 's' : ''}.`)}</p>` + (Object.values(t.niche).includes('take') ? '' : `<p>${esc(t.favour >= RKT.urnOfferings ? `An offering at every place. Defeat the Reed King and the ${ITEMS.urnravenous.name} is yours, on top of his two pieces.` : `Offerings: ${t.favour} of ${RKT.urnOfferings} toward the ${ITEMS.urnravenous.name}.`)}</p>`), 'Go on'); }
 };
+// ---- wagon.js ----
+// wagon.js (23 Dec, V): the travelling merchant travels.
+// V (07:50): "a random event of a rare relic and items merchant that travels the map sometimes visit Wrens hut, brackenford, the
+// abandoned camp and sells from the general pool and new items". V (12:19): "relic is not new and have the wagon merchant travel".
+// So it is the wagon merchant the game already had who moves; there is no second merchant and no relic tier.
+// V's: he travels; Wenna's Hut, Brackenford and the Abandoned Camp are where he turns up; he sells his usual wares and new pieces
+// (newgear.js: four from his own pool and three of his six new pieces a run, as before).
+// Mine, each a PLACEHOLDER until V's final OK: he stays 2 days in a place; he starts every run at his own pitch on the east road, then
+// makes the three calls in an order drawn from the run's seed, then home again, round and round; he does not go to the hut until the
+// party has learned of it (that leg he stays at his pitch); where exactly he draws up at each place; the board left at his empty
+// pitch; every line of text. He still trades by day only (morning and day), as he always did.
+// Load order: this file sits before main.js on purpose. main.js's boot() scales the map and lays out its props while the script is
+// still loading, so places and props added by a later file would miss both. (ngShuffled is newgear.js's; it is only called in play.)
+const WAGON = { stay: 2, visits: ['hermit', 'town', 'oldcamp'],
+  place: { road: 'the pitch on the east road', hermit: 'Wenna’s Hut', town: 'Brackenford', oldcamp: 'the Abandoned Camp' },
+  // design coordinates (×WS in the world): the wagon, the man, the spot you walk into
+  at: { hermit: { wagon: [-9.3, -17.5], man: [-9.9, -16.5], spot: [-9.7, -16.3] }, oldcamp: { wagon: [19.0, -14.5], man: [18.5, -13.5], spot: [18.6, -13.4] } },
+  home: { wagon: [13.8, 10.4], crates: [12.0, 10.6], spot: [13.4, 9.0], board: [12.7, 9.9] },
+  town: { wagon: [6.6, 12.2], man: [7.9, 11.8], spot: [7.8, 12.0] } }; // Brackenford's square has its own map and its own coordinates
+for (const k of Object.keys(WAGON.at)) WAGON.at[k].manW = typeof wpt === 'function' ? wpt(WAGON.at[k].man.slice()) : WAGON.at[k].man.slice(); // the man's place, scaled with the world
+
+// ---------- where he is ----------
+function wagonRoute(G) { // the order of his round, fixed for the run
+  if (!Array.isArray(G.wagonRoute) || G.wagonRoute.length !== WAGON.visits.length + 1 || G.wagonRoute[0] !== 'road' || WAGON.visits.some((k) => !G.wagonRoute.includes(k)))
+    G.wagonRoute = ['road'].concat(ngShuffled(WAGON.visits, (Math.imul((G.seed | 0) || 7, 0x85EBCA6B) ^ 0x3a90) >>> 0));
+  return G.wagonRoute;
+}
+function wagonStopOn(G, day) {
+  const r = wagonRoute(G); let s = r[Math.floor((Math.max(1, day || 1) - 1) / WAGON.stay) % r.length];
+  if (s === 'hermit' && typeof questPoiVisible === 'function' && !questPoiVisible(G, 'hermit')) s = 'road'; // the hut is not on the party's map yet
+  return s;
+}
+function wagonStop(G) { return G ? wagonStopOn(G, G.day) : 'road'; }
+function wagonDaysLeft(G) { return WAGON.stay - ((Math.max(1, (G && G.day) || 1) - 1) % WAGON.stay); } // days until he moves on, today included
+if (typeof POIS !== 'undefined' && POIS.merchant) POIS.merchant.text = `A painted wagon with odd wares. It moves every ${WAGON.stay} days: its pitch on the east road, Brackenford, Wenna’s Hut, the Abandoned Camp.`;
+
+// ---------- on the overworld: a place to walk into beside each stop, live only while he is there ----------
+if (typeof SPOTS !== 'undefined') {
+  const home = SPOTS.find((s) => s.id === 'merchant'); if (home) { home.wg = 'road'; home.live = (G) => wagonStop(G) === 'road'; }
+  for (const k of Object.keys(WAGON.at)) { const A = WAGON.at[k];
+    SPOTS.push({ id: 'merchant_' + k, kind: 'poi', poi: 'merchant', when: ['morning', 'day'], x: A.spot[0], z: A.spot[1], r: 1.0, label: 'Travelling Merchant', lx: A.wagon[0], lz: A.wagon[1], ly: 1.9, wg: k, live: (G) => wagonStop(G) === k }); }
+  // his own pitch while he is away: a board that says where he has gone
+  SPOTS.push({ id: 'wagon_note', kind: 'scene', scene: 'wagon_note', x: WAGON.home.spot[0], z: WAGON.home.spot[1], r: 1.2, label: 'An empty pitch', lx: WAGON.home.wagon[0], lz: WAGON.home.wagon[1], ly: 1.9, always: true, live: (G) => wagonStop(G) !== 'road' });
+}
+if (typeof spotLive === 'function') { const _sl = spotLive; spotLive = function (s) { if (s && s.wg && typeof UI !== 'undefined' && UI.G && wagonStop(UI.G) !== s.wg) return false; return _sl(s); }; }
+const wagonSpot = () => (typeof SPOTS === 'undefined' ? null : SPOTS.find((s) => s.poi === 'merchant' && s.wg === wagonStop(UI.G)) || SPOTS.find((s) => s.id === 'merchant')); // where a tap on him walks to (main.js)
+if (typeof HUB_SCENES !== 'undefined') {
+  HUB_SCENES.wagon_note = async () => { const G = UI.G, n = wagonDaysLeft(G);
+    await infoModal('The merchant’s pitch', `<p>Wheel ruts, a cold fire, and no wagon. A painted board hangs on the lantern post:</p><p>“Gone trading: ${WAGON.place[wagonStop(G)]}. I move on ${n === 1 ? 'tomorrow' : 'in ' + n + ' days'}.”</p>`); };
+  HUB_SCENES.wagoner = async () => { await new Promise((res) => { UI.shopDone = res; openShop('merchant'); }); }; // in Brackenford's square
+}
+
+// ---------- the man himself: the one figure the map already had, stood where the wagon is ----------
+if (typeof npcHours === 'function') { const _nh = npcHours; npcHours = function () {
+  _nh(); const G = typeof UI !== 'undefined' ? UI.G : null; if (!G || typeof EX === 'undefined') return; const st = wagonStop(G);
+  for (const m of EX.npcs || []) { if (st === 'town') { m.hidden = true; continue; } // he is inside Brackenford's walls
+    const a = st === 'road' ? MERCHANT_AT : WAGON.at[st].manW; if (a) { m.x = a[0]; m.z = a[1]; } } }; }
+
+// ---------- the wagon: one at each stop, shown only where he is; his own leaves the pitch with him ----------
+if (typeof marchLayout === 'function') { const _ml = marchLayout; marchLayout = function (add, Rr, free) {
+  _ml(add, Rr, free);
+  const put = (type, x, z, v, k, lean, o) => { add(type, x, z, v, k, lean); const p = PLACE[PLACE.length - 1]; p.noObst = true; if (o) Object.assign(p, o); return p; };
+  const clear = (x, z, r) => { for (let j = PLACE.length - 1; j >= 0; j--) { const p = PLACE[j]; if (['pine', 'oak', 'bush', 'deadtree', 'tuft', 'rock', 'boulder', 'snag'].includes(p.type) && Math.hypot(p.x - x, p.z - z) < r) PLACE.splice(j, 1); } };
+  for (const k of Object.keys(WAGON.at)) { const A = WAGON.at[k], off = (G) => wagonStop(G) !== k; clear(A.wagon[0], A.wagon[1], 2.0); clear(A.spot[0], A.spot[1] + 1.2, 2.6); // room round the wagon, and nothing tall between him and the camera (which looks from the south)
+    put('wagon', A.wagon[0], A.wagon[1], 1, 1, 0.16, { hideIf: off }); put('crates', A.wagon[0] - 1.6, A.wagon[1] + 0.3, 0, 0.8, 0.16, { hideIf: off }); }
+  const away = (G) => wagonStop(G) !== 'road', H = WAGON.home;
+  for (const p of PLACE) if ((p.type === 'wagon' && Math.hypot(p.x - H.wagon[0], p.z - H.wagon[1]) < 0.2) || (p.type === 'crates' && Math.hypot(p.x - H.crates[0], p.z - H.crates[1]) < 0.2)) p.hideIf = away;
+  put('signpost', H.board[0], H.board[1], 0, 0.9, 0.1, { hideIf: (G) => !away(G) }); }; } // the board, up only while he is gone
+
+// ---------- in Brackenford: the wagon drawn up in the square, the man beside it ----------
+if (typeof HUBS !== 'undefined' && HUBS.town) { const H = HUBS.town, T = WAGON.town, here = (G) => wagonStop(G) === 'town';
+  H.npcs = H.npcs || []; H.npcs.push({ id: 'wagoner', fig: 'merchant', name: 'Travelling Merchant', at: T.man.slice(), face: 1, when: ['morning', 'day'], live: here });
+  H.spots.push({ id: 'wagoner', kind: 'scene', scene: 'wagoner', x: T.spot[0], z: T.spot[1], r: 0.9, label: 'Travelling Merchant', lx: T.wagon[0], lz: T.wagon[1], ly: 2.0, always: true, when: ['morning', 'day'], live: here });
+  const _p = H.props; H.props = (add, Rr) => { if (_p) _p(add, Rr); const n0 = PLACE.length; add('wagon', T.wagon[0], T.wagon[1], 1, 0.9); if (PLACE.length > n0) { const p = PLACE[PLACE.length - 1]; p.hideIf = (G) => !here(G); p.noObst = true; } }; }
 // ---- fight3d.js ----
 // ================= FIGHT ON THE MAP: the demo's combat engine, played out by the puppets in the diorama =================
 const KIND_COLOR = { phys: '#ffb38a', magic: '#cfb8ff', buff: '#7fdc8a', heal: '#7fdc8a', debuff: '#ff8a8a', summon: '#c9e86a', execute: '#ff5a4a', ult: '#ffd27a' };
@@ -38406,7 +38486,7 @@ function onTap(px, py) {
   if (hit && hit.party) { hit.poseHold = 'cheer'; setTimeout(() => { if (hit.poseHold === 'cheer' && MODE === 'map') hit.poseHold = null; }, 600); return; }
   if (hit && gfigs.includes(hit)) { const L = leader(); const dx = L.x - hit.x, dz = L.z - hit.z, d = Math.hypot(dx, dz) || 1; walkTo(hit.x + dx / d * 0.8, hit.z + dz / d * 0.8); CAM.manual = 0; return; }
   if (hit && pfigs.includes(hit)) { const k = Object.keys(EX.posts).find((k) => EX.posts[k].figs.includes(hit)); const sp = SPOTS.find((s) => s.id === k); if (sp) { goToSpot(sp); return; } }
-  if (hit && (EX.npcs || []).includes(hit)) { goToSpot(SPOTS.find((s) => s.id === 'merchant')); return; }
+  if (hit && (EX.npcs || []).includes(hit)) { goToSpot(typeof wagonSpot === 'function' ? wagonSpot() : SPOTS.find((s) => s.id === 'merchant')); return; } // (23 Dec) he travels: walk to where he is today (wagon.js)
   if (hit && hit === EX.vessa) { goToSpot(SPOTS.find((s) => s.id === 'glade')); return; }
   if (hit && hfigs.includes(hit)) { const id = hit === EX.spirit ? 'spirit' : ({ innkeeper: 'inn', trader: 'market' }[hit.npcId] || hit.npcId); const sp = SPOTS.find((s) => s.id === id); if (sp) { goToSpot(sp); return; } }
   const p = groundAt(px, py); if (!p) return; walkTo(p[0], p[2]); CAM.manual = 0; hideHint();
@@ -40892,7 +40972,7 @@ function dqOverwatch(C, u, e) {
 // ---- where the shots are sold
 if (typeof GEAR2_WHERE !== 'undefined') for (const [id, a] of Object.entries(AMMO_DEF)) GEAR2_WHERE[id] = [a.at === 'dwarves' ? `Sold by the Firebeard Machinist (${a.price} gold)` : `Sold in the back alley in town (${a.price} gold)`].concat(id === DQ.starter ? ['Handed to a Rogue who becomes a Deadeye, with the Shortbow'] : []);
 // ---- newgear.js ----
-// newgear.js (23 Dec, V): 22 new pieces of gear that fill gaps in what the game had.
+// newgear.js (23 Dec, V): 21 new pieces of gear that fill gaps in what the game had (22 at first: V cut the Hexsteel Saber the same day).
 // V asked what gear was missing and for "about 20 new items ranging from wands, daggers and focus, various weapons new armor, robes,
 // trinkets and other gear. Majority to fill missing blanks ... but not exactly heavily invent new mechanics". I proposed 20; V edited
 // them and added two (11:26): "Hazel prayer wand at start of each fight heal one Hp to lowest hero. Duskfang daggers if you ambush a
@@ -40908,12 +40988,14 @@ if (typeof GEAR2_WHERE !== 'undefined') for (const [id, a] of Object.entries(AMM
 //   "exert 2" / "exert 1" = a main action that is an Exertion with a 2- / 1-round cooldown (as on the Thorn Arc and the Stonewatcher
 //                           Staff): the weapon's own attack rests the round after.
 //   "lowest hero"         = the hero with the least HP left as a share of their own (the Dawnwarden Mace's measure).
-//   "next physical attack you take" = it waits for the next physical attack that gets past your Guard, however long that takes.
+//   "next physical attack you take" = the next enemy physical attack aimed at you, however many rounds away; magic attacks pass it by.
 //   "a construct"         = the Artificer's Construct or Alembic, whoever on your side built it.
 //   "3/1 ... start with 1/1" = Guard cap 3, Ward cap 1; starts with 1 Guard and 1 Ward.
-// The relic merchant V asked for is not built (who he is and how he looks are still open): until he is, three of his seven pieces a
-// run sit on the travelling merchant's wagon.
-const NGX = { heal: 1, dusk: 1, thrustCd: 2, thrustCut: 1, fixCd: 1, fix: 2, bracer: 1, check: 10, chest: 2, relicN: 3 };
+// (23 Dec 12:19, V) "Cut saber, relic is not new and have the wagon merchant travel, the rapier buckler is the next before guard so it's
+// possible to reduce damage so guard doesn't break a guard". So: the Hexsteel Saber is out (21 pieces); there is no relic tier and no
+// second merchant: the travelling merchant carries three of his six new pieces a run and now moves between places (wagon.js); the
+// buckler's cut comes off the next physical attack before Guard (engine.js hit()), and an attack cut to nothing spends no Guard.
+const NGX = { heal: 1, dusk: 1, thrustCd: 2, thrustCut: 1, fixCd: 1, fix: 2, bracer: 1, check: 10, chest: 2, wagonN: 3, cut: { hexsaber: 130 } }; // cut: pieces taken out again, and the gold a run gets back for one it holds
 const NG_FIXABLE = ['construct', 'alembic'];
 const NG_PH = ' (Placeholder)';
 
@@ -40931,15 +41013,13 @@ Object.assign(ITEMS, {
   duskfang: { slot: 'weapon', name: 'Duskfang Daggers', named: true, cat: 'Dual wield', dmg: 2, dt: 'phys', range: 'melee', req: { finesse: 6 }, price: 130, ambush: 1, duskfang: true,
     text: `Two blackened fangs of steel. Ambush +1. An Ambush on a Weakened enemy deals +${NGX.dusk} more.` + NG_PH },
   rapierbuckler: { slot: 'weapon', name: 'Rapier & Buckler', cat: 'Standard', dmg: 3, dt: 'phys', range: 'melee', req: { finesse: 5 }, price: 80, shield: true, guardThrust: true,
-    text: `A slim blade and a small steel buckler. Guarded Thrust (main action, Exertion, ${NGX.thrustCd}-round cooldown): strike with your basic attack; the next physical attack that hits you deals ${NGX.thrustCut} less. The rapier’s own attack rests next round.` + NG_PH },
+    text: `A slim blade and a small steel buckler. Guarded Thrust (main action, Exertion, ${NGX.thrustCd}-round cooldown): strike with your basic attack; the next physical attack against you deals ${NGX.thrustCut} less, before your Guard (cut to nothing, it spends no Guard). The rapier’s own attack rests next round.` + NG_PH },
   censershield: { slot: 'weapon', name: 'Censer & Ward-Shield', cat: 'Standard', dmg: 2, dt: 'phys', range: 'melee', req: { spirit: 5 }, price: 70, shield: true, wPlus: 1,
     text: 'A weighted censer on a chain, and a shield painted with warding signs. +1 Ward cap.' + NG_PH },
   tinkerwrench: { slot: 'weapon', name: 'Tinker’s Wrench', cat: 'Standard', dmg: 3, dt: 'phys', range: 'melee', req: { wits: 5 }, price: 50, quickFix: true,
     text: `A long iron wrench, heavy enough to settle an argument. Quick Fix (main action, Exertion, ${NGX.fixCd}-round cooldown): repair a Construct or an Alembic on your side, healing it ${NGX.fix}. The wrench’s own attack rests next round.` + NG_PH },
   fenglaive: { slot: 'weapon', name: 'Fen Glaive', cat: 'Heavy', dmg: 4, dt: 'phys', range: 'melee', req: { finesse: 6 }, price: 120, reach: true,
     text: 'A reed-cutter’s long blade on a pole. It reaches Out of Reach foes.' + NG_PH },
-  hexsaber: { slot: 'weapon', name: 'Hexsteel Saber', named: true, cat: 'Standard', dmg: 2, dt: 'phys', range: 'melee', req: { finesse: 5, lore: 4 }, price: 130, hybrid: 1,
-    text: 'A saber with hex-lines etched down the flat. Core attack: 2 physical and 1 magic.' + NG_PH },
   spellhammer: { slot: 'weapon', name: 'Spellsteel Hammer', named: true, cat: 'Heavy', dmg: 2, dt: 'phys', range: 'melee', req: { might: 5, lore: 3 }, price: 160, hybrid: 2,
     text: 'A war hammer with a head of spell-quenched steel. Core attack: 2 physical and 2 magic.' + NG_PH },
   // ---------- armour and robes: gCap / wCap are the caps, g0 / w0 what it starts each fight with ----------
@@ -40962,7 +41042,7 @@ Object.assign(ITEMS, {
   marksbracer: { slot: 'trinket', name: 'Marksman’s Bracer', price: 90, rangedNoGuard: NGX.bracer, text: `Your ranged weapon hits deal +${NGX.bracer} to an enemy with no Guard.` + NG_PH },
   ironwill: { slot: 'trinket', name: 'Iron Will Band', named: true, price: 130, tCap: 1, text: '1 Tenacity pip at the start of every fight.' + NG_PH },
 });
-const NG_IDS = ['prayerwand', 'rimewand', 'wardorb', 'fendarts', 'duskfang', 'rapierbuckler', 'censershield', 'tinkerwrench', 'fenglaive', 'hexsaber', 'spellhammer',
+const NG_IDS = ['prayerwand', 'rimewand', 'wardorb', 'fendarts', 'duskfang', 'rapierbuckler', 'censershield', 'tinkerwrench', 'fenglaive', 'spellhammer',
   'gambeson', 'scholarrobes', 'pilgrimhabit', 'hexweave', 'cinderwool', 'ironsilk', 'strongbelt', 'sagemonocle', 'wardknot', 'marksbracer', 'ironwill'];
 
 // ---------- armour that adds max HP (until now only a trinket could) ----------
@@ -40998,12 +41078,12 @@ if (typeof heroCheckChance === 'function') { const _hc = heroCheckChance; heroCh
   return d; }; }
 
 // ---------- the Rapier & Buckler: Guarded Thrust ----------
-// The cut itself is one line in engine.js's hit(), beside Hold the Line: it comes off the next physical attack that gets past Guard.
-STATUS.buckler = { name: 'Buckler Up', icon: 'guard', color: '#c9d2dc', kind: 'buff', text: `The next physical attack that hits it deals ${NGX.thrustCut} less.` };
+// The cut itself is in engine.js's hit(), just before Guard is looked at.
+STATUS.buckler = { name: 'Buckler Up', icon: 'guard', color: '#c9d2dc', kind: 'buff', text: `The next physical attack against it deals ${NGX.thrustCut} less, before Guard. Cut to nothing, it spends no Guard.` };
 if (typeof BUFFS !== 'undefined') BUFFS.add('buckler');
 defAbil('guardedthrust', { name: 'Guarded Thrust', act: 'main', cd: NGX.thrustCd, tgt: 'enemy', range: 'weapon', kind: 'phys',
   avail: (C, u) => !!(u.weapons && wpn(u) && wpn(u).guardThrust),
-  text: () => `Exertion, ${NGX.thrustCd}-round cooldown. Strike with your basic attack; the next physical attack that hits you deals ${NGX.thrustCut} less. The rapier’s own attack rests next round.`,
+  text: () => `Exertion, ${NGX.thrustCd}-round cooldown. Strike with your basic attack; the next physical attack against you deals ${NGX.thrustCut} less, before your Guard (cut to nothing, it spends no Guard). The rapier’s own attack rests next round.`,
   use: (C, u, t) => { ABIL.attack.use(C, u, t); // the basic attack, with everything that rides on it
     if (up(u)) { u.st.buckler = { by: u.uid, v: NGX.thrustCut }; emit(C, { t: 'callout', target: u.uid, text: 'Buckler up', cls: 'gold' }); emit(C, { t: 'status', target: u.uid }); }
     u.exertNext = true; } });
@@ -41032,7 +41112,7 @@ const NG_AT = {
   guild: ['rapierbuckler', 'censershield', 'pilgrimhabit', 'ironsilk'],                            // its guild stalls, once the caravan is freed
   dwarves: ['tinkerwrench'],                                                                       // the Firebeard Machinist
   loot: ['fendarts', 'fenglaive', 'cinderwool', 'wardknot', 'marksbracer'],                        // hidden chests and finds on the road
-  relic: ['rimewand', 'wardorb', 'duskfang', 'hexsaber', 'spellhammer', 'hexweave', 'ironwill'],   // the relic merchant's own (see below)
+  wagon: ['rimewand', 'wardorb', 'duskfang', 'spellhammer', 'hexweave', 'ironwill'],              // the travelling merchant's new pieces (see below)
 };
 const ngAdd = (L, ids) => { if (L) for (const id of ids) if (!L.includes(id)) L.push(id); };
 if (typeof MARKET_BASE !== 'undefined') ngAdd(MARKET_BASE, NG_AT.market);
@@ -41042,18 +41122,25 @@ if (typeof CHEST_POOL !== 'undefined') for (const id of NG_AT.loot) CHEST_POOL[i
 if (typeof ROAD_TRINKETS !== 'undefined') ngAdd(ROAD_TRINKETS, NG_AT.loot.filter((id) => ITEMS[id].slot === 'trinket'));
 if (typeof ROAD_GEAR !== 'undefined') ngAdd(ROAD_GEAR, NG_AT.loot.filter((id) => ITEMS[id].slot !== 'trinket'));
 if (typeof FIGHT_FINDS !== 'undefined') ngAdd(FIGHT_FINDS, ['fendarts']);
-// The relic merchant's pieces. He is not in the game yet, so the travelling merchant's wagon carries three of the seven each run
-// (picked from the run's seed, beside the wagon's own four). They are kept out of MERCHANT_POOL on purpose: that pool also fills the
-// wagon's own four and the lost adventurer's pack.
+// The travelling merchant's new pieces: three of the six each run (picked from the run's seed), beside the four from his own pool.
+// They are kept out of MERCHANT_POOL on purpose: that pool also fills his own four and the lost adventurer's pack.
 function ngSeeded(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function relicStock(G) {
+function ngShuffled(list, seed) { const Rr = ngSeeded(seed), p = list.slice(); for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Rr() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } return p; }
+function wagonNewStock(G) {
   if (!G) return [];
-  if (!G.relicStock) { const Rr = ngSeeded((Math.imul((G.seed | 0) || 7, 0x9E3779B1) ^ 0x7e11c) >>> 0), p = NG_AT.relic.slice();
-    for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Rr() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
-    G.relicStock = p.slice(0, NGX.relicN); }
-  return G.relicStock.filter((id) => ITEMS[id]);
+  if (!G.wagonNew || G.wagonNew.some((id) => !NG_AT.wagon.includes(id))) G.wagonNew = ngShuffled(NG_AT.wagon, (Math.imul((G.seed | 0) || 7, 0x9E3779B1) ^ 0x7e11c) >>> 0).slice(0, NGX.wagonN);
+  return G.wagonNew.filter((id) => ITEMS[id]);
 }
-if (typeof merchantStock === 'function') { const _ms = merchantStock; merchantStock = function (G) { const l = _ms(G); return l.concat(relicStock(G).filter((id) => !l.includes(id))); }; }
+if (typeof merchantStock === 'function') { const _ms = merchantStock; merchantStock = function (G) { const l = _ms(G); return l.concat(wagonNewStock(G).filter((id) => !l.includes(id))); }; }
+// A piece that was in a test build and has been cut again (the Hexsteel Saber): a run that holds one gets its price back, and a hero
+// who was holding it takes up their class's first weapon.
+function ngCutItems(G) {
+  if (!G || !G.party) return 0; let back = 0;
+  for (const h of G.party) for (const k of ['weapon', 'weapon2', 'gear', 'trinket']) if (h[k] && NGX.cut[h[k]] != null) { back += NGX.cut[h[k]]; h[k] = k === 'weapon' ? CLASSES[h.cls].weapon : k === 'gear' ? CLASSES[h.cls].gear : null; }
+  if (G.bag) for (let i = G.bag.length - 1; i >= 0; i--) if (G.bag[i] && G.bag[i].item && NGX.cut[G.bag[i].item] != null) { back += NGX.cut[G.bag[i].item]; G.bag.splice(i, 1); }
+  if (back) G.gold = (G.gold || 0) + back; delete G.relicStock; return back;
+}
+if (typeof deserializeRun === 'function') { const _dr = deserializeRun; deserializeRun = function (str) { const G = _dr(str); try { ngCutItems(G); } catch (e) { /* never block a load */ } return G; }; }
 
 if (typeof GEAR2_WHERE !== 'undefined') {
   const pr = (id) => `${ITEMS[id].price} gold`;
@@ -41062,7 +41149,7 @@ if (typeof GEAR2_WHERE !== 'undefined') {
   GEAR2_WHERE.tinkerwrench.push(`The Firebeard Machinist (${pr('tinkerwrench')})`);
   for (const id of NG_AT.loot) GEAR2_WHERE[id] = ['Hidden chests', 'Found at random on the road'];
   GEAR2_WHERE.fendarts.push('Random loot after a fight');
-  for (const id of NG_AT.relic) GEAR2_WHERE[id] = [`The travelling merchant’s wagon: ${NGX.relicN} of these ${NG_AT.relic.length} pieces a run (${pr(id)}). They are meant for the relic merchant, who is not in the game yet`];
+  for (const id of NG_AT.wagon) GEAR2_WHERE[id] = [`The travelling merchant: ${NGX.wagonN} of these ${NG_AT.wagon.length} pieces a run (${pr(id)})`];
 }
 // ---- gsetlooks.js ----
 // ================= GSETLOOKS (11 Dec, V): how the twenty class gear sets look =================
