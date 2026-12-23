@@ -27862,6 +27862,22 @@ const NEMESIS_ART = (() => {
   const pulse = (y) => () => (A21K.reduced() ? 1 : PULSE.lo + (PULSE.hi - PULSE.lo) * beat(y));
   const pg = (part, x, y, gc, size, yy, mote) => { const g = [part, f2(x), f2(y), gc, size, 0, mote ? gc : null, mote || null, pulse(yy)];
     return A21K.live(g, { 3: () => (A21K.reduced() ? gc : A21K.mixHex(gc, '#ffffff', 0.55 * beat(yy))) }); };
+  // (22 Dec 19:15, V: "When ascend for the new set have the beady eyes flicker and flash with a bright flash when ascending") The Verdict's
+  // beads, Ascended. PLACEHOLDER numbers.
+  //   flicker  they gutter instead of keeping the slow beat of the other lights: BEAD.rate steps a second, most near full, about one in
+  //            five dipped almost out, about one in six flared to two or three times the light (and whiter); both eyes together, as one gaze
+  //   flash    on Ascending the two beads burst white: BEAD.wait seconds after the moment (so the form's own burst of light, which
+  //            whites out the whole figure for an instant, has begun to clear), full in BEAD.rise seconds, BEAD.flash times a bead's
+  //            light at the top, gone in a little over a second. The moment is the Ascended figure's ascAt, which the fight sets when
+  //            it makes that figure (fight3d, 'ascend'); with no such moment (a preview) there is no flash.
+  // Reduced motion: steady, no flash.
+  const BEAD = { rate: 11, size: 0.026, flash: 5, wait: 0.12, rise: 0.06, fall: 2.6, last: 2 };
+  const hash1 = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+  const gutter = (t) => { const k = Math.floor(t * BEAD.rate), h = hash1(k), h2 = hash1(k + 0.5); return (h < 0.2 ? 0.1 + 0.2 * h2 : h > 0.84 ? 2 + h2 : 0.8 + 0.4 * h2) * (0.93 + 0.07 * Math.sin(t * 41)); };
+  const flashOf = (u) => { const t0 = u && u.ascAt; if (t0 == null) return 0; const dt = A21K.now() - t0 - BEAD.wait; return dt >= 0 && dt < BEAD.last ? Math.min(1, dt / BEAD.rise) * Math.exp(-dt * BEAD.fall) : 0; };
+  const beadGlow = (x, y, gc, size) => { let lvl = 1, fl = 0; // (figureGlows reads the scale g[8](u) and then the colour g[3], in that order, every frame)
+    const g = ['head', f2(x), f2(y), gc, size, 0, null, null, (u) => { if (A21K.reduced()) { lvl = 1; fl = 0; return 1; } lvl = gutter(A21K.now()); fl = flashOf(u); return lvl + BEAD.flash * fl; }];
+    return A21K.live(g, { 3: () => A21K.mixHex(gc, '#ffffff', Math.min(1, (lvl > 1.6 ? 0.55 : 0.12) + 1.6 * fl)) }); };
   const MOTE = { zenith: 'ember', caldera: 'ember', fathom: 'snow', aether: 'spark', void: 'spark', wild: 'leaf', veil: 'wisp', pool: 'snow' };
   const nGlows = (o) => { const r = nr(o), gc = NZ[r][1], asc = !!o.asc, Z = zBow(), gem = Z.at(0, 7.6), out = [];
     const bead = helmOf(o) === 'verdict', ey = bead ? VEYE[1] : 28.1, ex0 = bead ? f2(61 - VEYE[0]) : 57.4, ex1 = bead ? f2(61 + VEYE[0]) : 64.6; // the Verdict's eyes are beads: smaller lights
@@ -27870,14 +27886,15 @@ const NEMESIS_ART = (() => {
       return out; }
     for (const [x, y, k] of [[50.6, 1.9, 0.03], [55.6, 3.9, 0.036], [61, 4.6, 0.04], [66.4, 3.9, 0.036], [71.4, 1.9, 0.03]]) out.push(pg('head', x, y, gc, k, 2, x === 61 ? MOTE[r] : null)); // the halo's near arc
     out.push(pg('head', 61, 1.6, gc, 0.11, 2)); // the halo's own light
-    out.push(pg('head', ex0, ey, gc, bead ? 0.02 : 0.032, 28), pg('head', ex1, ey, gc, bead ? 0.02 : 0.032, 28), pg('head', 61, 16.4, gc, 0.016, 16)); // the eyes, the crest
+    if (bead) out.push(beadGlow(ex0, ey, gc, BEAD.size), beadGlow(ex1, ey, gc, BEAD.size)); else out.push(pg('head', ex0, ey, gc, 0.032, 28), pg('head', ex1, ey, gc, 0.032, 28)); // the eyes: the Verdict's beads flicker and flash, the plain helm's slits keep the beat
+    out.push(pg('head', 61, 16.4, gc, 0.016, 16)); // the crest
     out.push(pg('body', 60, 53, gc, 0.032, 53), pg('body', 60, 65.2, gc, 0.014, 65), pg('body', 60, 84.6, gc, 0.06, 85)); // the breast gem, the buckle, the sign
     if (!wpnLook(o)) out.push(pg('bow', gem[0], gem[1], gc, 0.08, 66, MOTE[r]), pg('bow', Z.mid[0], Z.mid[1], gc, 0.04, 66), pg('bow', Z.T[0], Z.T[1], gc, 0.02, 20), pg('bow', Z.B[0], Z.B[1], gc, 0.02, 112));
     return out; };
   // the Zealot's own glows for this look (art8) are swapped for these; anything another piece added (a trinket, a legendary weapon) stays
   const own = (q) => (q[0] === 'body' && +q[1] === 60 && +q[2] === 84.6) || (q[0] === 'head' && [57.8, 64.6, 61].includes(+q[1])) || q[0] === 'bow';
   A21K.reGlows(Zk, (g, o) => (plain(o) ? g.filter((q) => !own(q)).concat(nGlows(o)) : g));
-  return { headSvg, bodySvg, capeSvg, quiverSvg, bowSvg, PULSE, beat };
+  return { headSvg, bodySvg, capeSvg, quiverSvg, bowSvg, PULSE, beat, BEAD };
 })();
 // ---- art49.js ----
 // ================= ART49 (21 Dec, V): THE PARAGON ART PASS, and the ASCENDED FORMS of both Zealot specialisations =================
@@ -36914,7 +36931,7 @@ async function playEvents3(ev) {
         const col = ZREALM[u.realm].glow; flashGlow(chest(f), col, 1.2); shake(0.06); hitStop(0.06);
         for (let i = 0; i < 30; i++) pemit({ p: [f.x + rnd(-0.35, 0.35), figY(f) + rnd(0, 1.2), f.z + rnd(-0.1, 0.1)], v: [rnd(-0.3, 0.3), rnd(0.4, 1.2), 0], life: rnd(0.6, 1.2), s: rnd(0.03, 0.06), col: rgb(col), a: 1.3, type: 2, fadeIn: true });
         pemit({ p: [f.x, hAt(f.x, f.z) + 0.03, f.z], life: 0.9, s: 0.25, grow: 7, col: rgb(col), a: 1.2, type: 11 });
-        const g = await makeFig(heroSpec(u.h, { asc: true }), f.x, f.z); g.face = f.face; g.flip = f.flip; FIGHT.asc[e.who] = { old: f, g }; f.hidden = true; FIGHT.figs[e.who] = g; g.poseHold = 'cheer';
+        const g = await makeFig(heroSpec(u.h, { asc: true }), f.x, f.z); g.face = f.face; g.flip = f.flip; FIGHT.asc[e.who] = { old: f, g }; f.hidden = true; FIGHT.figs[e.who] = g; g.poseHold = 'cheer'; g.ascAt = TIME; // (22 Dec, V) the moment of Ascending, for a look that marks it (the Verdict's eyes flash: art48)
         brushBanner(ZREALM[u.realm].form, REALMS[u.realm].name + ' form'); await waitS(0.8); g.poseHold = null; refreshLabels(e.who); break;
       }
       case 'descend': {
