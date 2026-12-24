@@ -197,6 +197,8 @@ h1, h2, h3 { font-family: var(--disp); font-weight: 700; margin: 0; letter-spaci
 .shop-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #3a2e32; }
 .shop-row .tx { flex: 1; min-width: 0; font-size: 14px; }
 .shop-row .tx small { display: block; color: var(--bone2); font-size: 12.5px; }
+.shop-row .tx small .hold { display: block; margin-top: 7px; font-size: 12px; padding: 4px 11px; }
+.shop-row .tx small .held { display: block; margin-top: 6px; color: var(--gold); font-weight: 700; }
 /* heraldry (the Warlord's banner, the Champion's shield) */
 .hz-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
 .hz-row .hz-sw svg { display: block; height: 44px; width: auto; }
@@ -1414,9 +1416,15 @@ function hit(C, src, tgt, o) {
   if (tgt.swarm) d = Math.min(d, 1);
   d = Math.max(0, d);
   if (typeof wardenIntercept === 'function') { const ic = wardenIntercept(C, src, tgt, d, o); if (ic) { if (ic.absorbed) { flushRet(C); return { blocked: true, dealt: 0, killed: false, intercepted: true }; } d = ic.left; } } // the Warden's Dome guardian (experimental)
+  // (23 Dec, V) the Rapier & Buckler's Guarded Thrust (newgear.js). V: "the next before guard so it's possible to reduce damage so
+  // [it] doesn't break a guard". The cut comes off the next physical attack BEFORE Guard is looked at. An attack it cuts to nothing is
+  // turned aside whole: no Guard is spent and nothing it carried lands. An attack with damage left meets Guard as usual.
+  let parried = false;
+  if (tgt.st.buckler && src && isEnemy(src) && dt === 'phys' && d > 0) { d = Math.max(0, d - (tgt.st.buckler.v || 1)); delete tgt.st.buckler; parried = d <= 0 && mg <= 0;
+    emit(C, { t: 'callout', target: tgt.uid, text: parried ? 'Buckler: turned aside' : 'Buckler −1', cls: 'gold' }); emit(C, { t: 'status', target: tgt.uid }); }
   // block (a hybrid hit: each part meets its own token; both stopped is a blocked hit, one stopped lets the other part through)
   let blocked = false, partB = null;
-  if (!o.bypass) {
+  if (!o.bypass && !parried) {
     if (mg > 0) {
       const b1 = dt === 'phys' ? (tgt.guard > 0 ? 'guard' : null) : (tgt.ward > 0 ? 'ward' : null);
       if (b1 === 'guard') tgt.guard -= 1; else if (b1 === 'ward') tgt.ward -= 1;
@@ -1447,6 +1455,7 @@ function hit(C, src, tgt, o) {
     flushRet(C);
     return { blocked: true, dealt: pr ? pr.dealt : 0, killed: pr ? pr.killed : false };
   }
+  if (parried) { chargedAnswer(C, src, tgt); flushRet(C); return { blocked: true, dealt: 0, killed: false, parried: true }; } // the buckler turned it aside (above)
   if (tgt.st.holdline && src && isEnemy(src) && d > 0) { d -= 1; delete tgt.st.holdline; emit(C, { t: 'callout', target: tgt.uid, text: 'Hold the Line −1', cls: 'gold' }); emit(C, { t: 'status', target: tgt.uid }); } // the Warrior's War Cry A
   // detonation
   let detN = 0;
@@ -7090,8 +7099,8 @@ function applyFx(G, fx, h) {
   if (fx.item && addToBag(G, { item: fx.item })) out.push(`Found: ${ITEMS[fx.item].name}`);
   if (fx.hurtAll) for (const x of G.party.filter((p) => !p.dead)) { const d = hurtHero(G, x, fx.hurtAll); out.push(`${x.name} takes ${d}`); }
   if (fx.loseCharge) { const sl = G.slots.filter((x) => x && x.charges > 0); if (sl.length) { const x = pick(sl); x.charges -= 1; out.push(`${CONSUMABLES[x.id].name} −1 charge`); } }
-  if (fx.randomTrinket) { const id = pick(['coin', 'wolftooth', 'emberring', 'bloodstone']); if (addToBag(G, { item: id })) out.push(`Found: ${ITEMS[id].name}`); }
-  if (fx.randomGear) { const id = pick(['greathammer', 'brigandine', 'shortbow', 'chainmail', 'emberbrand']); if (addToBag(G, { item: id })) out.push(`Found: ${ITEMS[id].name}`); }
+  if (fx.randomTrinket) { const id = pick(ROAD_TRINKETS); if (addToBag(G, { item: id })) out.push(`Found: ${ITEMS[id].name}`); }
+  if (fx.randomGear) { const id = pick(ROAD_GEAR); if (addToBag(G, { item: id })) out.push(`Found: ${ITEMS[id].name}`); }
   if (fx.revealPoi && POIS[fx.revealPoi]) { if (typeof fogRevealPoi === 'function') fogRevealPoi(G, fx.revealPoi, 5.5); out.push(`${POIS[fx.revealPoi].name} marked on your map`); }
   if (fx.chart) { const L = typeof leader === 'function' ? leader() : null; const P = L && CUR_MAP === 'world' ? L : G.worldPos || G.pos; const names = fogSurvey(G, P.x, P.z, 13, 2); out.push('The chart fills in the land around you' + (names.length ? ` · marked: ${names.join(', ')}` : '')); } // EXPERIMENTAL
   if (fx.accept) acceptQuest(G, fx.accept);
@@ -7190,6 +7199,10 @@ function chestTrap(G, key) {
 function chestLook(G, key) { const k = chestKind(G, key); return k === 'mimic' ? 'plain' : k; } // what the prop shows: a mimic passes for a plain chest
 
 // what hidden chests can hold: rares and uniques found nowhere else, and some shop items (weights; owned named items drop out)
+// (23 Dec) what the road events' "random trinket" and "random gear" finds draw from: named lists now, so later gear can join them (newgear.js)
+const ROAD_TRINKETS = ['coin', 'wolftooth', 'emberring', 'bloodstone'];
+const ROAD_GEAR = ['greathammer', 'brigandine', 'shortbow', 'chainmail', 'emberbrand'];
+const FIGHT_FINDS = ['longsword', 'shortbow', 'brigandine', 'robes', 'leathers', 'coin', 'wolftooth', 'axes', 'wand']; // the common find after an ordinary fight (fight3d.js rolls it)
 const CHEST_POOL = { ghoulbane: 3, beastspear: 3, goblinsplitter: 3, hearthcoal: 3, duskweave: 3, firstblood: 2, sunstone: 2, thornband: 2, owlbrooch: 1, mendercharm: 1,
   rimering: 1, stormring: 1, umbralring: 1, stonering: 1, tidering: 1, emberring: 1, fenbane: 1, coin: 1, wolftooth: 1, bloodstone: 1, scalemail: 1, wayfarer: 1, hatchets: 1, longbow: 1, warpick: 1, witchwand: 1 };
 function chestItemPick(G) {
@@ -27253,13 +27266,20 @@ const ART46_FOE_ART = { naiad: { w: 1.16, labY: -12 }, tidebound: { w: 1.78, lab
 //   Veil     now his Silent Mask (veil); his Hollow Gate (veil_gate) and the first hood (veil_hood) are kept as other versions
 //   Aether   his four devotion sigils drawn as versions to choose from: aether_gale, aether_sail, aether_current, aether_wind (aether = the first: a bolt in sweeping winds; it had a small star until 22 Dec 20:22)
 //   (15:17, V: "Keep colors for pool chmage for fathom") Fathom's crest is the colder blue now; Pool's is unchanged
-// PLACEHOLDERS, all of them. (22 Dec 15:17, V) IN THE GAME: the Paragon's shield (art49) and the Nemesis's banner (art48) carry their realm's crest.
+// The Void and the Veil mask: APPROVED by V, 22 Dec 22:10 ("Yes ok for verdict and eye flash void and veil creat are fine"). The other six are still PLACEHOLDERS (the Aether lost its small star on V's word at 20:22).
+// (22 Dec 15:17, V) IN THE GAME: the Paragon's shield (art49) and the Nemesis's banner (art48) carry their realm's crest.
 // Not drawn: his Veil Twilight Seal and Spirit Knot (the knot is close to a trinity knot, which a faith class must not carry), and the star-and-winds Aether of his vector sheet.
 // Each crest is drawn in a 100 x 100 box. realmSigil(realm, cx, cy, size, opt) places it: opt.ink = outline width in the caller's units
 // (default 0.5), opt.small = leave out the hairline detail (a shield in a fight is about 15 px across).
 const SIGCOL = { // main, light, deep, hollow
   zenith: ['#f6c23e', '#fff0b0', '#b8801a', '#141018'], pool: ['#58d6de', '#d4fcff', '#1f8fa2', '#0a2228'], aether: ['#ffe066', '#fff8c8', '#c89a1e', '#141018'], wild: ['#b7e36a', '#efffb8', '#6c9c2c', '#10180c'],
   caldera: ['#ff8a2a', '#ffd88a', '#b8301a', '#1c0806'], fathom: ['#9db6ff', '#eef2ff', '#3c5cc8', '#090f2e'], void: ['#ff4a5a', '#ffb8bc', '#9a1626', '#140608'], veil: ['#b48cff', '#ead8ff', '#6238ac', '#120a20'] };
+// (23 Dec, V) the Veil is shadow and also blood (see the note at `veil` below), so its crest has colours beside its four: the violet in
+// three more tones for the sheen, and a crimson that is colder and deeper than the Void's hot red, so the two crests stay apart. They
+// are the colours of the traced Crimson Heart mask (veilmasks.js), which is the Veil's crest since 23 Dec 22:07.
+// (23 Dec 22:26, V, of the new crest on the shield and banner) "Can we make it larger hard to see and more vibrancy in the colors the
+// original is very easy to see": the mask's own violet is now the realm's bright lilac (as the Silent Mask was), and the crimson is brighter.
+const SIGX = { veil: { shade: '#6f45c9', body: '#b48cff', sheen: '#d0b4ff', glint: '#f2e8ff', bloodD: '#a3142e', blood: '#e8284c', bloodL: '#ff6f86', bloodG: '#ffc4cc' } };
 const SIGILS = (() => {
   const f = (n) => Math.round(n * 10) / 10;
   // a curved blade from a base of width w to a point; bend pushes its spine sideways (left of the direction of travel when positive)
@@ -27360,6 +27380,17 @@ const SIGILS = (() => {
         ['s', 'M57 47 C61 37 67 25 71 12 M61 54 C67 46 75 36 81 23 M64 69.4 C71 65 77 57 80.6 50', 'light', 1.2, 'fine', 'bare']],
       one: [['p', 'M50 42 C52.6 50 54 57 53.6 63 L50 69.4 L46.4 63 C46 57 47.4 50 50 42 Z', 'main', 'own'],
         ['p', 'M50 0 C51 9 52.8 14 53.8 18 C52.4 27 51 36 50 46 C49 36 47.6 27 46.2 18 C47.2 14 49 9 50 0 Z', 'light', 'own'], ['s', 'M50 71 L50 94', 'deep', 1.2, 'fine', 'bare']] },
+    // (23 Dec 20:25, V) "I want to update the veil lore and the art works", with his sheet VEIL: SHADOW & BLOOD (four masks: Crimson Heart,
+    // Blood Veil, The Sanguine Mask, Dusk & Blood) and his own words for it: "the veil realm is the shadowy realm the covers in between
+    // but also is blood in away I think vampires and such dwell and thrive in this realm. I like the purple mask sleek look but think need
+    // to incorporate a little vampirism in a way maybe mix some of the colors have a red shape the face or viceversa".
+    // His sheet has four masks (Crimson Heart, Blood Veil, The Sanguine Mask, Dusk & Blood). I drew them by hand three times (20:25
+    // recolours of the approved mask, 20:35 and 21:31 redraws) and each time he said they were further from his pictures (21:37: "It's
+    // getting worse and straying further away the original design was much better , is there anything you can do to get the shape or
+    // feel of the photos I'm sending you the eyes should look quite elegant but mysterious and perhaps sinister and the rest of the
+    // shapes"), so the four were TRACED from his own pictures instead.
+    // (23 Dec 22:07, V) "Think mask one looks good let's make it official": the traced CRIMSON HEART is the Veil's crest. veilmasks.js
+    // (the next file) puts it in place of the `veil` drawn above, which it keeps as `veil_silent`. The other three are codex-only.
     // V's Hollow Gate: a pointed arch with flared shoulders, a star hung in it, its legs trailing off in wisps
     veil_gate: { sym: [
         ['p', rib([[70, 38], [74, 54], [67, 68], [72, 80], [66, 90], [57, 97]], [9, 9, 7, 6, 4, 0]), 'deep', 'own'],
@@ -27388,15 +27419,64 @@ const SIGILS = (() => {
         ['p', rib([[21, 51], [46, 42], [72, 36], [90, 22], [87, 8], [73, 5], [65, 15], [73, 24], [81, 19]], [0, 6.4, 8.4, 8.4, 7, 6, 5, 3.6, 0]), 'main', 'own']] },
   };
 })();
-const realmSigil = (key, cx, cy, size, opt) => { const S = SIGILS[key] || SIGILS[String(key).split('_')[0]] || SIGILS.zenith, realm = String(key).split('_')[0], o = opt || {}, k = size / 100, [main, light, deep, dark] = o.cols || SIGCOL[realm] || SIGCOL.zenith, ink = o.inkCol || '#1c1418', sw = (o.ink == null ? 0.5 : o.ink) / k;
-  const col = { main, light, deep, dark }, flag = (L, x) => L.slice(L[0] === 's' ? 4 : 3).includes(x), keep = (L) => !(o.small && flag(L, 'fine'));
-  const under = (L) => (L[0] === 'p' ? `<path d="${L[1]}" fill="${ink}" stroke="${ink}" stroke-width="${(sw * 2).toFixed(2)}" stroke-linejoin="round"/>` : `<path d="${L[1]}" fill="none" stroke="${ink}" stroke-width="${(L[3] + sw * 2).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`);
-  const over = (L) => (L[0] === 'p' ? `<path d="${L[1]}" fill="${col[L[2]]}"/>` : `<path d="${L[1]}" fill="none" stroke="${col[L[2]]}" stroke-width="${L[3]}" stroke-linecap="round" stroke-linejoin="round"/>`);
+const realmSigil0 = (key, cx, cy, size, opt) => { const S = SIGILS[key] || SIGILS[String(key).split('_')[0]] || SIGILS.zenith, realm = String(key).split('_')[0], o = opt || {}, k = size / 100, [main, light, deep, dark] = o.cols || SIGCOL[realm] || SIGCOL.zenith, ink = o.inkCol || '#1c1418', sw = (o.ink == null ? 0.5 : o.ink) / k * (S.inkK == null ? 1 : S.inkK);
+  const col = Object.assign({ main, light, deep, dark }, SIGX[realm], S.cols), small = o.small && !S.full, ck = (L) => { const t = String(L[2]).split('|'); return col[(small && t[1]) || t[0]]; }, flag = (L, x) => L.slice(L[0] === 's' ? 4 : 3).includes(x), keep = (L) => !(small && flag(L, 'fine'));
+  // (24 Dec) a crest marked `full` keeps its whole drawing (sheen and all) on a shield or banner; only its silhouette is thickened there
+  const bold = (o.small && S.bold) || 0; // (23 Dec 22:26) a bolder small copy: every shape thickened by a stroke of its own colour, so thin ribbons still show on a shield or banner
+  const under = (L) => (L[0] === 'p' ? `<path d="${L[1]}" fill="${ink}" stroke="${ink}" stroke-width="${(sw * 2 + bold).toFixed(2)}" stroke-linejoin="round"/>` : `<path d="${L[1]}" fill="none" stroke="${ink}" stroke-width="${(L[3] + sw * 2).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`);
+  const over = (L) => (L[0] === 'p' ? `<path d="${L[1]}" fill="${ck(L)}"${bold && L[2] !== 'dark' && !(S.full && flag(L, 'fine')) ? ` stroke="${ck(L)}" stroke-width="${bold}" stroke-linejoin="round"` : ''}/>` : `<path d="${L[1]}" fill="none" stroke="${ck(L)}" stroke-width="${L[3]}" stroke-linecap="round" stroke-linejoin="round"/>`);
   // layers are drawn in runs: ink under the whole run, then its fills; a layer flagged 'own' starts a run of its own
   const draw = (list) => { const runs = []; for (const L of list.filter(keep)) { if (flag(L, 'own') || !runs.length || runs[runs.length - 1].own) runs.push({ own: flag(L, 'own'), a: [L] }); else runs[runs.length - 1].a.push(L); }
-    return runs.map((r) => (sw > 0 ? r.a.filter((L) => !flag(L, 'bare') && L[2] !== 'dark').map(under).join('') : '') + r.a.map(over).join('')).join(''); };
-  const a = draw(S.sym), b = draw(S.one);
-  return `<g transform="translate(${(cx - size / 2).toFixed(2)} ${(cy - size / 2).toFixed(2)}) scale(${k.toFixed(4)})">${a ? `<g>${a}</g><g transform="translate(100 0) scale(-1 1)">${a}</g>` : ''}${b}</g>`; };
+    return runs.map((r) => [sw > 0 ? r.a.filter((L) => !flag(L, 'bare') && L[2] !== 'dark').map(under).join('') : '', r.a.map(over).join('')]); };
+  // (23 Dec) a 'welded' crest (S.weld: the traced Veil masks) lays both halves' ink before either half's fill, so shapes that are cut at the
+  // mirror line join with no seam; every other crest is drawn exactly as before, half by half
+  const M = (x) => (x ? `<g transform="translate(100 0) scale(-1 1)">${x}</g>` : ''), flat = (rs) => rs.map((r) => r[0] + r[1]).join('');
+  const sy = draw(S.sym), a = flat(sy), b = flat(draw(S.one));
+  const halves = S.weld ? sy.map((r) => (r[0] ? `<g>${r[0]}</g>` + M(r[0]) : '') + `<g>${r[1]}</g>` + M(r[1])).join('') : (a ? `<g>${a}</g>` + M(a) : '');
+  return `<g transform="translate(${(cx - size / 2).toFixed(2)} ${(cy - size / 2).toFixed(2)}) scale(${k.toFixed(4)})">${halves}${b}</g>`; };
+// (23 Dec 22:07) A crest may say how it sits on a given thing (S.fit: { shield: { k, dy }, banner: { k, dy } }; k scales it, dx and dy move
+// it by hundredths of the box): the Veil's traced mask is wide and short, where the crests before it were tall. A caller names the thing
+// (opt.on); a crest with no fit, or a caller that names nothing, is drawn exactly as before.
+const realmSigil = (key, cx, cy, size, opt) => { const S = SIGILS[key] || SIGILS[String(key).split('_')[0]] || SIGILS.zenith, F = (S.fit && opt && S.fit[opt.on]) || null;
+  return F ? realmSigil0(key, cx + (F.dx || 0) * size / 100, cy + (F.dy || 0) * size / 100, size * (F.k || 1), opt) : realmSigil0(key, cx, cy, size, opt); };
+// ---- veilmasks.js ----
+// The Veil's crest: CRIMSON HEART, a violet mask with a red stone in the brow and a red sliver under each cheek. APPROVED by V, 23 Dec 22:07
+// ("Think mask one looks good let's make it official"). It replaces the Silent Mask (approved 22 Dec), which sigils.js still draws and
+// which is kept here as `veil_silent` for the codex's record.
+// GENERATED by /home/claude/work/veiltrace (trace.py, emit.py): do not edit the paths by hand; change the tracer and run it again.
+// It is TRACED from V's own picture (his close-up of 23 Dec 21:33), not drawn by eye. I had drawn his sheet's four masks by hand three
+// times and each time he said they were further from his pictures:
+//   (V, 21:37) "It's getting worse and straying further away the original design was much better , is there anything you can do to get
+//   the shape or feel of the photos I'm sending you the eyes should look quite elegant but mysterious and perhaps sinister and the rest
+//   of the shapes"
+// How: the mask is cut out of the picture by brightness (ribbon against the dark ground), mirrored about its own centre line from its
+// right half, split by hue (violet, crimson) and by brightness into four tones (the sheen), and the outlines are fitted with curves.
+// Left out: the small second mark under the mask, the lettering, the sheet's frame. Colours: the realm's bright lilac and a bright crimson
+// (SIGX.veil), not the picture's dustier mauve (see fit, bold below).
+// Parts: the mask is its right half, cut a little past the mirror line and drawn `weld`ed (sigils.js). The sheen parts are flagged 'fine'
+// (a crest that is not `full` drops them on a shield or banner and draws its silhouette in the middle tone, 'shade|body').
+// fit: the mask is wide and short where the Silent Mask was tall, and its ribbons are thin. At first (22:07) it was sized to stay inside
+// the trim of the shield and banner, in its own middle violet. (V, 22:26, of that) "Can we make it larger hard to see and more vibrancy
+// in the colors the original is very easy to see". So: the mask fills its box (96 of 100 wide, was 86); on the Paragon's shield it is
+// 18% larger than before and sits above the middle, in the wide part of the kite (its horn tips now cross the thin inner trim line); on
+// the Nemesis's banner it runs the width of the cloth; and its violet is the realm's bright lilac with a brighter crimson (SIGX.veil in
+// sigils.js), on the large copy too.
+// full: the shield and banner first carried a simplified copy (the plain silhouette in one tone, and from 22:26 thickened). (V, 24 Dec
+// 07:34, with two screenshots of the LARGE crest) "Are we able just attach this or nearly similar". So the crest is `full`: the shield
+// and banner carry the whole drawing, sheen and all, scaled down, with no thickening.
+// The other three masks of his sheet (Blood Veil, The Sanguine Mask, Dusk & Blood) were not chosen: they are not in the game; the codex
+// keeps them (/home/claude/codex/veil_options.js).
+SIGILS.veil_silent = SIGILS.veil;
+SIGILS.veil = { weld: true, inkK: 0.3, full: true, fit: { shield: { k: 1.06, dy: -8 }, banner: { k: 0.95 } }, one: [], sym: [
+    ['p', 'M78 39.3c.3 .3 .6 .5 .7 .9c.1 .3 .2 .8 .1 1.2c-.3 .9-.9 1.7-1.5 2.6c-.1-.3-.2-.5-.1-.7c.4-.9 .9-1.7 1.4-2.5c-.3 .1-.7 .3-.9 .5c-1.3 1.8-2.3 3.8-3.8 5.4c-.9 1.1-2.1 1.9-3.3 2.6c-1 .7-2.2 1.1-3.4 1.4c-1.9 .5-3.9 .5-5.8 .9c-.8 .1-1.5 .3-2.1 .6c-.8 .3-1.6 .8-2.3 1.3c-.7 .5-1.2 1.2-1.8 1.8l-1.1-.5c.3-1.2 .6-2.4 1.1-3.5c.3-.9 .7-1.8 1.2-2.6c.7-1 1.5-2.1 2.4-3c.7-.7 1.5-1.3 2.4-1.9c.6-.4 1.2-.7 1.8-.9c.8-.4 1.6-.7 2.5-1c.9-.2 1.9-.4 2.9-.6c1.8-.3 3.7-.3 5.5-.7c1.4-.3 2.8-.8 4.1-1.3z', 'dark'],
+    ['p', 'M69.5 54.4c-.9 .6-1.8 1.2-2.5 1.9c-.8 .8-1.5 1.7-2 2.6c-.4 .6-.7 1.3-.9 2c-.7 2.2-1.2 4.3-1.9 6.4c-.3 1.1-.8 2.1-1.2 3.1c-.2 .4-.5 .7-.8 1c.3-.7 .5-1.4 .7-2.2c.2-.8 .4-1.6 .4-2.4c.1-1.5 0-3.1 0-4.6c0-.6 .1-1.2 .3-1.8c.1-.6 .3-1.3 .6-2c.3-.6 .7-1.2 1.1-1.8l.6 0c.3-.5 .7-1 1.1-1.4c.2-.2 .5-.3 .7-.4l0 .8c.3 .1 .6 .2 .8 .1c.5-.2 .7-.6 1.1-.8c.6-.3 1.2-.4 1.9-.5zM91 39.9c.2 .8 .3 1.7 .3 2.5c0 1-.1 2-.3 3c-.3 1-.7 2.1-1.2 3c-.4 .8-.9 1.4-1.5 2.1c-.4 .5-.9 .9-1.4 1.3c-.7 .5-1.5 .9-2.2 1.3c-.7 .3-1.4 .6-2.2 .8c-1.3 .4-2.7 .6-4 1c-1.1 .4-2.2 .9-3.2 1.5c-1.1 .6-2 1.3-2.9 2.2c-1.1 1-2 2.2-2.8 3.4c.4-.9 .8-1.7 1.2-2.5c.3-.5 .6-.9 1-1.3c.8-.8 1.6-1.3 2.4-2.1c.2-.2 .2-.5 .5-.7c.4-.4 .9-.6 1.4-1c.4-.3 .6-.8 1-1.2c.3-.2 .6-.4 .9-.5c-.7 .1-1.4 .1-2.1 .4c-1.2 .5-2.4 1.1-3.5 1.8c-.5 .3-.8 .8-1.2 1.2c-.4 .6-.7 1.1-1 1.7c-.3 .5-.6 1.1-.7 1.6c-.5 2.6-.7 5.2-1.2 7.7c-.1 .6-.3 1.1-.5 1.6c-.3 .7-.6 1.4-1 2c-.4 .7-.9 1.4-1.4 2c-.6 .7-1.2 1.3-1.9 1.9c-.8 .7-1.6 1.3-2.4 1.9c-.8 .5-1.6 .9-2.4 1.3c1.3-1.3 2.7-2.6 3.8-4.1c.8-1 1.4-2.1 1.9-3.2c.5-1 .8-2.1 1.1-3.2c.2-1.5 .2-3 .4-4.4c.1-.8 .3-1.6 .6-2.3c.2-.6 .4-1.2 .7-1.8c.4-.5 .7-1 1.1-1.5l.4 .6c.5-.6 .9-1.2 1.5-1.7c1.2-1 2.5-1.9 3.8-2.8c.4-.3 .9-.3 1.2-.5c.3-.2 .5-.6 .8-.8c2.1-.7 4.3-1.2 6.5-1.9c.7-.2 1.5-.6 2.2-1c.6-.2 1.1-.6 1.6-.9c.6-.5 1.2-1 1.7-1.6c.5-.6 1-1.2 1.4-1.8c.5-1 .9-2 1.2-3c.3-.6 .3-1.3 .4-2zM50.1 25c.9 2.7 1.9 5.4 2.1 8.3c.1 1.3-.8 2.4-1.1 3.7c-.4 1.7-.5 3.5-.9 5.3c0 .1-.1 .2-.2 .3c-.1-.1-.3-.2-.3-.3c-.1-.7-.2-1.4-.2-2.2c-.1-4.3-.1-8.6 0-12.9c0-.6 .1-1.3 .2-1.8c.1-.2 .2-.3 .4-.4zM86.2 33.5l-.4-.3l-1.1 .7c1.2 0 2.4 0 3.6 .1c.9 0 1.9 .2 2.8 .4c.9 .2 1.7 .5 2.5 .9c.7 .4 1.5 .9 2.1 1.6c.6 .7 1.2 1.5 1.6 2.4c.4 .7 .6 1.6 .6 2.5c.1 .7 0 1.5-.1 2.2c-.1 .5-.3 1-.5 1.5c-.1 .2-.3 .4-.4 .6c.1-.5 .3-1.1 .3-1.7c.1-.3 .1-.6 0-1c-.2-.8-.3-1.6-.7-2.3c-.4-.8-.9-1.5-1.5-2.1c-.8-.7-1.7-1.4-2.7-1.8c-1.2-.6-2.5-1-3.8-1.3c-1.7-.3-3.4-.5-5.1-.4c-.5 0-.8 .6-1.2 .9c-.9 .6-1.8 1-2.7 1.5l.8 0c-.6 .5-1.2 .9-1.9 1.3c-1 .4-2.1 .8-3.2 1.1c-.7 .2-1.5 .4-2.3 .5c-1.7 .3-3.4 .4-5 .6c-.9 .2-1.8 .4-2.6 .6c-1 .3-1.9 .7-2.8 1.1c-.8 .4-1.5 .8-2.2 1.4c-.9 .7-1.8 1.5-2.5 2.4c-.8 1-1.5 2-2 3.1c-.7 1.3-1.1 2.7-1.5 4.1c-.2 1.1-.3 2.2-.4 3.4c.7-1.1 1.4-2.2 2.2-3.2c.4-.5 .9-.8 1.3-1.2c.5-.3 1-.6 1.5-.8c.7-.3 1.5-.6 2.3-.8c2-.4 4.1-.4 6.1-.8c.9-.2 1.8-.7 2.7-1.1c.5-.2 1-.5 1.4-.8c.9-.7 1.8-1.4 2.5-2.2c.7-.7 1.3-1.6 2-2.4c.6-1 1.1-2 1.8-2.9c.2-.3 .6-.5 .9-.6c-.5 .8-1 1.7-1.3 2.6c-.1 .3-.1 .5 0 .8c.3 0 .5-.1 .7-.2c.2-.1 .3-.3 .4-.5l.6 .3c.8-.5 1.6-1.1 2.3-1.8c.9-.9 1.6-2.1 2.3-3.2c-.7 1.8-1.5 3.6-2.3 5.4c-.3 .7-.7 1.4-1.2 2.1c-.6 .9-1.2 1.8-1.9 2.6c-.6 .8-1.3 1.4-2.1 2c-1 .8-2.1 1.5-3.2 2.2c-.3 .2-.6 .3-.9 .3c-.2 0-.4-.2-.7-.1c-1 .2-2.1 .6-3.2 .8c-.7 .2-1.4 .2-2.1 .4c-1 .3-2.1 .6-3 1.1c-1.1 .6-2.1 1.2-3 2c-1 .8-1.8 1.8-2.6 2.7c-.6 .8-1.1 1.6-1.6 2.5c-.4 .6-.8 1.2-1 1.9c-.7 1.5-1.4 3.1-1.9 4.7c-.6 1.9-1.1 3.8-1.5 5.8c-.5 2.3-.8 4.6-1.1 6.9l-.5 .3c-.1-.6-.3-1.1-.3-1.7c-.1-12.3-.1-24.7 0-37c.1 .6 .1 1.1 .3 1.7c0 .1 .1 .2 .2 .2c.5-2.1 .9-4.2 1.5-6.4c.5-1.9 1.7-3.7 1.8-5.6c0-1.7-1.1-3.2-1.5-4.8c-.6-2-1-4-1.5-6c-.1-.1-.2-.2-.4-.3l-.4 1.2c0-1.3 0-2.6 0-3.9c0-.4 .1-.8 .2-1.2c0-.1 .1-.2 .3-.3c.1 .1 .2 .2 .3 .3c.6 2 .9 4.1 1.6 6c.4 1.3 .9 2.5 1.5 3.7c.6 1.2 1.4 2.4 2.3 3.5c.3 .4 .7 .7 1.1 1c.2 .1 .4 .3 .7 .4c.4 .1 .9 .3 1.3 .1c1.5-.8 2.7-2 4.1-3c.5-.3 1.1-.6 1.7-.9c1.1-.5 2.3-1 3.5-1.4c1.8-.6 3.7-1.2 5.6-1.6c1.2-.3 2.5-.5 3.7-.6c.3-.1 .6 0 1 0c-1.9 .5-3.7 .9-5.5 1.5c-1.4 .5-2.7 .9-4 1.5c-1.8 .9-3.5 1.9-5.2 2.8c-.6 .4-1.1 .7-1.7 1.1c-.4 .4-.8 .8-1.1 1.2c.2 0 .4 .1 .6 0c.8-.4 1.3-1.2 2.1-1.5c.4-.2 .9 .2 1.3 .1c.5-.1 1-.5 1.6-.6c.3-.1 .6 0 .9 .1c.1 .1 .3 .2 .4 .3c.6-.3 1.3-.6 2-.8c.7-.2 1.6-.1 2.3-.3c1.7-.4 3.3-.8 4.9-1.3c1.2-.4 2.4-.9 3.5-1.5c.8-.4 1.6-.9 2.4-1.5c.7-.7 1.4-1.4 2-2.2c.5-.6 .9-1.3 1.1-2c.2-.9 .3-1.7 .3-2.6c-.1-.8-.4-1.5-.7-2.3c.3 .2 .6 .5 .8 .8c.4 .6 .8 1.4 1.2 2.1c.2 .7 .5 1.4 .6 2.1c.2 .7 .3 1.4 .3 2.1c.1 .8 0 1.5 0 2.3c-.1 .6-.2 1.3-.4 1.9c-.2 1-.6 2-1 2.9c-.2 .6-.6 1.1-.9 1.6zM52.8 54.6c.5-.5 1-.9 1.3-1.5c.1-.2 .1-.5 .1-.8c.2-.1 .3-.1 .4-.3c.7-1.4 1.1-2.9 1.8-4.2c.4-.6 .9-1.1 1.3-1.8c.1-.3 .2-.6 .2-.9c-.5 .5-1 .9-1.5 1.5c-.6 .8-1.1 1.6-1.6 2.5c-.6 1.1-1.1 2.3-1.5 3.4c-.2 .7-.3 1.4-.5 2.1zM58.5 44.5c.3 0 .6 0 .9-.2c.1 0 .3-.2 .3-.3c.1-.1 0-.2 0-.3c-.2 0-.3 0-.5 .1c-.2 .2-.5 .5-.7 .7zM52.6 42.6c.5-1 1-2 1.4-3c.1-.2 0-.5 0-.7c-.3 .5-.6 .9-.8 1.4c-.3 .8-.4 1.5-.6 2.3zM52.2 45.2l.1-1.4l-.8 3l.4-.3l.1 1.1c.8-1.6 1.5-3.3 2.3-4.9c.5-1 1.3-1.8 1.8-2.8c.3-.6 .4-1.3 .5-2c-.6 .7-1.2 1.4-1.7 2.2c-.8 1.4-1.4 3-2.2 4.6c-.1 .2-.3 .4-.5 .5zM78.5 35.9c.2 0 .4 .1 .5 .1c.3 0 .6-.1 .8-.2l-1.3 .1zM81.1 35.7c.3 .1 .5 .2 .8 .2c.3 0 .5-.2 .8-.3c-.4-.1-.7-.2-1-.1c-.2 0-.4 .1-.6 .2zM57.4 37.4c.4-.2 .7-.4 1-.7c.2-.4 .4-.8 .6-1.2c-.3 .2-.7 .5-.9 .8c-.3 .3-.5 .7-.7 1.1zM84.4 33.1c.2 0 .4-.1 .6-.3c.2-.1 .2-.4 .3-.6l-.9 .9z', 'shade|body'],
+    ['p', 'M68.7 59.8l.4 .3c-.1 2.3-.3 4.6-.8 6.9c-.2 1.2-.8 2.4-1.4 3.5c-.4 .8-.9 1.5-1.5 2.2c-.6 .7-1.2 1.3-1.9 1.9c-1.1 .9-2.4 1.8-3.6 2.6c-.3 .2-.5 .2-.8 .3c1.2-1.2 2.4-2.4 3.4-3.8c.8-.9 1.4-2 1.9-3.1c.5-1 .8-2.1 1.1-3.3c.3-1.7 .3-3.4 .6-5.1c.1-.7 .4-1.2 .7-1.8l0 .7l2.1-2.5l-.2 1.2zM65.2 57.2c-.6 .7-1.2 1.4-1.6 2.2c-.3 .6-.5 1.4-.6 2.2l1.2-1.7c-.4 1.9-.8 3.7-1.4 5.4c-.5 1.6-1.1 3.2-1.7 4.8c-.1 .3-.4 .5-.6 .7c.3-1 .6-2 .8-3.1c.2-2.1 .1-4.3 .3-6.4c.1-.5 .3-1 .5-1.5l.6 0c.4-.7 .8-1.5 1.4-2.1c.2-.3 .7-.4 1.1-.5zM87.4 48.2l.4 1c.2 0 .4 .1 .5 0c.3-.1 .6-.4 .7-.6c.6-1 1.1-2 1.6-3c-.1 .6-.2 1.2-.4 1.9c-.1 .4-.4 .8-.6 1.2c-.4 .6-.8 1.2-1.3 1.8c-.4 .5-.9 1-1.5 1.3c-1.1 .7-2.2 1.3-3.3 1.8c-2 .7-4.1 1-6.1 1.6c-.7 .3-1.4 .6-2.2 .9c1.3-.5 2.5-1.1 3.6-2c.5-.4 .8-1.2 1-1.9l-3.8 .7c.9-.6 1.9-1.2 2.9-1.6c1.1-.4 2.3-.6 3.4-1c1-.4 2-.8 2.9-1.3c1.1-.7 2.1-1.4 3-2.3c.6-.6 1.1-1.4 1.6-2.2l-2.4 3.7zM68 41.2l-5.2 1.5c1.1-.5 2.1-1 3.2-1.3c.6-.2 1.3-.2 2-.2zM50 25.8l2 7.7l-.9 .2l.6 .6l-.8 2.2c0-.4 0-.7 0-1.1c-.1-.1-.2-.2-.3-.3l-.3 2l.5 .4c-.2 1-.3 2-.6 2.9c0 .2-.1 .3-.2 .5c-.3-.8-.5-1.7-.5-2.5c-.1-3.4-.1-6.9 0-10.3c0-.8 .2-1.5 .5-2.3zM83.2 34c1.6-.1 3.2-.1 4.8 0c1.3 .1 2.7 .3 3.9 .7c.9 .2 1.7 .7 2.5 1.2c.4 .3 .8 .6 1.2 1c.3 .4 .6 .9 .9 1.3c-.8-.6-1.5-1.1-2.4-1.6c-.2-.1-.5-.2-.8-.2c0 .2 0 .4 .1 .6c.3 .3 .9 .5 1.2 .9c.4 .4 .7 1 1 1.5c-.8-.6-1.5-1.2-2.4-1.7c-.4-.3-1-.6-1.5-.8c-1-.4-2-.8-3.1-1c-1-.3-2.1-.4-3.2-.6l4.4 .2c-.1-.1-.2-.3-.3-.3c-.6-.2-1.2-.3-1.8-.3c-.8-.1-1.7-.1-2.6 0c-.3 .1-.6 .4-1 .5c-.7 0-1.4-.1-2.1-.1c-1.2 .1-2.5 .2-3.7 .5c-1.1 .2-2.3 .5-3.4 .9c.6 0 1.3-.1 1.9 0c.6 .1 1.1 .4 1.7 .4c.9-.1 1.8-.3 2.7-.6c-.5 .4-1 .8-1.5 1.1c-1.1 .4-2.2 .8-3.3 1c-3.4 .8-6.8 1.4-10.3 2l-.1 .6l-.3-.5c-1 .4-2.1 .7-3.1 1.1c-1 .5-2 .9-2.9 1.6c-1.1 .8-2 1.7-2.9 2.7c-.7 .7-1.3 1.5-1.7 2.4c-.7 1.2-1.4 2.5-1.8 3.8c-.5 1.4-.9 2.8-1.2 4.3c-.2 1.1-.4 2.3-.4 3.6c0 .3 .4 .5 .5 .8c.2 .7 .3 1.3 .3 2l1.3-1.1l.2-.9l.6 .6l1.5-1.7c.1 0 .3 0 .5 0c.2-.1 .4-.3 .5-.5c.7-.9 1.3-1.9 1.9-2.8c.2 0 .5 0 .7-.1c.3-.2 .5-.6 .8-.9l-1.1 .2c0-.3-.1-.5 0-.8c.1-.4 .4-.8 .7-1.2c-.3-.1-.7-.1-1 0c-.5 .2-1.1 .5-1.5 .9c-1.1 .9-2 2-3 3l.7-1.4l-.3-.2c.4-.8 .9-1.7 1.6-2.3c.7-.7 1.6-1.2 2.5-1.6c.7-.4 1.5-.5 2.2-.7c1.9-.3 3.9-.4 5.8-.8c1.2-.3 2.3-.7 3.3-1.3c1.1-.6 2.1-1.3 3-2.1c1.2-1.1 2.2-2.4 3.3-3.6l-2 3.4l.6 .6l-.2 .7l3.1-2.8c.1 .1 .3 .2 .5 .2c.3-.1 .6-.2 .8-.4c.5-.5 1-1.2 1.4-1.8l.3 .6c-.8 1.3-1.5 2.6-2.3 3.8c-.4 .6-.9 1.1-1.4 1.6c-.6 .6-1.3 1.1-1.9 1.6c-.6 .4-1.3 .8-1.9 1.1c-.7 .3-1.4 .6-2.2 .8c-1.8 .5-3.7 .8-5.5 1.3c-1 .2-1.9 .5-2.8 1c-1 .5-2.1 1.2-3 2c-1 .8-1.9 1.6-2.6 2.6c-1 1.3-1.9 2.7-2.6 4.1c-.8 1.5-1.4 3-1.9 4.6c-.7 2-1.2 4.1-1.7 6.2c-.5 2.3-.6 4.6-1.1 6.9c0 .2-.2 .2-.3 .3c-.2 0-.3-.1-.4-.2c-.1-.4-.1-.8-.1-1.2c0-12.4 0-24.7 0-37.1l.5 2.3c.1-.1 .2-.2 .2-.3c.5-2 .7-4.1 1.2-6.1c.5-2 2.1-3.9 1.9-6c-.3-3.9-1.8-7.7-3.3-11.4l-.5 1.5c0-1.3-.1-2.6 0-3.9c0-.4 .2-.9 .4-1.3c.2 .1 .3 .2 .4 .4c.6 1.9 .9 3.9 1.6 5.8c.4 1.4 1 2.8 1.7 4.1c.6 1.1 1.3 2.3 2.2 3.2c.7 .8 1.6 1.3 2.6 1.8c1.1-1 2.2-2 3.4-2.8c1.3-.8 2.6-1.5 3.9-2.1c1.7-.7 3.5-1.4 5.4-1.8c1.8-.5 3.8-.8 5.7-1.1c-1.3 .4-2.7 .8-4 1.2c-1.5 .6-2.8 1.2-4.2 1.8c-1 .4-1.9 .8-2.9 1.4c-1.2 .7-2.4 1.4-3.5 2.2c-1.7 1.3-3.5 2.6-4.9 4.2c-1.4 1.6-2.5 3.3-3.7 5.1c.5-1.4 1-2.8 1.7-4.1c.7-1.3 1.6-2.5 2.6-3.7c-.4 .2-.8 .3-1 .5c-.4 .3-.8 .6-1.1 1c-.9 1.4-1.9 2.7-2.6 4.3c-.9 2-1.4 4.2-2 6.4c-.3 1.1-.4 2.2-.4 3.3c-.1 .6 .1 1.2 .2 1.8l.9-1.3l-.1 1.1c.4-.1 .7-.2 1-.4c.2-.1 .4-.3 .5-.5c.6-1.3 1.3-2.6 1.9-4c.3-.8 .5-1.5 .7-2.3l-.7-.8c-.2 .1-.4 .1-.5 .2c-.4 .4-.7 .9-1.1 1.3c.3-.6 .5-1.3 .8-1.9c.5-.9 1.1-1.8 1.7-2.6c.7-1 1.6-1.8 2.5-2.7c.9-.9 1.8-1.8 2.9-2.5c2-1.1 4.2-1.9 6.5-2.7c3.3-1.1 6.7-1.8 10.1-2.8c.9-.3 1.7-.7 2.5-1.1c.9-.5 1.7-1 2.4-1.6c.7-.6 1.4-1.3 1.9-2.1c.5-.6 .9-1.3 1.1-2c.2-.7 .4-1.4 .4-2.1c-.1-.9-.4-1.7-.6-2.5c.3 .3 .6 .6 .8 1c.5 .9 .9 1.9 1.2 2.8c.2 .7 .4 1.3 .4 2c.1 .7 .1 1.5 0 2.2c-.2 1-.6 2-.9 2.9c-.3 .7-.6 1.3-1 1.9c-.5 .6-1 1.2-1.5 1.8c-.5 .5-1 1-1.6 1.4zM87.3 22.3l-.3-1.5c-.1 .2-.1 .5-.1 .7c.1 .3 .2 .5 .4 .8z', 'body', 'bare', 'fine'],
+    ['p', 'M62.4 63c.1 .4 .1 .7 .1 1.1c0 .7-.1 1.5-.3 2.2c-.1 .6-.4 1.2-.7 1.8c0-.5-.1-.9 0-1.4c.2-1.2 .5-2.5 .9-3.7zM67.8 67.1c-.6-.4-1.2-.7-1.6-1.3c-.3-.4-.2-.9-.2-1.4c.4-.1 .7-.2 1-.5c.3-.4 .5-.9 .6-1.4c.1 .8 .1 1.5 .2 2.3c.1 .4 .5 .7 .5 1.1c0 .4-.2 .8-.5 1.2zM50 51.3c.3 1.7 .6 3.4 1 5.1c.1 .3 .4 .6 .5 1c0 2.5-.4 5.1-.4 7.7c0 .6 0 1.3 .2 1.9c.2 .4 .5 .8 .7 1.1l1.5-1.5c-.6 2.1-1.2 4.2-1.6 6.3c-.6 2.7-.9 5.5-1.5 8.3c0 .1-.1 .3-.3 .4l-.5-.2c-.1-9.1-.2-18.2-.1-27.3c0-1 .2-1.9 .5-2.8zM84 49.9c-.3 .6-.6 1.3-.8 1.9c-.1 .3-.1 .6-.1 1c.2 0 .4 .1 .6 .1c.5-.1 .9-.2 1.4-.4c-.5 .4-1 .8-1.6 1.1c-.5 .1-1 .2-1.5 .2l.6-2l-2.4-.3c.6-.4 1.2-.8 1.9-1c.6-.3 1.3-.4 1.9-.6zM73.3 48c-.7 .7-1.4 1.4-2 2.2c-.2 .2-.2 .4-.2 .6c.5-.1 .9-.2 1.4-.3c.9-.4 1.9-.9 2.8-1.4l.1 .9l1.2-.2c-.2 .3-.3 .6-.6 .8c-.5 .5-1.1 .9-1.7 1.3c-1 .5-2 1-3 1.3c-2.1 .5-4.2 .8-6.4 1.1l.8-.6l.2-1.2c-.4-.1-.8-.2-1.2-.2c-1.9 .3-3.7 .6-5.6 1c0-.3 .1-.7 .2-.9c.3-.3 .7-.6 1.1-.6c2.5-.5 5-.6 7.4-1.1c1.1-.3 2.1-.9 3.1-1.4c.9-.4 1.6-.9 2.4-1.3zM67.2 28.8c-.1 .1-.1 .3-.3 .4c-3.2 2.4-6.5 4.7-9.8 6.9c.7-1.2 1.4-2.4 2.4-3.4c1.3-1.2 2.9-2 4.4-2.9c.4-.2 .8-.4 1.3-.6c.6-.2 1.3-.3 2-.4zM87.1 28.2c-.4 1-.7 2-1.3 2.9c-.8 1.1-1.8 2-2.9 2.9c.2 .2 .3 .3 .5 .3c.6 .1 1.1 .1 1.7 .2c-.4 .1-.9 .3-1.3 .4c-2.5 .4-5 .6-7.4 .9c1.4-.5 2.8-.9 4.1-1.6c.5-.3 .8-.9 1.1-1.3c.3-.5 .6-.9 .8-1.4l-1.4-.6l1.2-2l.8 .3l0 .5c.7 .2 1.5 .3 2.1 0c.8-.3 1.4-.9 2-1.5zM50 27.7l1 5.1l-1 1.6c-.2-.4-.4-.9-.5-1.4c-.1-.8-.1-1.6 0-2.5c.1-.9 .3-1.8 .5-2.8zM84 26.4c-.7 .8-1.5 1.7-2.4 2.3c-.9 .6-1.8 .9-2.8 1.3c-1.9 .6-3.9 .9-5.8 1.6c-.7 .2-1.3 .6-1.9 1l.7 .1l.3 1.2l.5 .3c0 .4-.1 .8-.4 1.2c-.3 .4-.8 .8-1.3 1.1c.5 .5 .9 .9 1.4 1.3c.3 .1 .6 .3 .9 .3c.9 .1 1.8 .2 2.7 .2c-.6 .2-1.2 .4-1.8 .5c-2.1 .5-4.3 .8-6.5 1.2c-.8 .2-1.7 .4-2.5 .7c-1.3 .5-2.6 1-3.9 1.6c-.8 .4-1.5 1.1-2.3 1.6c-.3 .1-.6 .1-.8 .2c.2-.4 .4-.7 .5-1.1c.2-.5 .4-1 .4-1.5c0-.4-.4-.7-.5-1c-.1-.3 .1-.6 .1-.9c0-.2-.2-.4-.3-.5l-.9 .1c.8-1 1.7-2 2.6-2.8c.9-.8 1.9-1.5 3-2c1.7-.9 3.5-1.7 5.3-2.2c2.6-.8 5.4-1.1 8-1.9c1.5-.4 2.8-1.2 4.2-1.9c1.2-.6 2.4-1.3 3.5-2zM50 19c.2 .1 .4 .3 .4 .5c.5 1.8 .7 3.6 1.3 5.3c.7 2.2 1.8 4.2 2.8 6.3c-.2 .3-.5 .6-.5 .9c0 .5 .2 1 .5 1.4l-2.5 5.3c0-.3 0-.7 .1-1c.3-1.5 1.3-2.8 1.2-4.3c-.2-2.1-1.4-4-1.9-6.1c-.5-1.6-.7-3.4-1.1-5c-.1-.2-.2-.3-.3-.3l-.5 1.6c-.1-1.3-.1-2.6 0-3.9c0-.3 .3-.5 .5-.7z', 'sheen', 'bare', 'fine'],
+    ['p', 'M50 54.4l.5 9l.3-.5c-.2 3.7-.3 7.4-.4 11.1c0 1.1 .3 2.1 .2 3.2c0 1.2-.3 2.5-.5 3.7c-.2 0-.3-.1-.3-.2c-.2-.9-.3-1.8-.3-2.6c-.1-4.8-.1-9.6 0-14.4c.1-3.1 .3-6.2 .5-9.3zM67 51.4l-5.6 1c.4-.3 .8-.7 1.3-.8c1.4-.2 2.9-.2 4.3-.2zM72.1 51.1l-.3 .9l-.7-.2l-.1 .7l2.4-.5c-.6 .3-1.2 .6-1.9 .8c-1.2 .4-2.4 .6-3.6 .8l2.8-.9l-.5-.8l1.9-.8zM71 31.7c-1.6 .6-3.2 1.1-4.8 1.8c-.5 .2-.8 .6-1.2 1c.2 0 .4 .1 .7 .1c.3 0 .7-.2 1.1-.3l.1 .8l1.1 .5c-.4 .5-.7 1-.9 1.6c-.1 .2 0 .4 .1 .6l.6 .1c.1 .2 .2 .5 .4 .7c.2 .2 .4 .5 .8 .6c.6 .1 1.2 0 1.8 0c-1.7 .3-3.4 .6-5.1 1.1c-1.6 .5-3.2 1.2-4.8 1.9l1-1.2l-.5-.1l.5-1c-.3-.3-.6-.6-.8-.9c-.1-.2 0-.5 0-.7c.1-.2 .2-.3 .4-.4c-.1-.1-.2-.3-.2-.4c0-.5 .1-1 .2-1.4l-1.4 .6c.6-.6 1.3-1.2 2-1.6c.8-.5 1.7-.9 2.6-1.3c.9-.5 1.9-.9 3-1.2c1.1-.4 2.2-.6 3.3-.9zM50 30.3c.2 .8 .5 1.7 .5 2.5c0 .4-.3 .6-.5 .9c-.2-.3-.5-.5-.5-.9c0-.8 .3-1.7 .5-2.5zM50 19.6l0 2c-.1-.1-.2-.2-.2-.3c0-.6 .1-1.1 .2-1.7z', 'glint', 'bare', 'fine'],
+    ['p', 'M69.5 54.4c-.9 .6-1.8 1.2-2.5 1.9c-.8 .8-1.5 1.7-2 2.6c-.4 .6-.7 1.3-.9 2c-.7 2.2-1.2 4.3-1.9 6.4c-.3 1.1-.8 2.1-1.2 3.1c-.2 .4-.5 .7-.8 1c.3-.7 .5-1.4 .7-2.2c.2-.8 .4-1.6 .4-2.4c.1-1.5 0-3.1 0-4.6c0-.6 .1-1.2 .3-1.8c.1-.6 .3-1.3 .6-2c.3-.6 .7-1.2 1.1-1.8l.6 0c.3-.5 .7-1 1.1-1.4c.2-.2 .5-.3 .7-.4l0 .8c.3 .1 .6 .2 .8 .1c.5-.2 .7-.6 1.1-.8c.6-.3 1.2-.4 1.9-.5zM50.1 25c.9 2.7 1.9 5.4 2.1 8.3c.1 1.3-.8 2.4-1.1 3.7c-.4 1.7-.5 3.5-.9 5.3c0 .1-.1 .2-.2 .3c-.1-.1-.3-.2-.3-.3c-.1-.7-.2-1.4-.2-2.2c-.1-4.3-.1-8.6 0-12.9c0-.6 .1-1.3 .2-1.8c.1-.2 .2-.3 .4-.4z', 'bloodD|blood'],
+    ['p', 'M65.2 57.2c-.6 .7-1.2 1.4-1.6 2.2c-.3 .6-.5 1.4-.6 2.2l1.2-1.7c-.4 1.9-.8 3.7-1.4 5.4c-.5 1.6-1.1 3.2-1.7 4.8c-.1 .3-.4 .5-.6 .7c.3-1 .6-2 .8-3.1c.2-2.1 .1-4.3 .3-6.4c.1-.5 .3-1 .5-1.5l.6 0c.4-.7 .8-1.5 1.4-2.1c.2-.3 .7-.4 1.1-.5zM50 25.8l2 7.7l-.9 .2l.6 .6l-.8 2.2c0-.4 0-.7 0-1.1c-.1-.1-.2-.2-.3-.3l-.3 2l.5 .4c-.2 1-.3 2-.6 2.9c0 .2-.1 .3-.2 .5c-.3-.8-.5-1.7-.5-2.5c-.1-3.4-.1-6.9 0-10.3c0-.8 .2-1.5 .5-2.3z', 'blood', 'bare', 'fine'],
+    ['p', 'M62.4 63c.1 .4 .1 .7 .1 1.1c0 .7-.1 1.5-.3 2.2c-.1 .6-.4 1.2-.7 1.8c0-.5-.1-.9 0-1.4c.2-1.2 .5-2.5 .9-3.7zM50 27.7l1 5.1l-1 1.6c-.2-.4-.4-.9-.5-1.4c-.1-.8-.1-1.6 0-2.5c.1-.9 .3-1.8 .5-2.8z', 'bloodL', 'bare', 'fine'],
+    ['p', 'M50 30.3c.2 .8 .5 1.7 .5 2.5c0 .4-.3 .6-.5 .9c-.2-.3-.5-.5-.5-.9c0-.8 .3-1.7 .5-2.5z', 'bloodG', 'bare', 'fine']] };
 // ---- art47.js ----
 // ================= ART 47 (20 Dec, V): the Reed King's Rest, its guardians (V's mound concept sheet). ALL FIRST PASS. =================
 //   PUP.e_moundwarden  an undead tomb guard in reed-and-shell armour: a painted clay mask under a short crown of reeds, a reed cuirass
@@ -27663,7 +27743,7 @@ const NEMESIS_ART = (() => {
   const OPEN = 'M53.4 36.8 C51.6 31.6 51.6 25.4 53.4 20.8 C55.2 16.6 58.4 14.2 61 13 C63.6 14.2 66.8 16.6 68.6 20.8 C70.4 25.4 70.4 31.6 68.6 36.8 Q61 40.4 53.4 36.8 Z';
   def(`<clipPath id="v_n8hc"><path d="${HOOD} ${OPEN}" clip-rule="evenodd"/></clipPath>`, `<clipPath id="v_n8op"><path d="${OPEN}"/></clipPath>`);
   // ---------- The Verdict's head (22 Dec 18:23, V, on the first try: "Let's try again with the face plate take a better look make it
-  // resemble it more and notice the smaller beady eyes in the dark"). Redrawn from the middle one of his hood studies. PLACEHOLDER until his OK.
+  // resemble it more and notice the smaller beady eyes in the dark"). Redrawn from the middle one of his hood studies. APPROVED by V, 22 Dec 22:10 ("Yes ok for verdict and eye flash void and veil creat are fine").
   //   the hood   sits down over the helm's crown (no dark gap above the brow), a crease down its middle, its drape edged in the trim
   //   the crown  one piece in the trim standing on the hood: a broad spearhead in the middle, a horn swept up at each temple a little
   //              lower than its point, a dip between; a dark panel set into each horn, a pale lozenge stone on each flank
@@ -27775,7 +27855,7 @@ const NEMESIS_ART = (() => {
     s += P(BANNER, cl) + Sn('M55.4 68 L53.9 97.2 L55.6 102 L57.8 96.8 L60 104 L62.2 96.8 L64.4 102 L66.1 97.2 L64.6 68', tr, 0.9);
     s += Sn('M57.6 70 Q57 84 57.4 95 M62.6 70 Q63.2 84 62.8 95', '#000', 0.8, 'opacity=".3"');
     for (const [x, y] of [[55.4, 105.2], [60, 107.4], [64.6, 105.2]]) s += Pt(D`M${x - 1.5} ${y - 4} L${x} ${y} L${x + 1.5} ${y - 4} Q${x} ${y - 5.4} ${x - 1.5} ${y - 4} Z`, gold, 0.8);
-    s += realmSigil(r, 60, 83.6, 9.8, { ink: 0.5, small: true }); // (22 Dec 15:17, V) the realm's crest on the banner, in the realm's own colours (it was a sun or a round sign)
+    s += realmSigil(r, 60, 83.6, 9.8, { ink: 0.5, small: true, on: 'banner' }); // (22 Dec 15:17, V) the realm's crest on the banner, in the realm's own colours (it was a sun or a round sign)
     // the belt and its diamond buckle
     s += P('M47.8 63.2 L72.2 63.2 L72.4 67.2 L47.6 67.2 Z', '#2a2026') + Sn('M48.6 64 L71.4 64', '#ffffff', 0.5, 'opacity=".18"');
     s += Pt('M60 60.6 L64.2 65.2 L60 69.8 L55.8 65.2 Z', gold, 1.1) + Pt('M60 62.8 L62 65.2 L60 67.6 L58 65.2 Z', '#1a1418', 0.6) + Cn(60, 65.2, 0.8, gc);
@@ -27860,7 +27940,7 @@ const NEMESIS_ART = (() => {
   const pg = (part, x, y, gc, size, yy, mote) => { const g = [part, f2(x), f2(y), gc, size, 0, mote ? gc : null, mote || null, pulse(yy)];
     return A21K.live(g, { 3: () => (A21K.reduced() ? gc : A21K.mixHex(gc, '#ffffff', 0.55 * beat(yy))) }); };
   // (22 Dec 19:15, V: "When ascend for the new set have the beady eyes flicker and flash with a bright flash when ascending") The Verdict's
-  // beads, Ascended. PLACEHOLDER numbers.
+  // beads, Ascended. APPROVED by V, 22 Dec 22:10 ("Yes ok for verdict and eye flash void and veil creat are fine"): the flicker, the flash and their numbers stand.
   //   flicker  they gutter instead of keeping the slow beat of the other lights: BEAD.rate steps a second, most near full, about one in
   //            five dipped almost out, about one in six flared to two or three times the light (and whiter); both eyes together, as one gaze
   //   flash    on Ascending the two beads burst white: BEAD.wait seconds after the moment (so the form's own burst of light, which
@@ -28016,7 +28096,7 @@ const PARAGON_ART = (() => {
   const offSvg = (o) => { const r = zr(o), [, tr, gc] = ZT[r], asc = !!o.asc;
     let s = plateArm(ARM.L, {}) + armTop(ARM.L);
     s += P(SHIELD, GOLD) + Pt(FIELD, U('p9Field_' + r), 1.2) + Sn('M22.8 62.4 L32 60 L41.2 62.4 L41.2 74 Q41.2 85.2 32 91.6 Q22.8 85.2 22.8 74 Z', tr, 0.6, 'opacity=".75"');
-    s += realmSigil(r, 32, 74.6, 20.5, { ink: 0.55, small: true }); // (22 Dec 15:17, V) the realm's crest, in the realm's own colours whatever set is worn (it was a sunburst)
+    s += realmSigil(r, 32, 74.6, 20.5, { ink: 0.55, small: true, on: 'shield' }); // (22 Dec 15:17, V) the realm's crest, in the realm's own colours whatever set is worn (it was a sunburst)
     s += hi('M18.4 59.4 L32 55.6 L44 58.8', 0.9, 0.75) + Sn('M46.2 60 L46.2 74 Q46.2 88 33 97', RIM, 1.2, 'opacity=".55"') + Sn('M18.6 62 L18.6 74 Q18.6 86 27 93', '#000', 0.6, 'opacity=".25"');
     for (const [x, y] of [[19.4, 59.6], [44.6, 59.6], [18.6, 76], [45.4, 76], [32, 96.4], [32, 55.8]]) s += rivet(x, y, 0.7, '#fff0c0');
     return s; };
@@ -36588,6 +36668,101 @@ HUB_SCENES.dg_rk_niche = async (s) => {
   else if (v === 'offer') { t.niche[n] = 'offer'; t.favour = Math.min(RKT.favourMax, (t.favour || 0) + 1); save();
     await infoModal('An Offering', scenePara('You leave what you can spare: a coin, a strip of cloth, a little of your bread. For a moment the chimes are still.') + `<p>${esc(`Ancestors’ Favour ${t.favour}: every hero starts the fight with the Reed King holding ${t.favour} more Ward${t.favour > 1 ? 's' : ''}.`)}</p>` + (Object.values(t.niche).includes('take') ? '' : `<p>${esc(t.favour >= RKT.urnOfferings ? `An offering at every place. Defeat the Reed King and the ${ITEMS.urnravenous.name} is yours, on top of his two pieces.` : `Offerings: ${t.favour} of ${RKT.urnOfferings} toward the ${ITEMS.urnravenous.name}.`)}</p>`), 'Go on'); }
 };
+// ---- wagon.js ----
+// wagon.js (23 Dec, V): the travelling merchant travels.
+// V (07:50): "a random event of a rare relic and items merchant that travels the map sometimes visit Wrens hut, brackenford, the
+// abandoned camp and sells from the general pool and new items". V (12:19): "relic is not new and have the wagon merchant travel".
+// So it is the wagon merchant the game already had who moves; there is no second merchant and no relic tier.
+// V (18:44): "Moves and stays put in each location for an about a quarter of a day. Stock rotates around you can request for a minimal
+// fee for an item to be put on hold for you to buy later if need as service provided by this vendor."
+// V's: he travels; Wenna's Hut, Brackenford and the Abandoned Camp are where he turns up; he stays about a quarter of a day in each
+// place; his stock rotates; he will hold an item for a small fee (the stock and the hold are in newgear.js).
+// Mine, each a PLACEHOLDER until V's final OK: "a quarter of a day" is one time of day (the day cycle has four: morning, day, dusk,
+// night), so he moves on at every change of it, one stop along his round each time; the round is his own pitch on the east road and
+// the three calls in an order drawn from the run's seed; each new day he starts one stop further along, so over four days every place
+// sees him at every hour; a run's first morning he is at his own pitch; he does not go to the hut until the party has learned of it
+// (that leg he keeps to his pitch); where exactly he draws up at each place; the board at his empty pitch; every line of text.
+// Not changed: he trades in the morning and by day only, as he always did. At dusk and at night the wagon stands shut where it is
+// (night lasts until the party rests, as for everything else).
+// Load order: this file sits before main.js on purpose. main.js's boot() scales the map and lays out its props while the script is
+// still loading, so places and props added by a later file would miss both. (ngShuffled is newgear.js's; it is only called in play.)
+const WAGON = { trade: ['morning', 'day'], visits: ['hermit', 'town', 'oldcamp'],
+  place: { road: 'the pitch on the east road', hermit: 'Wenna’s Hut', town: 'Brackenford', oldcamp: 'the Abandoned Camp' },
+  // design coordinates (×WS in the world): the wagon, the man, the spot you walk into
+  at: { hermit: { wagon: [-9.3, -17.5], man: [-9.9, -16.5], spot: [-9.7, -16.3] }, oldcamp: { wagon: [19.0, -14.5], man: [18.5, -13.5], spot: [18.6, -13.4] } },
+  home: { wagon: [13.8, 10.4], crates: [12.0, 10.6], spot: [13.4, 9.0], board: [12.7, 9.9] },
+  town: { wagon: [6.6, 12.2], man: [7.9, 11.8], spot: [7.8, 12.0] } }; // Brackenford's square has its own map and its own coordinates
+for (const k of Object.keys(WAGON.at)) WAGON.at[k].manW = typeof wpt === 'function' ? wpt(WAGON.at[k].man.slice()) : WAGON.at[k].man.slice(); // the man's place, scaled with the world
+
+// ---------- where he is ----------
+function wagonRoute(G) { // the order of his round, fixed for the run
+  if (!Array.isArray(G.wagonRoute) || G.wagonRoute.length !== WAGON.visits.length + 1 || G.wagonRoute[0] !== 'road' || WAGON.visits.some((k) => !G.wagonRoute.includes(k)))
+    G.wagonRoute = ['road'].concat(ngShuffled(WAGON.visits, (Math.imul((G.seed | 0) || 7, 0x85EBCA6B) ^ 0x3a90) >>> 0));
+  return G.wagonRoute;
+}
+const wagonTods = () => (typeof DAYC !== 'undefined' ? DAYC.order : ['morning', 'day', 'dusk', 'night']);
+const wagonPh = (G) => Math.max(0, wagonTods().indexOf(typeof todOf === 'function' ? todOf(G) : 'morning'));
+function wagonStopAt(G, day, ph) { // one stop along the round at every change of the time of day; each new day starts one stop further on
+  const r = wagonRoute(G); let s = r[((Math.max(1, day || 1) - 1) + (ph || 0)) % r.length];
+  if (s === 'hermit' && typeof questPoiVisible === 'function' && !questPoiVisible(G, 'hermit')) s = 'road'; // the hut is not on the party's map yet
+  return s;
+}
+function wagonStop(G) { return G ? wagonStopAt(G, G.day, wagonPh(G)) : 'road'; }
+function wagonNext(G) { const n = wagonTods().length, ph = wagonPh(G), last = ph >= n - 1; return { stop: wagonStopAt(G, (G.day || 1) + (last ? 1 : 0), last ? 0 : ph + 1), tod: wagonTods()[last ? 0 : ph + 1] }; } // where he goes next, and when
+function wagonTrading(G) { return WAGON.trade.includes(typeof todOf === 'function' ? todOf(G) : 'morning'); }
+function wagonTurn(G) { // how many times he has set out his wares before this time: his stock turns once each time he does (newgear.js)
+  const T = WAGON.trade, i = T.indexOf(typeof todOf === 'function' ? todOf(G) : 'morning'); return (Math.max(1, (G && G.day) || 1) - 1) * T.length + (i < 0 ? T.length - 1 : i);
+}
+function wagonBoard(G) { // the words on the board at his empty pitch
+  const st = wagonStop(G), nx = wagonNext(G), tod = typeof todOf === 'function' ? todOf(G) : 'morning', P = WAGON.place;
+  const now = wagonTrading(G) ? `Trading at ${P[st]} ${tod === 'morning' ? 'this morning' : 'through the day'}.` : `Drawn up at ${P[st]}, shut for the ${tod === 'dusk' ? 'evening' : 'night'}.`;
+  const when = { morning: 'in the morning', day: 'at midday', dusk: 'at dusk', night: 'at nightfall' }[nx.tod];
+  return now + (nx.stop === st ? '' : nx.stop === 'road' ? ` Back at this pitch ${when}.` : ` Then ${P[nx.stop]} ${when}.`);
+}
+if (typeof POIS !== 'undefined' && POIS.merchant) POIS.merchant.text = 'A painted wagon with odd wares. It moves on at every change of the time of day: its pitch on the east road, Brackenford, Wenna’s Hut, the Abandoned Camp.';
+
+// ---------- on the overworld: a place to walk into beside each stop, live only while he is there ----------
+if (typeof SPOTS !== 'undefined') {
+  const home = SPOTS.find((s) => s.id === 'merchant'); if (home) { home.wg = 'road'; home.live = (G) => wagonStop(G) === 'road'; }
+  for (const k of Object.keys(WAGON.at)) { const A = WAGON.at[k];
+    SPOTS.push({ id: 'merchant_' + k, kind: 'poi', poi: 'merchant', when: ['morning', 'day'], x: A.spot[0], z: A.spot[1], r: 1.0, label: 'Travelling Merchant', lx: A.wagon[0], lz: A.wagon[1], ly: 1.9, wg: k, live: (G) => wagonStop(G) === k }); }
+  // his own pitch while he is away: a board that says where he has gone
+  SPOTS.push({ id: 'wagon_note', kind: 'scene', scene: 'wagon_note', x: WAGON.home.spot[0], z: WAGON.home.spot[1], r: 1.2, label: 'An empty pitch', lx: WAGON.home.wagon[0], lz: WAGON.home.wagon[1], ly: 1.9, always: true, live: (G) => wagonStop(G) !== 'road' });
+}
+if (typeof spotLive === 'function') { const _sl = spotLive; spotLive = function (s) { if (s && s.wg && typeof UI !== 'undefined' && UI.G && wagonStop(UI.G) !== s.wg) return false; return _sl(s); }; }
+const wagonSpot = () => (typeof SPOTS === 'undefined' ? null : SPOTS.find((s) => s.poi === 'merchant' && s.wg === wagonStop(UI.G)) || SPOTS.find((s) => s.id === 'merchant')); // where a tap on him walks to (main.js)
+if (typeof HUB_SCENES !== 'undefined') {
+  HUB_SCENES.wagon_note = async () => {
+    await infoModal('The merchant’s pitch', `<p>Wheel ruts, a cold fire, and no wagon. A painted board hangs on the lantern post:</p><p>“${wagonBoard(UI.G)}”</p>`); };
+  HUB_SCENES.wagoner = async () => { await new Promise((res) => { UI.shopDone = res; openShop('merchant'); }); }; // in Brackenford's square
+}
+
+// ---------- the man himself: the one figure the map already had, stood where the wagon is ----------
+function wagonPlaceMan() { // put him where he is now. The wagon and the labels follow the clock at once; this keeps him in step with them
+  const G = typeof UI !== 'undefined' ? UI.G : null; if (!G || typeof EX === 'undefined') return; const st = wagonStop(G);
+  for (const m of EX.npcs || []) { if (st === 'town') { m.hidden = true; continue; } // he is inside Brackenford's walls
+    const a = st === 'road' ? MERCHANT_AT : WAGON.at[st].manW; if (a) { m.x = a[0]; m.z = a[1]; } } }
+if (typeof npcHours === 'function') { const _nh = npcHours; npcHours = function () { _nh(); wagonPlaceMan(); }; }
+if (typeof todRefreshWorld === 'function') { const _trw = todRefreshWorld; todRefreshWorld = async function () { // the time of day has just changed: move him before the slower refresh of the map's groups
+  if (typeof EX !== 'undefined' && typeof UI !== 'undefined' && UI.G && typeof MODE !== 'undefined' && MODE !== 'title') { for (const m of EX.npcs || []) m.hidden = CUR_MAP !== 'world' || !isDaytime(UI.G); wagonPlaceMan(); }
+  return _trw.apply(this, arguments); }; }
+
+// ---------- the wagon: one at each stop, shown only where he is; his own leaves the pitch with him ----------
+if (typeof marchLayout === 'function') { const _ml = marchLayout; marchLayout = function (add, Rr, free) {
+  _ml(add, Rr, free);
+  const put = (type, x, z, v, k, lean, o) => { add(type, x, z, v, k, lean); const p = PLACE[PLACE.length - 1]; p.noObst = true; if (o) Object.assign(p, o); return p; };
+  const clear = (x, z, r) => { for (let j = PLACE.length - 1; j >= 0; j--) { const p = PLACE[j]; if (['pine', 'oak', 'bush', 'deadtree', 'tuft', 'rock', 'boulder', 'snag'].includes(p.type) && Math.hypot(p.x - x, p.z - z) < r) PLACE.splice(j, 1); } };
+  for (const k of Object.keys(WAGON.at)) { const A = WAGON.at[k], off = (G) => wagonStop(G) !== k; clear(A.wagon[0], A.wagon[1], 2.0); clear(A.spot[0], A.spot[1] + 1.2, 2.6); // room round the wagon, and nothing tall between him and the camera (which looks from the south)
+    put('wagon', A.wagon[0], A.wagon[1], 1, 1, 0.16, { hideIf: off }); put('crates', A.wagon[0] - 1.6, A.wagon[1] + 0.3, 0, 0.8, 0.16, { hideIf: off }); }
+  const away = (G) => wagonStop(G) !== 'road', H = WAGON.home;
+  for (const p of PLACE) if ((p.type === 'wagon' && Math.hypot(p.x - H.wagon[0], p.z - H.wagon[1]) < 0.2) || (p.type === 'crates' && Math.hypot(p.x - H.crates[0], p.z - H.crates[1]) < 0.2)) p.hideIf = away;
+  put('signpost', H.board[0], H.board[1], 0, 0.9, 0.1, { hideIf: (G) => !away(G) }); }; } // the board, up only while he is gone
+
+// ---------- in Brackenford: the wagon drawn up in the square, the man beside it ----------
+if (typeof HUBS !== 'undefined' && HUBS.town) { const H = HUBS.town, T = WAGON.town, here = (G) => wagonStop(G) === 'town';
+  H.npcs = H.npcs || []; H.npcs.push({ id: 'wagoner', fig: 'merchant', name: 'Travelling Merchant', at: T.man.slice(), face: 1, when: ['morning', 'day'], live: here });
+  H.spots.push({ id: 'wagoner', kind: 'scene', scene: 'wagoner', x: T.spot[0], z: T.spot[1], r: 0.9, label: 'Travelling Merchant', lx: T.wagon[0], lz: T.wagon[1], ly: 2.0, always: true, when: ['morning', 'day'], live: here });
+  const _p = H.props; H.props = (add, Rr) => { if (_p) _p(add, Rr); const n0 = PLACE.length; add('wagon', T.wagon[0], T.wagon[1], 1, 0.9); if (PLACE.length > n0) { const p = PLACE[PLACE.length - 1]; p.hideIf = (G) => !here(G); p.noObst = true; } }; }
 // ---- fight3d.js ----
 // ================= FIGHT ON THE MAP: the demo's combat engine, played out by the puppets in the diorama =================
 const KIND_COLOR = { phys: '#ffb38a', magic: '#cfb8ff', buff: '#7fdc8a', heal: '#7fdc8a', debuff: '#ff8a8a', summon: '#c9e86a', execute: '#ff5a4a', ult: '#ffd27a' };
@@ -37294,7 +37469,7 @@ async function endFight3() {
   if (ctx.group) { G.enc3 = (G.enc3 || []).filter((e) => e.id !== ctx.group.def.id); ctx.group.gone = true; }
   if (!ctx.poi && R() < 0.3) {
     const roll = R();
-    if (roll < 0.5) { const id = pick(['longsword', 'shortbow', 'brigandine', 'robes', 'leathers', 'coin', 'wolftooth', 'axes', 'wand']); sum.items.push({ item: id }); }
+    if (roll < 0.5) { const id = pick(typeof FIGHT_FINDS !== 'undefined' ? FIGHT_FINDS : ['longsword', 'shortbow', 'brigandine', 'robes', 'leathers', 'coin', 'wolftooth', 'axes', 'wand']); sum.items.push({ item: id }); }
     else if (roll < 0.67) { const s = G.slots.filter((x) => x && x.charges < CONSUMABLES[x.id].max && !CONSUMABLES[x.id].noRest && !CONSUMABLES[x.id].nightRefill); if (s.length) { const x = pick(s); x.charges += 1; notes.push(`Found supplies: +1 ${CONSUMABLES[x.id].name} charge`); } } // (7 Nov, V) about 1 fight in 20 (was 1 in 7)
   }
   if (!ctx.poi && typeof thornArcFind === 'function') thornArcFind(G, sum, notes); // (21 Dec, V) the Thorn Arc: a rare find wherever random loot turns up (thornarc.js)
@@ -38219,7 +38394,9 @@ function openShop(kind, tab) {
     const stock = kind === 'market' ? marketStock(G) : kind === 'dwarves' ? DWARF_STOCK : kind === 'crow' ? crowStock(G) : kind === 'smith' ? smithStock(G) : kind === 'ninefold' ? ninefoldStock(G) : merchantStock(G);
     if (kind === 'ninefold' && !stock.length) s += `<p class="dim">"Sold out! You have cleaned me out, friend."</p>`;
     if (kind === 'crow' && !stock.length) s += `<p class="dim">"The fork? Sold. One of a kind, that was." The crow preens.</p>`;
-    for (const id of stock) s += row(itemName(id), esc(itemLine(id)) + whoFits(G, id), pr(ITEMS[id].price) + 'g', 'buyItem', `data-id="${id}" data-k="${kind}"`, G.gold < pr(ITEMS[id].price) || G.bag.length >= BAG_MAX);
+    const hold = kind === 'merchant' && typeof wagonHoldHtml === 'function'; // (23 Dec, V) the travelling merchant holds a piece for a small fee (newgear.js)
+    if (hold) s += wagonShopNote(G);
+    for (const id of stock) s += row(itemName(id), esc(itemLine(id)) + whoFits(G, id) + (hold ? wagonHoldHtml(G, id) : ''), pr(ITEMS[id].price) + 'g', 'buyItem', `data-id="${id}" data-k="${kind}"`, G.gold < pr(ITEMS[id].price) || G.bag.length >= BAG_MAX);
     for (const [id, T_] of Object.entries(TOOLS)) if (T_.price && T_.at === kind) s += row(T_.name, `${T_.uses} use${T_.uses === 1 ? '' : 's'} per fight. ${T_.text}`, pr(T_.price) + 'g', 'buyTool', `data-id="${id}"`, G.gold < pr(T_.price) || G.bag.length >= BAG_MAX); // (21 Dec, V) a special shot the Firebeards sell
   } else if (t === 'sell') {
     if (!G.bag.length) s += `<p class="dim">The bag is empty.</p>`;
@@ -38396,7 +38573,7 @@ function onTap(px, py) {
   if (hit && hit.party) { hit.poseHold = 'cheer'; setTimeout(() => { if (hit.poseHold === 'cheer' && MODE === 'map') hit.poseHold = null; }, 600); return; }
   if (hit && gfigs.includes(hit)) { const L = leader(); const dx = L.x - hit.x, dz = L.z - hit.z, d = Math.hypot(dx, dz) || 1; walkTo(hit.x + dx / d * 0.8, hit.z + dz / d * 0.8); CAM.manual = 0; return; }
   if (hit && pfigs.includes(hit)) { const k = Object.keys(EX.posts).find((k) => EX.posts[k].figs.includes(hit)); const sp = SPOTS.find((s) => s.id === k); if (sp) { goToSpot(sp); return; } }
-  if (hit && (EX.npcs || []).includes(hit)) { goToSpot(SPOTS.find((s) => s.id === 'merchant')); return; }
+  if (hit && (EX.npcs || []).includes(hit)) { goToSpot(typeof wagonSpot === 'function' ? wagonSpot() : SPOTS.find((s) => s.id === 'merchant')); return; } // (23 Dec) he travels: walk to where he is today (wagon.js)
   if (hit && hit === EX.vessa) { goToSpot(SPOTS.find((s) => s.id === 'glade')); return; }
   if (hit && hfigs.includes(hit)) { const id = hit === EX.spirit ? 'spirit' : ({ innkeeper: 'inn', trader: 'market' }[hit.npcId] || hit.npcId); const sp = SPOTS.find((s) => s.id === id); if (sp) { goToSpot(sp); return; } }
   const p = groundAt(px, py); if (!p) return; walkTo(p[0], p[2]); CAM.manual = 0; hideHint();
@@ -40881,6 +41058,221 @@ function dqOverwatch(C, u, e) {
 
 // ---- where the shots are sold
 if (typeof GEAR2_WHERE !== 'undefined') for (const [id, a] of Object.entries(AMMO_DEF)) GEAR2_WHERE[id] = [a.at === 'dwarves' ? `Sold by the Firebeard Machinist (${a.price} gold)` : `Sold in the back alley in town (${a.price} gold)`].concat(id === DQ.starter ? ['Handed to a Rogue who becomes a Deadeye, with the Shortbow'] : []);
+// ---- newgear.js ----
+// newgear.js (23 Dec, V): 21 new pieces of gear that fill gaps in what the game had (22 at first: V cut the Hexsteel Saber the same day).
+// V asked what gear was missing and for "about 20 new items ranging from wands, daggers and focus, various weapons new armor, robes,
+// trinkets and other gear. Majority to fill missing blanks ... but not exactly heavily invent new mechanics". I proposed 20; V edited
+// them and added two (11:26): "Hazel prayer wand at start of each fight heal one Hp to lowest hero. Duskfang daggers if you ambush a
+// weakened enemy deal an extra plus one damage. Rapier and buckler exert 2 strike with a basic attack next physical attack you take
+// reduce the damage by 1. Censer and ward shield in addition to 2 damage ward cap plus one. Tinkers wrench exert 1 fix a construct heal
+// it 2 Hp. Spellsteel Hammer- 2 physical and 2 magic hit Pilgrim's Habit can't be slowed. Iron silk Robes 3/1 plus one max HP start
+// with 1/1. For armor remember it needs guard ward caps and how much guard ward it provides on own. Edit these and what is missing and
+// add into game any skill requirements".
+//
+// V's: the rules quoted above, the Spellsteel Hammer and the Iron Silk Robes. Mine, each a PLACEHOLDER until V's final OK: every other
+// name and rule (from the list V read), every requirement, every price, each armour's caps and starting Guard and Ward (bar the Iron
+// Silk Robes'), the two action names (Guarded Thrust, Quick Fix), where each piece turns up, and these readings:
+//   "exert 2" / "exert 1" = a main action that is an Exertion with a 2- / 1-round cooldown (as on the Thorn Arc and the Stonewatcher
+//                           Staff): the weapon's own attack rests the round after.
+//   "lowest hero"         = the hero with the least HP left as a share of their own (the Dawnwarden Mace's measure).
+//   "next physical attack you take" = the next enemy physical attack aimed at you, however many rounds away; magic attacks pass it by.
+//   "a construct"         = the Artificer's Construct or Alembic, whoever on your side built it.
+//   "3/1 ... start with 1/1" = Guard cap 3, Ward cap 1; starts with 1 Guard and 1 Ward.
+// (23 Dec 12:19, V) "Cut saber, relic is not new and have the wagon merchant travel, the rapier buckler is the next before guard so it's
+// possible to reduce damage so guard doesn't break a guard". So: the Hexsteel Saber is out (21 pieces); there is no relic tier and no
+// second merchant: the travelling merchant carries three of his six new pieces a run and now moves between places (wagon.js); the
+// buckler's cut comes off the next physical attack before Guard (engine.js hit()), and an attack cut to nothing spends no Guard.
+const NGX = { heal: 1, dusk: 1, thrustCd: 2, thrustCut: 1, fixCd: 1, fix: 2, bracer: 1, check: 10, chest: 2, wagonOwnN: 4, wagonOwnStep: 4, wagonN: 3, wagonStep: 2, holdFee: 10, cut: { hexsaber: 130 } }; // cut: pieces taken out again, and the gold a run gets back for one it holds
+const NG_FIXABLE = ['construct', 'alembic'];
+const NG_PH = ' (Placeholder)';
+
+Object.assign(ITEMS, {
+  // ---------- wands and a focus ----------
+  prayerwand: { slot: 'weapon', name: 'Hazel Prayer-Wand', cat: 'Weapon + focus', dmg: 2, dt: 'magic', range: 'ranged', req: { spirit: 5 }, price: 60, prayerHeal: NGX.heal,
+    text: `A hazel switch wound with prayer-cord. At the start of each fight, the hero with the lowest HP heals ${NGX.heal}.` + NG_PH },
+  rimewand: { slot: 'weapon', name: 'Rimewood Wand', named: true, cat: 'Weapon + focus', dmg: 2, dt: 'magic', range: 'ranged', req: { lore: 5 }, price: 120, elem: 'frost', chillOnce: true,
+    text: 'A wand of frost-bitten rowan that never thaws. It strikes with Frost; your first hit with it each turn applies Chill.' + NG_PH },
+  wardorb: { slot: 'weapon', name: 'Warding Orb', named: true, cat: 'Weapon + focus', dmg: 2, dt: 'magic', range: 'ranged', req: { lore: 5 }, price: 120, wardStart: 1,
+    text: 'A glass orb with a slow light turning inside it. Start each fight with +1 Ward (up to your Ward cap).' + NG_PH },
+  // ---------- blades ----------
+  fendarts: { slot: 'weapon', name: 'Fen Darts', cat: 'Ranged', dmg: 2, dt: 'phys', range: 'ranged', req: { finesse: 4 }, price: 45, ambush: 1,
+    text: 'A roll of weighted marsh darts. Ambush +1.' + NG_PH },
+  duskfang: { slot: 'weapon', name: 'Duskfang Daggers', named: true, cat: 'Dual wield', dmg: 2, dt: 'phys', range: 'melee', req: { finesse: 6 }, price: 130, ambush: 1, duskfang: true,
+    text: `Two blackened fangs of steel. Ambush +1. An Ambush on a Weakened enemy deals +${NGX.dusk} more.` + NG_PH },
+  rapierbuckler: { slot: 'weapon', name: 'Rapier & Buckler', cat: 'Standard', dmg: 3, dt: 'phys', range: 'melee', req: { finesse: 5 }, price: 80, shield: true, guardThrust: true,
+    text: `A slim blade and a small steel buckler. Guarded Thrust (main action, Exertion, ${NGX.thrustCd}-round cooldown): strike with your basic attack; the next physical attack against you deals ${NGX.thrustCut} less, before your Guard (cut to nothing, it spends no Guard). The rapier’s own attack rests next round.` + NG_PH },
+  censershield: { slot: 'weapon', name: 'Censer & Ward-Shield', cat: 'Standard', dmg: 2, dt: 'phys', range: 'melee', req: { spirit: 5 }, price: 70, shield: true, wPlus: 1,
+    text: 'A weighted censer on a chain, and a shield painted with warding signs. +1 Ward cap.' + NG_PH },
+  tinkerwrench: { slot: 'weapon', name: 'Tinker’s Wrench', cat: 'Standard', dmg: 3, dt: 'phys', range: 'melee', req: { wits: 5 }, price: 50, quickFix: true,
+    text: `A long iron wrench, heavy enough to settle an argument. Quick Fix (main action, Exertion, ${NGX.fixCd}-round cooldown): repair a Construct or an Alembic on your side, healing it ${NGX.fix}. The wrench’s own attack rests next round.` + NG_PH },
+  fenglaive: { slot: 'weapon', name: 'Fen Glaive', cat: 'Heavy', dmg: 4, dt: 'phys', range: 'melee', req: { finesse: 6 }, price: 120, reach: true,
+    text: 'A reed-cutter’s long blade on a pole. It reaches Out of Reach foes.' + NG_PH },
+  spellhammer: { slot: 'weapon', name: 'Spellsteel Hammer', named: true, cat: 'Heavy', dmg: 2, dt: 'phys', range: 'melee', req: { might: 5, lore: 3 }, price: 160, hybrid: 2,
+    text: 'A war hammer with a head of spell-quenched steel. Core attack: 2 physical and 2 magic.' + NG_PH },
+  // ---------- armour and robes: gCap / wCap are the caps, g0 / w0 what it starts each fight with ----------
+  gambeson: { slot: 'gear', name: 'Quilted Gambeson', gCap: 2, wCap: 1, g0: 1, w0: 1, price: 90, immune: 'bleeding',
+    text: 'Layered linen, stitched tight. Immune to Bleeding.' + NG_PH },
+  scholarrobes: { slot: 'gear', name: 'Scholar’s Robes', gCap: 0, wCap: 3, g0: 0, w0: 2, req: { lore: 4 }, price: 70, hp: 2,
+    text: 'Good wool, deep sleeves, ink on the cuffs. +2 max HP.' + NG_PH },
+  pilgrimhabit: { slot: 'gear', name: 'Pilgrim’s Habit', gCap: 1, wCap: 3, g0: 1, w0: 1, req: { spirit: 5 }, price: 90, immune: 'slow',
+    text: 'A road-worn habit, belted for walking. Immune to Slow.' + NG_PH },
+  hexweave: { slot: 'gear', name: 'Hexweave Robes', named: true, gCap: 1, wCap: 3, g0: 0, w0: 2, req: { lore: 5 }, price: 130, immune: 'weaken',
+    text: 'Robes with counter-hexes sewn into the lining. Immune to Weaken.' + NG_PH },
+  cinderwool: { slot: 'gear', name: 'Cinderwool Cloak', gCap: 2, wCap: 2, g0: 1, w0: 0, price: 90, immune: 'burn',
+    text: 'A cloak of wool felted with ash; sparks die on it. Immune to Burn.' + NG_PH },
+  ironsilk: { slot: 'gear', name: 'Iron Silk Robes', gCap: 3, wCap: 1, g0: 1, w0: 1, req: { lore: 5 }, price: 110, hp: 1,
+    text: 'Silk spun with iron thread: it hangs like a robe and turns a blade like mail. +1 max HP.' + NG_PH },
+  // ---------- trinkets ----------
+  strongbelt: { slot: 'trinket', name: 'Strongman’s Belt', price: 60, statCheck: { might: NGX.check }, text: `+${NGX.check}% on your Might checks.` + NG_PH },
+  sagemonocle: { slot: 'trinket', name: 'Sage’s Monocle', price: 60, statCheck: { lore: NGX.check }, text: `+${NGX.check}% on your Lore checks.` + NG_PH },
+  wardknot: { slot: 'trinket', name: 'Warding Knot', price: 70, wardStart: 1, text: 'Start each fight with +1 Ward (up to your Ward cap).' + NG_PH },
+  marksbracer: { slot: 'trinket', name: 'Marksman’s Bracer', price: 90, rangedNoGuard: NGX.bracer, text: `Your ranged weapon hits deal +${NGX.bracer} to an enemy with no Guard.` + NG_PH },
+  ironwill: { slot: 'trinket', name: 'Iron Will Band', named: true, price: 130, tCap: 1, text: '1 Tenacity pip at the start of every fight.' + NG_PH },
+});
+const NG_IDS = ['prayerwand', 'rimewand', 'wardorb', 'fendarts', 'duskfang', 'rapierbuckler', 'censershield', 'tinkerwrench', 'fenglaive', 'spellhammer',
+  'gambeson', 'scholarrobes', 'pilgrimhabit', 'hexweave', 'cinderwool', 'ironsilk', 'strongbelt', 'sagemonocle', 'wardknot', 'marksbracer', 'ironwill'];
+
+// ---------- armour that adds max HP (until now only a trinket could) ----------
+{ const _mh = heroMaxHp; heroMaxHp = function (h) { let v = _mh(h); const g = h && h.gear ? ITEMS[h.gear] : null; if (g && g.slot === 'gear' && g.hp) v += g.hp; return v; }; }
+
+// ---------- the stat-check trinkets (Wits and Spirit had theirs: the Night-Watch Lantern, the Ancestor Mask) ----------
+if (typeof heroCheckChance === 'function') { const _hc = heroCheckChance; heroCheckChance = function (G, h, k, mod) {
+  const T = h && h.trinket ? ITEMS[h.trinket] : null; return _hc(G, h, k, (mod || 0) + (T && T.statCheck && T.statCheck[k] ? T.statCheck[k] : 0)); }; }
+
+// ---------- fight start: the Censer's Ward cap, the Orb's and the Knot's Ward, the Prayer-Wand's heal ----------
+{ const _b2 = buildHeroUnit2; buildHeroUnit2 = function (C, h, u) {
+  _b2(C, h, u); const w = ITEMS[h.weapon], tr = h.trinket ? ITEMS[h.trinket] : null;
+  if (w && w.wPlus) { u.wCapBase += w.wPlus; recalcCaps(C, u); }
+  for (const it of [w, tr]) if (it && it.wardStart && u.ward < u.wCap) u.ward = Math.min(u.wCap, u.ward + it.wardStart); }; } // up to the cap: it never takes a Ward an over-cap charm gave
+{ const _f2 = fightStart2; fightStart2 = function (C) {
+  _f2(C);
+  for (const u of heroesUp(C)) { const w = u.weapons ? ITEMS[u.weapons[0]] : null; if (!w || !w.prayerHeal) continue;
+    const t = heroesUp(C).slice().sort((a, b) => hpPct(a) - hpPct(b))[0]; if (!t || t.hp >= t.maxHp) continue; // everyone whole: nothing to mend
+    emit(C, { t: 'callout', target: u.uid, text: 'Prayer-Wand', cls: 'heal' }); healU(C, u, t, w.prayerHeal); } }; }
+
+// ---------- the Rimewood Wand: the first hit each turn applies Chill (Emberbrand's rule, in Frost) ----------
+{ const _wr = weaponRiders; weaponRiders = function (C, src, tgt, o) {
+  _wr(C, src, tgt, o); if (!isHero(src) || !src.weapons || !up(tgt)) return;
+  const w = wpn(src), key = C.round + ':' + C.tier;
+  if (w && w.chillOnce && src.chillTurn !== key) { src.chillTurn = key; addSt(C, src, tgt, 'chill', { n: 1 }); } }; }
+
+// ---------- hit bonuses: the Duskfang Daggers (an Ambush on a Weakened enemy), the Marksman's Bracer (a ranged hit on an enemy with no Guard) ----------
+{ const _ib = itemHitBonus; itemHitBonus = function (C, u, t, o) {
+  let d = _ib(C, u, t, o); if (!o || !u || !u.weapons || !t) return d;
+  const w = wpn(u), tr = u.h && u.h.trinket ? ITEMS[u.h.trinket] : null;
+  if (w && w.duskfang && o.weapon && o.ambush && t.st && t.st.weaken) { d += NGX.dusk; emit(C, { t: 'callout', target: t.uid, text: `Duskfang +${NGX.dusk}`, cls: 'gold' }); }
+  if (tr && tr.rangedNoGuard && o.weapon && o.ranged && t.guard <= 0) d += tr.rangedNoGuard;
+  return d; }; }
+
+// ---------- the Rapier & Buckler: Guarded Thrust ----------
+// The cut itself is in engine.js's hit(), just before Guard is looked at.
+STATUS.buckler = { name: 'Buckler Up', icon: 'guard', color: '#c9d2dc', kind: 'buff', text: `The next physical attack against it deals ${NGX.thrustCut} less, before Guard. Cut to nothing, it spends no Guard.` };
+if (typeof BUFFS !== 'undefined') BUFFS.add('buckler');
+defAbil('guardedthrust', { name: 'Guarded Thrust', act: 'main', cd: NGX.thrustCd, tgt: 'enemy', range: 'weapon', kind: 'phys',
+  avail: (C, u) => !!(u.weapons && wpn(u) && wpn(u).guardThrust),
+  text: () => `Exertion, ${NGX.thrustCd}-round cooldown. Strike with your basic attack; the next physical attack against you deals ${NGX.thrustCut} less, before your Guard (cut to nothing, it spends no Guard). The rapier’s own attack rests next round.`,
+  use: (C, u, t) => { ABIL.attack.use(C, u, t); // the basic attack, with everything that rides on it
+    if (up(u)) { u.st.buckler = { by: u.uid, v: NGX.thrustCut }; emit(C, { t: 'callout', target: u.uid, text: 'Buckler up', cls: 'gold' }); emit(C, { t: 'status', target: u.uid }); }
+    u.exertNext = true; } });
+
+// ---------- the Tinker's Wrench: Quick Fix ----------
+const ngFixable = (C) => C.units.filter((x) => x.side === 'H' && x.kind === 'summon' && up(x) && NG_FIXABLE.includes(x.sid));
+defAbil('quickfix', { name: 'Quick Fix', act: 'main', cd: NGX.fixCd, tgt: 'ally', kind: 'heal',
+  avail: (C, u) => !!(u.weapons && wpn(u) && wpn(u).quickFix),
+  valid: (C, u, x) => x.kind === 'summon' && NG_FIXABLE.includes(x.sid),
+  text: () => `Exertion, ${NGX.fixCd}-round cooldown. Repair a Construct or an Alembic on your side: it heals ${NGX.fix}. The wrench’s own attack rests next round.`,
+  use: (C, u, t) => { if (!t || t.kind !== 'summon' || !NG_FIXABLE.includes(t.sid)) return;
+    emit(C, { t: 'callout', target: t.uid, text: 'Quick Fix', cls: 'heal' }); healU(C, u, t, NGX.fix);
+    u.exertNext = true; } });
+
+{ const _hal = heroActionList; heroActionList = function (C, u) { const out = _hal(C, u); for (const id of ['guardedthrust', 'quickfix']) { const ab = ABIL[id]; if (ab && ab.avail(C, u) && !out.includes(ab)) out.push(ab); } return out; }; }
+{ const _ab = abilBlock; abilBlock = function (C, u, ab) {
+  if (ab && ab.id === 'attack' && u.weapons && wpn(u) && (wpn(u).guardThrust || wpn(u).quickFix) && u.exertRound === C.round && !u.acted.main) return 'Exerted';
+  if (ab && ab.id === 'quickfix' && !ngFixable(C).length) return 'Nothing to fix';
+  return _ab(C, u, ab); }; }
+// the Urn of the Ravenous Spirit can be bound to Guarded Thrust (a damage action), as to the other weapon actions
+if (typeof urnActions === 'function') { const _ua = urnActions; urnActions = function (h) { const ids = _ua(h); for (const wn of [h.weapon, h.weapon2]) if (wn && ITEMS[wn] && ITEMS[wn].guardThrust && !ids.includes('guardedthrust')) ids.push('guardedthrust'); return ids; }; }
+
+// ---------- where they turn up (every list and number a placeholder) ----------
+const NG_AT = {
+  market: ['prayerwand', 'tinkerwrench', 'gambeson', 'scholarrobes', 'strongbelt', 'sagemonocle'], // Brackenford market
+  guild: ['rapierbuckler', 'censershield', 'pilgrimhabit', 'ironsilk'],                            // its guild stalls, once the caravan is freed
+  dwarves: ['tinkerwrench'],                                                                       // the Firebeard Machinist
+  loot: ['fendarts', 'fenglaive', 'cinderwool', 'wardknot', 'marksbracer'],                        // hidden chests and finds on the road
+  wagon: ['rimewand', 'wardorb', 'duskfang', 'spellhammer', 'hexweave', 'ironwill'],              // the travelling merchant's new pieces (see below)
+};
+const ngAdd = (L, ids) => { if (L) for (const id of ids) if (!L.includes(id)) L.push(id); };
+if (typeof MARKET_BASE !== 'undefined') ngAdd(MARKET_BASE, NG_AT.market);
+if (typeof MARKET_GUILD !== 'undefined') ngAdd(MARKET_GUILD, NG_AT.guild);
+if (typeof DWARF_STOCK !== 'undefined') ngAdd(DWARF_STOCK, NG_AT.dwarves);
+if (typeof CHEST_POOL !== 'undefined') for (const id of NG_AT.loot) CHEST_POOL[id] = NGX.chest;
+if (typeof ROAD_TRINKETS !== 'undefined') ngAdd(ROAD_TRINKETS, NG_AT.loot.filter((id) => ITEMS[id].slot === 'trinket'));
+if (typeof ROAD_GEAR !== 'undefined') ngAdd(ROAD_GEAR, NG_AT.loot.filter((id) => ITEMS[id].slot !== 'trinket'));
+if (typeof FIGHT_FINDS !== 'undefined') ngAdd(FIGHT_FINDS, ['fendarts']);
+// ---------- the travelling merchant's stock (V, 23 Dec 18:44: "Stock rotates around you can request for a minimal fee for an item to
+// be put on hold for you to buy later if need as service provided by this vendor") ----------
+// V's: the stock rotates; for a small fee he holds an item for you to buy later.
+// Mine, each a PLACEHOLDER: he shows four of his own pool and three of his six new pieces, as before; both lists have one fixed order
+// a run and he works along them; each time he sets out his wares (wagon.js: every morning and every midday) all four of his own are the
+// next four, and two of the three new pieces change; the fee is 10 gold, flat, paid when you ask, not taken off the price and not
+// given back; he holds one piece at a time (asking for another puts the first back on the wagon); he keeps it until you buy it.
+// The new pieces are kept out of MERCHANT_POOL on purpose: that pool also fills the lost adventurer's pack.
+function ngSeeded(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function ngShuffled(list, seed) { const Rr = ngSeeded(seed), p = list.slice(); for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Rr() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } return p; }
+function wagonOrders(G) { // the run's order for each list; a run saved before the stock rotated keeps what it was showing at the front
+  const own = (typeof MERCHANT_POOL !== 'undefined' ? MERCHANT_POOL : []).filter((id) => ITEMS[id] && !(typeof GS_PIECE !== 'undefined' && GS_PIECE[id])), sd = (G.seed | 0) || 7;
+  const fix = (cur, all, seed, first) => { let o = (Array.isArray(cur) ? cur : []).filter((id, i, a) => all.includes(id) && a.indexOf(id) === i);
+    if (o.length !== all.length) { const head = o.length ? o : (Array.isArray(first) ? first : []).filter((id, i, a) => all.includes(id) && a.indexOf(id) === i); o = head.concat(ngShuffled(all.filter((id) => !head.includes(id)), seed)); }
+    return o; };
+  G.wagonOwn = fix(G.wagonOwn, own, (Math.imul(sd, 0xC2B2AE35) ^ 0x51ed) >>> 0, G.merchantStock);
+  G.wagonNew = fix(G.wagonNew, NG_AT.wagon, (Math.imul(sd, 0x9E3779B1) ^ 0x7e11c) >>> 0);
+  return { own: G.wagonOwn, nw: G.wagonNew };
+}
+const wagonWindow = (list, start, n) => { const out = []; for (let i = 0; i < Math.min(n, list.length); i++) out.push(list[(start + i) % list.length]); return out; };
+function wagonStockAt(G, turn) { const o = wagonOrders(G); return wagonWindow(o.own, turn * NGX.wagonOwnStep, NGX.wagonOwnN).concat(wagonWindow(o.nw, turn * NGX.wagonStep, NGX.wagonN)); }
+function wagonHeld(G) { return G && G.wagonHold && ITEMS[G.wagonHold.id] ? G.wagonHold.id : null; }
+if (typeof merchantStock === 'function') merchantStock = function (G) { // what he has out now: the piece he is holding for you first, then this turn's seven
+  if (!G) return []; const l = wagonStockAt(G, typeof wagonTurn === 'function' ? wagonTurn(G) : 0), h = wagonHeld(G);
+  return h ? [h].concat(l.filter((id) => id !== h)) : l; };
+// The hold. wagonHoldSet does the bookkeeping and says what happened; the button (below) shows it.
+function wagonHoldSet(G, id) {
+  if (!G || !ITEMS[id] || !merchantStock(G).includes(id)) return { ok: false, why: 'not on the wagon' };
+  if (wagonHeld(G) === id) return { ok: false, why: 'already held' };
+  if ((G.gold || 0) < NGX.holdFee) return { ok: false, why: 'not enough gold' };
+  const was = wagonHeld(G); G.gold -= NGX.holdFee; G.wagonHold = { id, day: G.day || 1 }; return { ok: true, was, fee: NGX.holdFee };
+}
+function wagonHoldBought(G, id) { if (G && G.wagonHold && G.wagonHold.id === id) { delete G.wagonHold; return true; } return false; } // bought: nothing is held any more
+// what the shop screen adds for him (fight3d.js openShop asks for these)
+function wagonShopNote(G) { return `<p class="dim" style="font-size:13px;margin:6px 0 2px">His wares change each time he moves on. For ${NGX.holdFee} gold he will set one piece aside until you buy it.</p>`; }
+function wagonHoldHtml(G, id) {
+  if (wagonHeld(G) === id) return `<span class="held">On hold for you. He keeps it until you buy it.</span>`;
+  return `<button class="pill hold" data-act="wagonHold" data-id="${id}" ${(G.gold || 0) < NGX.holdFee ? 'disabled' : ''}>Hold for later · ${NGX.holdFee}g</button>`;
+}
+if (typeof ACT !== 'undefined') {
+  ACT.wagonHold = (d) => { const G = UI.G, r = wagonHoldSet(G, d.id); if (!r.ok) { if (r.why === 'not enough gold') toast(`He wants ${NGX.holdFee} gold to hold it.`); return; }
+    save(); toast(`He sets the ${esc(ITEMS[d.id].name)} aside for you.` + (r.was ? ` The ${esc(ITEMS[r.was].name)} goes back on the wagon.` : '')); openShop('merchant', 'buy'); refreshHud(); };
+  const _buy = ACT.buyItem; ACT.buyItem = function (d) { const G = UI.G, held = !!(d && d.k === 'merchant' && G && wagonHeld(G) === d.id), n0 = G ? G.bag.length : 0; const r = _buy.apply(this, arguments);
+    if (held && G.bag.length > n0 && wagonHoldBought(G, d.id)) { save(); openShop('merchant', 'buy'); } return r; };
+}
+// A piece that was in a test build and has been cut again (the Hexsteel Saber): a run that holds one gets its price back, and a hero
+// who was holding it takes up their class's first weapon.
+function ngCutItems(G) {
+  if (!G || !G.party) return 0; let back = 0;
+  for (const h of G.party) for (const k of ['weapon', 'weapon2', 'gear', 'trinket']) if (h[k] && NGX.cut[h[k]] != null) { back += NGX.cut[h[k]]; h[k] = k === 'weapon' ? CLASSES[h.cls].weapon : k === 'gear' ? CLASSES[h.cls].gear : null; }
+  if (G.bag) for (let i = G.bag.length - 1; i >= 0; i--) if (G.bag[i] && G.bag[i].item && NGX.cut[G.bag[i].item] != null) { back += NGX.cut[G.bag[i].item]; G.bag.splice(i, 1); }
+  if (back) G.gold = (G.gold || 0) + back; delete G.relicStock; if (G.wagonHold && NGX.cut[G.wagonHold.id] != null) delete G.wagonHold; return back;
+}
+if (typeof deserializeRun === 'function') { const _dr = deserializeRun; deserializeRun = function (str) { const G = _dr(str); try { ngCutItems(G); } catch (e) { /* never block a load */ } return G; }; }
+
+if (typeof GEAR2_WHERE !== 'undefined') {
+  const pr = (id) => `${ITEMS[id].price} gold`;
+  for (const id of NG_AT.market) GEAR2_WHERE[id] = [`Brackenford market (${pr(id)})`];
+  for (const id of NG_AT.guild) GEAR2_WHERE[id] = [`Brackenford market, once the caravan is freed (${pr(id)})`];
+  GEAR2_WHERE.tinkerwrench.push(`The Firebeard Machinist (${pr('tinkerwrench')})`);
+  for (const id of NG_AT.loot) GEAR2_WHERE[id] = ['Hidden chests', 'Found at random on the road'];
+  GEAR2_WHERE.fendarts.push('Random loot after a fight');
+  for (const id of NG_AT.wagon) GEAR2_WHERE[id] = [`The travelling merchant: he has ${NGX.wagonN} of these ${NG_AT.wagon.length} pieces out at a time, and they change as he moves (${pr(id)})`];
+}
 // ---- gsetlooks.js ----
 // ================= GSETLOOKS (11 Dec, V): how the twenty class gear sets look =================
 // V: "I want the gear sets to have artwork or recolors whichever makes more sense but there should be a fair uniqueness to them as well
@@ -41014,7 +41406,7 @@ if (typeof GEAR2_WHERE !== 'undefined') for (const [id, a] of Object.entries(AMM
   // (22 Dec, V) 15:17: "for Nemsis realm colors and creat stay but maybe the armor shade changes and perhaps maybe a different helmet I'll add
   // the art"; 18:23, from two shades: "color ashen steel". So the realm's cloth, trim, glow and crest are untouched in every realm; the plate
   // (the shared black steel, recoloured for this figure alone) is a lighter gunmetal; the head is the Verdict's of art48 (helm: 'verdict',
-  // from his hood study, PLACEHOLDER until his OK); the chain and padlock as before. Earlier versions (blood-red trim and oxblood cloth in
+  // from his hood study; the look APPROVED by V, 22 Dec 22:10 ("Yes ok for verdict and eye flash void and veil creat are fine")); the chain and padlock as before. Earlier versions (blood-red trim and oxblood cloth in
   // every realm; an oxblood plate) are gone.
   GL('nemesis', { grads: { v_blk: { h: 222, s: 0.16, l: 0.14 }, v_blkD: { h: 222, s: 0.16, l: 0.1 } }, more: { helm: 'verdict' },
     pieces: [{ at: 'body', slot: 'charm', svg: () => { let s = ''; const a = [49.4, 46.2], b = [70.8, 69.4], n = 11; const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI;
