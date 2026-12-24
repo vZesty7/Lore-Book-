@@ -201,6 +201,8 @@ h1, h2, h3 { font-family: var(--disp); font-weight: 700; margin: 0; letter-spaci
 .shop-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #3a2e32; }
 .shop-row .tx { flex: 1; min-width: 0; font-size: 14px; }
 .shop-row .tx small { display: block; color: var(--bone2); font-size: 12.5px; }
+.shop-row .tx small .hold { display: block; margin-top: 7px; font-size: 12px; padding: 4px 11px; }
+.shop-row .tx small .held { display: block; margin-top: 6px; color: var(--gold); font-weight: 700; }
 /* heraldry (the Warlord's banner, the Champion's shield) */
 .hz-row { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
 .hz-row .hz-sw svg { display: block; height: 44px; width: auto; }
@@ -36609,15 +36611,20 @@ HUB_SCENES.dg_rk_niche = async (s) => {
 // V (07:50): "a random event of a rare relic and items merchant that travels the map sometimes visit Wrens hut, brackenford, the
 // abandoned camp and sells from the general pool and new items". V (12:19): "relic is not new and have the wagon merchant travel".
 // So it is the wagon merchant the game already had who moves; there is no second merchant and no relic tier.
-// V's: he travels; Wenna's Hut, Brackenford and the Abandoned Camp are where he turns up; he sells his usual wares and new pieces
-// (newgear.js: four from his own pool and three of his six new pieces a run, as before).
-// Mine, each a PLACEHOLDER until V's final OK: he stays 2 days in a place; he starts every run at his own pitch on the east road, then
-// makes the three calls in an order drawn from the run's seed, then home again, round and round; he does not go to the hut until the
-// party has learned of it (that leg he stays at his pitch); where exactly he draws up at each place; the board left at his empty
-// pitch; every line of text. He still trades by day only (morning and day), as he always did.
+// V (18:44): "Moves and stays put in each location for an about a quarter of a day. Stock rotates around you can request for a minimal
+// fee for an item to be put on hold for you to buy later if need as service provided by this vendor."
+// V's: he travels; Wenna's Hut, Brackenford and the Abandoned Camp are where he turns up; he stays about a quarter of a day in each
+// place; his stock rotates; he will hold an item for a small fee (the stock and the hold are in newgear.js).
+// Mine, each a PLACEHOLDER until V's final OK: "a quarter of a day" is one time of day (the day cycle has four: morning, day, dusk,
+// night), so he moves on at every change of it, one stop along his round each time; the round is his own pitch on the east road and
+// the three calls in an order drawn from the run's seed; each new day he starts one stop further along, so over four days every place
+// sees him at every hour; a run's first morning he is at his own pitch; he does not go to the hut until the party has learned of it
+// (that leg he keeps to his pitch); where exactly he draws up at each place; the board at his empty pitch; every line of text.
+// Not changed: he trades in the morning and by day only, as he always did. At dusk and at night the wagon stands shut where it is
+// (night lasts until the party rests, as for everything else).
 // Load order: this file sits before main.js on purpose. main.js's boot() scales the map and lays out its props while the script is
 // still loading, so places and props added by a later file would miss both. (ngShuffled is newgear.js's; it is only called in play.)
-const WAGON = { stay: 2, visits: ['hermit', 'town', 'oldcamp'],
+const WAGON = { trade: ['morning', 'day'], visits: ['hermit', 'town', 'oldcamp'],
   place: { road: 'the pitch on the east road', hermit: 'Wenna’s Hut', town: 'Brackenford', oldcamp: 'the Abandoned Camp' },
   // design coordinates (×WS in the world): the wagon, the man, the spot you walk into
   at: { hermit: { wagon: [-9.3, -17.5], man: [-9.9, -16.5], spot: [-9.7, -16.3] }, oldcamp: { wagon: [19.0, -14.5], man: [18.5, -13.5], spot: [18.6, -13.4] } },
@@ -36631,14 +36638,26 @@ function wagonRoute(G) { // the order of his round, fixed for the run
     G.wagonRoute = ['road'].concat(ngShuffled(WAGON.visits, (Math.imul((G.seed | 0) || 7, 0x85EBCA6B) ^ 0x3a90) >>> 0));
   return G.wagonRoute;
 }
-function wagonStopOn(G, day) {
-  const r = wagonRoute(G); let s = r[Math.floor((Math.max(1, day || 1) - 1) / WAGON.stay) % r.length];
+const wagonTods = () => (typeof DAYC !== 'undefined' ? DAYC.order : ['morning', 'day', 'dusk', 'night']);
+const wagonPh = (G) => Math.max(0, wagonTods().indexOf(typeof todOf === 'function' ? todOf(G) : 'morning'));
+function wagonStopAt(G, day, ph) { // one stop along the round at every change of the time of day; each new day starts one stop further on
+  const r = wagonRoute(G); let s = r[((Math.max(1, day || 1) - 1) + (ph || 0)) % r.length];
   if (s === 'hermit' && typeof questPoiVisible === 'function' && !questPoiVisible(G, 'hermit')) s = 'road'; // the hut is not on the party's map yet
   return s;
 }
-function wagonStop(G) { return G ? wagonStopOn(G, G.day) : 'road'; }
-function wagonDaysLeft(G) { return WAGON.stay - ((Math.max(1, (G && G.day) || 1) - 1) % WAGON.stay); } // days until he moves on, today included
-if (typeof POIS !== 'undefined' && POIS.merchant) POIS.merchant.text = `A painted wagon with odd wares. It moves every ${WAGON.stay} days: its pitch on the east road, Brackenford, Wenna’s Hut, the Abandoned Camp.`;
+function wagonStop(G) { return G ? wagonStopAt(G, G.day, wagonPh(G)) : 'road'; }
+function wagonNext(G) { const n = wagonTods().length, ph = wagonPh(G), last = ph >= n - 1; return { stop: wagonStopAt(G, (G.day || 1) + (last ? 1 : 0), last ? 0 : ph + 1), tod: wagonTods()[last ? 0 : ph + 1] }; } // where he goes next, and when
+function wagonTrading(G) { return WAGON.trade.includes(typeof todOf === 'function' ? todOf(G) : 'morning'); }
+function wagonTurn(G) { // how many times he has set out his wares before this time: his stock turns once each time he does (newgear.js)
+  const T = WAGON.trade, i = T.indexOf(typeof todOf === 'function' ? todOf(G) : 'morning'); return (Math.max(1, (G && G.day) || 1) - 1) * T.length + (i < 0 ? T.length - 1 : i);
+}
+function wagonBoard(G) { // the words on the board at his empty pitch
+  const st = wagonStop(G), nx = wagonNext(G), tod = typeof todOf === 'function' ? todOf(G) : 'morning', P = WAGON.place;
+  const now = wagonTrading(G) ? `Trading at ${P[st]} ${tod === 'morning' ? 'this morning' : 'through the day'}.` : `Drawn up at ${P[st]}, shut for the ${tod === 'dusk' ? 'evening' : 'night'}.`;
+  const when = { morning: 'in the morning', day: 'at midday', dusk: 'at dusk', night: 'at nightfall' }[nx.tod];
+  return now + (nx.stop === st ? '' : nx.stop === 'road' ? ` Back at this pitch ${when}.` : ` Then ${P[nx.stop]} ${when}.`);
+}
+if (typeof POIS !== 'undefined' && POIS.merchant) POIS.merchant.text = 'A painted wagon with odd wares. It moves on at every change of the time of day: its pitch on the east road, Brackenford, Wenna’s Hut, the Abandoned Camp.';
 
 // ---------- on the overworld: a place to walk into beside each stop, live only while he is there ----------
 if (typeof SPOTS !== 'undefined') {
@@ -36651,16 +36670,20 @@ if (typeof SPOTS !== 'undefined') {
 if (typeof spotLive === 'function') { const _sl = spotLive; spotLive = function (s) { if (s && s.wg && typeof UI !== 'undefined' && UI.G && wagonStop(UI.G) !== s.wg) return false; return _sl(s); }; }
 const wagonSpot = () => (typeof SPOTS === 'undefined' ? null : SPOTS.find((s) => s.poi === 'merchant' && s.wg === wagonStop(UI.G)) || SPOTS.find((s) => s.id === 'merchant')); // where a tap on him walks to (main.js)
 if (typeof HUB_SCENES !== 'undefined') {
-  HUB_SCENES.wagon_note = async () => { const G = UI.G, n = wagonDaysLeft(G);
-    await infoModal('The merchant’s pitch', `<p>Wheel ruts, a cold fire, and no wagon. A painted board hangs on the lantern post:</p><p>“Gone trading: ${WAGON.place[wagonStop(G)]}. I move on ${n === 1 ? 'tomorrow' : 'in ' + n + ' days'}.”</p>`); };
+  HUB_SCENES.wagon_note = async () => {
+    await infoModal('The merchant’s pitch', `<p>Wheel ruts, a cold fire, and no wagon. A painted board hangs on the lantern post:</p><p>“${wagonBoard(UI.G)}”</p>`); };
   HUB_SCENES.wagoner = async () => { await new Promise((res) => { UI.shopDone = res; openShop('merchant'); }); }; // in Brackenford's square
 }
 
 // ---------- the man himself: the one figure the map already had, stood where the wagon is ----------
-if (typeof npcHours === 'function') { const _nh = npcHours; npcHours = function () {
-  _nh(); const G = typeof UI !== 'undefined' ? UI.G : null; if (!G || typeof EX === 'undefined') return; const st = wagonStop(G);
+function wagonPlaceMan() { // put him where he is now. The wagon and the labels follow the clock at once; this keeps him in step with them
+  const G = typeof UI !== 'undefined' ? UI.G : null; if (!G || typeof EX === 'undefined') return; const st = wagonStop(G);
   for (const m of EX.npcs || []) { if (st === 'town') { m.hidden = true; continue; } // he is inside Brackenford's walls
-    const a = st === 'road' ? MERCHANT_AT : WAGON.at[st].manW; if (a) { m.x = a[0]; m.z = a[1]; } } }; }
+    const a = st === 'road' ? MERCHANT_AT : WAGON.at[st].manW; if (a) { m.x = a[0]; m.z = a[1]; } } }
+if (typeof npcHours === 'function') { const _nh = npcHours; npcHours = function () { _nh(); wagonPlaceMan(); }; }
+if (typeof todRefreshWorld === 'function') { const _trw = todRefreshWorld; todRefreshWorld = async function () { // the time of day has just changed: move him before the slower refresh of the map's groups
+  if (typeof EX !== 'undefined' && typeof UI !== 'undefined' && UI.G && typeof MODE !== 'undefined' && MODE !== 'title') { for (const m of EX.npcs || []) m.hidden = CUR_MAP !== 'world' || !isDaytime(UI.G); wagonPlaceMan(); }
+  return _trw.apply(this, arguments); }; }
 
 // ---------- the wagon: one at each stop, shown only where he is; his own leaves the pitch with him ----------
 if (typeof marchLayout === 'function') { const _ml = marchLayout; marchLayout = function (add, Rr, free) {
@@ -38309,7 +38332,9 @@ function openShop(kind, tab) {
     const stock = kind === 'market' ? marketStock(G) : kind === 'dwarves' ? DWARF_STOCK : kind === 'crow' ? crowStock(G) : kind === 'smith' ? smithStock(G) : kind === 'ninefold' ? ninefoldStock(G) : merchantStock(G);
     if (kind === 'ninefold' && !stock.length) s += `<p class="dim">"Sold out! You have cleaned me out, friend."</p>`;
     if (kind === 'crow' && !stock.length) s += `<p class="dim">"The fork? Sold. One of a kind, that was." The crow preens.</p>`;
-    for (const id of stock) s += row(itemName(id), esc(itemLine(id)) + whoFits(G, id), pr(ITEMS[id].price) + 'g', 'buyItem', `data-id="${id}" data-k="${kind}"`, G.gold < pr(ITEMS[id].price) || G.bag.length >= BAG_MAX);
+    const hold = kind === 'merchant' && typeof wagonHoldHtml === 'function'; // (23 Dec, V) the travelling merchant holds a piece for a small fee (newgear.js)
+    if (hold) s += wagonShopNote(G);
+    for (const id of stock) s += row(itemName(id), esc(itemLine(id)) + whoFits(G, id) + (hold ? wagonHoldHtml(G, id) : ''), pr(ITEMS[id].price) + 'g', 'buyItem', `data-id="${id}" data-k="${kind}"`, G.gold < pr(ITEMS[id].price) || G.bag.length >= BAG_MAX);
     for (const [id, T_] of Object.entries(TOOLS)) if (T_.price && T_.at === kind) s += row(T_.name, `${T_.uses} use${T_.uses === 1 ? '' : 's'} per fight. ${T_.text}`, pr(T_.price) + 'g', 'buyTool', `data-id="${id}"`, G.gold < pr(T_.price) || G.bag.length >= BAG_MAX); // (21 Dec, V) a special shot the Firebeards sell
   } else if (t === 'sell') {
     if (!G.bag.length) s += `<p class="dim">The bag is empty.</p>`;
@@ -40995,7 +41020,7 @@ if (typeof GEAR2_WHERE !== 'undefined') for (const [id, a] of Object.entries(AMM
 // possible to reduce damage so guard doesn't break a guard". So: the Hexsteel Saber is out (21 pieces); there is no relic tier and no
 // second merchant: the travelling merchant carries three of his six new pieces a run and now moves between places (wagon.js); the
 // buckler's cut comes off the next physical attack before Guard (engine.js hit()), and an attack cut to nothing spends no Guard.
-const NGX = { heal: 1, dusk: 1, thrustCd: 2, thrustCut: 1, fixCd: 1, fix: 2, bracer: 1, check: 10, chest: 2, wagonN: 3, cut: { hexsaber: 130 } }; // cut: pieces taken out again, and the gold a run gets back for one it holds
+const NGX = { heal: 1, dusk: 1, thrustCd: 2, thrustCut: 1, fixCd: 1, fix: 2, bracer: 1, check: 10, chest: 2, wagonOwnN: 4, wagonOwnStep: 4, wagonN: 3, wagonStep: 2, holdFee: 10, cut: { hexsaber: 130 } }; // cut: pieces taken out again, and the gold a run gets back for one it holds
 const NG_FIXABLE = ['construct', 'alembic'];
 const NG_PH = ' (Placeholder)';
 
@@ -41122,23 +41147,58 @@ if (typeof CHEST_POOL !== 'undefined') for (const id of NG_AT.loot) CHEST_POOL[i
 if (typeof ROAD_TRINKETS !== 'undefined') ngAdd(ROAD_TRINKETS, NG_AT.loot.filter((id) => ITEMS[id].slot === 'trinket'));
 if (typeof ROAD_GEAR !== 'undefined') ngAdd(ROAD_GEAR, NG_AT.loot.filter((id) => ITEMS[id].slot !== 'trinket'));
 if (typeof FIGHT_FINDS !== 'undefined') ngAdd(FIGHT_FINDS, ['fendarts']);
-// The travelling merchant's new pieces: three of the six each run (picked from the run's seed), beside the four from his own pool.
-// They are kept out of MERCHANT_POOL on purpose: that pool also fills his own four and the lost adventurer's pack.
+// ---------- the travelling merchant's stock (V, 23 Dec 18:44: "Stock rotates around you can request for a minimal fee for an item to
+// be put on hold for you to buy later if need as service provided by this vendor") ----------
+// V's: the stock rotates; for a small fee he holds an item for you to buy later.
+// Mine, each a PLACEHOLDER: he shows four of his own pool and three of his six new pieces, as before; both lists have one fixed order
+// a run and he works along them; each time he sets out his wares (wagon.js: every morning and every midday) all four of his own are the
+// next four, and two of the three new pieces change; the fee is 10 gold, flat, paid when you ask, not taken off the price and not
+// given back; he holds one piece at a time (asking for another puts the first back on the wagon); he keeps it until you buy it.
+// The new pieces are kept out of MERCHANT_POOL on purpose: that pool also fills the lost adventurer's pack.
 function ngSeeded(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function ngShuffled(list, seed) { const Rr = ngSeeded(seed), p = list.slice(); for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Rr() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } return p; }
-function wagonNewStock(G) {
-  if (!G) return [];
-  if (!G.wagonNew || G.wagonNew.some((id) => !NG_AT.wagon.includes(id))) G.wagonNew = ngShuffled(NG_AT.wagon, (Math.imul((G.seed | 0) || 7, 0x9E3779B1) ^ 0x7e11c) >>> 0).slice(0, NGX.wagonN);
-  return G.wagonNew.filter((id) => ITEMS[id]);
+function wagonOrders(G) { // the run's order for each list; a run saved before the stock rotated keeps what it was showing at the front
+  const own = (typeof MERCHANT_POOL !== 'undefined' ? MERCHANT_POOL : []).filter((id) => ITEMS[id] && !(typeof GS_PIECE !== 'undefined' && GS_PIECE[id])), sd = (G.seed | 0) || 7;
+  const fix = (cur, all, seed, first) => { let o = (Array.isArray(cur) ? cur : []).filter((id, i, a) => all.includes(id) && a.indexOf(id) === i);
+    if (o.length !== all.length) { const head = o.length ? o : (Array.isArray(first) ? first : []).filter((id, i, a) => all.includes(id) && a.indexOf(id) === i); o = head.concat(ngShuffled(all.filter((id) => !head.includes(id)), seed)); }
+    return o; };
+  G.wagonOwn = fix(G.wagonOwn, own, (Math.imul(sd, 0xC2B2AE35) ^ 0x51ed) >>> 0, G.merchantStock);
+  G.wagonNew = fix(G.wagonNew, NG_AT.wagon, (Math.imul(sd, 0x9E3779B1) ^ 0x7e11c) >>> 0);
+  return { own: G.wagonOwn, nw: G.wagonNew };
 }
-if (typeof merchantStock === 'function') { const _ms = merchantStock; merchantStock = function (G) { const l = _ms(G); return l.concat(wagonNewStock(G).filter((id) => !l.includes(id))); }; }
+const wagonWindow = (list, start, n) => { const out = []; for (let i = 0; i < Math.min(n, list.length); i++) out.push(list[(start + i) % list.length]); return out; };
+function wagonStockAt(G, turn) { const o = wagonOrders(G); return wagonWindow(o.own, turn * NGX.wagonOwnStep, NGX.wagonOwnN).concat(wagonWindow(o.nw, turn * NGX.wagonStep, NGX.wagonN)); }
+function wagonHeld(G) { return G && G.wagonHold && ITEMS[G.wagonHold.id] ? G.wagonHold.id : null; }
+if (typeof merchantStock === 'function') merchantStock = function (G) { // what he has out now: the piece he is holding for you first, then this turn's seven
+  if (!G) return []; const l = wagonStockAt(G, typeof wagonTurn === 'function' ? wagonTurn(G) : 0), h = wagonHeld(G);
+  return h ? [h].concat(l.filter((id) => id !== h)) : l; };
+// The hold. wagonHoldSet does the bookkeeping and says what happened; the button (below) shows it.
+function wagonHoldSet(G, id) {
+  if (!G || !ITEMS[id] || !merchantStock(G).includes(id)) return { ok: false, why: 'not on the wagon' };
+  if (wagonHeld(G) === id) return { ok: false, why: 'already held' };
+  if ((G.gold || 0) < NGX.holdFee) return { ok: false, why: 'not enough gold' };
+  const was = wagonHeld(G); G.gold -= NGX.holdFee; G.wagonHold = { id, day: G.day || 1 }; return { ok: true, was, fee: NGX.holdFee };
+}
+function wagonHoldBought(G, id) { if (G && G.wagonHold && G.wagonHold.id === id) { delete G.wagonHold; return true; } return false; } // bought: nothing is held any more
+// what the shop screen adds for him (fight3d.js openShop asks for these)
+function wagonShopNote(G) { return `<p class="dim" style="font-size:13px;margin:6px 0 2px">His wares change each time he moves on. For ${NGX.holdFee} gold he will set one piece aside until you buy it.</p>`; }
+function wagonHoldHtml(G, id) {
+  if (wagonHeld(G) === id) return `<span class="held">On hold for you. He keeps it until you buy it.</span>`;
+  return `<button class="pill hold" data-act="wagonHold" data-id="${id}" ${(G.gold || 0) < NGX.holdFee ? 'disabled' : ''}>Hold for later · ${NGX.holdFee}g</button>`;
+}
+if (typeof ACT !== 'undefined') {
+  ACT.wagonHold = (d) => { const G = UI.G, r = wagonHoldSet(G, d.id); if (!r.ok) { if (r.why === 'not enough gold') toast(`He wants ${NGX.holdFee} gold to hold it.`); return; }
+    save(); toast(`He sets the ${esc(ITEMS[d.id].name)} aside for you.` + (r.was ? ` The ${esc(ITEMS[r.was].name)} goes back on the wagon.` : '')); openShop('merchant', 'buy'); refreshHud(); };
+  const _buy = ACT.buyItem; ACT.buyItem = function (d) { const G = UI.G, held = !!(d && d.k === 'merchant' && G && wagonHeld(G) === d.id), n0 = G ? G.bag.length : 0; const r = _buy.apply(this, arguments);
+    if (held && G.bag.length > n0 && wagonHoldBought(G, d.id)) { save(); openShop('merchant', 'buy'); } return r; };
+}
 // A piece that was in a test build and has been cut again (the Hexsteel Saber): a run that holds one gets its price back, and a hero
 // who was holding it takes up their class's first weapon.
 function ngCutItems(G) {
   if (!G || !G.party) return 0; let back = 0;
   for (const h of G.party) for (const k of ['weapon', 'weapon2', 'gear', 'trinket']) if (h[k] && NGX.cut[h[k]] != null) { back += NGX.cut[h[k]]; h[k] = k === 'weapon' ? CLASSES[h.cls].weapon : k === 'gear' ? CLASSES[h.cls].gear : null; }
   if (G.bag) for (let i = G.bag.length - 1; i >= 0; i--) if (G.bag[i] && G.bag[i].item && NGX.cut[G.bag[i].item] != null) { back += NGX.cut[G.bag[i].item]; G.bag.splice(i, 1); }
-  if (back) G.gold = (G.gold || 0) + back; delete G.relicStock; return back;
+  if (back) G.gold = (G.gold || 0) + back; delete G.relicStock; if (G.wagonHold && NGX.cut[G.wagonHold.id] != null) delete G.wagonHold; return back;
 }
 if (typeof deserializeRun === 'function') { const _dr = deserializeRun; deserializeRun = function (str) { const G = _dr(str); try { ngCutItems(G); } catch (e) { /* never block a load */ } return G; }; }
 
@@ -41149,7 +41209,7 @@ if (typeof GEAR2_WHERE !== 'undefined') {
   GEAR2_WHERE.tinkerwrench.push(`The Firebeard Machinist (${pr('tinkerwrench')})`);
   for (const id of NG_AT.loot) GEAR2_WHERE[id] = ['Hidden chests', 'Found at random on the road'];
   GEAR2_WHERE.fendarts.push('Random loot after a fight');
-  for (const id of NG_AT.wagon) GEAR2_WHERE[id] = [`The travelling merchant: ${NGX.wagonN} of these ${NG_AT.wagon.length} pieces a run (${pr(id)})`];
+  for (const id of NG_AT.wagon) GEAR2_WHERE[id] = [`The travelling merchant: he has ${NGX.wagonN} of these ${NG_AT.wagon.length} pieces out at a time, and they change as he moves (${pr(id)})`];
 }
 // ---- gsetlooks.js ----
 // ================= GSETLOOKS (11 Dec, V): how the twenty class gear sets look =================
