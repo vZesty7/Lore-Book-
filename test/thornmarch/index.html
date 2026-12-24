@@ -36793,6 +36793,39 @@ if (typeof HUBS !== 'undefined' && HUBS.town) { const H = HUBS.town, T = WAGON.t
   H.npcs = H.npcs || []; H.npcs.push({ id: 'wagoner', fig: 'merchant', name: 'Travelling Merchant', at: T.man.slice(), face: 1, when: ['morning', 'day'], live: here });
   H.spots.push({ id: 'wagoner', kind: 'scene', scene: 'wagoner', x: T.spot[0], z: T.spot[1], r: 0.9, label: 'Travelling Merchant', lx: T.wagon[0], lz: T.wagon[1], ly: 2.0, always: true, when: ['morning', 'day'], live: here });
   const _p = H.props; H.props = (add, Rr) => { if (_p) _p(add, Rr); const n0 = PLACE.length; add('wagon', T.wagon[0], T.wagon[1], 1, 0.9); if (PLACE.length > n0) { const p = PLACE[PLACE.length - 1]; p.hideIf = (G) => !here(G); p.noObst = true; } }; }
+// ---- deeps.js ----
+// ================= Under the Thornspire: the way in (24 Dec, V). ONLY THE ENTRANCE IS BUILT: there is no dungeon behind it yet. =================
+// V wants an epic-sized dungeon. Of four ideas he chose the first, under the Thornspire, and where it is entered:
+//   (V, 24 Dec 12:37, with a picture of the map's north-west: the Thornspire Overlook, the dark woods east of the mountain, the Rotting
+//   Mire) "Ok let's do one and entrance on north of map there"
+// So this file puts the way in on the overworld, in that picture's north: a cave mouth at the Thornspire's EAST FOOT, at the end of a new
+// spur that leaves the mountain's approach trail and runs north through the deep woods. PLACEHOLDERS, all of it: the exact spot, the
+// spur's line, the look (the Mossy Cavern's cave mouth with great thorns and crags borrowed from the mountain), the label, the words.
+// Nothing about the inside is decided: the scene says the way down is not built. It is in the TEST build only.
+// Kept out of the old layout's sight the way thornspire.js does it (its spot is a `spireSpot`, its trail is a late trail), so not one
+// tree elsewhere on the map moves.
+const DEEPS = { at: [-15.55, -31.75], stand: [-15.4, -30.95], label: 'A cave under the roots' };
+const DEEPS_TRAIL = catmull([[-14.4, -24.8], [-14.95, -26.6], [-14.8, -28.6], [-15.2, -30.1], DEEPS.stand], 8); // off the Thornspire's approach, north to the mountain's east foot
+SPIRE_LATE_TRAILS.push(DEEPS_TRAIL);
+const DEEPS_SAY = { gate: 'Where the Thornspire’s east flank comes down into the wood, its great roots part round a throat of dark stone. Cold air comes up out of it, and now and then a low hum, like a storm a long way down.',
+  note: 'The way down is not built yet. This marks where the dungeon under the Thornspire will be entered.' };
+SPOTS.push({ id: 'deeps_gate', kind: 'scene', scene: 'deepsGate', x: DEEPS.stand[0], z: DEEPS.stand[1], r: 1.1, label: DEEPS.label, lx: DEEPS.at[0], lz: DEEPS.at[1], ly: 3.0, spireSpot: true, deeps: true, live: () => true });
+{ const _sl = spotLive; spotLive = function (s) { if (s.deeps) return !!UI.G; return _sl(s); }; }
+HUB_SCENES.deepsGate = async () => { await infoModal('A Cave under the Roots', `<p class="lede">${esc(DEEPS_SAY.gate)}</p><p class="dim" style="margin:10px 2px 0">${esc(DEEPS_SAY.note)}</p>`, 'Leave'); };
+const DEEPS_CUT = new Set(['pine', 'oak', 'bush', 'deadtree', 'snag', 'tuft', 'rock', 'boulder', 'herbs', 'reeds', 'stump']);
+function deepsLayout(add) {
+  const [x, z] = DEEPS.at, put = (type, px, pz, v, k, lean, o) => { add(type, px, pz, v, k, lean); const p = PLACE[PLACE.length - 1]; p.spire = true; p.want = true; p.deeps = true; if (o) Object.assign(p, o); return p; };
+  // the spur and the ground before the cave are cleared of trees and brush (the mountain's own crags and thorns stay)
+  for (let i = PLACE.length - 1; i >= 0; i--) { const p = PLACE[i]; if (DEEPS_CUT.has(p.type) && (segDist(p.x, p.z, DEEPS_TRAIL)[0] < 0.95 || D2(p.x - x, p.z - (z + 0.5)) < 1.9)) PLACE.splice(i, 1); }
+  put('ts_cliff', x - 1.25, z - 0.55, 0, 1.15, 0.03, { noObst: true }); put('ts_cliff', x + 1.2, z - 0.6, 1, 1.1, 0.03, { noObst: true }); // the mountain's rock behind it
+  put('cavemouth', x, z, 0, 1.12, 0.03);
+  put('gthorn_arch', x - 0.15, z - 0.2, 0, 1.25, 0.04, { noObst: true }); put('gthorn_spire', x - 1.55, z + 0.25, 0, 1.05, 0.08, { noObst: true }); put('gthorn_tangle', x + 1.5, z + 0.3, 1, 0.95, 0.08, { noObst: true });
+}
+{ const _ml = marchLayout; marchLayout = function (add, Rr, free) { _ml(add, Rr, free); deepsLayout(add); }; }
+// the spur on the ground: the same worn earth as the mountain's approach
+{ const _pg = paintGround; paintGround = function () { const cv = _pg(), x = cv.getContext('2d'), P = (a, b) => [(a - MAPR_D[0]) * DET_S, (b - MAPR_D[1]) * DET_S];
+  const stroke = (w, col) => { x.beginPath(); DEEPS_TRAIL.forEach((p, i) => { const [a, b] = P(p[0], p[1]); if (i) x.lineTo(a, b); else x.moveTo(a, b); }); x.strokeStyle = col; x.lineWidth = w; x.stroke(); };
+  x.save(); x.lineJoin = 'round'; x.lineCap = 'round'; stroke(DET_S * 0.5, 'rgba(58,44,30,.8)'); stroke(DET_S * 0.3, 'rgba(110,90,62,.75)'); x.restore(); return cv; }; }
 // ---- fight3d.js ----
 // ================= FIGHT ON THE MAP: the demo's combat engine, played out by the puppets in the diorama =================
 const KIND_COLOR = { phys: '#ffb38a', magic: '#cfb8ff', buff: '#7fdc8a', heal: '#7fdc8a', debuff: '#ff8a8a', summon: '#c9e86a', execute: '#ff5a4a', ult: '#ffd27a' };
