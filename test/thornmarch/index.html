@@ -32161,11 +32161,13 @@ async function buildGroups() {
 async function syncPosts(rebuild) {
   const G = UI.G;
   for (const id of Object.keys(POSTS)) {
+    if (!POSTS[id]) return; // (24 Dec) the party changed map while this was waiting on a figure: the rest of these posts are the old map's, and the new map syncs its own
     const live = postLive(G, id);
     if (EX.posts[id] && (rebuild || !live)) { for (const f of EX.posts[id].figs) dropFig(f); delete EX.posts[id]; }
     if (!live || EX.posts[id]) continue;
     const P0 = POSTS[id]; const post = { figs: [], i: 0, wait: 2 };
     for (let k = 0; k < P0.ids.length; k++) { const f = await makeFig(foeSpec(P0.ids[k]), P0.at[k][0], P0.at[k][1]); f.face = k % 2 ? -1 : 1; f.ph = k * 2.1; post.figs.push(f); }
+    if (POSTS[id] !== P0) { for (const f of post.figs) dropFig(f); return; } // (24 Dec) …and a post finished after the map changed is not left standing in the new map
     EX.posts[id] = post;
   }
   // EXPERIMENTAL: people standing about in a hub (the Firebeards, Brackenford's townsfolk)
@@ -36086,8 +36088,12 @@ function wanderDir(k, G) { const [x, z] = WANDER.at[k][wanderAt(G, k)]; const dx
 // of bandits", "a stash of gold and materials"). To come: the mossy cavern, the ruined monastery, and a fourth still to be named.
 // Until those exist a run can only get the ones that are built, so the shack is in every run for now.
 // The loot's own rules are in dungeonloot.js (after main.js).
+// (24 Dec, V) The Reed King's Rest left this pool: it is no longer rolled for a run. It stands in every run, hidden, north of Kell's
+// Hunting Camp, and is FOUND (a Spirit, Lore or Wits check near it, or a map at the Abandoned Camp): see REED below and reedfind.js.
+// So the pool is three (the shack, the cavern, the monastery) and a run still gets EDGE_DG.pick of them. PLACEHOLDER: V has not said
+// whether a run should still get two of the three.
 // testAll: every built dungeon in every run (a testing aid). OFF since 20 Dec 22:12 (V: "I want procedural generation not every dungeoun at once so the two out of the four spawn").
-const EDGE_DG = { pick: 2, testAll: false, drops: 2, order: ['mcgee', 'cavern', 'monastery', 'fourth'], built: ['mcgee'],
+const EDGE_DG = { pick: 2, testAll: false, drops: 2, order: ['mcgee', 'cavern', 'monastery'], built: ['mcgee'],
   mcgee: { name: 'Old McGee’s Shack', site: [2.15, 17.75], prop: [1.55, 17.55], back: [2.35, 17.95], gold: [70, 30], material: 5,
     loot: [{ tool: 'caltrops' }, { item: 'repeater' }, { item: 'fencescales' }] } };
 const dgRng = (G, salt) => rng((Math.imul(((G && G.seed) | 0) || 7, 0x85EBCA6B) ^ salt) >>> 0);
@@ -36103,7 +36109,7 @@ function dungeonG(G) {
       const keep = d.on.filter((id) => dungeonEntered(G, d, id)); for (const id of ord) if (keep.length < cap && d.on.includes(id) && !keep.includes(id)) keep.push(id); d.on = keep; } }
   return d;
 }
-const dungeonOn = (G, id) => { const d = dungeonG(G); return !!d && d.on.includes(id); };
+const dungeonOn = (G, id) => { if (id === 'fourth') return reedFound(G); /* (24 Dec) the Reed King's Rest is found, not rolled */ const d = dungeonG(G); return !!d && d.on.includes(id); };
 function dungeonDrops(G, id) { // which of its pieces this run's dungeon holds
   const D0 = EDGE_DG[id], L = D0.pool ? D0.pool(G, D0.loot) : D0.loot, R = dgRng(G, 0x1007 + id.length * 131 + id.charCodeAt(0)), sure = D0.sure ? D0.sure(G) : []; // sure: pieces earned for certain; they come on top of the rolled ones
   return L.map((e) => [R(), e]).sort((a, b) => a[0] - b[0]).slice(0, EDGE_DG.drops).map((a) => a[1]).concat(sure);
@@ -36475,14 +36481,34 @@ HUB_SCENES.dg_cav_spring = async (s) => {
 // offering numbers are mine. Art: art44.js (the King and his masks), art47.js (the guardians).
 const RKT = { hp: 70, hpAt: (lvl) => 0.8 + 0.04 * lvl, order: ['king', 'heron', 'snake', 'anc', 'toad'], part: { king: 'head', heron: 'headHeron', snake: 'headSnake', toad: 'headToad', anc: 'headAnc' },
   name: { king: 'Reed King', heron: 'Heron', snake: 'Snake', toad: 'Toad', anc: 'Ancestor' }, toadHeal: 4, toadWards: 2, boundMax: 2, wrath: 3, gold: [90, 40], material: 6, xp: 45, niche: { gold: [30, 16], material: 2 }, favourMax: 3, angerMax: 2, urnOfferings: 3 };
-EDGE_DG.fourth = { name: 'The Reed King’s Rest', site: [15.05, 17.95], prop: [14.4, 17.3], back: [15.25, 18.15], loot: [{ item: 'offeringbowl' }, { item: 'ancestormask' }, { item: 'spiritpost' }, { item: 'reedmantle' }, { item: 'urnravenous' }] }; // the Urn joined the pool on 20 Dec 22:12 (V); two of the five drop
+EDGE_DG.fourth = { name: 'The Reed King’s Rest', site: [21.25, -26.95], prop: [20.6, -27.6], back: [21.45, -26.75], loot: [{ item: 'offeringbowl' }, { item: 'ancestormask' }, { item: 'spiritpost' }, { item: 'reedmantle' }, { item: 'urnravenous' }] }; // the Urn joined the pool on 20 Dec 22:12 (V); two of the five drop
 // The Urn (V, 20 Dec 23:12: "Urn stays in pool of five earned through offerings"; 21 Dec 07:00: "For the Urn need max offerings and beat the reed king";
 // 07:23: "Third piece on top"): it is one of his five pieces, but it is never rolled. Leave an offering at every one of the tomb's three places
 // (RKT.urnOfferings) and defeat him, and it comes as a third piece on top of the two rolled from the other four.
 const urnEarned = (G) => ((G && G.dungeons && G.dungeons.rk && G.dungeons.rk.favour) || 0) >= RKT.urnOfferings;
 EDGE_DG.fourth.pool = (G, L) => L.filter((e) => e.item !== 'urnravenous');
 EDGE_DG.fourth.sure = (G) => (urnEarned(G) ? [{ item: 'urnravenous' }] : []);
-EDGE_DG.built.push('fourth');
+// ---------- (24 Dec, V) found, not rolled ----------
+//   "I want to move the reed king encounter up. North of the hunters camp , into the area in photo somewhere there make it a part of a
+//   random encounter as is with higher chance to naturally spawn or to be revealed with a high spirit check roll , spirit classes get a
+//   boost, also can be spotted with lore or wits check, another chance to find out is a chance during camping at the abandon camp to
+//   discover a map of it while resting there. Acctually instead of a random encounter per map roll, have it as events and skill checks
+//   discovery."
+// So: the mound is in EVERY run, at the north edge of the north-east woods where they meet the marsh (it was at [14.4, 17.3] in the south
+// land, as one of the four rolled edge dungeons). Until it is found it shows as a boulder under brush and has no label. It is found by
+//   - an event near it (reedfind.js): a Spirit check (hard; the Spirit classes get a boost), or a Lore check, or a Wits check;
+//   - a map, which a night's rest at the Abandoned Camp has a chance to turn up.
+// V gave the shape, not the numbers. PLACEHOLDERS, every one: the exact spot; senseR (how near the party must pass, in design units: the
+// north-east Great Thorn is inside it, Kell's camp is not); the three check modifiers; which classes are "spirit classes" (those whose
+// Spirit is 7 or more) and their boost; one try at each way a day; the map's chance.
+const REED = { senseR: 6, spirit: -30, lore: -40, wits: -40, spiritCls: ['invoker', 'zealot', 'shaman'], spiritBoost: 15, mapChance: 0.4 };
+function reedG(G) { return G.reed || (G.reed = { found: null, day: 0, tried: [] }); }
+function reedFound(G) { return !!(G && G.reed && G.reed.found); }
+// A run saved before 24 Dec may hold 'fourth' among its rolled dungeons. It leaves that list (the next of the seeded three takes its place);
+// if the party had already been inside the mound, the mound counts as found (it is now in the north), otherwise it is hidden like any other.
+{ const _dg = dungeonG; dungeonG = function (G) { const d = G && G.dungeons;
+  if (d && d.on && d.on.includes('fourth')) { if (dungeonEntered(G, d, 'fourth') && !reedFound(G)) reedG(G).found = 'old'; d.on = d.on.filter((id) => id !== 'fourth'); d.n = -1; }
+  return _dg(G); }; }
 Object.assign(FOE_ART, typeof ART44_FOE_ART !== 'undefined' ? ART44_FOE_ART : {}, typeof ART47_FOE_ART !== 'undefined' ? ART47_FOE_ART : {});
 Object.assign(ENEMIES, {
   moundwarden: { name: 'Mound Warden', tier: 'regular', role: 'Brute', hp: 16, ten: 1, guard: 1, gCap: 2, fig: 'moundwarden', faction: 'reedtomb', xp: 4, gold: 4, moves: [
@@ -41277,6 +41303,49 @@ if (typeof GEAR2_WHERE !== 'undefined') {
   GEAR2_WHERE.fendarts.push('Random loot after a fight');
   for (const id of NG_AT.wagon) GEAR2_WHERE[id] = [`The travelling merchant: he has ${NGX.wagonN} of these ${NG_AT.wagon.length} pieces out at a time, and they change as he moves (${pr(id)})`];
 }
+// ---- reedfind.js ----
+// ================= The Reed King's Rest is found, not rolled (24 Dec, V; the rule and its numbers are with REED in dungeons.js) =================
+// The mound stands hidden north of Kell's Hunting Camp in every run. This file is the finding of it:
+//   1. Pass within REED.senseR of it and an event opens ("Still Air"): try to notice it by Spirit (the Spirit classes get a boost), by Lore
+//      or by Wits. The best hero for each rolls. Each way can be tried once a day; the event opens once each time the party comes near.
+//   2. A night's rest at the Abandoned Camp (once a run, as before) has REED.mapChance to turn up a map of it.
+// Found by either, the boulder and brush at the spot become the mound, with its label, and it is entered as before.
+// Every line of text here is a PLACEHOLDER.
+const REED_SAY = { sense: 'There is no wind here, and yet the reeds are turning. Something old lies close by, out of sight.', miss: 'Nothing shows itself.',
+  found: 'What looked like a boulder under a tangle of brush has a shape to it: a low mound, stepped under its turf, with great thorns thrown over it and a stone door between two carved posts.',
+  map: 'Raking the cold fire for a spark, someone turns up a strip of hide, scorched at one end. It is a map, inked in ochre and blue-green: reeds, a mound, a door. By its marks the mound lies north of Kell’s Hunting Camp.' };
+const REED_WAY = { spirit: 'Listen for it', lore: 'Read the ground', wits: 'Search the brush' };
+const reedSite = () => [EDGE_DG.fourth.prop[0] * WS, EDGE_DG.fourth.prop[1] * WS];
+function reedWays(G) { // for each way, the living hero with the best chance, and that chance
+  const out = {}; for (const k of Object.keys(REED_WAY)) { let bh = null, bc = -1; for (const h of partyAlive(G)) { const c = heroCheckChance(G, h, k, REED[k] + (k === 'spirit' && REED.spiritCls.includes(h.cls) ? REED.spiritBoost : 0)); if (c > bc) { bc = c; bh = h; } } out[k] = { h: bh, chance: bc }; } return out; }
+const reedPara = (t) => (typeof scenePara === 'function' ? scenePara(t) : `<p class="lede">${esc(t)}</p>`);
+async function reedReveal(G, how) { reedG(G).found = how; save();
+  await infoModal(how === 'map' ? 'A Map in the Ashes' : 'An Overgrown Mound', reedPara(how === 'map' ? REED_SAY.map : REED_SAY.found));
+  if (CUR_MAP === 'world' && typeof buildPlaceLabels === 'function') buildPlaceLabels(); /* the mound's label; its prop shows by itself (hideIf) */ refreshHud(); }
+async function reedSense() {
+  const G = UI.G, st = reedG(G); if (st.found) return; if (st.day !== G.day) { st.day = G.day; st.tried = []; }
+  for (;;) { const W = reedWays(G), left = Object.keys(REED_WAY).filter((k) => !st.tried.includes(k) && W[k].h); if (!left.length) break;
+    const opts = left.map((k) => ({ v: k, label: REED_WAY[k], pre: `<span class="badge" style="color:var(--gold)">${SKILLS[k].name} −${Math.abs(REED[k])}</span>`, pct: W[k].chance,
+      text: `${CLASSES[W[k].h.cls].name} rolls.${k === 'spirit' && REED.spiritCls.includes(W[k].h.cls) ? ` A Spirit class: +${REED.spiritBoost}%.` : ''}` }));
+    opts.push({ v: 'leave', label: 'Move on', text: 'Each way can be tried once a day.' });
+    const v = await pickModal('Still Air', esc(REED_SAY.sense) + (st.tried.length ? `<br><br><span class="dim">${esc(REED_SAY.miss)}</span>` : ''), opts, { noClose: true });
+    if (!v || v === 'leave') break; st.tried.push(v); save();
+    if (await rollCheck(W[v].h, W[v].chance, REED_WAY[v])) { await reedReveal(G, v); return; } }
+  save(); if (st.tried.length) toast('Whatever lies here stays hidden today.');
+}
+HUB_SCENES.reedSense = () => reedSense();
+// the event opens when the party comes within reach of the hidden mound (once each time it comes near; not again that day once every way has been tried)
+const REED_T = { G: null, inside: null };
+{ const _tt = travelTick; travelTick = function () { _tt(); const G = UI.G;
+  if (!G || MODE !== 'map' || CUR_MAP !== 'world' || EX.busy || reedFound(G)) return; const L = leader(); if (!L) return;
+  const [x, z] = reedSite(), near = D2(L.x - x, L.z - z) < REED.senseR * WS;
+  if (REED_T.G !== G) { REED_T.G = G; REED_T.inside = near; return; } /* a run just begun or loaded: no event for standing where it was saved */
+  if (!near) { REED_T.inside = false; return; } if (REED_T.inside) return; REED_T.inside = true;
+  const st = reedG(G); if (st.day === G.day && st.tried.length >= Object.keys(REED_WAY).length) return;
+  stopWalk(); runSpot({ id: 'reedsense', kind: 'scene', scene: 'reedSense', x: L.x, z: L.z, r: 0 }); }; }
+// a night at the Abandoned Camp may turn up a map of it
+{ const _oc = oldCamp; oldCamp = async function () { const G = UI.G, was = !!(G && G.done.oldcamp); await _oc();
+  if (!G || was || !G.done.oldcamp || reedFound(G)) return; if (R() < REED.mapChance) await reedReveal(G, 'map'); }; }
 // ---- gsetlooks.js ----
 // ================= GSETLOOKS (11 Dec, V): how the twenty class gear sets look =================
 // V: "I want the gear sets to have artwork or recolors whichever makes more sense but there should be a fair uniqueness to them as well
