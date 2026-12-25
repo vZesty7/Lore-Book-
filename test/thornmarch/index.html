@@ -36809,10 +36809,10 @@ const DEEPS = { at: [-15.55, -31.75], stand: [-15.4, -30.95], label: 'A cave und
 const DEEPS_TRAIL = catmull([[-14.4, -24.8], [-14.95, -26.6], [-14.8, -28.6], [-15.2, -30.1], DEEPS.stand], 8); // off the Thornspire's approach, north to the mountain's east foot
 SPIRE_LATE_TRAILS.push(DEEPS_TRAIL);
 const DEEPS_SAY = { gate: 'Where the Thornspire’s east flank comes down into the wood, its great roots part round a throat of dark stone. Cold air comes up out of it, and now and then a low hum, like a storm a long way down.',
-  note: 'Look test: only the first place inside, the Root Gate, is built. There is a view down the shaft and nothing else yet: no fights, no way further down.', go: 'A look test: the Root Gate and the view.' };
+  note: 'Look test: the five places inside can be walked, from the Root Gate down to the Heart and back. They are places to look at and nothing else yet: no fights, no puzzles, nothing to find, no one to meet.', go: 'A look test: five places to walk and look at.' };
 SPOTS.push({ id: 'deeps_gate', kind: 'scene', scene: 'deepsGate', x: DEEPS.stand[0], z: DEEPS.stand[1], r: 1.1, label: DEEPS.label, lx: DEEPS.at[0], lz: DEEPS.at[1], ly: 3.0, spireSpot: true, deeps: true, live: () => true });
 { const _sl = spotLive; spotLive = function (s) { if (s.deeps) return !!UI.G; return _sl(s); }; }
-// (24 Dec, later) the first place inside is there to look at: the Root Gate (rootgate.js, a look test). The scene now offers the way in.
+// (24 Dec, later) the places inside are there to look at: the Root Gate first, then all five (rootgate.js, look tests). The scene offers the way in.
 HUB_SCENES.deepsGate = async () => {
   const v = await pickModal('A Cave under the Roots', `<p class="lede">${esc(DEEPS_SAY.gate)}</p><p class="dim" style="margin:10px 2px 0">${esc(DEEPS_SAY.note)}</p>`,
     [{ v: 'go', label: 'Go in', text: DEEPS_SAY.go }, { v: 'leave', label: 'Leave' }], { noClose: true });
@@ -36833,135 +36833,212 @@ function deepsLayout(add) {
   const stroke = (w, col) => { x.beginPath(); DEEPS_TRAIL.forEach((p, i) => { const [a, b] = P(p[0], p[1]); if (i) x.lineTo(a, b); else x.moveTo(a, b); }); x.strokeStyle = col; x.lineWidth = w; x.stroke(); };
   x.save(); x.lineJoin = 'round'; x.lineCap = 'round'; stroke(DET_S * 0.5, 'rgba(58,44,30,.8)'); stroke(DET_S * 0.3, 'rgba(110,90,62,.75)'); x.restore(); return cv; }; }
 // ---- rootgate.js ----
-// ================= UNDER THE THORNSPIRE, 1: THE ROOT GATE (24 Dec, V). A LOOK TEST: every shape, colour, name and number is a placeholder until V's OK =================
+// ================= UNDER THE THORNSPIRE: THE SHAFT AND ITS FIVE PLACES (24 Dec, V). LOOK TESTS: every shape, colour, name and number is a placeholder until V's OK =================
 // V (24 Dec 17:38): "I want a much more impressive environment than usual", "some locations to also have panoramic vista views and
 // almost like a short cinematic look". His concept sheet "Thornspire: The Collision Depths" shows one great shaft with five places
-// down it: 1 Root Gate, 2 Rootways, 3 Glass Caverns, 4 The Quiet, 5 The Heart.
-// This file is the first of those as a place to stand in and look out from: a gate hall, a stone arch bound in thorns, a tongue of
-// rock running out over the shaft, and the shaft itself with the four levels below it. NO fights, NO puzzles, nothing to pick up, and
-// no way down: only the place and the view. Nothing about what lives down there is decided here.
-// What is new for the engine (a hub's ground was a flat floor in the dark until now):
-//  - a dungeon map with real depth: its own height field (H.h), on a coarser grid because it is big (H.gs, read in maps.js);
-//  - a ground paint made from those heights (rock strata on the cliffs, a floor colour for each level, light pooled round what glows);
-//  - 3D scenery built here with sculpt.js: the great roots going down the shaft, crystal, floating stone;
-//  - a far haze where a hub's fog fell to black, glows and lightning down the shaft, and the Overlook's flight flown here (rootfly.js).
+// down it: 1 Root Gate, 2 Rootways, 3 Glass Caverns, 4 The Quiet, 5 The Heart. V (19:18, after the Root Gate's look test): "Proceed with the rest".
+// This file is that shaft, and five maps of it, one for each place. They are the SAME shaft (one set of scenery, built once and shared):
+// each map only has its own standing ground, its own light, and the rock cut away where its camera has to look in.
+//   0 The Root Gate: a passage, a colossal gate, a tongue of rock out over the shaft (the first look test).
+//   1 The Rootways: the ledge under the far wall, under the roots' arches.          2 The Glass Caverns: the next ledge down, past the Lithari's ruined hold.
+//   3 The Quiet: the ledge round the great crystal, south of it, looking at it.      4 The Heart: the floor at the crystal's foot.
+// NO fights, NO puzzles, nothing to pick up yet: places to walk and look at. Nothing about what lives there is decided here.
+// (V's rulings on what will live and happen here, 24 Dec, are written down in the codex's change note; none of it is built.)
+// The game's camera always looks north, from above and south of the party. So the paths lie where the rock is BEHIND the party (the
+// north side of the shaft), or the rock south of them is cut away in that map (rgCutK): it is never between the lens and the party.
+// The ways between the places are doors (a hollow root, a stair in the rock): the party goes in at one and comes out at the other.
+// What was new for the engine with the first look test: a dungeon map with real depth (H.h, H.gs), a ground paint made from the heights,
+// 3D scenery (sculpt.js), a far haze, the Overlook's flight underground (rootfly.js).
 // Top-level names are `var` so that the file can be evaluated again in a live page while the look is worked on.
-var RTG = { id: 'rootgate', name: 'The Root Gate', W: 80, D: 108, gs: 0.5, det: 20, seed: 4127,
-  ax: 40, az: 44,                                   // the shaft's axis
-  R: [30, 22, 14.5, 7.5], cw: [2.4, 2.6, 2.8, 2.8],   // the rim and each level's inner edge (radius), and how far each cliff runs out
-  Y: [0, -8, -18, -29, -42],                        // the gate's level, the Rootways, the Glass Caverns, the Quiet, the Heart
-  hall: [40, 85.4, 3.1, 3.4], neck: [[40, 85], [40, 65.6]], neckR: [2.7, 1.9], way: [[40, 88], [40, 112]], gate: [40, 81.6], gateHalf: 3.15, gatePier: 8.2, first: [40, 72.6], tip: [40, 66.9],
-  names: ['The Root Gate', 'The Rootways', 'The Glass Caverns', 'The Quiet', 'The Heart'], F: null, objs: null };
+var RTG = { name: 'The Root Gate', W: 80, D: 108, gs: 0.5, det: 20, seed: 4127,
+  ax: 40, az: 42,                                     // the shaft's axis
+  R: [33, 25.5, 17.5, 10.5], cw: [2.4, 2.6, 2.8, 2.8],  // the rim and each level's inner edge (radius), and how far each cliff runs out
+  Y: [0, -8, -18, -29, -42],                          // the gate's level, the Rootways, the Glass Caverns, the Quiet, the Heart
+  hall: [40, 85.4, 3.1, 3.4], neck: [[40, 85], [40, 67.1]], neckR: [2.7, 1.9], way: [[40, 88], [40, 112]], gate: [40, 81.6], gateHalf: 3.15, gatePier: 8.2, first: [40, 72.6], tip: [40, 68.4], down: [40.9, 70.6],
+  hold: -0.27,                                        // where the Lithari's hold stands on the Glass Caverns' ledge (angle)
+  ids: ['rootgate', 'rootways', 'glasscav', 'thequiet', 'theheart'], names: ['The Root Gate', 'The Rootways', 'The Glass Caverns', 'The Quiet', 'The Heart'], F: null, sc: null, lines: {}, cutG: {}, plv: 0 };
+// each lower place's standing ground: a path along its ledge (angle, radius before the shaft's wobble), half as wide as w, with wider pads
+// on it ([angle, radius, half-length along the ledge, half-width across it]); where its doors are (up, down) and where the party arrives
+// by each (inTop from above, inBot from below). Angles: 0 is north, clockwise seen from above.
+var RTG_LV = [
+  { lv: 0 },
+  { lv: 1, w: 2.2, route: [[1.0, 28.05], [0.6, 28.05], [0.2, 28.05], [-0.2, 28.05], [-0.55, 28.05], [-0.8, 28.05]], pads: [[0.42, 28.05, 3.3, 2.5], [-0.3, 28.05, 3.1, 2.5]], up: 0.95, down: -0.75, inTop: 0.86, inBot: -0.66 },
+  { lv: 2, w: 2.2, route: [[-0.8, 19.9], [-0.5, 19.8], [-0.27, 19.7], [0.0, 19.7], [0.3, 19.7], [0.6, 19.8], [0.9, 19.9]], pads: [[-0.27, 19.8, 3.7, 2.1], [0.56, 19.85, 2.9, 2.2]], up: -0.75, down: 0.85, inTop: -0.66, inBot: 0.76 },
+  { lv: 3, w: 1.9, route: [[-2.1, 12.6], [-2.45, 12.6], [-2.8, 12.6], [-3.14159, 12.6], [-3.45, 12.6], [-3.66, 12.6]], pads: [[-3.14159, 12.55, 2.8, 1.9]], up: -2.15, down: -3.61, inTop: -2.24, inBot: -3.5 },
+  { lv: 4, w: 2.0, route: [[3.14159, 9.0], [3.14159, 6.4]], pads: [[3.14159, 6.3, 3.9, 2.3]], up: 3.14159, upR: 8.6, inTop: 3.14159, inR: 7.5 },
+];
 var RTG_COL = { // 0..1, the screen's own values: a floor colour for each level, the cavern's walls, the paving
-  floor: [[0.3, 0.28, 0.25], [0.24, 0.31, 0.18], [0.2, 0.3, 0.43], [0.29, 0.22, 0.44], [0.36, 0.15, 0.36]],
-  wallLo: [0.24, 0.22, 0.21], wallHi: [0.085, 0.08, 0.105], pave: [0.33, 0.315, 0.3], moss: [0.2, 0.3, 0.13],
+  floor: [[0.3, 0.28, 0.25], [0.2, 0.25, 0.17], [0.2, 0.3, 0.43], [0.29, 0.22, 0.44], [0.36, 0.15, 0.36]],
+  wallLo: [0.24, 0.22, 0.21], wallHi: [0.085, 0.08, 0.105], pave: [0.33, 0.315, 0.3], moss: [0.2, 0.3, 0.13], dark: [0.035, 0.032, 0.05],
+  path: [null, [0.25, 0.19, 0.13], [0.3, 0.34, 0.44], [0.4, 0.33, 0.52], [0.26, 0.13, 0.29]],
   aether: [0.45, 0.8, 1.0], aetherHi: [0.8, 0.95, 1.0], void: [1.0, 0.22, 0.34], voidHi: [1.0, 0.62, 0.66], coll: [0.62, 0.38, 0.95], collHi: [0.86, 0.7, 1.0], bud: [0.62, 0.95, 0.42],
-  bark: [0.3, 0.2, 0.14], barkD: [0.17, 0.11, 0.08], barkL: [0.44, 0.31, 0.21], sap: [0.7, 0.42, 1.0], stone: [0.42, 0.42, 0.38], stoneD: [0.27, 0.27, 0.26], stoneL: [0.56, 0.55, 0.48] };
-function rgOn() { return CUR_MAP === 'rootgate'; }
+  bark: [0.3, 0.2, 0.14], barkD: [0.17, 0.11, 0.08], barkL: [0.44, 0.31, 0.21], sap: [0.7, 0.42, 1.0], stone: [0.42, 0.42, 0.38], stoneD: [0.27, 0.27, 0.26], stoneL: [0.56, 0.55, 0.48],
+  lith: [0.3, 0.33, 0.4], lithD: [0.2, 0.22, 0.29], lithL: [0.42, 0.45, 0.52], gold: [0.62, 0.48, 0.22] };
+function rgLv() { return RTG.ids.indexOf(CUR_MAP); } // which of the five places the party is in (-1: none of them)
+function rgOn() { return rgLv() >= 0; }
 // ---------- noise ----------
 function rgHash(i, j) { let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263)) ^ 0x5bf03635; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 function rgN(x, z) { const i = Math.floor(x), j = Math.floor(z), u = x - i, v = z - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return lerp(lerp(rgHash(i, j), rgHash(i + 1, j), a), lerp(rgHash(i, j + 1), rgHash(i + 1, j + 1), a), b); }
 function rgF(x, z) { return rgN(x, z) * 0.5 + rgN(x * 2.1 + 7.3, z * 2.1 - 3.1) * 0.3 + rgN(x * 4.3 - 1.7, z * 4.3 + 9.2) * 0.2; }
-// ---------- the shape ----------
-function rgPol(x, z) { const dx = x - RTG.ax, dz = z - RTG.az; return [Math.hypot(dx, dz), Math.atan2(dx, -dz)]; } // radius from the axis, and the angle (0 = north, clockwise seen from above)
+// ---------- the shaft's shape ----------
+function rgPol(x, z) { const dx = x - RTG.ax, dz = z - RTG.az; return [Math.hypot(dx, dz), Math.atan2(dx, -dz)]; } // radius from the axis, and the angle
 function rgAt(a, r) { return [RTG.ax + Math.sin(a) * r, RTG.az - Math.cos(a) * r]; }
-function rgEdge(k, a, x, z) { // the radius at which level k's floor ends, in that direction: not a circle
-  const ph = k * 1.7; return RTG.R[k] * (1 + 0.07 * Math.sin(2 * a + ph) + 0.05 * Math.sin(3 * a - ph * 1.3) + 0.035 * Math.sin(7 * a + ph * 2.1)) + (rgF(x * 0.22 + k * 9, z * 0.22) - 0.5) * 2.4; }
-function rgMid(k, a) { let q = rgAt(a, RTG.R[k - 1]); const ro = rgEdge(k - 1, a, q[0], q[1]) - RTG.cw[k - 1]; q = rgAt(a, RTG.R[k]); return (ro + rgEdge(k, a, q[0], q[1])) / 2; } // the radius of the middle of level k's floor, in that direction
+function rgWob(a) { return 0.03 * Math.sin(2 * a + 0.6) + 0.025 * Math.sin(3 * a - 1.1) + 0.02 * Math.sin(7 * a + 2.0); } // the shaft is not round: every level bulges the same way, so the ledges keep their width
+function rgAtW(a, r0) { return rgAt(a, r0 * (1 + rgWob(a))); }
+function rgEdge(k, a, x, z) { return RTG.R[k] * (1 + rgWob(a)) + (rgF(x * 0.22 + k * 9, z * 0.22) - 0.5) * 0.9; } // the radius at which level k's floor ends, in that direction
+function rgMid(k, a) { return (RTG.R[k - 1] - RTG.cw[k - 1] + RTG.R[k]) / 2 * (1 + rgWob(a)); } // the radius of the middle of level k's ledge, in that direction
 function rgSegD(x, z, a, b) { const vx = b[0] - a[0], vz = b[1] - a[1], t = clamp(((x - a[0]) * vx + (z - a[1]) * vz) / (vx * vx + vz * vz), 0, 1); return [Math.hypot(x - a[0] - vx * t, z - a[1] - vz * t), t]; }
-function rgSolid(x, z) { // how far outside the standing ground (the hall, the tongue of rock, the way in): below 0 is on it
+function rgSolid0(x, z) { // the Root Gate's standing ground (the passage, the tongue of rock, the way in): how far outside it; below 0 is on it
   const h = RTG.hall, dh = (Math.hypot((x - h[0]) / h[2], (z - h[1]) / h[3]) - 1) * Math.min(h[2], h[3]);
   const nk = rgSegD(x, z, RTG.neck[0], RTG.neck[1]), dn = nk[0] - lerp(RTG.neckR[0], RTG.neckR[1], nk[1]) + (rgF(x * 0.45, z * 0.45) - 0.5) * 0.8 * sstep(0.1, 0.3, nk[1]);
   const dw = rgSegD(x, z, RTG.way[0], RTG.way[1])[0] - lerp(2.3, 3.9, sstep(96, 108, z)); // (the way in opens out toward the south edge, where the camera looks along it)
   return Math.min(dh, dn, dw);
 }
-function rgH(x, z) {
+function rgH0(x, z) { // the shaft itself, with the Root Gate's standing ground: every map's ground starts from this
   const p = rgPol(x, z), r = p[0], a = p[1]; let h = 0;
   for (let k = 0; k < 4; k++) { const e = rgEdge(k, a, x, z); h += (RTG.Y[k + 1] - RTG.Y[k]) * sstep(e, e - RTG.cw[k], r); } // four cliffs down
-  if (r < RTG.R[0] - 1.5) h += (rgF(x * 0.5, z * 0.5) - 0.5) * 0.9 * sstep(RTG.R[0] - 1.5, RTG.R[0] - 5, r); // the lower floors are rough
-  // the cavern's walls beyond the rim's shelf; low on the south side, where the camera stands
+  if (r < RTG.R[0] - 1.5) h += (rgF(x * 0.5, z * 0.5) - 0.5) * 0.7 * sstep(RTG.R[0] - 1.5, RTG.R[0] - 5, r); // the lower floors are rough
+  // the cavern's walls beyond the rim's shelf; low on the south side, where the Root Gate's camera stands
   const south = sstep(0.15, 0.7, -Math.cos(a)), e0 = RTG.R[0] + 2.6 + 1.6 * Math.sin(3 * a + 1) + (rgF(x * 0.16 + 3, z * 0.16) - 0.5) * 4;
   let w = sstep(e0, e0 + 6.5, r) * 20 + sstep(e0 + 4, e0 + 15, r) * 16; w *= 0.8 + 0.4 * rgF(x * 0.3 + 5, z * 0.3 + 1);
   h += w * (1 - 0.95 * south);
   // south of the gate the way in is a slot cut through the rock: the rock stands over it on both sides (its top is painted dark, as the
   // rock beyond every hub's floor is), and ends in a face looking north over the rim's shelf
-  { const d0 = rgSolid(x, z), k = sstep(RTG.gate[1] - 0.6, RTG.gate[1] + 1.6, z + 1.2 * (rgF(x * 0.3, 7.7) - 0.5)); if (k > 0) h = Math.max(h, k * (4.4 + 1.8 * rgF(x * 0.45 + 2, z * 0.45)) * sstep(0.15, 1.5, d0)); }
+  const d = rgSolid0(x, z), kk = sstep(RTG.gate[1] - 0.6, RTG.gate[1] + 1.6, z + 1.2 * (rgF(x * 0.3, 7.7) - 0.5)); if (kk > 0) h = Math.max(h, kk * (4.4 + 1.8 * rgF(x * 0.45 + 2, z * 0.45)) * sstep(0.15, 1.5, d));
   // the standing ground is held level, and falls away at its edges
-  const d = rgSolid(x, z), hold = 1 - sstep(0.15, z > RTG.gate[1] + 0.4 ? 1.5 : 2.4, d);
-  return lerp(h, 0.025 * Math.sin(x * 1.7 + 0.4) * Math.sin(z * 1.3 - 0.3), hold);
+  return lerp(h, 0.025 * Math.sin(x * 1.7 + 0.4) * Math.sin(z * 1.3 - 0.3), 1 - sstep(0.15, z > RTG.gate[1] + 0.4 ? 1.5 : 2.4, d));
 }
-function rgOpen(x, z) { return rgSolid(x, z) < -0.7; }
-// ---------- what stands and glows down there (worked out once: the paint and the meshes both read it) ----------
+// ---------- each lower place's standing ground, and the rock cut away for its camera ----------
+function rgLine(lv) { // the path's centre line as points close together, and the box they lie in
+  if (RTG.lines[lv]) return RTG.lines[lv]; const L = RTG_LV[lv], P = [];
+  for (let i = 0; i < L.route.length - 1; i++) { const A = L.route[i], B = L.route[i + 1], n = Math.max(2, Math.ceil(Math.max(Math.abs(B[0] - A[0]) / 0.035, Math.abs(B[1] - A[1]) / 0.5))); for (let j = i ? 1 : 0; j <= n; j++) { const t = j / n, a = lerp(A[0], B[0], t), q = rgAtW(a, lerp(A[1], B[1], t)); P.push([q[0], q[1], a]); } }
+  const pads = (L.pads || []).map((p) => { const c = rgAtW(p[0], p[1]); return { c, u: [Math.sin(p[0]), -Math.cos(p[0])], t: [Math.cos(p[0]), Math.sin(p[0])], rt: p[2], rr: p[3] }; });
+  const cam = P.slice(); for (const p of pads) for (const k of [-0.75, 0, 0.75]) cam.push([p.c[0] + p.t[0] * p.rt * k, p.c[1] + p.t[1] * p.rt * k]); // where the party may stand, for the camera's cut
+  const xs = cam.map((p) => p[0]), zs = cam.map((p) => p[1]), m = 7;
+  return (RTG.lines[lv] = { P, pads, cam, w: L.w, bb: [Math.min(...xs) - m, Math.min(...zs) - m, Math.max(...xs) + m, Math.max(...zs) + m] });
+}
+function rgSolidL(lv, x, z) { // how far outside level lv's standing ground; below 0 is on it
+  if (!lv) return rgSolid0(x, z); const L = rgLine(lv), B = L.bb; if (x < B[0] || x > B[2] || z < B[1] || z > B[3]) return 9;
+  let d = 9; for (let i = 0; i < L.P.length - 1; i++) { const s = rgSegD(x, z, L.P[i], L.P[i + 1])[0]; if (s < d) d = s; } d -= L.w;
+  for (const p of L.pads) { const dx = x - p.c[0], dz = z - p.c[1], e = (Math.hypot((dx * p.t[0] + dz * p.t[1]) / p.rt, (dx * p.u[0] + dz * p.u[1]) / p.rr) - 1) * Math.min(p.rt, p.rr); if (e < d) d = e; }
+  return d;
+}
+function rgCutK(lv, x, z) { // 0..1: how much the rock here is cut away in level lv's map, because it stands south of the path, between the lens and the party
+  if (!lv) return 0; const L = rgLine(lv), B = L.bb; if (x < B[0] || x > B[2] || z < B[1] - 2 || z > B[3] + 20) return 0; let k = 0;
+  for (const p of L.cam) { const dz = z - p[1]; if (dz < 0.9 || dz > 24.5) continue; const dx = Math.abs(x - p[0]); if (dx > 4.9) continue; const v = sstep(4.9, 3.6, dx) * sstep(0.9, 1.5, dz) * (1 - sstep(21.5, 24.5, dz)); if (v > k) k = v; }
+  return k;
+}
+function rgHL(lv, x, z) { // level lv's ground
+  let h = rgH0(x, z); if (!lv) return h; const Y = RTG.Y[lv], ck = rgCutK(lv, x, z); if (ck > 0) h = lerp(h, Math.min(h, Y - 0.6), ck);
+  const d = rgSolidL(lv, x, z); if (d < 1.7) h = lerp(h, Y + 0.025 * Math.sin(x * 1.7 + 0.4) * Math.sin(z * 1.3 - 0.3), 1 - sstep(0.15, 1.7, d));
+  return h;
+}
+function rgOpenL(lv, x, z) { return rgSolidL(lv, x, z) < -0.7; }
+function rgWayD(x, z) { let d = rgSolid0(x, z); for (let lv = 1; lv < 5; lv++) { const s = rgSolidL(lv, x, z); if (s < d) d = s; } return d; } // how far from any place's standing ground
+function rgCutGrid(lv) { // the cut, on a grid one unit apart (the paint reads it)
+  if (RTG.cutG[lv]) return RTG.cutG[lv]; const nx = RTG.W + 1, nz = RTG.D + 1, g = new Float32Array(nx * nz); for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) g[j * nx + i] = rgCutK(lv, i, j); return (RTG.cutG[lv] = g);
+}
+function rgCutAt(lv, x, z) { const g = rgCutGrid(lv), nx = RTG.W + 1, fx = clamp(x, 0, RTG.W - 0.001), fz = clamp(z, 0, RTG.D - 0.001), i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j; return lerp(lerp(g[j * nx + i], g[j * nx + i + 1], u), lerp(g[(j + 1) * nx + i], g[(j + 1) * nx + i + 1], u), v); }
+// ---------- what stands and glows in the shaft (worked out once from the shaft's own shape: every map and the paint read the same) ----------
 function rgFeatures() {
-  if (RTG.F) return RTG.F; const Rr = rng(RTG.seed), rx = (a, b) => lerp(a, b, Rr()), C = RTG_COL; const F = { crystals: [], drape: [], hang: [], arches: [], stones: [], frozen: [], buds: [], glows: [], lamps: [] };
-  const flat = (x, z, y) => Math.abs(hAt(x, z) - y) < 0.9 && Math.abs(hAt(x + 0.8, z) - y) < 1.2 && Math.abs(hAt(x - 0.8, z) - y) < 1.2 && Math.abs(hAt(x, z - 0.8) - y) < 1.2;
-  // the Glass Caverns: crystal standing on the third level, most of it across the shaft from the tongue where it is seen
-  for (let i = 0; i < 46 && F.crystals.length < 26; i++) { const a = i < 34 ? rx(-2.0, 2.0) : rx(2.0, 4.28), r = rx(15.6, 21.2), q = rgAt(a, r); if (!flat(q[0], q[1], RTG.Y[2])) continue;
-    if (F.crystals.some((c) => D2(c.x - q[0], c.z - q[1]) < 2.4)) continue; const big = Rr() < 0.2; F.crystals.push({ x: q[0], z: q[1], y: hAt(q[0], q[1]), h: big ? rx(5.5, 8) : rx(1.8, 4.2), n: big ? 8 : 5 + Math.floor(Rr() * 3), key: Rr() < 0.84 ? 'aether' : 'coll', lvl: 2, seed: Math.floor(Rr() * 1e6) }); }
-  for (const [a, r, hh] of [[0.07, 17.6, 8.6], [0.27, 18.5, 6.8], [0.43, 17.0, 5.6]]) { const q = rgAt(a, r); for (let i = F.crystals.length - 1; i >= 0; i--) if (D2(F.crystals[i].x - q[0], F.crystals[i].z - q[1]) < 3) F.crystals.splice(i, 1); F.crystals.push({ x: q[0], z: q[1], y: hAt(q[0], q[1]), h: hh, n: 9, key: 'aether', lvl: 2, seed: Math.round(a * 1000) + 11 }); }
-  for (let i = F.crystals.length - 1; i >= 0; i--) { const c = F.crystals[i], p = rgPol(c.x, c.z); if (c.lvl === 2 && p[1] > -0.5 && p[1] < -0.06) F.crystals.splice(i, 1); } // (the ruin stands there)
-  // the Quiet: a few violet and red stands on the fourth level
-  for (let i = 0; i < 26 && F.crystals.filter((c) => c.lvl === 3).length < 9; i++) { const a = rx(-2.6, 2.6), r = rx(8.6, 13.4), q = rgAt(a, r); if (!flat(q[0], q[1], RTG.Y[3])) continue;
-    if (F.crystals.some((c) => D2(c.x - q[0], c.z - q[1]) < 2.2)) continue; F.crystals.push({ x: q[0], z: q[1], y: hAt(q[0], q[1]), h: rx(1.6, 3.6), n: 5, key: Rr() < 0.5 ? 'coll' : Rr() < 0.5 ? 'void' : 'aether', lvl: 3, seed: Math.floor(Rr() * 1e6) }); }
-  // the Heart: one great crystal on the axis, blue shards to its west and red to its east
-  { const y = hAt(RTG.ax, RTG.az); F.heart = { x: RTG.ax, z: RTG.az, y, h: 38 }; // (so tall that its tip stands up through the Quiet: it is what you see of the Heart from the tongue)
-    F.crystals.push({ x: RTG.ax, z: RTG.az, y, h: 38, n: 11, key: 'coll', lvl: 4, heart: true, seed: 77 });
-    for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + rx(-0.25, 0.25), r = rx(3.4, 6.0), q = rgAt(a, r); F.crystals.push({ x: q[0], z: q[1], y: hAt(q[0], q[1]), h: rx(3.5, 7.5), n: 6, key: Math.sin(a) < 0 ? 'aether' : 'void', lvl: 4, seed: Math.floor(Rr() * 1e6) }); } }
-  // the great roots: down the cavern's wall, over each cliff and across each floor, to the Heart
-  { const A = [-2.45, -1.75, -1.05, -0.4, 0.35, 1.0, 1.7, 2.4]; A.forEach((a0, i) => { const turn = (i % 2 ? -1 : 1) * rx(0.45, 0.95); F.drape.push({ a0, turn, r0: RTG.R[0] + rx(7, 10), r1: rx(3.2, 5.6), n: 96, R0: rx(1.25, 1.7), R1: 0.42, wig: rx(0.05, 0.12), seed: i * 31 + 7,
-      twigs: [rx(0.2, 0.3), rx(0.38, 0.5), rx(0.58, 0.7), rx(0.76, 0.84)].map((t) => ({ t, turn: -turn * rx(0.5, 1.2) + rx(-0.4, 0.4), len: rx(0.1, 0.2), side: Rr() < 0.5 ? -1 : 1 })) }); }); }
-  // the Rootways: roots arching over the second level, a tunnel of them round the far side
-  for (let i = 0; i < 15; i++) { const a = -2.3 + i * (4.6 / 14) + rx(-0.08, 0.08), ra = rx(22.6, 24.2), rb = rx(27.6, 29.2), A = rgAt(a + rx(-0.05, 0.05), ra), B = rgAt(a + rx(-0.05, 0.05), rb);
-    if (Math.abs(hAt(A[0], A[1]) - RTG.Y[1]) > 1.6 || Math.abs(hAt(B[0], B[1]) - RTG.Y[1]) > 2.2) continue; const mid = Math.abs(a) < 0.5; F.arches.push({ A, B, up: mid ? rx(5, 6.6) : rx(3.2, 5.2), R: mid ? rx(0.7, 0.95) : rx(0.42, 0.7), seed: i }); }
-  // roots hanging down into the shaft out of the dark above
-  for (let i = 0; i < 40 && F.hang.length < 15; i++) { const a = rx(-3.14, 3.14), r = rx(8, 28), q = rgAt(a, r); if (Math.abs(Math.abs(a) - Math.PI) < 0.62 || (a > 1.0 && a < 2.95 && r > 12)) continue; // none between the tongue and the view, none where the flight goes round the east side
-    if (F.hang.some((c) => D2(c.x - q[0], c.z - q[1]) < 5)) continue; F.hang.push({ x: q[0], z: q[1], y1: rx(-24, -3), R: rx(0.55, 1.05), sway: rx(0.6, 1.8), ph: rx(0, 6), seed: i }); }
-  // glowing buds along the Rootways
-  for (let i = 0; i < 70; i++) { const a = rx(-2.9, 2.9), r = rx(22.6, 29.4), q = rgAt(a, r); if (Math.abs(hAt(q[0], q[1]) - RTG.Y[1]) > 0.8) continue; F.buds.push({ x: q[0], z: q[1], y: hAt(q[0], q[1]), s: rx(0.16, 0.34), ph: rx(0, 6) }); }
-  // the Quiet: stone that floats, and lightning that hangs still
-  for (let i = 0; i < 40 && F.stones.length < 11; i++) { const a = rx(-2.3, 2.3), r = rx(7.5, 14), q = rgAt(a, r); if (F.stones.some((s) => D2(s.x - q[0], s.z - q[1]) < 3)) continue;
-    F.stones.push({ x: q[0], z: q[1], y: RTG.Y[3] + rx(3.5, 13), s: rx(0.8, 2.1), sy: rx(0.45, 0.7), rot: rx(0, 6), ph: rx(0, 6), sp: rx(0.25, 0.5), seed: i + 1 }); }
-  for (let i = 0; i < 5; i++) { const a = rx(-2.6, 2.6), q0 = rgAt(a, rx(8, 13)), q1 = rgAt(a + rx(-0.9, 0.9), rx(6, 13)); const A = [q0[0], RTG.Y[3] + rx(9, 15), q0[1]], B = [q1[0], RTG.Y[3] + rx(1, 5), q1[1]], R2 = rng(300 + i), P = rgZig(A, B, 11, 1.5, R2), fork = [3, 7].map((i0) => rgZig(P[i0], [P[i0][0] + (R2() - 0.5) * 4, P[i0][1] - 1 - R2() * 2.5, P[i0][2] + (R2() - 0.5) * 4], 5, 0.6, R2));
+  if (RTG.F) return RTG.F; const Rr = rng(RTG.seed), rx = (a, b) => lerp(a, b, Rr()), C = RTG_COL, B = rgH0; const F = { crystals: [], drape: [], hang: [], arches: [], stones: [], frozen: [], buds: [], glows: [], lamps: [], doors: [] };
+  const flat = (x, z, y) => Math.abs(B(x, z) - y) < 0.9 && Math.abs(B(x + 0.8, z) - y) < 1.2 && Math.abs(B(x - 0.8, z) - y) < 1.2 && Math.abs(B(x, z - 0.8) - y) < 1.2;
+  // the Glass Caverns: crystal standing on its ledge, most of it on the far side from the tongue where it is seen; none on the paths
+  for (let i = 0; i < 70 && F.crystals.length < 24; i++) { const a = i < 46 ? rx(-2.0, 2.0) : rx(2.0, 4.28), q = rgAtW(a, rx(18.3, 22.4)), big = Rr() < 0.2, hh = big ? rx(5.5, 8) : rx(1.8, 4.2), sd = Rr(), ky = Rr(), nn = Rr(); if (!flat(q[0], q[1], RTG.Y[2]) || rgWayD(q[0], q[1]) < 0.9 + hh * 0.2) continue;
+    if (a > RTG.hold - 0.5 && a < RTG.hold + 0.5) continue; // (the hold stands there)
+    if (F.crystals.some((c) => D2(c.x - q[0], c.z - q[1]) < 2.4)) continue; F.crystals.push({ x: q[0], z: q[1], y: B(q[0], q[1]), h: hh, n: big ? 8 : 5 + Math.floor(nn * 3), key: ky < 0.84 ? 'aether' : 'coll', lvl: 2, seed: Math.floor(sd * 1e6) }); }
+  for (const [a, r, hh] of [[0.08, 22.1, 8.6], [0.29, 22.3, 6.8], [0.46, 21.9, 5.6]]) { const q = rgAtW(a, r); for (let i = F.crystals.length - 1; i >= 0; i--) if (D2(F.crystals[i].x - q[0], F.crystals[i].z - q[1]) < 3) F.crystals.splice(i, 1); F.crystals.push({ x: q[0], z: q[1], y: RTG.Y[2], h: hh, n: 9, key: 'aether', lvl: 2, hero: true, seed: Math.round(a * 1000) + 11 }); } // three great stands straight across from the tongue, against the cliff behind the path
+  // the Quiet: a few violet and red stands on its ledge
+  for (let i = 0; i < 40 && F.crystals.filter((c) => c.lvl === 3).length < 8; i++) { const a = rx(-2.0, 2.0), q = rgAtW(a, rx(11.3, 14.1)), hh = rx(1.6, 3.4), ky = Rr(), sd = Rr(); if (!flat(q[0], q[1], RTG.Y[3]) || rgWayD(q[0], q[1]) < 1.2) continue;
+    if (F.crystals.some((c) => D2(c.x - q[0], c.z - q[1]) < 2.2)) continue; F.crystals.push({ x: q[0], z: q[1], y: B(q[0], q[1]), h: hh, n: 5, key: ky < 0.5 ? 'coll' : ky < 0.75 ? 'void' : 'aether', lvl: 3, seed: Math.floor(sd * 1e6) }); }
+  // the Heart: one great crystal on the axis, so tall that its tip stands up through the Quiet (it is what you see of the Heart from the
+  // tongue); blue shards to its west and red to its east, none to its south where the party will stand
+  { const y = RTG.Y[4]; F.heart = { x: RTG.ax, z: RTG.az, y, h: 38 }; F.crystals.push({ x: RTG.ax, z: RTG.az, y, h: 38, n: 11, key: 'coll', lvl: 4, heart: true, seed: 77 });
+    for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + rx(-0.2, 0.2), q = rgAtW(a, rx(4.6, 7.0)), hh = rx(3.5, 7.5), sd = Rr(); if (Math.abs(Math.atan2(Math.sin(a - Math.PI), Math.cos(a - Math.PI))) < 0.85) continue; F.crystals.push({ x: q[0], z: q[1], y: B(q[0], q[1]), h: hh, n: 6, key: Math.sin(a) < 0 ? 'aether' : 'void', lvl: 4, seed: Math.floor(sd * 1e6) }); } }
+  // the great roots: down the cavern's wall, over each cliff and across each floor, to the Heart. They come down the shaft's east and west
+  // sides only: a root as thick as these, lying across a ledge the party walks, would stand between the lens and the party (the camera
+  // looks north). So none crosses the Rootways' or the Glass Caverns' path on the north side, nor the Quiet's on the south side.
+  { const A = [[1.3, -0.1], [1.65, -0.35], [2.0, -0.5], [-1.1, 0.08], [-1.45, -0.3], [-1.85, 0.3], [-2.3, 0.45]]; A.forEach(([a0, turn], i) => {
+      let r0 = RTG.R[0] + rx(5, 7.5); const sx = Math.abs(Math.sin(a0)), cz = Math.cos(a0); if (sx > 0.05) r0 = Math.min(r0, 38.4 / sx); if (cz > 0.05) r0 = Math.min(r0, (RTG.az - 1.6) / cz);
+      F.drape.push({ a0, turn: turn + rx(-0.04, 0.04), r0, r1: rx(3.6, 5.8), n: 96, R0: rx(1.25, 1.7), R1: 0.42, wig: rx(0.02, 0.05), seed: i * 31 + 7,
+        twigs: [rx(0.2, 0.3), rx(0.38, 0.5), rx(0.58, 0.7), rx(0.76, 0.84)].map((t) => ({ t, turn: -turn * rx(0.5, 1.2) + rx(-0.4, 0.4), len: rx(0.1, 0.2), side: Rr() < 0.5 ? -1 : 1 })) }); });
+  }
+  // on the north side roots come down the cavern's wall, over the rim and down the cliff behind the Rootways' path: a curtain of them, each
+  // with a seam of green light and a bud or two on it. They end above head height: nothing of them stands on the path
+  { const R2 = rng(RTG.seed + 31), r2 = (lo, hi) => lerp(lo, hi, R2()); F.wroots = [];
+    for (let i = 0; i < 13; i++) { const a0 = -1.02 + i * 0.175 + r2(-0.05, 0.05), turn = r2(-0.05, 0.05), R0 = i % 3 === 1 ? r2(0.75, 1.0) : r2(0.4, 0.65), end = RTG.Y[1] + r2(1.9, 3.8), top = r2(4.5, 7.5), pts = [], R = [], N = [];
+      const e = RTG.R[0] * (1 + rgWob(a0)), rT = Math.min(e + top, (RTG.az - 1.2) / Math.max(0.3, Math.cos(a0))), rF = e - RTG.cw[0] - 0.2;
+      for (let r = rT; r > rF - 0.01; r -= 0.3) { const t = (rT - r) / (rT - rF), a = a0 + turn * t + 0.02 * Math.sin(t * 9 + i), q = rgAt(a, r), y = B(q[0], q[1]); if (y < end && pts.length > 4) break;
+        const gx = (B(q[0] + 0.4, q[1]) - B(q[0] - 0.4, q[1])) / 0.8, gz = (B(q[0], q[1] + 0.4) - B(q[0], q[1] - 0.4)) / 0.8, n = norm([-gx, 1, -gz]), rr = lerp(R0, R0 * 0.5, t); pts.push([q[0] + n[0] * rr * 0.55, y + n[1] * rr * 0.55, q[1] + n[2] * rr * 0.55]); R.push(rr); N.push(n); }
+      for (let pass = 0; pass < 2; pass++) { const c = pts.map((q) => q.slice()); for (let j = 1; j < pts.length - 1; j++) for (let k = 0; k < 3; k++) pts[j][k] = (c[j - 1][k] + c[j][k] * 2 + c[j + 1][k]) / 4; }
+      F.wroots.push({ pts, R, N, seed: 500 + i, a: a0 });
+      for (const f of [0.6, 0.78, 0.93]) { const j = Math.floor((pts.length - 1) * f), q = pts[j], n = N[j], sz = r2(0.14, 0.26), ph = r2(0, 6); if (q[1] > -0.8 || R2() < 0.3) continue; F.buds.push({ x: q[0] + n[0] * (R[j] + sz * 0.4), z: q[2] + n[2] * (R[j] + sz * 0.4), y: q[1] + n[1] * (R[j] + sz * 0.4) - sz * 0.6, s: sz, ph, wall: true }); } } }
+  // the Rootways: roots arching over its ledge from the cliff's foot to the ledge's edge, all the way round. Over the path they are boughs:
+  // they spring from the cliff, go over the path and end in the air (a foot on the shaft's side would stand between the lens and the party)
+  for (let i = 0; i < 19; i++) { const a = -2.75 + i * (5.5 / 18) + rx(-0.06, 0.06), onPath = a > RTG_LV[1].route[RTG_LV[1].route.length - 1][0] - 0.12 && a < RTG_LV[1].route[0][0] + 0.12, A = rgAtW(a + rx(-0.03, 0.03), RTG.R[0] - RTG.cw[0] - rx(0.3, 0.7)), Bq = rgAtW(a + rx(-0.03, 0.03), onPath ? rgMid(1, a) / (1 + rgWob(a)) - rx(0.9, 1.5) : RTG.R[1] + rx(0.35, 0.85)), mid = Math.abs(a) < 0.5, up = onPath ? rx(4.6, 6.2) : mid ? rx(5, 6.6) : rx(3.6, 5.2), R = onPath ? rx(0.34, 0.5) : rx(0.42, 0.7);
+    if (Math.abs(B(A[0], A[1]) - RTG.Y[1]) > 2.6 || Math.abs(B(Bq[0], Bq[1]) - RTG.Y[1]) > 2.2) continue; F.arches.push({ A, B: Bq, up, R, seed: i, bough: onPath }); }
+  // roots hanging out of the dark above: they end over the gate's level, so they are in a flight's picture and never in a walking one
+  for (let i = 0; i < 60 && F.hang.length < 15; i++) { const a = rx(-3.14, 3.14), r = rx(8, 30), q = rgAt(a, r), y1 = rx(2, 13), R = rx(0.55, 1.05), sw = rx(0.6, 1.8), ph = rx(0, 6); if (Math.abs(Math.abs(a) - Math.PI) < 0.62 || (a > 1.0 && a < 2.95 && r > 12)) continue; // none over the tongue, none where the flight goes round the east side
+    if (F.hang.some((c) => D2(c.x - q[0], c.z - q[1]) < 5)) continue; F.hang.push({ x: q[0], z: q[1], y1, R, sway: sw, ph, seed: i }); }
+  // glowing buds along the Rootways, off the path
+  for (let i = 0; i < 90; i++) { const a = rx(-2.9, 2.9), q = rgAtW(a, rx(25.9, 30.3)), s = rx(0.16, 0.34), ph = rx(0, 6); if (Math.abs(B(q[0], q[1]) - RTG.Y[1]) > 0.8 || rgSolidL(1, q[0], q[1]) < -0.45) continue; F.buds.push({ x: q[0], z: q[1], y: B(q[0], q[1]), s, ph }); }
+  // the Quiet: stone that floats, and lightning that hangs still; both north of its path, in the picture
+  for (let i = 0; i < 50 && F.stones.length < 11; i++) { const a = rx(-1.9, 1.9), q = rgAtW(a, rx(10.2, 15.2)), y = RTG.Y[3] + rx(3.5, 10.5), s = rx(0.8, 2.1), sy = rx(0.45, 0.7), rot = rx(0, 6), ph = rx(0, 6), sp = rx(0.25, 0.5); if (F.stones.some((t) => D2(t.x - q[0], t.z - q[1]) < 3)) continue;
+    F.stones.push({ x: q[0], z: q[1], y, s, sy, rot, ph, sp, seed: i + 1 }); }
+  for (let i = 0; i < 30 && F.stones.length < 17; i++) { const a = Math.PI + rx(-0.95, 0.95), q = rgAtW(a, rx(5.4, 9.2)), y = RTG.Y[3] + rx(-2.5, 5.5), s = rx(0.6, 1.5), sy = rx(0.45, 0.7), rot = rx(0, 6), ph = rx(0, 6), sp = rx(0.25, 0.5); if (F.stones.some((t) => D2(t.x - q[0], t.z - q[1]) < 2.2)) continue;
+    F.stones.push({ x: q[0], z: q[1], y, s, sy, rot, ph, sp, seed: 40 + i }); } // (between the Quiet's path and the great crystal, where that path looks)
+  for (let i = 0; i < 7; i++) { const a = i < 5 ? rx(-2.0, 2.0) : Math.PI + (i === 5 ? -0.55 : 0.6), q0 = rgAt(a, i < 5 ? rx(9, 14) : rx(7, 9)), q1 = rgAt(a + (i < 5 ? rx(-0.9, 0.9) : rx(-0.2, 0.2)), i < 5 ? rx(7, 14) : rx(4.5, 6.5)); const A = [q0[0], RTG.Y[3] + rx(9, 15), q0[1]], Bq = [q1[0], RTG.Y[3] + rx(1, 5), q1[1]], R2 = rng(300 + i), P = rgZig(A, Bq, 11, 1.5, R2), fork = [3, 7].map((i0) => rgZig(P[i0], [P[i0][0] + (R2() - 0.5) * 4, P[i0][1] - 1 - R2() * 2.5, P[i0][2] + (R2() - 0.5) * 4], 5, 0.6, R2));
     F.frozen.push({ key: i % 2 ? 'void' : 'aether', ph: rx(0, 6), lines: [P].concat(fork).map((L) => { const out = []; for (let k = 0; k < L.length - 1; k++) { const d = Math.hypot(L[k + 1][0] - L[k][0], L[k + 1][1] - L[k][1], L[k + 1][2] - L[k][2]), m = Math.max(1, Math.ceil(d / 0.34)); for (let q = 0; q < m; q++) out.push(V.lerp(L[k], L[k + 1], q / m)); } return out; }) }); }
   // lamps at the gate and along the tongue (their posts are drawn as scenery; these are the light)
-  F.lamps = [[RTG.gate[0] - 2.75, RTG.gate[1] + 2.2], [RTG.gate[0] + 2.25, RTG.gate[1] + 2.2], [37.7, 73.4], [41.9, 70.2], [37.9, 92.6], [41.6, 98.0]];
+  F.lamps = [[RTG.gate[0] - 2.75, RTG.gate[1] + 2.2], [RTG.gate[0] + 2.25, RTG.gate[1] + 2.2], [37.7, 73.4], [41.95, 75.6], [37.9, 92.6], [41.6, 98.0]];
+  // the doors between the places: [level, angle, radius, kind, on which side of the path]. A hollow root's mouth against the cliff, or a
+  // stone door of the Lithari's; on the Quiet and at the Heart, where the cliff behind the path is cut away, a standing stone arch
+  { const N = (lv, a, k) => F.doors.push({ lv, a, kind: k, at: rgAtW(a, RTG.R[lv - 1] - RTG.cw[lv - 1] - 0.35), y: RTG.Y[lv], face: a }); // against the cliff, north of the path
+    N(1, RTG_LV[1].up, 'root'); N(1, RTG_LV[1].down, 'root'); N(2, RTG_LV[2].up, 'root'); N(2, RTG_LV[2].down, 'stone');
+    for (const k of ['up', 'down']) { const a = RTG_LV[3][k], q = rgAtW(a, 12.6); F.doors.push({ lv: 3, a, kind: 'arch', at: q, y: RTG.Y[3], face: a + (k === 'up' ? 1.5708 : -1.5708), free: true }); }
+    { const q = rgAtW(RTG_LV[4].up, RTG_LV[4].upR + 0.9); F.doors.push({ lv: 4, a: RTG_LV[4].up, kind: 'posts', at: q, y: RTG.Y[4], face: 0, free: true }); }
+    F.doors.push({ lv: 0, a: Math.PI, kind: 'root', at: [RTG.down[0] + 1.0, RTG.down[1]], y: 0, face: -1.5708, tilt: true }); } // the hollow root's mouth on the tongue's east side
   // what glows, for the paint (light on the rock) and for the sprites (rootfly.js)
   for (const c of F.crystals) { const col = C[c.key]; F.glows.push({ p: [c.x, c.y + c.h * (c.heart ? 0.3 : 0.5), c.z], s: c.heart ? 11 : c.h * 1.05, col, a: c.heart ? 0.13 : 0.15, ph: c.seed % 7, g: c.heart ? 12 : c.h * 1.5 + 1.2, kind: c.heart ? 'heart' : 'crystal' }); }
-  for (const b of F.buds) F.glows.push({ p: [b.x, b.y + 0.25, b.z], s: b.s * 3.2, col: C.bud, a: 0.5, ph: b.ph, g: 1.1, kind: 'bud' });
+  for (const b of F.buds) F.glows.push({ p: [b.x, b.y + 0.25, b.z], s: b.s * (b.wall ? 3.2 : 2.4), col: C.bud, a: b.wall ? 0.5 : 0.3, ph: b.ph, g: 1.1, kind: 'bud' });
   for (const s of F.stones) F.glows.push({ p: [s.x, s.y - s.s * 0.5, s.z], s: s.s * 1.7, col: C.coll, a: 0.22, ph: s.ph, g: 0, kind: 'stone', st: s });
   return (RTG.F = F);
 }
 // ---------- the ground's paint: made from the heights ----------
 function rgLevelCol(y) { const Y = RTG.Y, C = RTG_COL.floor; if (y >= 0) return C[0]; for (let k = 0; k < 4; k++) if (y > Y[k + 1]) { const t = (Y[k] - y) / (Y[k] - Y[k + 1]); return mix3(C[k], C[k + 1], t * t * (3 - 2 * t)); } return C[4]; }
+function rgFlags(x, z, s) { const zz = z * 1.2 * s + rgN(x * 0.35, z * 0.35) * 0.7, row = Math.floor(zz), u = x * s * (0.78 + 0.3 * rgHash(row, 7)) + rgHash(row, 3) * 3 + rgN(x * 0.4, row * 1.7) * 0.25, fu = u - Math.floor(u), fv = zz - row; return (fu < 0.05 || fv < 0.07 ? 0.76 : 1) * (0.84 + 0.28 * rgHash(Math.floor(u), row)); } // paving: a joint is dark, each stone its own tone
 function rgRock(x, z, out) {
-  const C = RTG_COL, e = 0.9, y = hAt(x, z), y1 = hAt(x + e, z), y2 = hAt(x - e, z), y3 = hAt(x, z + e), y4 = hAt(x, z - e);
+  const C = RTG_COL, lv = RTG.plv, e = 0.9, y = hAt(x, z), y1 = hAt(x + e, z), y2 = hAt(x - e, z), y3 = hAt(x, z + e), y4 = hAt(x, z - e);
   const g = Math.hypot(y1 - y2, y3 - y4) / (2 * e), cl = sstep(0.55, 1.9, g), lo = Math.min(y1, y2, y3, y4), hi = Math.max(y1, y2, y3, y4);
   const n1 = rgF(x * 0.7, z * 0.7), n2 = rgN(x * 3.1 + 11, z * 3.1 - 5);
   let c = y > 0.6 ? mix3(C.wallLo, C.wallHi, sstep(0.6, 24, y)) : rgLevelCol(y);
   let bb = (y * 0.36 + n1 * 0.55) % 1; if (bb < 0) bb += 1; const strata = bb < 0.13 ? 0.64 : bb > 0.5 && bb < 0.6 ? 1.16 : bb > 0.78 && bb < 0.82 ? 0.8 : 1;
   let k = lerp(0.84 + 0.34 * n1 + 0.12 * (n2 - 0.5), (0.52 + 0.2 * n2) * strata, cl);
   if (cl < 0.6) { if (y - lo > 1.3) k *= lerp(1.26, 1, cl / 0.6); if (hi - y > 1.3) k *= lerp(0.66, 1, cl / 0.6); } // a floor's lip catches the light; the foot of a cliff is in shade
-  const sd = z > 62 && x > 28 && x < 52 ? rgSolid(x, z) : 9; // (worked out only near the standing ground: the paint is the slow part of building this map)
-  if (sd < 0.5 && y > -0.5) { // the standing ground: worn paving, its joints, moss creeping in from the edges
-    const zz = z * 1.2 + rgN(x * 0.35, z * 0.35) * 0.7, row = Math.floor(zz), u = x * (0.78 + 0.3 * rgHash(row, 7)) + rgHash(row, 3) * 3 + rgN(x * 0.4, row * 1.7) * 0.25, fu = u - Math.floor(u), fv = zz - row;
-    const joint = fu < 0.05 || fv < 0.07 ? 0.76 : 1, slab = 0.84 + 0.28 * rgHash(Math.floor(u), row), p = sstep(0.3, -1.0, sd);
-    c = mix3(c, C.pave, 0.75 * p); k = lerp(k, k * joint * slab, p); c = mix3(c, C.moss, sstep(-1.3, 0.3, sd) * sstep(0.42, 0.7, n1) * 0.7);
+  const s0 = z > 62 && x > 28 && x < 52 ? rgSolid0(x, z) : 9; // (worked out only near a standing ground: the paint is the slow part of building a map)
+  if (s0 < 0.5 && y > -0.5) { // the Root Gate's standing ground: worn paving, its joints, moss creeping in from the edges
+    const p = sstep(0.3, -1.0, s0); c = mix3(c, C.pave, 0.75 * p); k = lerp(k, k * rgFlags(x, z, 1), p); c = mix3(c, C.moss, sstep(-1.3, 0.3, s0) * sstep(0.42, 0.7, n1) * 0.7);
   } else if (y > -1 && y < 1.2 && cl < 0.5) c = mix3(c, C.moss, sstep(0.45, 0.72, n1) * 0.55); // moss on the rim's shelf
   else if (y < -6 && y > -10.5 && cl < 0.5) c = mix3(c, [0.16, 0.3, 0.12], sstep(0.4, 0.7, n1) * 0.6); // and on the Rootways
-  if (z > RTG.gate[1] - 0.4 && y > 2.4 && sd > 0.6) { const t = sstep(2.4, 4.2, y) * (1 - cl * 0.75); c = mix3(c, [0.035, 0.032, 0.05], t); k = lerp(k, 0.9, t); } // (the top of the rock over the way in)
+  if (z > RTG.gate[1] - 0.4 && y > 2.4 && s0 > 0.6) { const t = sstep(2.4, 4.2, y) * (1 - cl * 0.75); c = mix3(c, C.dark, t); k = lerp(k, 0.9, t); } // (the top of the rock over the way in)
+  if (lv) { const sd = rgSolidL(lv, x, z); // this place's own path, and the dark where the rock is cut away for the camera
+    if (sd < 0.6) { const p = sstep(0.5, -0.9, sd); c = mix3(c, C.path[lv], 0.72 * p); k = lerp(k, lv === 1 ? 0.86 + 0.26 * n1 + 0.14 * n2 : lv === 4 ? 0.9 + 0.16 * n1 : k * rgFlags(x, z, lv === 3 ? 0.62 : 0.95) * 1.08, p); if (lv === 1) { c = mix3(c, C.moss, sstep(-1.2, 0.4, sd) * sstep(0.45, 0.7, n1) * 0.6); // moss creeping in from its edges, and roots woven along it
+        const pp = rgPol(x, z), v = pp[0] * 1.7 + 1.1 * Math.sin(pp[1] * 19 + pp[0] * 0.6) + rgN(pp[1] * 13 + 3, pp[0] * 0.8) * 2.4, f = v - Math.floor(v), w = 0.13 + 0.1 * rgN(pp[1] * 6, pp[0] * 2.3);
+        if (f < w && p > 0.05) { const rr = Math.sin(f / w * Math.PI); c = mix3(c, mix3(C.barkD, C.barkL, rr * 0.8), 0.85 * p); k = lerp(k, 0.7 + 0.5 * rr, p); } } }
+    else { const ck = rgCutAt(lv, x, z) * (1 - sstep(0.25, 1.4, RTG.Y[lv] - 0.6 - y)); if (ck > 0.01) { c = mix3(c, C.dark, ck * 0.94); k = lerp(k, 0.85, ck); } } } // (dark only where rock was really cut away: the shaft's own depths below a ledge keep their colours)
   const L = c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11, ds = 0.3 * cl; // the cliffs are greyer
   out[0] = (c[0] + (L - c[0]) * ds) * k; out[1] = (c[1] + (L - c[1]) * ds) * k; out[2] = (c[2] + (L - c[2]) * ds) * k;
 }
-function rgPaint() {
-  RTG.F = null; // (the paint comes first when the map is built: what stands down there is worked out afresh here, and the meshes read the same)
-  const S = RTG.det, W = RTG.W * S, Hh = RTG.D * S, cv = document.createElement('canvas'); cv.width = W; cv.height = Hh; const x = cv.getContext('2d'), img = x.createImageData(W, Hh), d = img.data, c = [0, 0, 0];
+function rgPaint(lv) {
+  RTG.plv = lv; const S = RTG.det, W = RTG.W * S, Hh = RTG.D * S, cv = document.createElement('canvas'); cv.width = W; cv.height = Hh; const x = cv.getContext('2d'), img = x.createImageData(W, Hh), d = img.data, c = [0, 0, 0];
   const g8 = (v) => (v <= 0 ? 0 : v >= 1 ? 255 : Math.round(v * 255)); // (colours are the screen's own, as in every painted floor: the renderer does no gamma)
   for (let j = 0; j < Hh; j++) { const z = (j + 0.5) / S; for (let i = 0; i < W; i++) { rgRock((i + 0.5) / S, z, c); const o = (j * W + i) * 4; d[o] = g8(c[0]); d[o + 1] = g8(c[1]); d[o + 2] = g8(c[2]); d[o + 3] = 255; } }
   x.putImageData(img, 0, 0);
   const F = rgFeatures(), P = (px, pz) => [px * S, pz * S], css = (c3, a) => `rgba(${Math.round(c3[0] * 255)},${Math.round(c3[1] * 255)},${Math.round(c3[2] * 255)},${a})`;
   // the roots' own shade on the rock they lie on
   x.save(); x.lineCap = 'round'; x.lineJoin = 'round';
-  for (const r of rgRootLines()) { x.beginPath(); r.pts.forEach((p, i) => { const q = P(p[0], p[2]); if (i) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); }); x.strokeStyle = 'rgba(8,6,10,.3)'; x.lineWidth = r.R * 2.3 * S; x.stroke(); }
+  for (const r of rgRootLines()) { x.beginPath(); let on = false; for (const p of r.pts) { if (p[3]) { on = false; continue; } const q = P(p[0], p[2]); if (on) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); on = true; } x.strokeStyle = 'rgba(8,6,10,.3)'; x.lineWidth = r.R * 2.3 * S; x.stroke(); }
+  for (const w of F.wroots) { x.beginPath(); w.pts.forEach((q, j) => { const t = P(q[0], q[2]); if (j) x.lineTo(t[0], t[1]); else x.moveTo(t[0], t[1]); }); x.strokeStyle = 'rgba(8,6,10,.3)'; x.lineWidth = w.R[0] * 2 * S; x.stroke(); }
   x.restore();
   // light on the rock round what glows
   x.save(); x.globalCompositeOperation = 'lighter';
@@ -36970,8 +37047,8 @@ function rgPaint() {
   for (const l of F.lamps) { const q = P(l[0], l[1]), R = 3.4 * S, gr = x.createRadialGradient(q[0], q[1], 0, q[0], q[1], R); gr.addColorStop(0, 'rgba(255,190,96,.34)'); gr.addColorStop(0.5, 'rgba(255,170,80,.12)'); gr.addColorStop(1, 'rgba(255,170,80,0)'); x.fillStyle = gr; x.beginPath(); x.arc(q[0], q[1], R, 0, 6.3); x.fill(); }
   x.restore();
   // the Heart's floor: rings cut in the stone round the great crystal
-  { const q = P(RTG.ax, RTG.az); x.save(); x.strokeStyle = 'rgba(255,170,255,.5)'; for (const [r, w] of [[2.9, 0.1], [4.3, 0.06], [5.6, 0.12]]) { x.lineWidth = w * S; x.beginPath(); x.arc(q[0], q[1], r * S, 0, 6.3); x.stroke(); }
-    x.lineWidth = 0.07 * S; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283; x.beginPath(); x.moveTo(q[0] + Math.cos(a) * 4.3 * S, q[1] + Math.sin(a) * 4.3 * S); x.lineTo(q[0] + Math.cos(a) * (i % 3 ? 4.8 : 5.6) * S, q[1] + Math.sin(a) * (i % 3 ? 4.8 : 5.6) * S); x.stroke(); } x.restore(); }
+  { const q = P(RTG.ax, RTG.az); x.save(); x.strokeStyle = 'rgba(255,170,255,.5)'; for (const [r, w] of [[3.7, 0.1], [5.3, 0.06], [6.9, 0.12]]) { x.lineWidth = w * S; x.beginPath(); x.arc(q[0], q[1], r * S, 0, 6.3); x.stroke(); }
+    x.lineWidth = 0.07 * S; for (let i = 0; i < 28; i++) { const a = i / 28 * 6.283; x.beginPath(); x.moveTo(q[0] + Math.cos(a) * 5.3 * S, q[1] + Math.sin(a) * 5.3 * S); x.lineTo(q[0] + Math.cos(a) * (i % 3 ? 5.9 : 6.9) * S, q[1] + Math.sin(a) * (i % 3 ? 5.9 : 6.9) * S); x.stroke(); } x.restore(); }
   return cv;
 }
 // ---------- tubes: roots and thorns ----------
@@ -36987,25 +37064,27 @@ function rgTube(b, P, R, o) { // a tube along the 3D points P with radii R; o: {
     pushV(b, A[0], A[1], col, e); pushV(b, B[0], B[1], col, e); pushV(b, Cc[0], Cc[1], col, e); pushV(b, A[0], A[1], col, e); pushV(b, Cc[0], Cc[1], col, e); pushV(b, Dd[0], Dd[1], col, e); }
   return rings;
 }
-function rgBark(seed, sapFrom) { // a root's colour: bark in ridges, moss on its top where there is light, charged sap showing in a seam the deeper it goes
+function rgBark(seed) { // a root's colour: bark in ridges, moss on its top where there is light, a violet cast the deeper it goes
   const C = RTG_COL; return { col: (i, j, ny, p) => { const ridge = (j + (seed % 3)) % 3 === 0 ? C.barkD : (j % 4 === 1 ? C.barkL : C.bark); let c = ridge; const k = 0.86 + 0.28 * rgN(i * 0.37 + seed, j * 1.3);
-      if (ny > 0.35 && p[1] > -12) c = mix3(c, [0.2, 0.28, 0.12], sstep(0.35, 0.8, ny) * sstep(-12, -3, p[1]) * 0.55); if (p[1] < -14) c = mix3(c, [0.2, 0.13, 0.26], sstep(-14, -30, p[1]) * 0.5); return [c[0] * k, c[1] * k, c[2] * k]; },
-    emiAt: (i, j, p) => 0 };
+      if (ny > 0.35 && p[1] > -12) c = mix3(c, [0.2, 0.28, 0.12], sstep(0.35, 0.8, ny) * sstep(-12, -3, p[1]) * 0.55); if (p[1] < -14) c = mix3(c, [0.2, 0.13, 0.26], sstep(-14, -30, p[1]) * 0.5); return [c[0] * k, c[1] * k, c[2] * k]; } };
 }
 function rgThorns(b, rings, R, every, Rr, len) { const C = RTG_COL; for (let i = 2; i < rings.length - 2; i += every) { const ring = rings[i], j = Math.floor(Rr() * ring.length), q = ring[j]; if (q[1][1] < -0.55) continue; const L = (len || 1) * (R[i] * 1.1 + 0.35) * (0.7 + Rr() * 0.6);
     spike(b, [q[0][0] - q[1][0] * R[i] * 0.3, q[0][1] - q[1][1] * R[i] * 0.3, q[0][2] - q[1][2] * R[i] * 0.3], [q[0][0] + q[1][0] * L, q[0][1] + q[1][1] * L + L * 0.12, q[0][2] + q[1][2] * L], Math.max(0.07, R[i] * 0.24), C.barkD, { n: 5 }); } }
-function rgDrapeLine(o) { // a great root's centre line, lying on the ground from the cavern's wall round and down to the Heart, hanging over each cliff
-  const pts = [], R = []; for (let i = 0; i <= o.n; i++) { const t = i / o.n, a = o.a0 + o.turn * t + o.wig * Math.sin(t * 11 + o.a0 * 3), r = lerp(o.r0, o.r1, Math.pow(t, 0.9)), q = rgAt(a, r); pts.push([q[0], hAt(q[0], q[1]), q[1]]); R.push(lerp(o.R0, o.R1, Math.pow(t, 0.8))); }
-  for (let pass = 0; pass < 5; pass++) { const y = pts.map((p) => p[1]); for (let i = 1; i < pts.length - 1; i++) pts[i][1] = Math.max(hAt(pts[i][0], pts[i][2]), (y[i - 1] + y[i] * 2 + y[i + 1]) / 4); }
+function rgOver(x, z) { // if a path runs here, the height a great root has to clear to arch over it (else null), and how near the path is
+  let best = null; for (let lv = 1; lv < 5; lv++) { const s = rgSolidL(lv, x, z); if (s < 2.8 && (!best || s < best[1])) best = [RTG.Y[lv] + 3.6, s]; } { const s = rgSolid0(x, z); if (s < 2.8 && (!best || s < best[1])) best = [3.6, s]; } return best; }
+function rgDrapeLine(o) { // a great root's centre line, lying on the ground from the cavern's wall round and down to the Heart, hanging over each cliff, arching over each path
+  const pts = [], R = [], B = rgH0; for (let i = 0; i <= o.n; i++) { const t = i / o.n, a = o.a0 + o.turn * t + o.wig * Math.sin(t * 11 + o.a0 * 3), r = lerp(o.r0, o.r1, Math.pow(t, 0.9)), q = rgAt(a, r); pts.push([q[0], B(q[0], q[1]), q[1]]); R.push(lerp(o.R0, o.R1, Math.pow(t, 0.8))); }
+  const fl = pts.map((p, i) => { const ov = rgOver(p[0], p[2]); return ov ? lerp(p[1], Math.max(p[1], ov[0] + R[i]), sstep(2.8, 0.6, ov[1])) : p[1]; }); for (let i = 0; i < pts.length; i++) { pts[i][3] = fl[i] > pts[i][1] + 0.8 ? 1 : 0; pts[i][1] = fl[i]; } // (p[3]: off the ground here, over a path)
+  for (let pass = 0; pass < 5; pass++) { const y = pts.map((p) => p[1]); for (let i = 1; i < pts.length - 1; i++) pts[i][1] = Math.max(fl[i], (y[i - 1] + y[i] * 2 + y[i + 1]) / 4); }
   for (let i = 0; i < pts.length; i++) pts[i][1] += R[i] * 0.5; return { pts, R };
 }
-function rgTwigLine(par, tw, o) { // a lesser root leaving a great one and running out over the floor it is on
-  const i0 = Math.round(tw.t * o.n), p0 = par.pts[i0], pol = rgPol(p0[0], p0[2]), n = 26, pts = [], R = []; const R0 = par.R[i0] * 0.55;
-  for (let i = 0; i <= n; i++) { const t = i / n, a = pol[1] + tw.turn * tw.len * 3.2 * t, r = pol[0] + tw.side * 2.6 * Math.sin(t * 2.2) * (1 - 0.3 * t) - 1.5 * t, q = rgAt(a, Math.max(2.5, r)), rr = lerp(R0, 0.07, Math.pow(t, 0.7)); pts.push([q[0], hAt(q[0], q[1]) + rr * 0.45, q[1]]); R.push(rr); }
-  pts[0] = p0.slice(); for (let pass = 0; pass < 2; pass++) { const y = pts.map((p) => p[1]); for (let i = 1; i < pts.length - 1; i++) pts[i][1] = Math.max(pts[i][1], (y[i - 1] + y[i] * 2 + y[i + 1]) / 4); }
+function rgTwigLine(par, tw, o) { // a lesser root leaving a great one and running out over the floor it is on; none where a path is
+  const i0 = Math.round(tw.t * o.n), p0 = par.pts[i0], pol = rgPol(p0[0], p0[2]), n = 26, pts = [], R = [], B = rgH0; const R0 = par.R[i0] * 0.55; if (p0[3]) return null;
+  for (let i = 0; i <= n; i++) { const t = i / n, a = pol[1] + tw.turn * tw.len * 3.2 * t, r = pol[0] + tw.side * 2.6 * Math.sin(t * 2.2) * (1 - 0.3 * t) - 1.5 * t, q = rgAt(a, Math.max(2.5, r)), rr = lerp(R0, 0.07, Math.pow(t, 0.7)); if (rgWayD(q[0], q[1]) < 0.5 || Math.abs(Math.atan2(Math.sin(a - Math.PI), Math.cos(a - Math.PI))) < 0.6) return null; pts.push([q[0], B(q[0], q[1]) + rr * 0.45, q[1]]); R.push(rr); }
+  pts[0] = p0.slice(0, 3); for (let pass = 0; pass < 2; pass++) { const y = pts.map((p) => p[1]); for (let i = 1; i < pts.length - 1; i++) pts[i][1] = Math.max(pts[i][1], (y[i - 1] + y[i] * 2 + y[i + 1]) / 4); }
   return { pts, R };
 }
-function rgRootLines() { const F = rgFeatures(); if (F.lines) return F.lines; const L = []; for (const o of F.drape) { const par = rgDrapeLine(o); par.o = o; par.Rmax = o.R0; par.R_ = par.R; L.push({ pts: par.pts, R: o.R0 * 0.8, line: par, great: true }); for (const tw of o.twigs) { const t = rgTwigLine(par, tw, o); L.push({ pts: t.pts, R: t.R[0] * 0.7, line: t, of: o }); } } return (F.lines = L); }
+function rgRootLines() { const F = rgFeatures(); if (F.lines) return F.lines; const L = []; for (const o of F.drape) { const par = rgDrapeLine(o); par.o = o; L.push({ pts: par.pts, R: o.R0 * 0.8, line: par, great: true }); for (const tw of o.twigs) { const t = rgTwigLine(par, tw, o); if (t) L.push({ pts: t.pts, R: t.R[0] * 0.7, line: t, of: o }); } } return (F.lines = L); }
 // ---------- crystal ----------
 function rgShard(b, at, h, r, dir, c0, c1, emi, Rr, tint) { // one six-sided crystal with flat faces and a point; c0 at its foot, c1 at its tip
   const f = frameAlong(dir), X = f[0], Y = f[1], Z = f[2], n = 6, W = (a, rr, hh) => [at[0] + (X[0] * Math.sin(a) + Z[0] * Math.cos(a)) * rr + Y[0] * hh, at[1] + (X[1] * Math.sin(a) + Z[1] * Math.cos(a)) * rr + Y[1] * hh, at[2] + (X[2] * Math.sin(a) + Z[2] * Math.cos(a)) * rr + Y[2] * hh];
@@ -37022,34 +37101,57 @@ function rgCluster(b, c) { const Rr = rng(c.seed + 5), C = RTG_COL, c0 = c.heart
   for (let i = 1; i < c.n; i++) { const a = i / (c.n - 1) * 6.283 + Rr(), tl = (c.heart ? 0.22 : 1) * (0.25 + Rr() * 0.6), hh = c.h * (c.heart ? 0.16 + Rr() * 0.3 : 0.28 + Rr() * 0.42), off = (c.heart ? 1.7 : c.h * (0.1 + Rr() * 0.1)) + 0.15;
     rgShard(b, [c.x + Math.sin(a) * off, c.y - 0.1, c.z + Math.cos(a) * off], hh, c.heart ? 0.7 + hh * 0.06 : hh * 0.16 + 0.08, norm([Math.sin(a) * tl, 1, Math.cos(a) * tl]), c0, c1, emi * (0.8 + 0.4 * Rr()), Rr, tint); }
 }
-// ---------- the scenery, built into the map's own objects ----------
+// ---------- doors ----------
+function rgDoor(b, d, Rr) { // the mark of a way between two places: a hollow root's mouth, a stone door of the Lithari's, or a standing arch
+  const C = RTG_COL, x = d.at[0], y = d.y, z = d.at[1], f = d.face, out = [-Math.sin(f), Math.cos(f)], side = [Math.cos(f), Math.sin(f)]; // out: from the cliff toward the shaft's middle
+  const W = (s, u, o) => [x + side[0] * s + out[0] * o, y + u, z + side[1] * s + out[1] * o], rot = M4.RY(-f);
+  if (d.kind === 'root') { const lean = d.tilt ? 0.9 : 0.35, Yd = norm([out[0] * Math.cos(lean), Math.sin(lean), out[1] * Math.cos(lean)]), fr = frameAlong(Yd), at = d.tilt ? [x, y - 1.3, z] : W(0, 1.5, -0.9), bk = rgBark(Math.floor(Rr() * 90) + 3);
+    lathe(b, [[1.5, -2.6, '#2a1c14'], [1.72, -0.6], [1.86, 0.5], [1.62, 1.05], [1.28, 0.75], [1.22, -0.8], [0.9, -2.4]], { at, X: fr[0], Y: fr[1], Z: fr[2], n: 11, colFn: (a, hh, c0, s) => bk.col(s * 5, Math.round(a * 1.75), 0.2, [0, y, 0]), crease: 60 });
+    lathe(b, [[0, -0.9, '#06040a'], [1.2, -0.9], [1.2, -0.7]], { at, X: fr[0], Y: fr[1], Z: fr[2], n: 11 }); // the dark of its throat
+    for (let i = 0; i < 5; i++) { const an = Rr() * 6.28, p0 = [at[0] + (fr[0][0] * Math.cos(an) + fr[2][0] * Math.sin(an)) * 1.7 + fr[1][0] * 0.6, at[1] + (fr[0][1] * Math.cos(an) + fr[2][1] * Math.sin(an)) * 1.7 + fr[1][1] * 0.6, at[2] + (fr[0][2] * Math.cos(an) + fr[2][2] * Math.sin(an)) * 1.7 + fr[1][2] * 0.6]; spike(b, p0, [p0[0] + (fr[0][0] * Math.cos(an) + fr[2][0] * Math.sin(an)) * 0.9, p0[1] + (fr[0][1] * Math.cos(an) + fr[2][1] * Math.sin(an)) * 0.9 + 0.2, p0[2] + (fr[0][2] * Math.cos(an) + fr[2][2] * Math.sin(an)) * 0.9], 0.2, C.barkD, { n: 5 }); }
+  } else if (d.kind === 'posts') { for (const s of [-1, 1]) { bx(b, W(s * 1.25, 0.7, 0), [0.56, 1.4, 0.56], C.lithD, rot); bx(b, W(s * 1.25, 0.12, 0), [0.84, 0.24, 0.84], C.lith, rot); bx(b, W(s * 1.25, 1.55, 0), [0.34, 0.3, 0.34], C.coll, rot, 0.8); }
+  } else { const st = d.kind === 'stone', c1 = st ? C.lith : C.lithD, c2 = st ? C.lithL : C.lith, hh = st ? 4.4 : 3.6, hw = st ? 1.35 : 1.25;
+    for (const s of [-1, 1]) { bx(b, W(s * hw, hh / 2, 0), [0.62, hh, 0.7], c1, rot); bx(b, W(s * hw, 0.16, 0), [0.9, 0.32, 0.95], C.lithD, rot); bx(b, W(s * hw, hh - 0.55, 0.02), [0.66, 0.12, 0.74], C.gold, rot); }
+    bx(b, W(0, hh + 0.3, 0), [hw * 2 + 1.2, 0.6, 0.86], c2, rot); if (st) { bx(b, W(0, hh / 2, -0.28), [hw * 2 - 0.6, hh, 0.2], [0.05, 0.05, 0.08], rot); bx(b, W(0, hh / 2, -0.15), [0.13, hh - 0.5, 0.1], C.aether, rot, 0.9); } else bx(b, W(0, hh + 0.72, 0), [0.5, 0.26, 0.5], C.coll, rot, 0.8); }
+}
+// ---------- the scenery: built once, shared by all five maps ----------
 function rgZig(a, b, n, amp, Rr) { const P = [a.slice()]; for (let i = 1; i < n; i++) { const t = i / n, p = V.lerp(a, b, t), k = amp * (0.4 + 0.6 * Math.sin(Math.PI * t)); P.push([p[0] + (Rr() - 0.5) * 2 * k, p[1] + (Rr() - 0.5) * 2 * k, p[2] + (Rr() - 0.5) * 2 * k]); } P.push(b.slice()); return P; }
-function rgBuild() {
-  const F = rgFeatures(), C = RTG_COL, out = [], Rr = rng(RTG.seed + 99), rx = (a, b) => lerp(a, b, Rr());
+function rgHoldParts() { // the Lithari's ruined hold on the Glass Caverns' ledge, against the cliff behind the path: what stands there, for the meshes and for what blocks the way
+  const a0 = RTG.hold, P = { a0, pillars: [], statues: [], door: rgAtW(a0, 22.45), seam: rgAtW(a0, 21.5) }; for (let i = 0; i < 8; i++) { if (i === 3 || i === 4) continue; P.pillars.push({ a: a0 - 0.385 + i * 0.11, r: 22.0, h: [4.6, 2.2, 4.6, 0, 0, 4.6, 3.1, 1.4][i] }); }
+  for (const sd of [-1, 1]) P.statues.push({ a: a0 + sd * 0.115, r: 21.75, sd }); return P;
+}
+function rgScenery() {
+  if (RTG.sc) return RTG.sc; const F = rgFeatures(), C = RTG_COL, out = [], Rr = rng(RTG.seed + 99), B = rgH0, sc = { objs: out, hang: [], stones: [] };
   // the great roots and their lesser roots
-  { const b = new MeshB(); for (const L of rgRootLines()) { const ln = L.line, o = L.great ? ln.o : L.of, bk = rgBark(o.seed + (L.great ? 0 : 5)); const R = L.great ? ln.R_ : ln.R; const rings = rgTube(b, ln.pts, R, { n: L.great ? 9 : 6, col: bk.col, bump: L.great ? 0.09 : 0.05, ph: o.seed }); rgThorns(b, rings, R, L.great ? 3 : 5, Rr, L.great ? 1 : 0.8);
+  { const b = new MeshB(); for (const L of rgRootLines()) { const ln = L.line, o = L.great ? ln.o : L.of, bk = rgBark(o.seed + (L.great ? 0 : 5)), R = ln.R; const rings = rgTube(b, ln.pts, R, { n: L.great ? 9 : 6, col: bk.col, bump: L.great ? 0.09 : 0.05, ph: o.seed }); rgThorns(b, rings, R, L.great ? 3 : 5, Rr, L.great ? 1 : 0.8);
       if (L.great) { // the seam of charged sap: a thin bright strand lying along the root's top, from the Glass Caverns down
         const sp = [], sr = []; for (let i = 0; i < ln.pts.length; i++) { const p = ln.pts[i]; if (p[1] > -15) continue; sp.push([p[0], p[1] + R[i] * 0.93, p[2]]); sr.push(Math.max(0.05, R[i] * 0.16)); } if (sp.length > 3) rgTube(b, sp, sr, { n: 4, c: C.sap, emi: 1.6 }); } }
     out.push(GL.meshFrom(b, { bound: true })); }
-  // the Rootways' arches, and the roots hanging out of the dark
-  { const b = new MeshB();
-    for (const a of F.arches) { const n = 14, pts = [], R = [], ya = hAt(a.A[0], a.A[1]), yb = hAt(a.B[0], a.B[1]); for (let i = 0; i <= n; i++) { const t = i / n, s = Math.sin(Math.PI * t); pts.push([lerp(a.A[0], a.B[0], t) + Math.sin(t * 7 + a.seed) * 0.25, lerp(ya, yb, t) - 0.4 + a.up * Math.pow(s, 0.75), lerp(a.A[1], a.B[1], t) + Math.cos(t * 6 + a.seed) * 0.25]); R.push(a.R * (1.25 - 0.45 * s)); }
-      const bk = rgBark(a.seed * 3 + 1), rings = rgTube(b, pts, R, { n: 7, col: bk.col, bump: 0.07, ph: a.seed }); rgThorns(b, rings, R, 3, Rr, 0.9); }
+  // the curtain of roots down the cliff behind the Rootways' path, each with its seam of light
+  { const b = new MeshB(); for (const w of F.wroots) { const bk = rgBark(w.seed), rings = rgTube(b, w.pts, w.R, { n: 7, col: bk.col, bump: 0.08, ph: w.seed }); rgThorns(b, rings, w.R, 4, Rr, 0.8);
+      const sp = [], sr = []; for (let j = 0; j < w.pts.length; j++) { const q = w.pts[j], n = w.N[j]; if (q[1] > 0.5) continue; sp.push([q[0] + n[0] * w.R[j] * 0.9, q[1] + n[1] * w.R[j] * 0.9, q[2] + n[2] * w.R[j] * 0.9]); sr.push(Math.max(0.035, w.R[j] * 0.13)); } if (sp.length > 2) rgTube(b, sp, sr, { n: 4, c: C.bud, emi: 1.1 });
+      const e = w.pts[w.pts.length - 1], re = w.R[w.R.length - 1]; for (let k = 0; k < 3; k++) { const q = [], qr = []; for (let i = 0; i <= 5; i++) { const t = i / 5; q.push([e[0] + Math.sin(k * 2.3 + w.seed) * t * 0.3, e[1] - t * (0.8 + k * 0.35), e[2] + Math.cos(k * 1.9 + w.seed) * t * 0.3]); qr.push(lerp(re * 0.45, 0.03, t)); } rgTube(b, q, qr, { n: 5, col: bk.col }); } }
     out.push(GL.meshFrom(b, { bound: true })); }
-  F.hangObjs = [];
+  // the Rootways' arches and boughs
+  { const b = new MeshB();
+    for (const a of F.arches) { const n = 14, pts = [], R = [], ya = B(a.A[0], a.A[1]), yb = a.bough ? RTG.Y[1] : B(a.B[0], a.B[1]); for (let i = 0; i <= n; i++) { const t = i / n, s = a.bough ? Math.sin(Math.PI * Math.min(1, t * 0.78 + 0.02)) : Math.sin(Math.PI * t), base = a.bough ? lerp(ya - 0.4, yb + 3.3, t) : lerp(ya, yb, t) - 0.4;
+        pts.push([lerp(a.A[0], a.B[0], t) + Math.sin(t * 7 + a.seed) * 0.25, base + (a.bough ? (a.up - 2.6) * Math.pow(s, 0.8) : a.up * Math.pow(s, 0.75)), lerp(a.A[1], a.B[1], t) + Math.cos(t * 6 + a.seed) * 0.25]); R.push(a.bough ? a.R * lerp(1.5, 0.32, Math.pow(t, 0.8)) : a.R * (1.25 - 0.45 * s)); }
+      const bk = rgBark(a.seed * 3 + 1), rings = rgTube(b, pts, R, { n: 7, col: bk.col, bump: 0.07, ph: a.seed }); rgThorns(b, rings, R, 3, Rr, 0.9);
+      if (a.bough) for (let k = 0; k < 3; k++) { const p0 = pts[n - k * 2], q = [], qr = []; for (let i = 0; i <= 5; i++) { const t = i / 5; q.push([p0[0] + Math.sin(k * 2.3 + a.seed) * t * 0.35, p0[1] - t * (0.7 + k * 0.25), p0[2] + Math.cos(k * 1.9 + a.seed) * t * 0.35]); qr.push(lerp(0.13, 0.03, t)); } rgTube(b, q, qr, { n: 5, col: bk.col }); } }
+    out.push(GL.meshFrom(b, { bound: true })); }
+  // the roots hanging out of the dark
   for (const h of F.hang) { const b = new MeshB(), n = 30, pts = [], R = [], y0 = 46; for (let i = 0; i <= n; i++) { const t = i / n, y = lerp(y0, h.y1, t); pts.push([Math.sin(t * 3.1 + h.ph) * 0.9 * t, y - h.y1, Math.cos(t * 2.3 + h.ph * 1.7) * 0.8 * t]); R.push(lerp(h.R, 0.1, Math.pow(t, 1.5))); }
     const bk = rgBark(h.seed * 7 + 2), rings = rgTube(b, pts, R, { n: 7, col: (i, j, ny, p) => bk.col(i, j, 0, [0, p[1] + h.y1, 0]), bump: 0.08, ph: h.seed }); rgThorns(b, rings, R, 4, Rr, 0.8);
     for (let k = 0; k < 3; k++) { const i0 = n - 9 + k * 3, p0 = pts[i0], q = [], qr = []; for (let i = 0; i <= 7; i++) { const t = i / 7; q.push([p0[0] + Math.sin(k * 2.1 + h.ph) * t * 1.3, p0[1] - t * (1.6 + k * 0.5), p0[2] + Math.cos(k * 2.1 + h.ph) * t * 1.3]); qr.push(lerp(R[i0] * 0.5, 0.03, t)); } rgTube(b, q, qr, { n: 5, col: (i, j, ny, p) => bk.col(i, j, 0, [0, p[1] + h.y1, 0]) }); }
-    const o = GL.meshFrom(b, { bound: false }); o.m = M4.T(h.x, h.y1, h.z); o.rg = h; out.push(o); F.hangObjs.push(o); }
-  // crystal, by level (so each can be left out of the view when it is)
+    const o = GL.meshFrom(b, { bound: false }); o.m = M4.T(h.x, h.y1, h.z); o.rg = h; out.push(o); sc.hang.push(o); }
+  // crystal, by level
   for (const lvl of [2, 3, 4]) { const b = new MeshB(); for (const c of F.crystals) if (c.lvl === lvl) rgCluster(b, c); if (b.n) out.push(GL.meshFrom(b, { bound: true, noShadow: true })); }
   // glowing buds on the Rootways
-  { const b = new MeshB(); for (const q of F.buds) { ell(b, [q.x, q.y + q.s * 0.6, q.z], [q.s, q.s * 1.25, q.s], C.bud, null, 1.5, true); ell(b, [q.x + q.s * 1.3, q.y + q.s * 0.35, q.z + q.s * 0.5], [q.s * 0.55, q.s * 0.7, q.s * 0.55], C.bud, null, 1.3, true); } out.push(GL.meshFrom(b, { bound: true, noShadow: true })); }
+  { const b = new MeshB(); for (const q of F.buds) { const s = q.wall ? q.s : q.s * 0.72, e = q.wall ? 1.3 : 0.6; ell(b, [q.x, q.y + s * 0.6, q.z], [s, s * 1.25, s], C.bud, null, e, true); ell(b, [q.x + s * 1.3, q.y + s * 0.35, q.z + s * 0.5], [s * 0.55, s * 0.7, s * 0.55], C.bud, null, e * 0.85, true); } out.push(GL.meshFrom(b, { bound: true, noShadow: true })); }
   // the Quiet: stone that floats (its still lightning is light, not a mesh: rootfly.js)
-  F.stoneObjs = [];
   for (const s of F.stones) { const b = new MeshB(), flat = (q) => ({ t: q.t, c: q.c, smooth: false }), prim = flat(blobPrim(s.seed * 1.37, 0.3, 1, 0.55)); b.add(prim, chain(M4.RY(s.rot), M4.S(s.s, s.s * s.sy, s.s * 0.86)), [0.15, 0.135, 0.2], 0);
     b.add(flat(blobPrim(s.seed * 2.11, 0.24, 1, 0)), chain(M4.T(s.s * 0.2, s.s * s.sy * 0.55, 0), M4.S(s.s * 0.6, s.s * 0.22, s.s * 0.55)), [0.25, 0.23, 0.31], 0);
-    const o = GL.meshFrom(b, { bound: false }); o.m = M4.T(s.x, s.y, s.z); o.rg = s; out.push(o); F.stoneObjs.push(o); }
+    const o = GL.meshFrom(b, { bound: false }); o.m = M4.T(s.x, s.y, s.z); o.rg = s; out.push(o); sc.stones.push(o); }
   // the gate: two piers of old stone and a broken arch over the way, bound in thorn. It is colossal: the camera goes under it
   { const b = new MeshB(), gx = RTG.gate[0], gz = RTG.gate[1], half = RTG.gateHalf, ph = RTG.gatePier, pw = 1.9, ry = 3.0;
     for (const sd of [-1, 1]) { const px = gx + sd * half; bx(b, [px, 0.35, gz], [pw + 0.7, 0.7, pw + 0.7], C.stoneD); bx(b, [px, ph / 2 + 0.5, gz], [pw, ph, pw], C.stone); bx(b, [px, ph + 0.72, gz], [pw + 0.5, 0.44, pw + 0.5], C.stoneL);
@@ -37061,63 +37163,91 @@ function rgBuild() {
       const bk = rgBark(40 + sd), rings = rgTube(b, pts, R, { n: 8, col: bk.col, bump: 0.08 }); rgThorns(b, rings, R, 2, Rr, 1.4); }
     for (const [sd, y0, ph0] of [[-1, 1.3, 0], [1, 2.2, 2], [-1, 3.2, 4], [1, 0.9, 5]]) { const pts = [], R = []; for (let i = 0; i <= 40; i++) { const t = i / 40, z = lerp(106, 83.4, t), w = lerp(3.9, 2.3, sstep(108, 96, z)) + 0.65 + 0.3 * Math.sin(t * 9 + ph0); pts.push([gx + sd * w, y0 + 0.9 * Math.sin(t * 6.5 + ph0) + t * 0.8, z]); R.push(0.3 + 0.22 * Math.sin(t * 3.1 + ph0) ** 2 + 0.1 * t); }
       const bk = rgBark(60 + sd + y0), rings = rgTube(b, pts, R, { n: 7, col: bk.col, bump: 0.08, ph: ph0 }); rgThorns(b, rings, R, 3, Rr, 0.9); }
-    for (const l of F.lamps) { const y = hAt(l[0], l[1]); bx(b, [l[0], y + 0.9, l[1]], [0.13, 1.8, 0.13], [0.2, 0.15, 0.1]); bx(b, [l[0] + 0.24, y + 1.76, l[1]], [0.6, 0.09, 0.09], [0.2, 0.15, 0.1]); bx(b, [l[0] + 0.48, y + 1.5, l[1]], [0.2, 0.3, 0.2], [1.0, 0.66, 0.3], null, 0.7); bx(b, [l[0] + 0.48, y + 1.68, l[1]], [0.26, 0.06, 0.26], [0.16, 0.12, 0.08]); }
+    for (const l of F.lamps) { const y = B(l[0], l[1]); bx(b, [l[0], y + 0.9, l[1]], [0.13, 1.8, 0.13], [0.2, 0.15, 0.1]); bx(b, [l[0] + 0.24, y + 1.76, l[1]], [0.6, 0.09, 0.09], [0.2, 0.15, 0.1]); bx(b, [l[0] + 0.48, y + 1.5, l[1]], [0.2, 0.3, 0.2], [1.0, 0.66, 0.3], null, 0.7); bx(b, [l[0] + 0.48, y + 1.68, l[1]], [0.26, 0.06, 0.26], [0.16, 0.12, 0.08]); }
     out.push(GL.meshFrom(b, { bound: true })); }
-  // the Lithari's ruined hold, across the shaft on the Glass Caverns' level: a row of broken pillars, a door into the cliff with a seam of
-  // blue light, two stone figures keeping it (PLACEHOLDER scenery from V's sheet: "the ruined hold of the Lithari")
-  { const b = new MeshB(), S1 = [0.3, 0.33, 0.4], S2 = [0.2, 0.22, 0.29], S3 = [0.42, 0.45, 0.52], GD = [0.62, 0.48, 0.22], a0 = -0.27, yaw = (a) => M4.RY(-a);
-    const put = (a, r, up, size, col, emi, rot) => { const q = rgAt(a, r), y = hAt(q[0], q[1]); bx(b, [q[0], y + up, q[1]], size, col, rot || yaw(a), emi || 0); };
-    for (let i = 0; i < 7; i++) { const a = a0 - 0.2 + i * 0.066, hh = [4.6, 2.2, 4.6, 4.6, 3.1, 4.6, 1.4][i]; if (i === 3) continue; put(a, 17.2, 0.2, [1.25, 0.4, 1.25], S2); put(a, 17.2, 0.4 + hh / 2, [0.8, hh, 0.8], S1); if (hh > 4) { put(a, 17.2, 0.4 + hh + 0.16, [1.1, 0.32, 1.1], S3); put(a, 17.2, 0.4 + hh - 0.5, [0.86, 0.14, 0.86], GD); } }
-    { const A = rgAt(a0 - 0.2, 17.2), B = rgAt(a0 - 0.068, 17.2), y = hAt(A[0], A[1]) + 5.5; bar(b, [A[0], y, A[1]], [B[0], y, B[1]], 0.62, S3); const A2 = rgAt(a0 + 0.13, 17.2), B2 = rgAt(a0 + 0.196, 17.2); bar(b, [A2[0], y, A2[1]], [B2[0], y - 0.25, B2[1]], 0.62, S3); }
-    put(a0, 19.3, 3.3, [4.6, 6.6, 1.6], S1); put(a0, 19.3, 6.9, [5.4, 0.6, 2.0], S3); put(a0, 19.3, 6.3, [4.7, 0.18, 1.7], GD); put(a0, 18.6, 2.6, [2.3, 5.2, 0.5], [0.05, 0.05, 0.08]); put(a0, 18.45, 2.6, [0.16, 4.6, 0.2], RTG_COL.aether, 0.9);
-    for (let i = 0; i < 4; i++) put(a0, 18.2 - i * 0.55, 0.12 + (3 - i) * 0.13, [3.6 + i * 0.5, 0.26, 0.6], i % 2 ? S2 : S1);
-    for (const sd of [-1, 1]) { const a = a0 + sd * 0.175, r = 18.3; put(a, r, 0.35, [1.5, 0.7, 1.3], S2); put(a, r, 1.75, [1.25, 2.1, 0.9], S1); put(a, r, 3.05, [1.9, 0.55, 1.0], S3); put(a, r, 3.7, [0.8, 0.8, 0.74], S1); put(a, r - 0.36, 3.74, [0.5, 0.11, 0.1], RTG_COL.aetherHi, 1.2); put(a, r, 4.18, [0.9, 0.2, 0.84], GD);
-      const q = rgAt(a + sd * 0.012, r - 0.5), y = hAt(q[0], q[1]); bar(b, [q[0], y + 0.2, q[1]], [q[0], y + 4.4, q[1]], 0.16, S3); bx(b, [q[0], y + 4.6, q[1]], [0.24, 0.6, 0.24], RTG_COL.aether, yaw(a), 0.8); }
-    out.push(GL.meshFrom(b, { bound: true })); F.hold = rgAt(a0, 18.4); }
-  return out;
+  // the Lithari's ruined hold on the Glass Caverns' ledge, against the cliff behind the path: a row of broken pillars, a door into the cliff
+  // with a seam of blue light, two stone figures keeping it (PLACEHOLDER scenery from V's sheet: "the ruined hold of the Lithari")
+  { const b = new MeshB(), H = rgHoldParts(), a0 = H.a0, Y2 = RTG.Y[2], yaw = (a) => M4.RY(-a), put = (a, r, up, size, col, emi) => { const q = rgAtW(a, r); bx(b, [q[0], Y2 + up, q[1]], size, col, yaw(a), emi || 0); };
+    for (const p of H.pillars) { put(p.a, p.r, 0.2, [1.25, 0.4, 1.25], C.lithD); put(p.a, p.r, 0.4 + p.h / 2, [0.8, p.h, 0.8], C.lith); if (p.h > 4) { put(p.a, p.r, 0.4 + p.h + 0.16, [1.1, 0.32, 1.1], C.lithL); put(p.a, p.r, 0.4 + p.h - 0.5, [0.86, 0.14, 0.86], C.gold); } }
+    { const pa = H.pillars, A = rgAtW(pa[0].a, 22.0), A2 = rgAtW(pa[2].a, 22.0); bar(b, [A[0], Y2 + 5.5, A[1]], [A2[0], Y2 + 5.5, A2[1]], 0.62, C.lithL); }
+    put(a0, 22.75, 3.3, [4.6, 6.6, 1.5], C.lith); put(a0, 22.75, 6.9, [5.4, 0.6, 1.9], C.lithL); put(a0, 22.75, 6.3, [4.7, 0.18, 1.6], C.gold); put(a0, 22.05, 2.6, [2.3, 5.2, 0.5], [0.05, 0.05, 0.08]); put(a0, 21.9, 2.6, [0.16, 4.6, 0.2], C.aether, 0.9);
+    put(a0, 21.5, 0.07, [4.2, 0.14, 0.9], C.lithD); // the sill before the door
+    for (const s of H.statues) { const a = s.a, r = s.r; put(a, r, 0.35, [1.5, 0.7, 1.3], C.lithD); put(a, r, 1.75, [1.25, 2.1, 0.9], C.lith); put(a, r, 3.05, [1.9, 0.55, 1.0], C.lithL); put(a, r, 3.7, [0.8, 0.8, 0.74], C.lith); put(a, r - 0.36, 3.74, [0.5, 0.11, 0.1], C.aetherHi, 1.2); put(a, r, 4.18, [0.9, 0.2, 0.84], C.gold);
+      const q = rgAtW(a + s.sd * 0.02, r - 0.55); bar(b, [q[0], Y2 + 0.2, q[1]], [q[0], Y2 + 4.4, q[1]], 0.16, C.lithL); bx(b, [q[0], Y2 + 4.6, q[1]], [0.24, 0.6, 0.24], C.aether, yaw(a), 0.8); }
+    out.push(GL.meshFrom(b, { bound: true })); }
+  // the doors between the places
+  { const b = new MeshB(); for (const d of F.doors) rgDoor(b, d, Rr); out.push(GL.meshFrom(b, { bound: true })); }
+  return (RTG.sc = sc);
 }
-function rgLayout(add) {
-  const F = rgFeatures(), objs = rgBuild(); RTG.objs = objs; OBJS.push(...objs);
-  for (const sd of [-1, 1]) OBST.push([RTG.gate[0] + sd * RTG.gateHalf, RTG.gate[1], 1.25]);
-  for (const l of F.lamps) { const y = hAt(l[0], l[1]); LAMPS.push({ p: [l[0] + 0.48, y + 1.5, l[1]], col: [1.0, 0.72, 0.36], s: 0.5, ground: [l[0] + 0.48, l[1] + 0.2], ph: LAMPS.length * 1.3, fire: false }); if (rgOpen(l[0], l[1])) OBST.push([l[0], l[1], 0.2]); }
-  // the mountain's great thorns come down through the rock by the gate, and its small growth stands on the rim's shelf beside it
-  add('gthorn_arch', 33.2, 83.6, 0, 1.5, 0.05); add('gthorn_spire', 46.9, 83.7, 0, 1.35, 0.05); add('gthorn_tangle', 33.2, 79.0, 1, 1.15, 0.08); add('gthorn_tangle', 47.0, 78.4, 0, 1.2, 0.08); add('gthorn_spire', 31.2, 75.6, 1, 1.05, 0.08); add('gthorn_arch', 49.2, 75.0, 1, 1.2, 0.06);
-  for (const [x, z, v, k] of [[35.9, 79.2, 0, 0.8], [44.2, 78.7, 1, 0.9], [34.8, 76.6, 0, 1.0], [45.6, 75.8, 1, 1.0], [30.6, 79.2, 0, 1.2], [49.8, 78.2, 1, 1.2]]) add('stalagmite', x, z, v, k);
-  add('roots', 35.6, 86.4, 0, 0.9); add('roots', 44.5, 86.2, 1, 0.9); add('mire_roots', 37.0, 75.0, 0, 0.8); add('mire_roots', 43.0, 73.6, 1, 0.8);
+function rgObst(lv) { // what stands in the way of walking in place lv: [x, z, radius]
+  const F = rgFeatures(), O = [];
+  if (!lv) { for (const l of F.lamps) if (rgOpenL(0, l[0], l[1])) O.push([l[0], l[1], 0.2]); for (const sd of [-1, 1]) O.push([RTG.gate[0] + sd * RTG.gateHalf, RTG.gate[1], 1.25]); }
+  for (const d of F.doors) if (d.lv === lv && d.free) for (const s of [-1.25, 1.25]) O.push([d.at[0] + Math.cos(d.face) * s, d.at[1] + Math.sin(d.face) * s, 0.5]); // a standing arch's two posts
+  if (lv === 2) { const H = rgHoldParts(); for (const p of H.pillars) { const q = rgAtW(p.a, p.r); O.push([q[0], q[1], 0.62]); } for (const s of H.statues) { const q = rgAtW(s.a, s.r); O.push([q[0], q[1], 0.95]); } { const q = rgAtW(H.a0, 22.3); O.push([q[0], q[1], 1.6]); } }
+  for (const c of F.crystals) if (c.lvl === lv && !c.heart && rgSolidL(lv, c.x, c.z) < 1.4 + c.h * 0.2) O.push([c.x, c.z, 0.5 + c.h * 0.17]); // crystal standing by the path
+  return O;
 }
-// ---------- the map ----------
-Object.assign(LIGHTS, { rootgate: { name: 'The Root Gate', sun: [0.64, 0.63, 0.68], sky: [0.21, 0.22, 0.33], gnd: [0.1, 0.085, 0.13], bg: [0.06, 0.062, 0.125], fog: [0.07, 0.072, 0.145], ld: norm([0.16, -0.93, -0.33]), lamps: 1.7, flies: 0.9, mist: 0.5, mistCol: [0.42, 0.36, 0.62], mistA: 0.045, clouds: 0, expo: 1.1, vig: 0.5 } });
-defHub('rootgate', { name: RTG.name, mapr: [0, 0, RTG.W, RTG.D], walk: [8, 14, 72, 107], light: 'rootgate', zoom: 12.5, seed: RTG.seed, gs: RTG.gs, rim: false, rooms: [], halls: [], pools: [],
-  colors: { void: '#08070d', rock: ['#15131a'], floor: ['#3a352c', '#443e33'], rim: '#100e14' },
-  spots: [
-    { id: 'rg_out', kind: 'exit', to: 'world', at: (typeof WS_DONE !== 'undefined' && WS_DONE ? [DEEPS.stand[0] * WS, (DEEPS.stand[1] + 0.55) * WS] : [DEEPS.stand[0], DEEPS.stand[1] + 0.55]), x: 40, z: 101.4, r: 0.9, label: 'Way out', lx: 40.9, lz: 101.6, ly: 1.5 },
-    { id: 'rg_gate', kind: 'scene', scene: 'rgGate', x: RTG.first[0], z: RTG.first[1], r: 1.4, live: (G) => !G.flags.rgSeen }, // (no label: the flight starts by itself the first time the party walks out along the tongue)
-    { id: 'rg_view', kind: 'scene', scene: 'rgView', x: RTG.tip[0], z: RTG.tip[1] + 0.3, r: 1.0, label: 'Look out over the shaft', lx: RTG.tip[0], lz: RTG.tip[1] - 0.6, ly: 1.7 },
-  ], posts: {} });
-HUBS.rootgate.h = rgH; HUBS.rootgate.open = rgOpen; HUBS.rootgate.near = (x, z, g) => rgSolid(x, z) < (g || 0) - 0.7; HUBS.rootgate.wet = () => false; HUBS.rootgate.paint = rgPaint; HUBS.rootgate.layout = rgLayout;
+function rgLayout(lv, add) {
+  const F = rgFeatures(), sc = rgScenery(); OBJS.push(...sc.objs); OBST.push(...rgObst(lv));
+  for (const l of F.lamps) { const y = rgH0(l[0], l[1]); LAMPS.push({ p: [l[0] + 0.48, y + 1.5, l[1]], col: [1.0, 0.72, 0.36], s: 0.5, ground: [l[0] + 0.48, l[1] + 0.2], ph: LAMPS.length * 1.3, fire: false }); }
+  if (!lv) { // the mountain's great thorns come down through the rock by the gate, and its small growth stands on the rim's shelf beside it
+    add('gthorn_arch', 33.2, 83.6, 0, 1.5, 0.05); add('gthorn_spire', 46.9, 83.7, 0, 1.35, 0.05); add('gthorn_tangle', 33.2, 79.0, 1, 1.15, 0.08); add('gthorn_tangle', 47.0, 78.4, 0, 1.2, 0.08); add('gthorn_spire', 31.2, 75.9, 1, 1.05, 0.08); add('gthorn_arch', 49.2, 75.4, 1, 1.2, 0.06);
+    for (const [x, z, v, k] of [[35.9, 79.2, 0, 0.8], [44.2, 78.7, 1, 0.9], [34.8, 76.9, 0, 1.0], [45.6, 76.4, 1, 1.0], [30.6, 79.2, 0, 1.2], [49.8, 78.2, 1, 1.2]]) add('stalagmite', x, z, v, k);
+    add('roots', 35.6, 86.4, 0, 0.9); add('roots', 44.5, 86.2, 1, 0.9); }
+  if (lv === 1) for (const [a, r, t, v, k] of [[0.5, 30.4, 'gthorn_tangle', 0, 0.8], [-0.34, 30.5, 'gthorn_tangle', 1, 0.75], [0.05, 30.5, 'gthorn_tangle', 0, 0.7]]) { const q = rgAtW(a, r); add(t, q[0], q[1], v, k); } // (the mountain's thorn only: no dens, nothing that says who lives here)
+  if (lv === 2) for (const [a, r, v, k] of [[0.7, 22.5, 0, 0.9], [-0.56, 22.5, 1, 0.9], [0.18, 22.6, 1, 0.7]]) { const q = rgAtW(a, r); add('stalagmite', q[0], q[1], v, k); }
+}
+// ---------- the five maps ----------
+Object.assign(LIGHTS, {
+  rootgate: { name: 'The Root Gate', sun: [0.64, 0.63, 0.68], sky: [0.21, 0.22, 0.33], gnd: [0.1, 0.085, 0.13], bg: [0.06, 0.062, 0.125], fog: [0.07, 0.072, 0.145], ld: norm([0.16, -0.93, -0.33]), lamps: 1.7, flies: 0.9, mist: 0.5, mistCol: [0.42, 0.36, 0.62], mistA: 0.045, clouds: 0, expo: 1.1, vig: 0.5 },
+  rootways: { name: 'The Rootways', sun: [0.62, 0.64, 0.5], sky: [0.14, 0.22, 0.19], gnd: [0.07, 0.1, 0.08], bg: [0.035, 0.065, 0.07], fog: [0.045, 0.08, 0.085], ld: norm([0.16, -0.93, -0.33]), lamps: 1.7, flies: 1.6, mist: 0.6, mistCol: [0.3, 0.5, 0.36], mistA: 0.045, clouds: 0, expo: 1.1, vig: 0.52 },
+  glasscav: { name: 'The Glass Caverns', sun: [0.56, 0.66, 0.82], sky: [0.16, 0.23, 0.38], gnd: [0.07, 0.09, 0.15], bg: [0.045, 0.065, 0.14], fog: [0.055, 0.08, 0.165], ld: norm([0.16, -0.93, -0.33]), lamps: 1.7, flies: 0.3, mist: 0.5, mistCol: [0.36, 0.5, 0.74], mistA: 0.05, clouds: 0, expo: 1.1, vig: 0.52 },
+  thequiet: { name: 'The Quiet', sun: [0.62, 0.56, 0.8], sky: [0.22, 0.18, 0.37], gnd: [0.1, 0.07, 0.15], bg: [0.07, 0.05, 0.14], fog: [0.085, 0.06, 0.16], ld: norm([0.16, -0.93, -0.33]), lamps: 1.7, flies: 0, mist: 0.9, mistCol: [0.5, 0.38, 0.72], mistA: 0.06, clouds: 0, expo: 1.1, vig: 0.54 },
+  theheart: { name: 'The Heart', sun: [0.74, 0.56, 0.76], sky: [0.3, 0.16, 0.34], gnd: [0.14, 0.06, 0.14], bg: [0.09, 0.04, 0.11], fog: [0.105, 0.05, 0.125], ld: norm([0.16, -0.93, -0.33]), lamps: 1.7, flies: 0, mist: 0.7, mistCol: [0.7, 0.36, 0.7], mistA: 0.06, clouds: 0, expo: 1.1, vig: 0.54 } });
+function rgIn(lv, top) { const L = RTG_LV[lv]; if (lv === 4) return rgAtW(L.inTop, L.inR); return rgAtW(top ? L.inTop : L.inBot, L.route[0][1]); } // where the party arrives on level lv (from above, or from below)
+function rgSpots(lv) { // each place's spots: its doors, and what there is to look at
+  const S = [], L = RTG_LV[lv], lab = (a, r, t) => { const q = rgAtW(a, r); return { lx: q[0], lz: q[1], ly: t }; }, door = (id, a, r, to, at, label, lr) => { const q = rgAtW(a, r); S.push(Object.assign({ id, kind: 'exit', to: RTG.ids[to], at, x: q[0], z: q[1], r: 0.85, label }, lab(a, lr, 2.4))); };
+  if (!lv) { S.push({ id: 'rg_out', kind: 'exit', to: 'world', at: (typeof WS_DONE !== 'undefined' && WS_DONE ? [DEEPS.stand[0] * WS, (DEEPS.stand[1] + 0.55) * WS] : [DEEPS.stand[0], DEEPS.stand[1] + 0.55]), x: 40, z: 101.4, r: 0.9, label: 'Way out', lx: 40.9, lz: 101.6, ly: 1.5 });
+    S.push({ id: 'rg_gate', kind: 'scene', scene: 'rgGate', x: RTG.first[0], z: RTG.first[1], r: 1.4, live: (G) => !G.flags.rgSeen }); // (no label: the flight starts by itself the first time the party walks out along the tongue)
+    S.push({ id: 'rg_view', kind: 'scene', scene: 'rgView', x: RTG.tip[0], z: RTG.tip[1] + 0.3, r: 1.0, label: 'Look out over the shaft', lx: RTG.tip[0], lz: RTG.tip[1] - 0.6, ly: 1.7 });
+    S.push({ id: 'rg_down', kind: 'exit', to: RTG.ids[1], at: rgIn(1, true), x: RTG.down[0], z: RTG.down[1], r: 0.8, label: 'The way down', lx: RTG.down[0] + 1.3, lz: RTG.down[1], ly: 1.5 }); return S; }
+  if (lv === 4) { door('th_up', L.up, L.upR, 3, rgIn(3, false), 'The way up', L.upR + 0.9); return S; }
+  const r0 = L.route[0][1]; door(['', 'rw_up', 'gc_up', 'tq_up'][lv], L.up, r0, lv - 1, lv === 1 ? [RTG.down[0] - 1.0, RTG.down[1] + 0.5] : rgIn(lv - 1, false), 'The way up', lv === 3 ? r0 : r0 + 2.0);
+  door(['', 'rw_down', 'gc_down', 'tq_down'][lv], L.down, r0, lv + 1, rgIn(lv + 1, true), 'The way down', lv === 3 ? r0 : r0 + 2.0);
+  if (lv === 2) { const q = rgAtW(RTG.hold, 20.85); S.push(Object.assign({ id: 'gc_hold', kind: 'scene', scene: 'rgHold', x: q[0], z: q[1], r: 0.9, label: 'The hold’s door' }, lab(RTG.hold, 22.0, 3.2))); }
+  if (lv === 3) { const q = rgAtW(Math.PI, 12.2); S.push({ id: 'tq_view', kind: 'scene', scene: 'rgLook', x: q[0], z: q[1], r: 1.0, label: 'The great crystal', lx: q[0], lz: q[1] - 0.9, ly: 1.7 }); }
+  return S;
+}
+for (const L of RTG_LV) { const lv = L.lv, id = RTG.ids[lv];
+  defHub(id, { name: RTG.names[lv], mapr: [0, 0, RTG.W, RTG.D], walk: [4, 4, 76, 107], light: id, zoom: 12.5, seed: RTG.seed, gs: RTG.gs, rim: false, rooms: [], halls: [], pools: [], shaft: lv,
+    colors: { void: '#08070d', rock: ['#15131a'], floor: ['#3a352c', '#443e33'], rim: '#100e14' }, spots: rgSpots(lv), posts: {} });
+  const H = HUBS[id]; H.h = (x, z) => rgHL(lv, x, z); H.open = (x, z) => rgOpenL(lv, x, z); H.near = (x, z, g) => rgSolidL(lv, x, z) < (g || 0) - 0.7; H.wet = () => false; H.paint = () => rgPaint(lv); H.layout = (add) => rgLayout(lv, add); }
 // ---- rootfly.js ----
-// ================= UNDER THE THORNSPIRE, 1: the Root Gate's air, light and flight (rootgate.js is the place). A LOOK TEST, all placeholders =================
-//  - each frame while the party is there: the glows of the crystal and the buds, the Heart's light coming up the shaft, lightning at the
-//    Heart (blue-white on its west side, red on its east: two storms, neither one the good one), the floating stones bobbing, the
-//    hanging roots swaying, motes rising;
-//  - the view: a far haze where a hub's fog fell to black, and a far limit long enough to see the shaft's other side;
-//  - the flight: the Overlook's own (thornpano.js: the bars, the names, tap to skip) with a path down the shaft and the places' names.
-var RTGX = { t: 0, bolts: [], next: 0.8, flash: 0, mote: 0, on: false };
+// ================= UNDER THE THORNSPIRE: the shaft's air, light and camera (rootgate.js is the shaft and its five places). LOOK TESTS, all placeholders =================
+//  - each frame while the party is in any of the five places: the glows of the crystal and the buds, the Heart's light coming up the
+//    shaft, lightning at the Heart (blue-white on its west side, red on its east: two storms, neither one the good one), the floating
+//    stones bobbing, the hanging roots swaying, motes rising;
+//  - the view: a far haze where a hub's fog fell to black, a far limit long enough to see the shaft's other side, a walking camera that
+//    looks further out than the game's;
+//  - the camera moves (the Overlook's own flight, thornpano.js: the bars, the names, tap to skip): the flight down the shaft from the
+//    Root Gate, and a short arrival shot the first time the party comes into each place;
+//  - only one of the five maps keeps its ground in the graphics memory at a time (they share their scenery; the ground is each map's own).
+var RTGX = { t: 0, bolts: [], next: 0.8, flash: 0, mote: 0, arr: null };
 var RTG_FAR = 320;
-var RTG_FLY = { T: 26.0, title: 'The Collision Depths', pitchIn: 0.52, pitch: 0.43, back: 0.12 };
-function rgMapCam(m, x, z) { const k = rgOut(z), pitch = lerp(RTG_FLY.pitchIn, RTG_FLY.pitch, k), d = m.dist * (1 + RTG_FLY.back * k); return { tgt: centreOn(x, hAt(x, z) + 0.3, z, d, pitch), dist: d, pitch, k: m.k }; }
-function rgOut(z) { return sstep(RTG.gate[1] + 1.5, RTG.gate[1] - 8, z); } // 0 in the passage, 1 well out on the tongue
+var RTG_FLY = { T: 26.0, title: 'The Collision Depths', pitchIn: 0.52, pitch: 0.43, back: 0.12, cam: [null, [0.46, 0.06], [0.46, 0.06], [0.44, 0.1], [0.4, 0.22]] }; // cam: each lower place's walking camera (pitch, how much further back)
+function rgOut(z) { return sstep(RTG.gate[1] + 1.5, RTG.gate[1] - 8, z); } // at the Root Gate: 0 in the passage, 1 well out on the tongue
+function rgMapCam(m, x, z) { const lv = rgLv(), k = lv ? 1 : rgOut(z), pitch = lv ? RTG_FLY.cam[lv][0] : lerp(RTG_FLY.pitchIn, RTG_FLY.pitch, k), d = m.dist * (1 + (lv ? RTG_FLY.cam[lv][1] : RTG_FLY.back * k)); return { tgt: centreOn(x, hAt(x, z) + 0.3, z, d, pitch), dist: d, pitch, k: m.k }; }
 function rgEnv(env) { if (typeof MODE !== 'undefined' && MODE === 'fight') return; const d = CAM.dist; env.fn = d * 0.9 + 2; env.ff = d + 84; env.far = RTG_FAR; env.fade0 = d + 10; env.fade1 = d + 62; env.shR = Math.max(env.shR || 9, 14); }
 function rgBolt() { const F = RTG.F, C = RTG_COL, h = F.heart, blue = Math.random() < 0.5, sd = blue ? -1 : 1; // the west side's are the Aether's, the east side's the Void's
-  const a0 = sd * (0.5 + Math.random() * 2.1), q = rgAt(a0, 6 + Math.random() * 9), y0 = h.y + h.h * (0.35 + Math.random() * 0.75), tip = Math.random() < 0.5;
-  const b = tip ? [h.x + sd * Math.random() * 0.8, h.y + h.h * (0.6 + Math.random() * 0.4), h.z + (Math.random() - 0.5) * 1.2] : (() => { const q2 = rgAt(sd * (0.4 + Math.random() * 2.3), 3 + Math.random() * 3.5); return [q2[0], h.y + 2 + Math.random() * 5, q2[1]]; })();
+  const a0 = sd * (0.5 + Math.random() * 2.1), q = rgAt(a0, 7 + Math.random() * 10), y0 = h.y + h.h * (0.35 + Math.random() * 0.75), tip = Math.random() < 0.5;
+  const b = tip ? [h.x + sd * Math.random() * 0.8, h.y + h.h * (0.6 + Math.random() * 0.4), h.z + (Math.random() - 0.5) * 1.2] : (() => { const q2 = rgAt(sd * (0.4 + Math.random() * 2.0), 3.4 + Math.random() * 3.5); return [q2[0], h.y + 2 + Math.random() * 5, q2[1]]; })();
   const bolt = { a: [q[0], y0, q[1]], b, n: 9, amp: 1.5, t: 0, dur: 0.16 + Math.random() * 0.2, col: blue ? C.aetherHi : C.voidHi, key: blue ? 'aether' : 'void', w: 0.8 + Math.random() * 0.5 }; bolt.P = rgZig(bolt.a, bolt.b, bolt.n, bolt.amp, Math.random);
   RTGX.bolts.push(bolt); RTGX.flash = Math.min(1, RTGX.flash + (tip ? 0.8 : 0.45)); RTGX.flashKey = bolt.key;
 }
 function rgTick(dt) {
-  const F = RTG.F; if (!F || !F.heart) return; const C = RTG_COL; RTGX.t += dt; const T = RTGX.t, h = F.heart;
-  for (const o of F.hangObjs || []) { const g = o.rg, top = 46 - g.y1; o.m = chain(M4.T(g.x, g.y1 + top, g.z), M4.RZ(Math.sin(T * 0.23 * g.sway + g.ph) * 0.014), M4.RX(Math.cos(T * 0.19 * g.sway + g.ph * 1.3) * 0.014), M4.T(0, -top, 0)); }
-  for (const o of F.stoneObjs || []) { const s = o.rg; o.m = chain(M4.T(s.x, s.y + Math.sin(T * s.sp + s.ph) * 0.35, s.z), M4.RY(T * 0.04 * (s.seed % 2 ? 1 : -1))); }
+  const F = RTG.F, sc = RTG.sc; if (!F || !F.heart || !sc) return; const C = RTG_COL; RTGX.t += dt; const T = RTGX.t, h = F.heart;
+  for (const o of sc.hang) { const g = o.rg, top = 46 - g.y1; o.m = chain(M4.T(g.x, g.y1 + top, g.z), M4.RZ(Math.sin(T * 0.23 * g.sway + g.ph) * 0.014), M4.RX(Math.cos(T * 0.19 * g.sway + g.ph * 1.3) * 0.014), M4.T(0, -top, 0)); }
+  for (const o of sc.stones) { const s = o.rg; o.m = chain(M4.T(s.x, s.y + Math.sin(T * s.sp + s.ph) * 0.35, s.z), M4.RY(T * 0.04 * (s.seed % 2 ? 1 : -1))); }
   for (const g of F.glows) { let p = g.p; if (g.kind === 'stone') p = [g.st.x, g.st.y - g.st.s * 0.55 + Math.sin(T * g.st.sp + g.st.ph) * 0.35, g.st.z];
     const k = g.kind === 'heart' ? 0.82 + 0.18 * nz(T * 1.7) + RTGX.flash * 0.8 : g.kind === 'bud' ? 0.55 + 0.45 * Math.sin(T * 1.3 + g.ph) : 0.84 + 0.16 * nz(T * 2.1 + g.ph * 3);
     sprPush(p, g.s * (0.92 + 0.08 * k), g.col, g.a * k, 0); }
@@ -37126,7 +37256,9 @@ function rgTick(dt) {
   // the Heart's light coming up the shaft, tinted by whichever storm struck last
   { const tint = RTGX.flashKey === 'void' ? C.void : C.aether, base = mix3(C.coll, tint, RTGX.flash * 0.6); for (let i = 0; i < 6; i++) sprPush([h.x, h.y + 5 + i * 7.4, h.z], 9 + i * 2.6, base, (0.07 - i * 0.009) * (0.85 + 0.15 * nz(T * 0.9 + i) + RTGX.flash * 0.9), 0);
     sprPush([h.x - 2.6, h.y + 7, h.z], 7.5, C.aether, 0.1 * (0.8 + 0.2 * nz(T * 1.3)), 0); sprPush([h.x + 2.6, h.y + 7, h.z], 7.5, C.void, 0.1 * (0.8 + 0.2 * nz(T * 1.1 + 2)), 0); }
-  sprPush([RTG.ax, 2, 61], 17, mix3(C.aether, C.coll, 0.5), 0.1 * (0.85 + 0.15 * nz(T * 0.5)), 0); // the shaft's light, seen from the passage through the gate
+  sprPush([RTG.ax, 2, RTG.az + 19], 17, mix3(C.aether, C.coll, 0.5), 0.1 * (0.85 + 0.15 * nz(T * 0.5)), 0); // the shaft's light, seen from the passage through the gate
+  // the doors' own small light (a violet stone on a standing arch is drawn in the mesh; a root's mouth breathes a little green)
+  for (const d of F.doors) if (d.kind === 'root') sprPush([d.at[0], d.y + (d.tilt ? -0.4 : 1.6), d.at[1]], 1.9, C.bud, 0.1 * (0.7 + 0.3 * Math.sin(T * 0.9 + d.a * 5)), 0);
   // lightning at the Heart
   RTGX.next -= dt; if (RTGX.next <= 0) { RTGX.next = 0.22 + Math.random() * 1.5; rgBolt(); if (Math.random() < 0.3) rgBolt(); }
   RTGX.flash = Math.max(0, RTGX.flash - dt * 3.6);
@@ -37135,32 +37267,36 @@ function rgTick(dt) {
     sprPush(b.b, 2.6 * b.w, b.col, 0.5 * k, 0); }
   RTGX.bolts = RTGX.bolts.filter((b) => b.t < b.dur);
   // motes rising in the shaft
-  if (typeof REDUCED === 'undefined' || !REDUCED) { RTGX.mote += dt * 9; while (RTGX.mote > 1) { RTGX.mote -= 1; const q = rgAt(Math.random() * 6.283, Math.sqrt(Math.random()) * 26), y = -40 + Math.random() * 36; if (hAt(q[0], q[1]) > y - 0.5) continue;
+  if (typeof REDUCED === 'undefined' || !REDUCED) { RTGX.mote += dt * 9; while (RTGX.mote > 1) { RTGX.mote -= 1; const q = rgAt(Math.random() * 6.283, Math.sqrt(Math.random()) * 29), y = -40 + Math.random() * 36; if (hAt(q[0], q[1]) > y - 0.5) continue;
       pemit({ p: [q[0], y, q[1]], v: [rnd(-0.08, 0.08), rnd(0.25, 0.7), rnd(-0.08, 0.08)], life: rnd(4, 7), s: rnd(0.05, 0.11), col: y < -28 ? (Math.random() < 0.5 ? C.aether : C.void) : y < -14 ? C.aether : C.bud, a: 0.9, type: 2, fadeIn: true, drag: 0.02 }); } }
+}
+function rgDrop() { // leave only the present place's ground in the graphics memory: the others are built again when the party comes back (their scenery is shared and stays)
+  const gl = GL.gl; for (const id of RTG.ids) { const S = MAPSTATE[id]; if (!S || id === CUR_MAP) continue; const shared = new Set(RTG.sc ? RTG.sc.objs : []);
+    for (const o of S.objs) if (o.terr && !shared.has(o)) { if (o.vao) gl.deleteVertexArray(o.vao); if (o.buf) gl.deleteBuffer(o.buf); } for (const t of [S.det, S.depth]) if (t) gl.deleteTexture(t); delete MAPSTATE[id]; }
 }
 if (!globalThis.RTG_WRAPPED) { globalThis.RTG_WRAPPED = true; // (once only, also when this file is evaluated again in a live page)
   { const _a = atmosphere; atmosphere = function (dt) { _a(dt); if (rgOn()) rgTick(dt); }; }
   { const _r = Renderer.prototype.render; Renderer.prototype.render = function (env, objs) { if (rgOn()) rgEnv(env); return _r.call(this, env, objs); }; }
   { const _p = M4.persp; M4.persp = function (fy, asp, n, f) { return _p.call(M4, fy, asp, n, rgOn() && f === 90 ? RTG_FAR : f); }; }
   { const _vr = viewRect; viewRect = function () { return rgOn() ? [0, 0, RTG.W, RTG.D] : _vr(); }; }
-  // past the gate the map camera looks further out: a lower pitch and a little more distance, so the shaft is in the picture
+  // in these maps the walking camera looks further out: a lower pitch and a little more distance, so the shaft is in the picture
   { const _mc = mapCam; mapCam = function (x, z) { const m = _mc(x, z); return rgOn() ? rgMapCam(m, x, z) : m; }; }
 }
-// ---------- the flight down the shaft ----------
+// ---------- the camera moves ----------
 function rgKey(E, T, o) { const d = Math.hypot(E[0] - T[0], E[1] - T[1], E[2] - T[2]); let yaw = Math.atan2(E[0] - T[0], E[2] - T[2]) * 57.2958; if (yaw < 0) yaw += 360; return Object.assign({ tgt: T.slice(), dist: d, pitch: Math.asin((E[1] - T[1]) / d) * 57.2958, yaw }, o || {}); }
-function rgKeys(L) { // [time, key]: an eye and a point looked at, like a drone (thornpano.js flies between them). All of it is flown north of the gate.
-  L = L || leader(); const y0 = hAt(L.x, L.z), fg = [16, 140], orbit = (deg, r, y) => { const q = rgAt(deg / 57.2958, r); return [q[0], y, q[1]]; }, back = Math.min(L.z + 9, RTG.gate[1] - 1.4);
-  const K = [
+function rgUnwrap(K) { return K.map(([t, k], i, A) => { if (i && A[i - 1][1].yaw - k.yaw > 180) k.yaw += 360; if (i && k.yaw - A[i - 1][1].yaw > 180) k.yaw -= 360; return [t, k]; }); } // no turning the long way round between two keys
+function rgKeys(L) { // the flight down the shaft from the Root Gate. [time, key]: an eye and a point looked at, like a drone (thornpano.js flies between them). All of it is flown north of the gate.
+  L = L || leader(); const y0 = hAt(L.x, L.z), fg = [16, 140], az = RTG.az, orbit = (deg, r, y) => { const q = rgAt(deg / 57.2958, r); return [q[0], y, q[1]]; }, back = Math.min(L.z + 9, RTG.gate[1] - 1.4);
+  return rgUnwrap([
     [0, { tgt: CAM.tgt.slice(), dist: CAM.dist, pitch: CAM.pitch * 57.2958, yaw: 360, fog: [CAM.dist * 0.9 + 2, CAM.dist + 84] }], // where the game's camera is (in the passage, looking through the gate)
     [3.2, rgKey([40.4, 4.6, Math.min(L.z + 7, RTG.gate[1] - 2)], [40, 0.8, L.z - 10], { fog: fg })],  // through the gate and down low behind the party: the tongue of rock running out ahead
-    [6.0, rgKey([40.5, 7, Math.min(L.z, 72)], [40, -9, 30], { fog: fg })],                  // over their heads, looking level across the shaft: the Rootways under the far wall, the Lithari's hold below it
-    [9.0, rgKey([41.5, 11, 66], [39.5, -12, 44], { fog: fg })],                             // out past the tongue's end and tilting down: the Glass Caverns, the great crystal standing up through the Quiet
-    [13.2, rgKey(orbit(125, 21, 3), [39, -20, 43], { fog: fg })],                           // round to the east and down
-    [17.6, rgKey(orbit(88, 21, 0), [40, -38, 44], { fog: fg })],                            // looking down past the crystal at the Heart, the two storms at it
-    [21.6, rgKey(orbit(150, 22, 7), [39, -15, 45], { fog: fg })],                           // back up and out
-    [25.4, rgKey([L.x + 0.3, y0 + 5.6, back], [39.8, -5, 44], { fog: fg })],                 // and hold behind the party, looking out
-  ];
-  return K.map(([t, k], i, A) => { if (i && A[i - 1][1].yaw - k.yaw > 180) k.yaw += 360; if (i && k.yaw - A[i - 1][1].yaw > 180) k.yaw -= 360; return [t, k]; });
+    [6.0, rgKey([40.5, 7, Math.min(L.z, 72)], [40, -9, az - 14], { fog: fg })],            // over their heads, looking level across the shaft: the Rootways under the far wall, the Lithari's hold below it
+    [9.0, rgKey([41.5, 11, RTG.tip[1] - 0.9], [39.5, -12, az], { fog: fg })],              // out past the tongue's end and tilting down: the Glass Caverns, the great crystal standing up through the Quiet
+    [13.2, rgKey(orbit(125, 22.5, 3), [39, -20, az - 1], { fog: fg })],                    // round to the east and down
+    [17.6, rgKey(orbit(88, 22.5, 0), [40, -38, az], { fog: fg })],                         // looking down past the crystal at the Heart, the two storms at it
+    [21.6, rgKey(orbit(150, 24, 7), [39, -15, az + 1], { fog: fg })],                      // back up and out
+    [25.4, rgKey([L.x + 0.3, y0 + 5.6, back], [39.8, -5, az], { fog: fg })],                // and hold behind the party, looking out
+  ]);
 }
 function rgPlaces() { // the names shown on the way: [name, x, z, height above the ground there, , the seconds it may show in]. Each sits where the camera is looking in its
   // seconds (the frame is narrow on a phone): the Rootways and the Glass Caverns straight across the shaft, the Quiet and the Heart on the shaft's axis at their own heights.
@@ -37177,16 +37313,34 @@ function rgFly(K, T, title, places) { // fly the Overlook's camera along K here;
   return new Promise((res) => { PANO.res = () => { PANO.T = T0; PANO.lateT = 0; PANO.env = null; res(); }; });
 }
 function rgFlight() { return rgFly(rgKeys(), RTG_FLY.T, RTG_FLY.title, rgPlaces()); }
-function rgArriveKeys(L) { // on first coming in: low behind the party, looking up the passage at the gate, and a slow move toward it over their heads
-  L = L || leader(); const y0 = hAt(L.x, L.z), g = RTG.gate, top = RTG.gatePier + 3.2, fg = [12, 110];
-  return [[0, rgKey([L.x + 0.9, y0 + 1.7, L.z + 5.2], [g[0], top * 0.5, g[1]], { fog: fg })], [3.4, rgKey([L.x + 0.6, y0 + 2.4, L.z + 1.5], [g[0], top * 0.58, g[1]], { fog: fg })], [6.8, rgKey([L.x + 0.2, y0 + 3.3, L.z - 4.5], [g[0], top * 0.66, g[1]], { fog: fg })]];
+function rgArriveKeys(lv, L) { // the first time the party comes into a place: a short look at it. [time, key], as above
+  L = L || leader(); const Y = RTG.Y[lv], H = RTG.F ? RTG.F.heart : { h: 38 }, ax = RTG.ax, az = RTG.az, fg = [12, 120], p = rgPol(L.x, L.z), a = p[1], u = [Math.sin(a), -Math.cos(a)], E = (du, dt, up) => [L.x + u[0] * du + Math.cos(a) * dt, Y + up, L.z + u[1] * du + Math.sin(a) * dt]; // du: toward the cliff; dt: along the ledge, clockwise
+  if (!lv) { const g = RTG.gate, top = RTG.gatePier + 3.2, y0 = hAt(L.x, L.z); // low behind the party, looking up the passage at the gate, and a slow move toward it over their heads
+    return [[0, rgKey([L.x + 0.9, y0 + 1.7, L.z + 5.2], [g[0], top * 0.5, g[1]], { fog: [12, 110] })], [3.4, rgKey([L.x + 0.6, y0 + 2.4, L.z + 1.5], [g[0], top * 0.58, g[1]], { fog: [12, 110] })], [6.8, rgKey([L.x + 0.2, y0 + 3.3, L.z - 4.5], [g[0], top * 0.66, g[1]], { fog: [12, 110] })]]; }
+  // an eye out in the shaft near its axis, looking out toward the angle a2 (back: how far beyond the axis; side: how far to one side of it, to pass the great crystal's point)
+  const X = (a2, back, side, up) => [ax - Math.sin(a2) * back + Math.cos(a2) * side, Y + up, az + Math.cos(a2) * back + Math.sin(a2) * side], W = (a2, r, up) => { const q = rgAtW(a2, r); return [q[0], Y + up, q[1]]; };
+  if (lv === 1) return rgUnwrap([[0, rgKey(X(a, 5, 4, 5.5), [L.x, Y + 1.5, L.z], { fog: fg })],                  // from out in the shaft: the party on its ledge under the wall of roots
+    [3.8, rgKey(X(0.45, 4.5, 3.5, 4.8), W(0.42, 28.05, 2.4), { fog: fg })],                                        // and along the ledge the way they will go
+    [7.6, rgKey(X(0.05, 3.5, 3, 4.2), W(0.0, 28.05, 2.8), { fog: fg })]]);
+  if (lv === 2) return rgUnwrap([[0, rgKey(X(a, 5, -4.5, 7), [L.x, Y + 1.5, L.z], { fog: fg })],                  // from out in the shaft: the party on its ledge
+    [3.8, rgKey(X(RTG.hold, 5, -4, 6.5), W(RTG.hold, 22.3, 3.0), { fog: fg })],                                    // along the ledge to the Lithari's hold
+    [7.6, rgKey(X(0.1, 4.5, -3.5, 7.5), W(0.1, 22.1, 4.6), { fog: fg })]]);                                        // and on to the great stands of crystal
+  if (lv === 3) return rgUnwrap([[0, rgKey([L.x + 0.4, Y + 5.0, L.z + 16], [L.x - 0.2, Y + 1.4, L.z - 0.5], { fog: fg })], // well behind the party as they come out onto the Quiet
+    [3.6, rgKey([L.x - 1.4, Y + 4.4, L.z + 5.4], [ax - 1.5, Y + 8, az], { fog: fg })],                             // round to the great crystal's flank: the stones that float, the lightning that hangs still
+    [7.2, rgKey([L.x + 0.6, Y + 6.4, L.z + 6.8], [ax, Y + 17, az], { fog: fg })]]);                                // and up it, to where it goes through the roof of the Quiet
+  return rgUnwrap([[0, rgKey([ax + 0.4, Y + 2.5, L.z + 16], [ax, Y + 3.4, az], { fog: fg })],                     // the Heart: low and well behind the party, the great crystal's foot over their heads
+    [3.8, rgKey([ax + 0.9, Y + 2.4, L.z + 5.6], [ax, Y + 14, az], { fog: fg })],                                   // and up it, and up
+    [7.6, rgKey([ax + 0.5, Y + 3.4, L.z + 6.4], [ax, Y + H.h * 0.74, az], { fog: fg })]]);
 }
-function rgArrive() { return rgFly(rgArriveKeys(), 7.0, RTG.name, []); }
-// the arrival shot is set up before the dark lifts (maps.js: beforeShow), so the first thing seen of the place is the gate
-HUBS.rootgate.beforeShow = (G) => { if (G.flags.rgIn) return; G.flags.rgIn = true; save(); RTGX.arr = rgArrive(); };
-HUBS.rootgate.onEnter = async () => { const p = RTGX.arr; RTGX.arr = null; if (p) await p; };
+function rgArrive(lv) { return rgFly(rgArriveKeys(lv), lv ? 7.9 : 7.0, RTG.names[lv], []); }
+// each place's arrival shot is set up before the dark lifts (maps.js: beforeShow), so the first thing seen of the place is the shot
+for (const id of RTG.ids) { const lv = RTG.ids.indexOf(id), flag = lv ? 'rgIn' + lv : 'rgIn';
+  HUBS[id].beforeShow = (G) => { rgDrop(); if (G.flags[flag]) return; G.flags[flag] = true; save(); RTGX.arr = rgArrive(lv); };
+  HUBS[id].onEnter = async () => { const p = RTGX.arr; RTGX.arr = null; if (p) await p; }; }
 HUB_SCENES.rgGate = async () => { const G = UI.G; G.flags.rgSeen = true; save(); await rgFlight(); };
 HUB_SCENES.rgView = async () => { await rgFlight(); };
+HUB_SCENES.rgLook = async () => { await rgArrive(3); };
+HUB_SCENES.rgHold = async () => { await infoModal('The Door of the Hold', `<p class="lede">${esc('A door of cut stone taller than two men, shut. A seam of blue light runs down its middle, and the two stone figures beside it do not move.')}</p><p class="dim" style="margin:10px 2px 0">${esc('Look test: the Lithari are not built yet. Nothing opens here.')}</p>`, 'Leave'); };
 // ---- fight3d.js ----
 // ================= FIGHT ON THE MAP: the demo's combat engine, played out by the puppets in the diorama =================
 const KIND_COLOR = { phys: '#ffb38a', magic: '#cfb8ff', buff: '#7fdc8a', heal: '#7fdc8a', debuff: '#ff8a8a', summon: '#c9e86a', execute: '#ff5a4a', ult: '#ffd27a' };
