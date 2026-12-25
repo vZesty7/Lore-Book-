@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thornspire creatures: looks and proposed moves</title>
+<meta name="theme-color" content="#1a1316">
+<style>
+  :root { --bg: #1a1316; --card: #231a1e; --line: #3a2c30; --fg: #eee2cb; --muted: #b3a393; --acc: #e8b956; --new: #9fd0ff; --ask: #ffb49a; color-scheme: dark; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--fg); font: 400 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 18px 16px 60px; -webkit-text-size-adjust: 100%; }
+  main { max-width: 40em; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 25px; line-height: 1.2; color: var(--acc); }
+  h2 { margin: 34px 0 8px; font-size: 21px; line-height: 1.25; color: var(--acc); border-top: 1px solid var(--line); padding-top: 18px; }
+  h3 { margin: 26px 0 6px; font-size: 19px; line-height: 1.25; color: var(--fg); }
+  p { margin: 0 0 10px; }
+  .muted { color: var(--muted); }
+  a { color: var(--acc); }
+  ul, ol { margin: 0 0 12px; padding-left: 1.25em; }
+  li { margin: 0 0 6px; }
+  img { display: block; width: 100%; height: auto; border-radius: 8px; margin: 8px 0 10px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+  .box p:last-child, .box ul:last-child, .box ol:last-child { margin-bottom: 0; }
+  .sheet { color: var(--muted); font-style: italic; }
+  .stat { font-weight: 600; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--new); color: var(--new); vertical-align: 2px; white-space: nowrap; }
+  .ask { border-left: 3px solid var(--ask); padding-left: 10px; margin: 10px 0; }
+  .ask b { color: var(--ask); }
+  .toc { columns: 2; column-gap: 18px; padding-left: 1.1em; }
+  .toc li { break-inside: avoid; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 16px; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  .top { font-size: 14px; }
+</style>
+</head>
+<body>
+<main id="top">
+<h1>Thornspire creatures: looks and proposed moves</h1>
+<p class="muted">Written 25 Dec 2026 for V. A proposal page: nothing on it is in the game.</p>
+
+<div class="box">
+<p><b>What this is.</b> Fourteen figures drawn from your sheets, and for each one a set of moves put into the game's own rules. The figures are look tests. The moves are proposals: none is built, and no fight exists yet. Every name, look and number is a placeholder until you say otherwise.</p>
+<p><b>How the moves were made.</b> Each starts from the lines on your sheet (given in italics, shortened). Where the game already has a rule that fits (Shock, Charged, Grounded, Out of reach, Guard, Ward, Tenacity, the dryads' root grip) I used it. Where it needs a rule the game does not have, the move is marked <span class="tag">NEW RULE</span>.</p>
+<p><b>The numbers</b> are my starting points, set beside what is in the game now (a Thorn Dryad has 14 HP and hits for 3; Grimlocke has 100 HP; the Night-Thorn Matriarch 170). They have not been run through the fight simulator. HP would rise with party level the way the edge dungeons' does.</p>
+</div>
+
+<h2 id="decisions">Decisions for you</h2>
+<ol>
+<li><b>Looks.</b> Anything to change on any figure. Each section has its picture.</li>
+<li><b>Moves.</b> OK to build the fights from these as placeholders, or what to change first.</li>
+<li><b>Syltre.</b> Is she the Night-Thorn Matriarch who is already in the Thornmarch, or a second matriarch under the mountain? I drew a different person. And can she be pacified instead of killed? <a href="#syltre">See Syltre</a>.</li>
+<li><b>Lightning Elemental.</b> Your sheet gives it "Mirror (Echo)". I left copying to Echo alone so the two stay different. <a href="#lightning">See Lightning Elemental</a>.</li>
+<li><b>Echo.</b> Does it keep the name Echo? <a href="#echo">See Echo</a>.</li>
+<li><b>Ironvein Sentinel.</b> "Draws lightning to itself": the party's lightning, the storm's own strikes, or both? <a href="#ironvein">See Ironvein Sentinel</a>.</li>
+<li><b>Rhalek.</b> Does he fight beside the party if they side with the Lithari? <a href="#warden">See Quartz Warden</a>.</li>
+<li><b>Where they stand.</b> The table of who is in which of the five places. <a href="#where">See the table</a>.</li>
+</ol>
+
+<h2 id="contents">Contents</h2>
+<ul class="toc">
+<li><a href="#rulings">Your rulings so far</a></li>
+<li><a href="#where">Where they stand</a></li>
+<li><a href="#lightning">Lightning Elemental</a></li>
+<li><a href="#void">Void Elemental</a></li>
+<li><a href="#echo">Echo</a></li>
+<li><a href="#warden">Quartz Warden</a></li>
+<li><a href="#ironvein">Ironvein Sentinel</a></li>
+<li><a href="#stormcracked">Stormcracked Lithari</a></li>
+<li><a href="#vorran">The Diamond Elder Vorran</a></li>
+<li><a href="#rootblind">Rootblind Dryad</a></li>
+<li><a href="#charged">Charged Dryad</a></li>
+<li><a href="#syltre">Matriarch Syltre</a></li>
+<li><a href="#naleth">Charged Oracle Naleth</a></li>
+<li><a href="#glassback">Glassback Crawler</a></li>
+<li><a href="#eel">Arc Eel</a></li>
+<li><a href="#orrum">Orrum the Storm-Vessel</a></li>
+<li><a href="#not">Not proposed yet</a></li>
+<li><a href="#tested">What was checked</a></li>
+</ul>
+
+<h2 id="rulings">Your rulings so far</h2>
+<ul>
+<li>No "Unrealmed" people. The dryads try to drink the two clashing storms; the Lithari remnant tries to contain them. Aether and Void are not good and evil.</li>
+<li>There are enemies beyond the dryads and any hostile Lithari.</li>
+<li>Side with the Lithari and the party fights the dryads' leader. Side with the dryads and it fights the Lithari's leader. Side with neither and it fights both: the hard path, with the ultimate reward.</li>
+<li>The final boss is the Lithari stone giant who holds the storms, changed over the ages: Orrum the Storm-Vessel.</li>
+<li>The two storm creatures are the Lightning Elemental and the Void Elemental. The mimic is Echo (I read the name as staying; question 5).</li>
+<li>The leaders' names, Matriarch Syltre and the Diamond Elder Vorran, are fine.</li>
+</ul>
+
+<h2 id="where">Where they stand (proposal)</h2>
+<table>
+<tr><th>Place</th><th>Who is there</th></tr>
+<tr><td>The Rootways</td><td>Rootblind Dryads, Arc Eels</td></tr>
+<tr><td>The Glass Caverns</td><td>Glassback Crawlers, Lightning Elementals. At the hold's door: Rhalek's test</td></tr>
+<tr><td>The Quiet</td><td>Void Elementals, Stormcracked Lithari, Echo. Naleth is met here</td></tr>
+<tr><td>The Heart</td><td>The leader fight (Syltre, Vorran, or both), then Orrum</td></tr>
+</table>
+<p class="muted">The Root Gate stays a place to arrive in, with no fight. Hold Wardens, Ironvein Sentinels and Charged Dryads appear in the leader fights and in the rooms of whichever side the party did not take.</p>
+
+<h2 id="lightning">Lightning Elemental</h2>
+<img src="img/01-lightning-elemental.jpg" alt="Lightning Elemental: Aether charge, striking, Void charge, Collision form" width="800" height="952">
+<p class="sheet">Your sheet: Chain Arcs (jumps to multiple targets). Volt Surge (AoE burst). Stormbound (gains speed and damage as the battle continues). Storm Core: targetable weak point. Variants: Aether Charge (swift), Void Charge (volatile), Collision Form (balanced, elite).</p>
+<p><span class="stat">Regular. 18 HP, Ward 1.</span></p>
+<ul>
+<li><b>Chain Arcs.</b> 3 magic to one hero and Shock. The arc jumps to a second hero for 2 and a third for 1.</li>
+<li><b>Volt Surge.</b> Every third round, after a round of winding up that shows on it: 3 magic to every hero. Then its Storm Core is open until its next turn: every hit on it deals 2 more.</li>
+<li><b>Stormbound.</b> At the end of each round it gains 1 Storm, up to 3. Each Storm adds 1 to its hits. At 2 Storm it also has Haste. <span class="tag">NEW RULE</span></li>
+<li><b>Aether charge (blue).</b> Starts with Haste.</li>
+<li><b>Void charge (red).</b> Chain Arcs picks its targets at random and starts at 5, and each jump deals 1 to the elemental itself.</li>
+<li><b>Collision form (elite, 44 HP, Ward 2, Tenacity 2).</b> Swaps charge every round.</li>
+</ul>
+<p><b>The party's answer.</b> Kill it before Storm builds. Save the big hits for the round after a Volt Surge.</p>
+<div class="ask"><b>Question.</b> Your sheet also lists "Mirror (Echo): copies the last used ability". I left it off. Keep it off, or give it to the Collision form only?</div>
+
+<h2 id="void">Void Elemental</h2>
+<img src="img/02-void-elemental.jpg" alt="Void Elemental: Core form, striking, Fractured form, Convergence form" width="800" height="952">
+<p class="sheet">Your sheet: Void Strike (targeted burst). Chain Rupture (jumps between targets). Rift Sweep (wide AoE). Phase Shift (reposition). Forms: Core, Fractured (enraged), Veil (evasive), Convergence (elite). High burst, moderate durability, reforms rapidly.</p>
+<p><span class="stat">Regular. 20 HP, Ward 2.</span></p>
+<ul>
+<li><b>Void Strike.</b> At the end of its turn its ring turns to face one hero, and that shows. On its next turn: 6 magic to that hero.</li>
+<li><b>Chain Rupture.</b> 3 magic to one hero, then 3 to the hero with the most HP left.</li>
+<li><b>Rift Sweep.</b> Only with three or more heroes standing: 2 magic to every hero and Weaken.</li>
+<li><b>Phase Shift</b> (secondary, every other round). Out of reach until its next turn. This is the sheet's Veil form.</li>
+<li><b>Fractured.</b> At half HP its Ward breaks for good and its hits deal 2 more.</li>
+<li><b>Reforms.</b> The first time it falls, it pulls itself together at the start of the next round with 8 HP, Fractured. Killing it while it is Shocked or Grounded stops that. <span class="tag">NEW RULE</span></li>
+<li><b>Convergence form (elite, 50 HP, Ward 3, Tenacity 2).</b> Marks two heroes for Void Strike at once.</li>
+</ul>
+<p><b>The party's answer.</b> A Ward on the marked hero, or make it lose its turn. Shock or Ground it before the killing blow.</p>
+
+<h2 id="echo">Echo</h2>
+<img src="img/03-echo.jpg" alt="Echo at rest and striking, faint hero shapes behind it" width="800" height="488">
+<p class="sheet">Your sheet: Resonant entity. A mimic born of imbalance. Copies the last ability used by a hero.</p>
+<p><span class="stat">Elite, one in the dungeon. 60 HP, Guard 1, Ward 1, Tenacity 2.</span></p>
+<ul>
+<li><b>Echo.</b> On its turn it uses the last ability any hero used, turned on the party, at 1 less than the hero's own numbers. A hit hits a hero. A heal heals Echo. A buff lands on Echo. A debuff lands on a hero. The faint hero behind it shows whose ability it holds. <span class="tag">NEW RULE</span></li>
+<li><b>Resonant Blades.</b> With nothing to copy (its first turn, or the last hero action was a basic attack or an item): 4 physical to one hero.</li>
+<li><b>Out of tune.</b> It takes 2 more from the ability it is holding. <span class="tag">NEW RULE</span></li>
+</ul>
+<p><b>The party's answer.</b> The party chooses what it copies. End the round on something weak, or on the thing you mean to hit it with next.</p>
+<div class="ask"><b>Question.</b> Does it keep the name Echo?</div>
+
+<h2 id="warden">Quartz Warden</h2>
+<img src="img/05-quartz-warden.jpg" alt="Quartz Warden at rest and striking" width="800" height="488">
+<p class="sheet">Your sheet: Lithari, NPC and mini-boss. A steadfast Lithari guardian who tests intruders and can be an ally. Quartz Warden Rhalek: a neutral judge who tests your resolve.</p>
+<p>Two uses of the one figure.</p>
+<h3>Rhalek's test, at the hold's door</h3>
+<p><span class="stat">Mini-boss. 90 HP, Guard 3 (cap 4), Ward 2, Tenacity 3.</span> A test, not a fight to the death: at 0 HP he lowers his spear and opens the hold. Each third of his HP he changes stance, and says so.</p>
+<ul>
+<li><b>Spear.</b> Spear Thrust: Shatters 1 Guard, then 5 physical to the hero with the most HP.</li>
+<li><b>Shield.</b> Every hit on him deals 2 less, and he answers the first hero to hit him each round with 3 physical.</li>
+<li><b>Star.</b> Star Flash: 3 magic to every hero. His shield is down afterwards: no Guard until his next turn.</li>
+</ul>
+<h3>Hold Warden</h3>
+<p><span class="stat">Regular. 18 HP, Guard 2 (cap 3), Ward 1, Tenacity 1.</span> Met only by a party that did not side with the Lithari.</p>
+<ul>
+<li><b>Spear Thrust.</b> 4 physical, melee.</li>
+<li><b>Shield of the Hold</b> (secondary). It or the Lithari beside it gains 1 Guard.</li>
+</ul>
+<div class="ask"><b>Question.</b> If the party sides with the Lithari, does Rhalek stand with them in the fight against Syltre? The sheet says he "can be an ally". An ally who acts on his own turn would be a <span class="tag">NEW RULE</span>.</div>
+
+<h2 id="ironvein">Ironvein Sentinel</h2>
+<img src="img/06-ironvein-sentinel.jpg" alt="Ironvein Sentinel at rest and striking" width="800" height="488">
+<p class="sheet">Your sheet: Lithari. Draws lightning to itself, shielding allies.</p>
+<p><span class="stat">Regular, a guard for other Lithari. 24 HP, Guard 2 (cap 3), Tenacity 2.</span></p>
+<ul>
+<li><b>Lightning Rod.</b> Shock and Lightning damage aimed at a Lithari beside it strike the Sentinel instead. It cannot be Shocked. Each strike it draws gives it Winding up (2 more on its next main hit). <span class="tag">NEW RULE</span></li>
+<li><b>Maul.</b> Shatters 1 Guard, then 5 physical, melee.</li>
+<li><b>Ground Slam.</b> Only while Winding up: 3 physical to every hero and Grounded.</li>
+<li><b>Stand Fast</b> (secondary). It and the Lithari beside it gain 1 Guard.</li>
+</ul>
+<p><b>The party's answer.</b> Kill it first, or use anything but lightning on its side of the line.</p>
+<div class="ask"><b>Question.</b> "Draws lightning": I read it as the party's lightning. It could also mean the storm's own strikes in the room, which would make those strikes a hazard of the place. Which, or both?</div>
+
+<h2 id="stormcracked">Stormcracked Lithari</h2>
+<img src="img/07-stormcracked-lithari.jpg" alt="Stormcracked Lithari at rest and striking" width="800" height="488">
+<p class="sheet">Your sheet: Lithari, hostile. Overloaded by the storm. Each hit widens its cracks, making it stronger.</p>
+<p><span class="stat">Regular brute, hostile whichever side the party takes. 26 HP, no Guard, Tenacity 1.</span></p>
+<ul>
+<li><b>Widening Cracks.</b> Each hit it takes adds 1 Crack, up to 5, whatever the damage. Each Crack adds 1 to its hits. Burn, Bleeding and Poison ticks do not count as hits. <span class="tag">NEW RULE</span></li>
+<li><b>Claw Rake.</b> 3 physical, plus 1 a Crack, melee.</li>
+<li><b>Storm Roar.</b> At 3 Cracks or more: 2 magic to every hero and Shock.</li>
+<li><b>Overload.</b> At 5 Cracks it bursts at the end of the round: 4 magic to everyone in the fight, friend and foe, and 8 to itself.</li>
+</ul>
+<p><b>The party's answer.</b> A few big hits, not many small ones.</p>
+
+<h2 id="vorran">The Diamond Elder Vorran</h2>
+<img src="img/08-vorran.jpg" alt="The Diamond Elder Vorran at rest and striking" width="800" height="488">
+<p class="sheet">Your sheet: The last to remember the first clash.</p>
+<p><span class="stat">Boss, the Lithari's leader. 140 HP, Guard 1, Ward 3 (cap 4), Tenacity 4.</span> Fought by a party that sided with the dryads, or with neither. Two Hold Wardens stand with him.</p>
+<ul>
+<li><b>Prism Lance.</b> 6 magic to one hero. The light splits: 2 to each other hero.</li>
+<li><b>Diamond Cage.</b> A hero is shut in crystal and loses their turns until the others break the cage (10 HP). Tenacity blocks it. This reuses the rule of the dryads' root grip.</li>
+<li><b>Facet</b> (secondary). He or one Lithari gains 2 Ward.</li>
+<li><b>The Last to Remember.</b> While another Lithari stands, every hit on Vorran deals 2 less.</li>
+<li><b>Call the Hold.</b> Once, at half HP: an Ironvein Sentinel joins.</li>
+</ul>
+<p><b>The party's answer.</b> His guards first. Keep one hero free to break cages.</p>
+
+<h2 id="rootblind">Rootblind Dryad</h2>
+<img src="img/09-rootblind-dryad.jpg" alt="Rootblind Dryad at rest and striking" width="800" height="488">
+<p class="sheet">Your sheet: Dryad infected by the Collision. Shocks whoever hit it last.</p>
+<p><span class="stat">Regular. 14 HP.</span></p>
+<ul>
+<li><b>Static Bark.</b> At the end of the round, the hero who hit it last is Shocked and takes 2 magic. <span class="tag">NEW RULE</span></li>
+<li><b>Blind Lash.</b> 3 physical, melee, at the hero who acted last before it. It strikes at sound. <span class="tag">NEW RULE</span></li>
+<li><b>Rooting Grasp.</b> 1 physical and Slow: the Thorn Dryad's own move.</li>
+</ul>
+<p><b>The party's answer.</b> Let a hero with a Ward land the round's last hit on it.</p>
+
+<h2 id="charged">Charged Dryad</h2>
+<img src="img/10-charged-dryad.jpg" alt="Charged Dryad at rest and striking" width="800" height="488">
+<p class="sheet">Your sheet: Dryad, elite. A storm-touched dryad that channels Aether and Void, unleashing bolts through the grove.</p>
+<p><span class="stat">Elite. 40 HP, Ward 2, Tenacity 2.</span></p>
+<ul>
+<li>She swaps hands every round. The lit hand shows what comes next.</li>
+<li><b>Aether Bolt</b> (blue hand). 3 magic to every hero.</li>
+<li><b>Void Bolt</b> (red hand). 7 magic to one hero at random.</li>
+<li><b>Through the Grove.</b> Each other dryad standing adds 1 to her bolt.</li>
+<li><b>Charge the Roots</b> (secondary). One Rootblind Dryad's Static Bark deals 4 this round.</li>
+</ul>
+<p><b>The party's answer.</b> On a red round, Wards, or make her lose the turn. Killing the other dryads weakens the bolt.</p>
+
+<h2 id="syltre">Matriarch Syltre</h2>
+<img src="img/11-syltre.jpg" alt="Matriarch Syltre at rest and striking, two risen roots at her sides" width="800" height="488">
+<p class="sheet">Your sheet: Bitter and desperate to save her roots.</p>
+<p><span class="stat">Boss, the dryads' leader. 150 HP, Guard 2, Ward 1, Tenacity 4.</span> Fought by a party that sided with the Lithari, or with neither. Her two Risen Roots (18 HP each) are the roots in the picture.</p>
+<ul>
+<li><b>Risen Roots.</b> Each root acts: Root Lash for 4 physical, or it grips a hero, held and squeezed each round until freed. The grip is the rule the dryads' roots already use.</li>
+<li><b>She Drinks.</b> At the end of each round she heals 3 for each root standing. A cut root grows back after 3 rounds.</li>
+<li><b>Thorn Volley.</b> 3 physical to every hero and Bleeding.</li>
+<li><b>Drink the Storm.</b> Once, at half HP: she gains Charged (a hero who hits her is Shocked) and her next turn is a bolt like the Charged Dryad's, red or blue, shown beforehand.</li>
+</ul>
+<p><b>The party's answer.</b> Cut the roots to stop the healing, then put the damage into her before they grow back.</p>
+<div class="ask"><b>Question 1.</b> The Thornmarch already has the Night-Thorn Matriarch (violet, a staff, seed pods). Is Syltre that same matriarch, or a second one under the mountain? I drew a different person: green and gold, antlers, no staff, and she sees (no blindfold).</div>
+<div class="ask"><b>Question 2.</b> The Night-Thorn Matriarch can be pacified instead of killed (5 Calm from Thornsong, then a control effect at 30% HP or less). Should Syltre be the same? It would fit "desperate to save her roots".</div>
+
+<h2 id="naleth">Charged Oracle Naleth</h2>
+<img src="img/12-naleth.jpg" alt="Charged Oracle Naleth, and a Charged Dryad beside her for comparison" width="800" height="488">
+<p class="sheet">Your sheet: A dryad touched by both storms, offering a third path.</p>
+<p><span class="stat">No fight proposed.</span> She is met in the Quiet, and she is how the party learns it can side with neither. I drew her at rest: eyes half closed, a blue light over one palm and a red light over the other, held level.</p>
+
+<h2 id="glassback">Glassback Crawler</h2>
+<img src="img/13-glassback-crawler.jpg" alt="Glassback Crawler: at rest, crystal full, striking" width="1080" height="404">
+<p class="sheet">Your sheet: Beast. Armored with charged crystal. Stores the damage it takes, then releases it all at once.</p>
+<p><span class="stat">Regular. 22 HP, Guard 2 (cap 2), Tenacity 1.</span></p>
+<ul>
+<li><b>Stored Charge.</b> The damage it takes is also stored in its crystal. The number shows on it, and the crystal lights at 6 (the middle picture). <span class="tag">NEW RULE</span></li>
+<li><b>Discharge.</b> At the end of its turn, holding 8 or more, it lets it all go: the stored total split among the heroes as magic, rounded up. Its Guard is gone until its next turn, and the count goes back to 0.</li>
+<li><b>Claw Snap.</b> 3 physical, melee.</li>
+<li><b>Hunker</b> (secondary). 1 Guard.</li>
+</ul>
+<p><b>The party's answer.</b> Kill it inside one round (a dead crawler releases nothing), or chip at it so each discharge is small. Making it lose a turn delays the discharge.</p>
+
+<h2 id="eel">Arc Eel</h2>
+<img src="img/14-arc-eel.jpg" alt="Arc Eel risen out of the stone, at rest and striking" width="800" height="488">
+<p class="sheet">Your sheet: Spirit beast. A current-born predator that swims through stone and chains damage between heroes.</p>
+<p><span class="stat">Regular skirmisher, often in pairs. 16 HP, Ward 1.</span></p>
+<ul>
+<li><b>Stone-swimmer.</b> After it attacks it dives: Out of reach until its next turn. Grounded keeps it up. That is the rule Grounded already has.</li>
+<li><b>Arc Bite.</b> 3 magic to one hero and Shock. The arc jumps to a second hero for 2 and a third for 1. A hero with a Ward stops the chain: the Ward takes the hit and the arc goes no further.</li>
+</ul>
+<p><b>The party's answer.</b> Ranged attacks, Grounded, and Wards to cut the chain short.</p>
+<p class="muted">It is drawn facing left, like the wolves. The game is told which way a figure is drawn and flips it when it has to face the other way.</p>
+
+<h2 id="orrum">Orrum the Storm-Vessel</h2>
+<img src="img/04-orrum.jpg" alt="Orrum the Storm-Vessel at rest and striking" width="800" height="488">
+<p class="sheet">Your sheet (as "The First Silence"): Aether phase: fast, sweeping, AoE. Void phase: sudden, jumping, chains. Sever phase: shuts down one element and locks its effects. It shuts off one realm or element each phase, forcing adaptation and balance.</p>
+<p><span class="stat">Final boss, three phases. 240 HP (80 a phase), Guard 2, Ward 2, Tenacity 5, refilled each phase.</span> His two hands can be struck on their own: the Aether Hand (blue) and the Void Hand (red), 30 HP each.</p>
+<ul>
+<li><b>Phase 1, Aether.</b> He acts first each round. Gale Sweep: 3 magic to every hero. Aether Lance: 5 magic to one hero and Shock.</li>
+<li><b>Phase 2, Void.</b> Void Crush: he marks a hero; on his next turn, 9 magic to that hero, then the blow jumps to another for 5. Rift: 4 magic to two heroes at random and Weaken.</li>
+<li><b>Phase 3, Sever.</b> At the start of each round he shuts one element or realm, shown, never the same twice running. That round heroes cannot use abilities of it and its statuses do nothing. He uses both hands' attacks in turn. <span class="tag">NEW RULE</span></li>
+<li><b>The Hands.</b> Breaking a hand stops that hand's attacks for 2 rounds. Break both within a round of each other and the storms meet: Orrum is Stunned for a round and every hit on him deals 3 more. Break only one and the other storm swells: 2 more on the other hand's attacks until the broken one is back. <span class="tag">NEW RULE</span></li>
+</ul>
+<p><b>The party's answer.</b> Bring both hands down together, as with Naiada Evaw and Vada El'mar. In the last phase, a party that leans on one element has to work without it for a round.</p>
+<p><b>The three endings</b> are on your sheet: Seal It (with the Lithari), Let It Feed (with the dryads), Set It Free (neither). The side is chosen before the leader fight. I have not proposed what each ending does to the fight or the reward: that comes with the rewards.</p>
+
+<h2 id="not">Not proposed yet</h2>
+<ul>
+<li>Puzzles, side content and rewards. Ideas come to you first, as you asked.</li>
+<li>What each ending gives.</li>
+<li>Exact groups in each room, and how many fights each place holds.</li>
+</ul>
+
+<h2 id="tested">What was checked</h2>
+<ul>
+<li>Every part of all the new figures (138 parts) was drawn the way a fight draws it, as a strict image. After fixes, all draw and none is cut by the figure's frame. Four faults were found and fixed this way: a doubled attribute on the Charged Dryad's sparks (it would have left her arms undrawn), an empty part on the Fractured Void Elemental, Echo's copies cut at the frame's edge, and the Warden's spear tip cut at the top.</li>
+<li>The game's 14 rules suites still pass with the new art files in the source.</li>
+<li>Not checked: the figures inside a real fight, the figures on your phone, and every number on this page.</li>
+<li>The art is not in the test build or the playable build. Both are as they were on 24 Dec.</li>
+</ul>
+<p class="top"><a href="#top">Back to the top</a> · <a href="../../test/">Test builds</a> · <a href="../../codex/">Codex</a></p>
+</main>
+</body>
+</html>
