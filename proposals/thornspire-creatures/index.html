@@ -41,6 +41,11 @@
   .iline, .ifrom { color: var(--muted); font-size: 15px; }
   .tag.t-stat { border-color: var(--acc); color: var(--acc); }
   .tag.t-have { border-color: #a8e0b0; color: #a8e0b0; }
+  .tag.t-fresh { border-color: #f0d890; color: #1a1316; background: #f0d890; }
+  .tag.t-hold { border-color: var(--muted); color: var(--muted); }
+  .item.ph { border-style: dashed; opacity: .82; }
+  table.glance th.grp { text-align: left; color: var(--acc); padding-top: 12px; }
+  h4 { margin: 18px 0 6px; font-size: 18px; color: var(--fg); }
   .tag.t-hp { border-color: var(--ask); color: var(--ask); }
   .num { text-align: right; white-space: nowrap; }
   table.fit { font-size: 15px; }
@@ -50,20 +55,21 @@
 <body>
 <main id="top">
 <h1>Thornspire proposals: creatures, moves and loot</h1>
-<p class="muted">Written 25 Dec 2026 for V. A proposal page: nothing on it is in the game. Changed 26 Dec: the Lithari, Orrum and Echo redrawn on your notes; your storm current for Orrum written into the rules and stress-tested; 30 pieces of loot proposed.</p>
+<p class="muted">Written 25 Dec 2026 for V. A proposal page: nothing on it is in the game. Changed 26 Dec: the Lithari, Orrum and Echo redrawn on your notes; your storm current for Orrum written into the rules and stress-tested; loot proposed. Changed again 26 Dec, after your morning note: the Lithari's arms rebuilt, Orrum redrawn bound all over, the weapon list brought to 30.</p>
 
 <div class="box">
 <p><b>What this is.</b> Fourteen figures drawn from your sheets, and for each one a set of moves put into the game's own rules. The figures are look tests. The moves are proposals: none is built, and no fight exists yet. Every name, look and number is a placeholder until you say otherwise.</p>
 <p><b>How the moves were made.</b> Each starts from the lines on your sheet (given in italics, shortened). Where the game already has a rule that fits (Shock, Charged, Grounded, Out of reach, Guard, Ward, Tenacity, the dryads' root grip) I used it. Where it needs a rule the game does not have, the move is marked <span class="tag">NEW RULE</span>.</p>
 <p><b>The numbers</b> are my starting points, set beside what is in the game now (a Thorn Dryad has 14 HP and hits for 3; Grimlocke has 100 HP; the Night-Thorn Matriarch 170). They have not been run through the fight simulator. HP would rise with party level the way the edge dungeons' does.</p>
-<p><b>New on 26 Dec.</b> <a href="#warden">The Lithari's arms</a>, <a href="#orrum">Orrum</a> and <a href="#echo">Echo</a> redrawn. <a href="#current">Orrum's storm current</a>, with a fairness test. <a href="#loot">The loot</a>: 30 pieces.</p>
+<p><b>Newest, 26 Dec, after your morning note.</b> <a href="#lithari-why">The Lithari's arms: what was wrong, and the fix</a>. <a href="#orrum">Orrum, bound all over</a>. <a href="#loot-glance">30 weapons</a>: the 19 new ones are marked <span class="tag t-fresh">NEW 26 DEC</span>.</p>
+<p><b>Earlier on 26 Dec.</b> <a href="#echo">Echo</a> redrawn. <a href="#current">Orrum's storm current</a>, with a fairness test. Armour and trinkets in <a href="#loot">the loot</a>.</p>
 </div>
 
 <h2 id="decisions">Decisions for you</h2>
 <ol>
-<li><b>The redrawn looks.</b> The Lithari's arms and weapon holds, Orrum's wrappings, eyes and hands, Echo in silver-grey. OK, or what to change. <a href="#warden">Lithari</a> · <a href="#orrum">Orrum</a> · <a href="#echo">Echo</a>.</li>
+<li><b>The redrawn looks.</b> The Lithari's arms, holds and strikes, rebuilt a second time: <a href="#lithari-why">what was wrong and what changed</a>. Orrum, now bound from head to claw: <a href="#orrum">see Orrum</a>. Echo in silver-grey: <a href="#echo">see Echo</a>. OK, or what to change.</li>
 <li><b>The storm current.</b> Two choices. First: "the heroes on the outside" as the two at the ends of your line of three, or one hero caught at random each round. Second: the dodge as a sure thing, or 50% like the game's Dodge. <a href="#current">See the storm current</a>.</li>
-<li><b>The loot.</b> I read "30 sets of gear" as 30 pieces, two of them legendary. Which to change or cut, and whether the two legendaries are right. <a href="#loot">See the loot</a>.</li>
+<li><b>The weapons.</b> I took "30 weapons" as it reads: the weapon list is now 30, and the 7 armours and 10 trinkets from before are still here as extras. If you meant 30 pieces in all, say so and I will cut back. Which to change or cut. <a href="#loot-glance">See all 30</a>.</li>
 <li><b>Moves.</b> OK to build the fights from these as placeholders, or what to change first.</li>
 <li><b>Syltre.</b> Is she the Night-Thorn Matriarch who is already in the Thornmarch, or a second matriarch under the mountain? I drew a different person. And can she be pacified instead of killed? <a href="#syltre">See Syltre</a>.</li>
 <li><b>Echo.</b> Does it keep the name Echo? <a href="#echo">See Echo</a>.</li>
@@ -71,13 +77,14 @@
 <li><b>Rhalek.</b> Does he fight beside the party if they side with the Lithari? <a href="#warden">See Quartz Warden</a>.</li>
 <li><b>Where they stand.</b> The table of who is in which of the five places. <a href="#where">See the table</a>.</li>
 </ol>
-<p class="muted">Settled since the last version: Silence stops shouts and songs; Backlash stays as proposed; Orrum's skills and interactions are fine.</p>
+<p class="muted">Settled since the last version: you will write the legendary gear yourself, so my two are placeholders only; you will add the non-class set items yourself. Settled before: Silence stops shouts and songs; Backlash stays as proposed; Orrum's skills and interactions are fine.</p>
 
 <h2 id="contents">Contents</h2>
 <p class="tocg">Start here</p>
 <ul class="toc">
 <li><a href="#decisions">Decisions for you</a></li>
 <li><a href="#rulings">Your rulings so far</a></li>
+<li><a href="#lithari-why">The Lithari's arms: how and why</a></li>
 <li><a href="#where">Where they stand</a></li>
 </ul>
 <p class="tocg">The creatures</p>
@@ -105,11 +112,18 @@
 </ul>
 <p class="tocg">The loot</p>
 <ul class="toc">
-<li><a href="#loot">How the 30 split</a></li>
-<li><a href="#loot-weapons">Weapons</a></li>
-<li><a href="#loot-armour">Armour</a></li>
-<li><a href="#loot-trinkets">Trinkets</a></li>
-<li><a href="#loot-legend">The two legendaries</a></li>
+<li><a href="#loot">How I read "30 weapons"</a></li>
+<li><a href="#loot-glance">All 30 at a glance</a></li>
+<li><a href="#w-standard">Standard</a></li>
+<li><a href="#w-ranged">Ranged</a></li>
+<li><a href="#w-heavy">Heavy</a></li>
+<li><a href="#w-dual-wield">Dual wield</a></li>
+<li><a href="#w-staff">Staff</a></li>
+<li><a href="#w-weapon-focus">Weapon + focus</a></li>
+<li><a href="#loot-armour">Armour (from before)</a></li>
+<li><a href="#loot-trinkets">Trinkets (from before)</a></li>
+<li><a href="#loot-legend">Legendary gear: yours</a></li>
+<li><a href="#loot-sets">Non-class sets: yours</a></li>
 <li><a href="#loot-where">Where each comes from</a></li>
 <li><a href="#loot-rules">New rules it needs</a></li>
 </ul>
@@ -133,6 +147,8 @@
 <li>26 Dec, looks: the Lithari's arms and the way they hold and swing weapons were "really broken and backwards". Orrum: wrappings round him like a mummy, wild eyes of energy peering through, five fingers on each hand. Echo: a silver-grey, translucent, wispy entity.</li>
 <li>26 Dec: Orrum's skills and interactions are fine, with a storm current added: orbs set by the hands, 10 HP each, a current along the outer edges that hits for 3. <a href="#current">See the storm current</a>.</li>
 <li>26 Dec: a large pool of loot from this dungeon, about 30, new mechanics welcome: pieces that ask whether a stat is your highest, whether you have Haste, how much HP you have. Two legendaries: one for defeating all the bosses (dryad, Lithari and Orrum), one from side exploration and puzzles. <a href="#loot">See the loot</a>.</li>
+<li>26 Dec, morning, looks: "More serious looking orrum and mummy like". And: "the lithari arms and way hold weapons and strike still looks wrong take a good look at how and why and fix". <a href="#lithari-why">See how and why</a> · <a href="#orrum">See Orrum</a>.</li>
+<li>26 Dec, morning, loot: "Yes let’s have new 30 weapons I will add the legendary gear in my self why you suggested is placeholder I’ll also add non class set items that you can get from this dungeon". <a href="#loot">See the loot</a>.</li>
 </ul>
 
 <h2 id="where">Where they stand (proposal)</h2>
@@ -200,8 +216,18 @@
 <div class="ask"><b>Question.</b> Does it keep the name Echo?</div>
 
 <h2 id="warden">Quartz Warden</h2>
-<img src="img/05-quartz-warden.jpg" alt="Quartz Warden: the spear upright in his fist, and the strike with the spear levelled and thrust" width="800" height="488">
-<p class="muted">Redrawn 26 Dec, with the other Lithari. What was wrong: each arm was one stiff piece, the maul hung head-down, and its swing went up and away from the enemy, the opposite of every other figure in the game. Now the arms bend at the elbow, the weapon sits in the fist, and every strike goes toward the enemy. Here: the spear stands upright in his fist; the strike levels it and thrusts.</p>
+<img src="img/05-quartz-warden.jpg" alt="Quartz Warden: the spear upright in a closed hand with its butt on the ground, and the strike with the spear level at the waist" width="800" height="488">
+<div class="box" id="lithari-why">
+<p><b>The Lithari's arms: how and why they were wrong, and the fix.</b> Your note, 26 Dec, morning: "the lithari arms and way hold weapons and strike still looks wrong take a good look at how and why and fix". I set the three of them beside the troll, the legionary and the warchief, which are in the game already, and read how those are built. Four things were wrong:</p>
+<ol>
+<li><b>The hands were blocks.</b> Each hand was a lump of stone on the end of the arm. Every other armed figure uses the game's one gripping hand: shut round the haft, four fingers across it, the thumb over them.</li>
+<li><b>The weapon ran along the arm.</b> The Sentinel's arm hung straight with the maul's haft going back up it. The Warden's fist was up at his shoulder with the elbow stuck out. In the game's figures the elbow is low, the forearm comes forward, and the weapon stands up out of the fist, crossing it.</li>
+<li><b>Each strike locked the arm straight,</b> the weapon carrying on in the same line, held by its very end. The game's strikes arrive level at about the waist, the elbow still bent, the body leaning in.</li>
+<li><b>The Stormcracked's raking arm had its elbow as its highest point,</b> so the claw hung down instead of going at the enemy.</li>
+</ol>
+<p><b>Now.</b> The arms are built the way the troll's and the legionary's are, with the game's own gripping hand. The Warden holds his spear upright in a closed hand, its butt on the ground, and thrusts it level at the waist. The Sentinel holds his maul upright in his fist, as the troll holds his club, and brings it over and down to arrive level. The Stormcracked has clawed hands and drives one forward, the other arm drawn back. The hurt and cheer poses were redone to match.</p>
+<p class="muted">Checked by eye beside those three figures, standing and striking, and at five times size for the hands. Not checked inside a fight.</p>
+</div>
 <p class="sheet">Your sheet: Lithari, NPC and mini-boss. A steadfast Lithari guardian who tests intruders and can be an ally. Quartz Warden Rhalek: a neutral judge who tests your resolve.</p>
 <p>Two uses of the one figure.</p>
 <h3>Rhalek's test, at the hold's door</h3>
@@ -220,8 +246,8 @@
 <div class="ask"><b>Question.</b> If the party sides with the Lithari, does Rhalek stand with them in the fight against Syltre? The sheet says he "can be an ally". An ally who acts on his own turn would be a <span class="tag">NEW RULE</span>.</div>
 
 <h2 id="ironvein">Ironvein Sentinel</h2>
-<img src="img/06-ironvein-sentinel.jpg" alt="Ironvein Sentinel: the maul carried head-up at the shoulder, and the strike with the maul brought over and down" width="800" height="488">
-<p class="muted">Redrawn 26 Dec: the maul is carried head-up at the shoulder; the strike brings it over and down toward the enemy.</p>
+<img src="img/06-ironvein-sentinel.jpg" alt="Ironvein Sentinel: the maul upright in his fist, and the strike with the maul brought over and down to arrive level" width="800" height="488">
+<p class="muted">Rebuilt 26 Dec: the maul stands upright in his fist; the strike brings it over and down to arrive level, the elbow still bent. <a href="#lithari-why">What was wrong before</a>.</p>
 <p class="sheet">Your sheet: Lithari. Draws lightning to itself, shielding allies.</p>
 <p><span class="stat">Regular, a guard for other Lithari. 24 HP, Guard 2 (cap 3), Tenacity 2.</span></p>
 <ul>
@@ -234,8 +260,8 @@
 <div class="ask"><b>Question.</b> "Draws lightning": I read it as the party's lightning. It could also mean the storm's own strikes in the room, which would make those strikes a hazard of the place. Which, or both?</div>
 
 <h2 id="stormcracked">Stormcracked Lithari</h2>
-<img src="img/07-stormcracked-lithari.jpg" alt="Stormcracked Lithari at rest, and striking with a raking claw" width="800" height="488">
-<p class="muted">Redrawn 26 Dec: jointed arms; the strike is a raking claw toward the enemy.</p>
+<img src="img/07-stormcracked-lithari.jpg" alt="Stormcracked Lithari at rest with clawed hands, and striking with one clawed hand driven forward" width="800" height="488">
+<p class="muted">Rebuilt 26 Dec: clawed hands; the strike drives one forward at the enemy, the other arm drawn back. <a href="#lithari-why">What was wrong before</a>.</p>
 <p class="sheet">Your sheet: Lithari, hostile. Overloaded by the storm. Each hit widens its cracks, making it stronger.</p>
 <p><span class="stat">Regular brute, hostile whichever side the party takes. 26 HP, no Guard, Tenacity 1.</span></p>
 <ul>
@@ -248,7 +274,7 @@
 
 <h2 id="vorran">The Diamond Elder Vorran</h2>
 <img src="img/08-vorran.jpg" alt="The Diamond Elder Vorran at rest, and striking with the diamond thrust out" width="800" height="488">
-<p class="muted">26 Dec: his casting strike goes toward the enemy too: the diamond thrust out, the free hand after it. Before, his free arm was flung back.</p>
+<p class="muted">26 Dec: his casting strike goes toward the enemy too: the diamond thrust out, the free hand after it. Before, his free arm was flung back. Not changed in the second rebuild.</p>
 <p class="sheet">Your sheet: The last to remember the first clash.</p>
 <p><span class="stat">Boss, the Lithari's leader. 140 HP, Guard 1, Ward 3 (cap 4), Tenacity 4.</span> Fought by a party that sided with the dryads, or with neither. Two Hold Wardens stand with him.</p>
 <ul>
@@ -327,8 +353,9 @@
 <p class="muted">It is drawn facing left, like the wolves. The game is told which way a figure is drawn and flips it when it has to face the other way.</p>
 
 <h2 id="orrum">Orrum the Storm-Vessel</h2>
-<img src="img/04-orrum.jpg" alt="Orrum the Storm-Vessel at rest and striking: his head bound in cloth like a mummy, a blue eye and a red eye, five clawed fingers on each hand" width="800" height="488">
-<p class="muted">Redrawn 26 Dec from your three new pictures: the head bound like a mummy, a blue eye and a red eye bursting with light through the gaps, five clawed fingers on each hand with a stone of light in each palm and a broken bronze band at each wrist, grave-cloth crossed under the knot of the storms.</p>
+<img src="img/04-orrum.jpg" alt="Orrum the Storm-Vessel at rest and striking: bound in cloth from head to claw, one dark eye-slit with a blue eye and a red eye, a mantle and a skirt of dark stone" width="800" height="488">
+<p class="muted">Redrawn again 26 Dec, from your fourth picture: "More serious looking orrum and mummy like". The version before had only his head wrapped, and two big round eyes that read as a cartoon. Now he is bound from head to claw. A small pointed head with a spike at its crown, and one dark slit across it with a narrow blue eye and a narrow red eye. A mantle of dark stone leaves over the shoulders. The chest, waist, arms, hands and every finger wound in cloth, the cloth wound round the knot of the two storms. Forearms as thick as trees, a dark studded cuff at each wrist, five clawed fingers round the storm in each palm. A skirt of dark stone that comes down to a point; he hangs over a ring of light. The broken ring still turns behind his head.</p>
+<p class="muted">Left out: the long loose strips of your picture. I tried them twice and at this size they read as tentacles, so there are short frayed ends instead. Say if you want them tried again.</p>
 <p class="sheet">Your sheet (as "The First Silence"): Aether phase: fast, sweeping, AoE. Void phase: sudden, jumping, chains. Sever phase: shuts down one element and locks its effects. It shuts off one realm or element each phase, forcing adaptation and balance.</p>
 <p><span class="stat">Final boss, three phases. 240 HP (80 a phase), Guard 2, Ward 2, Tenacity 5, refilled each phase.</span> His two hands can be struck on their own: the Aether Hand (blue) and the Void Hand (red), 30 HP each.</p>
 <ul>
@@ -392,43 +419,69 @@
 </ul>
 <p class="muted"><b>What the test is not.</b> It is not Orrum's fight. Play was random, so it compares pressure and does not give a win rate. The engine has no hero positions, so the test caught heroes at random, not the ends of the line. The heroes were the base kits with no extra gear.</p>
 
-<h2 id="loot">The loot: 30 pieces (proposal)</h2>
-<p class="sheet">Your words, 26 Dec: "a hefty loot pool and gear can make some new mechanics … some gear like we had with if your spirit is highest then x effect … new items that if you have haste for example then this happens or can do this. Items that work of perhaps hp pool or if have this amount then this happens. I want about 30 new sets of gear from this epic dungeon. Including 2 legendaries one from defeating all bosses dryad, lithari, and orrum. One from a side exploration and puzzles."</p>
-<p><b>How I read it.</b> 30 pieces of gear, not 30 three-piece sets: 11 weapons, 7 armours, 10 trinkets and 2 legendaries. Say if you meant sets.</p>
-<p><b>None of this is built</b>, and none of it has been simulated. Every name and number is a starting point, on the game's scale: its weapons hit for 2 to 6, and its armours hold up to 4 Guards or 4 Wards. There is no art yet; I would draw the pieces you keep.</p>
-<table>
-<tr><th>What you asked for</th><th class="num">Pieces</th></tr>
-<tr><td><span class="tag t-stat">HIGHEST STAT</span> "If your Spirit is highest": one for each of the five stats, and the legendary weapon, which uses all five</td><td class="num">6</td></tr>
-<tr><td><span class="tag t-have">IF YOU HAVE</span> "If you have Haste": six give Haste or turn on it; the others turn on being Shocked, on a Ward held, on Guards and Wards held level, on a Shocked enemy, on an enemy's intent</td><td class="num">11</td></tr>
-<tr><td><span class="tag t-hp">HP</span> Working off the HP pool: max HP, HP right now, HP missing, HP paid, damage taken</td><td class="num">7</td></tr>
-<tr><td><span class="tag">NEW RULE</span> A rule the game does not have yet. <a href="#loot-rules">They are listed below</a></td><td class="num">14</td></tr>
-</table>
-<p class="muted">A piece can count in more than one row. Requirements use the game's five stats, and a Warrior's Arms Training lowers each by 2 as usual. Prices would follow the game's scale, where named dungeon pieces sell for 110 to 180 gold; the bosses' pieces and the legendaries would not be for sale.</p>
+<h2 id="loot">The loot: 30 weapons (proposal)</h2>
+<p class="sheet">Your words, 26 Dec, morning: "Yes let’s have new 30 weapons I will add the legendary gear in my self why you suggested is placeholder I’ll also add non class set items that you can get from this dungeon".</p>
+<p><b>How I read it.</b> Literally: the weapon list goes from 11 to 30. The 19 new ones are marked <span class="tag t-fresh">NEW 26 DEC</span>. The 7 armours and 10 trinkets from the last version are kept below, unchanged, as extras. If you meant 30 pieces in all, say so and I will cut back.</p>
+<p><b>None of this is built</b>, and none of it has been simulated. Every name and number is a starting point on the game's own scale. I read all 102 weapons in the game first: no name here is taken, and the hits match their kind (a Standard weapon 3; Ranged 2 or 3; Heavy 4, or 5 with Exertion; Dual wield 2 or 3; a Staff or a focus 2 or 3). There is no art yet; I would draw the ones you keep.</p>
 
-<h3 id="loot-weapons">Weapons (11)</h3>
-<div class="item" id="it-galeglass">
-<p class="iname"><b>Galeglass Blades</b> <span class="tag t-have">IF YOU HAVE</span></p>
-<p class="iline">Dual wield · 2 physical · melee · needs Finesse 6</p>
-<p>Two knives of storm-glass. While you are Hasted, your core attack strikes a second time for 1. When you defeat an enemy with them, you are Hasted next round.</p>
-<p class="ifrom">From: Lightning Elementals.</p>
-</div>
-<div class="item" id="it-ironveinmaul">
-<p class="iname"><b>Ironvein Maul</b> <span class="tag t-have">IF YOU HAVE</span> <span class="tag">NEW RULE</span></p>
-<p class="iline">Heavy · 4 physical · melee · needs Might 6</p>
-<p>Core attack Shatters 1 Guard first. Lightning Rod: once a round, when an ally would be Shocked, you are Shocked instead. While you are Shocked, your hits with it deal +2.</p>
-<p class="ifrom">From: Ironvein Sentinels.</p>
-</div>
+<h3 id="loot-glance">All 30 weapons at a glance</h3>
+<table class="fit glance">
+<tr><th>Weapon</th><th class="num">Hit</th><th>Needs</th></tr>
+<tr><th class="grp" colspan="3"><a href="#w-standard">Standard</a> (5)</th></tr>
+<tr><td><a href="#it-starspear">Warden’s Star-Spear and Shield</a></td><td class="num">3 phys</td><td>Might 5</td></tr>
+<tr><td><a href="#it-nulledge">Null Edge</a></td><td class="num">3 phys</td><td>Finesse 5</td></tr>
+<tr><td><a href="#it-rootknot">Charged Root-Knot</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">3 phys</td><td>Spirit 5</td></tr>
+<tr><td><a href="#it-glasswing">Glasswing Falchion</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">3 phys</td><td>Finesse 5, Lore 4</td></tr>
+<tr><td><a href="#it-seampick">Seam-Finder’s Pick</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">3 phys</td><td>Wits 5</td></tr>
+<tr><th class="grp" colspan="3"><a href="#w-ranged">Ranged</a> (6)</th></tr>
+<tr><td><a href="#it-glasssight">Glass-Sight Crossbow</a></td><td class="num">2 phys</td><td>Wits 5</td></tr>
+<tr><td><a href="#it-sinewbow">Arc-Eel Sinew Bow</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">3 phys</td><td>Finesse 6</td></tr>
+<tr><td><a href="#it-stormjar">Storm-Jar Crossbow</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">2 phys</td><td>Wits 6</td></tr>
+<tr><td><a href="#it-shardsling">Warden’s Shard-Sling</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">3 phys</td><td>Might 5</td></tr>
+<tr><td><a href="#it-galestars">Galeglass Stars</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">2 phys</td><td>Finesse 5</td></tr>
+<tr><td><a href="#it-blowpipe">Rootblind Blowpipe</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">2 phys</td><td>Wits 5</td></tr>
+<tr><th class="grp" colspan="3"><a href="#w-heavy">Heavy</a> (5)</th></tr>
+<tr><td><a href="#it-ironveinmaul">Ironvein Maul</a></td><td class="num">4 phys</td><td>Might 6</td></tr>
+<tr><td><a href="#it-quartzblade">Quartz Greatblade</a></td><td class="num">5 phys</td><td>Might 6</td></tr>
+<tr><td><a href="#it-eelglaive">Eel-Fin Glaive</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">4 phys</td><td>Finesse 6</td></tr>
+<tr><td><a href="#it-counterweight">Counterweight Maul</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">4 phys</td><td>Might 5, Spirit 4</td></tr>
+<tr><td><a href="#it-lintel">Gate-Lintel Maul</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">5 phys</td><td>Might 7</td></tr>
+<tr><th class="grp" colspan="3"><a href="#w-dual-wield">Dual wield</a> (5)</th></tr>
+<tr><td><a href="#it-galeglass">Galeglass Blades</a></td><td class="num">2 phys</td><td>Finesse 6</td></tr>
+<tr><td><a href="#it-crackfists">Stormcracked Fists</a></td><td class="num">3 phys</td><td>Might 5</td></tr>
+<tr><td><a href="#it-thornthunder">Thorn &amp; Thunder</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">3 phys</td><td>Might 5</td></tr>
+<tr><td><a href="#it-quietknives">Quiet Knives</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">2 phys</td><td>Finesse 6</td></tr>
+<tr><td><a href="#it-hooks">Current-Runner’s Hooks</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">2 phys</td><td>Wits 5</td></tr>
+<tr><th class="grp" colspan="3"><a href="#w-staff">Staff</a> (6)</th></tr>
+<tr><td><a href="#it-voidrod">Void-Glass Rod</a></td><td class="num">3 magic</td><td>Lore 6</td></tr>
+<tr><td><a href="#it-twinbough">Twin-Storm Bough</a></td><td class="num">2 magic</td><td>Spirit 5</td></tr>
+<tr><td><a href="#it-stormdrinker">Syltre’s Storm-Drinker</a></td><td class="num">3 magic</td><td>Spirit 6</td></tr>
+<tr><td><a href="#it-holdsinger">Hold-Singer’s Staff</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">3 magic</td><td>Lore 5</td></tr>
+<tr><td><a href="#it-sapcrook">Sapwood Crook</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">3 phys</td><td>Spirit 5</td></tr>
+<tr><td><a href="#it-hollowglass">Hollow-Glass Staff</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">3 magic</td><td>Lore 5</td></tr>
+<tr><th class="grp" colspan="3"><a href="#w-weapon-focus">Weapon + focus</a> (3)</th></tr>
+<tr><td><a href="#it-vorranprism">Vorran’s Prism</a></td><td class="num">3 magic</td><td>Lore 6</td></tr>
+<tr><td><a href="#it-collisionlens">Collision Lens</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">2 magic</td><td>Lore 5</td></tr>
+<tr><td><a href="#it-rootcup">Brimming Root-Cup</a> <span class="tag t-fresh">NEW 26 DEC</span></td><td class="num">2 magic</td><td>Spirit 5</td></tr>
+</table>
+<p><b>By the stat each needs first:</b> Might 8 · Finesse 7 · Wits 5 · Lore 5 · Spirit 5.</p>
+<p class="muted">2 need a second stat as well: <a href="#it-glasswing">Glasswing Falchion</a> and <a href="#it-counterweight">Counterweight Maul</a>. A Warrior's Arms Training lowers each requirement by 2 as usual. I have not checked class by class who can use what; the game gates weapons by stats.</p>
+<table>
+<tr><th>What you asked for on 26 Dec</th><th class="num">Of the 30</th></tr>
+<tr><td><span class="tag t-stat">HIGHEST STAT</span> "If your Spirit is highest": Might 1, Finesse 1, Wits 3, Lore 1, Spirit 2</td><td class="num">8</td></tr>
+<tr><td><span class="tag t-have">IF YOU HAVE</span> "If you have Haste": turns on Haste, on a Ward or a Guard you hold, on being Shocked, on a resting attack, or on a status the enemy carries</td><td class="num">12</td></tr>
+<tr><td><span class="tag t-hp">HP</span> Working off the HP pool: HP missing, full HP, half HP, your HP against the enemy's, a heal with some left over</td><td class="num">5</td></tr>
+<tr><td><span class="tag">NEW RULE</span> A rule the game does not have yet. <a href="#loot-rules">They are listed below</a></td><td class="num">12</td></tr>
+</table>
+<p class="muted">A weapon can count in more than one row. Prices would follow the game's scale, where named dungeon pieces sell for 110 to 180 gold; the bosses' pieces would not be for sale.</p>
+
+<h3 id="loot-weapons">The weapons, kind by kind</h3>
+<h4 id="w-standard">Standard (5)</h4>
 <div class="item" id="it-starspear">
 <p class="iname"><b>Warden’s Star-Spear and Shield</b> <span class="tag">NEW RULE</span></p>
 <p class="iline">Standard · 3 physical · melee · a shield · needs Might 5</p>
 <p>Two stances; change once a round, free. Spear: it reaches Out of Reach foes, and hits an enemy with no Guard for +1. Shield: when your Guard blocks a hit, you gain a Ward (once a round).</p>
 <p class="ifrom">From: Rhalek, for passing his test.</p>
-</div>
-<div class="item" id="it-crackfists">
-<p class="iname"><b>Stormcracked Fists</b> <span class="tag t-hp">HP</span></p>
-<p class="iline">Dual wield · 3 physical · melee · needs Might 5</p>
-<p>Stone knuckles split by the storm. Your hits with them deal +1 for every 3 HP you are missing (up to +3).</p>
-<p class="ifrom">From: Stormcracked Lithari.</p>
 </div>
 <div class="item" id="it-nulledge">
 <p class="iname"><b>Null Edge</b> <span class="tag">NEW RULE</span></p>
@@ -436,6 +489,124 @@
 <p>A blade of dull red glass that drinks spells. Core attack Shatters 1 Ward first. An enemy it hits has Backlash until the end of its next turn: if it uses a magic move, it takes 2 and is Shocked. Tenacity blocks it.</p>
 <p class="ifrom">From: Void Elementals.</p>
 </div>
+<div class="item" id="it-rootknot">
+<p class="iname"><b>Charged Root-Knot</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag t-stat">HIGHEST STAT</span> <span class="tag">NEW RULE</span></p>
+<p class="iline">Standard · 3 physical · melee · needs Spirit 5</p>
+<p>A fist of living root grown shut round a storm-seed. If Spirit is your highest stat: each time you heal an ally, the knot takes a charge (it holds 2). Your next hit with it spends them: +1 for each, and with 2 it also Shocks. Tenacity blocks the Shock.</p>
+<p class="ifrom">From: the Charged Dryad.</p>
+</div>
+<div class="item" id="it-glasswing">
+<p class="iname"><b>Glasswing Falchion</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag t-have">IF YOU HAVE</span></p>
+<p class="iline">Standard · 3 physical · melee · needs Finesse 5 and Lore 4</p>
+<p>A blade ground from a crawler’s wing-case; light runs along it. While you hold a Ward, its hits deal +1 magic on top (a hybrid hit: a Guard stops only the physical part, a Ward only the magic part). When it defeats an enemy, you gain a Ward.</p>
+<p class="ifrom">From: Glassback Crawlers.</p>
+</div>
+<div class="item" id="it-seampick">
+<p class="iname"><b>Seam-Finder’s Pick</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag t-stat">HIGHEST STAT</span> <span class="tag">NEW RULE</span></p>
+<p class="iline">Standard · 3 physical · melee · needs Wits 5</p>
+<p>A Lithari miner’s pick; it knows where a thing will split. +3 damage to things that are not creatures: thorn roots, prisons of ice, bone totems, and the Storm Orbs down here. If Wits is your highest stat: against a creature, its core attack Shatters 1 Guard first.</p>
+<p class="ifrom">From: a Lithari miner’s body in the Quiet.</p>
+</div>
+<h4 id="w-ranged">Ranged (6)</h4>
+<div class="item" id="it-glasssight">
+<p class="iname"><b>Glass-Sight Crossbow</b> <span class="tag t-stat">HIGHEST STAT</span></p>
+<p class="iline">Ranged · 2 physical · needs Wits 5</p>
+<p>A crossbow with a lens of crawler crystal. If Wits is your highest stat: the enemy you shoot shows who it will target this round, and your next shot at that enemy deals +1.</p>
+<p class="ifrom">From: Glassback Crawlers.</p>
+</div>
+<div class="item" id="it-sinewbow">
+<p class="iname"><b>Arc-Eel Sinew Bow</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag t-have">IF YOU HAVE</span></p>
+<p class="iline">Ranged · 3 physical · needs Finesse 6</p>
+<p>A short bow strung with eel sinew that never stops humming. Your first hit with it each fight Shocks. An arrow that lands on a Shocked enemy also deals 1 to each enemy beside it. Tenacity blocks the Shock.</p>
+<p class="ifrom">From: Arc Eels.</p>
+</div>
+<div class="item" id="it-stormjar">
+<p class="iname"><b>Storm-Jar Crossbow</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag">NEW RULE</span></p>
+<p class="iline">Ranged · 2 physical · needs Wits 6</p>
+<p>The Lithari bottle the storm; this crossbow has one of their jars under the rail. At the end of each round in which you did not shoot it, the jar gains a charge (it holds 3). A shot spends them all: +1 damage for each, and with 3 the bolt also Shocks the target and each enemy beside it. Tenacity blocks the Shock.</p>
+<p class="ifrom">From: the hold’s armoury.</p>
+</div>
+<div class="item" id="it-shardsling">
+<p class="iname"><b>Warden’s Shard-Sling</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag t-have">IF YOU HAVE</span> <span class="tag">NEW RULE</span></p>
+<p class="iline">Ranged · 3 physical · needs Might 5</p>
+<p>A Lithari throwing-arm of iron and sinew, made for hurling quartz. As you shoot, you may spend one of your Guards: that shot deals +2 and Shatters 1 Guard first.</p>
+<p class="ifrom">From: Quartz Wardens.</p>
+</div>
+<div class="item" id="it-galestars">
+<p class="iname"><b>Galeglass Stars</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag t-stat">HIGHEST STAT</span></p>
+<p class="iline">Ranged · 2 physical · needs Finesse 5</p>
+<p>Four-pointed throwing stars of storm-glass; the wind brings them back. Ambush +1. If Finesse is your highest stat: when they defeat an enemy, you are Dodging until your next turn (the next attack on you has a 50% chance to miss).</p>
+<p class="ifrom">From: Lightning Elementals.</p>
+</div>
+<div class="item" id="it-blowpipe">
+<p class="iname"><b>Rootblind Blowpipe</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag t-stat">HIGHEST STAT</span></p>
+<p class="iline">Ranged · 2 physical · needs Wits 5</p>
+<p>A hollow root and a pouch of thorn darts. A dart that lands Weakens the target until the end of next round (−1 on each of its hits; Tenacity blocks it). If Wits is your highest stat: a dart that lands on an enemy already Weakened also Slows it.</p>
+<p class="ifrom">From: Rootblind Dryads.</p>
+</div>
+<h4 id="w-heavy">Heavy (5)</h4>
+<div class="item" id="it-ironveinmaul">
+<p class="iname"><b>Ironvein Maul</b> <span class="tag t-have">IF YOU HAVE</span> <span class="tag">NEW RULE</span></p>
+<p class="iline">Heavy · 4 physical · melee · needs Might 6</p>
+<p>Core attack Shatters 1 Guard first. Lightning Rod: once a round, when an ally would be Shocked, you are Shocked instead. While you are Shocked, your hits with it deal +2.</p>
+<p class="ifrom">From: Ironvein Sentinels.</p>
+</div>
+<div class="item" id="it-quartzblade">
+<p class="iname"><b>Quartz Greatblade</b> <span class="tag t-stat">HIGHEST STAT</span></p>
+<p class="iline">Heavy · 5 physical · melee · needs Might 6 · Exertion: core attack unusable next round</p>
+<p>A slab of quartz with an edge on it. If Might is your highest stat: its hits also deal 2 to one enemy beside the target.</p>
+<p class="ifrom">From: Quartz Wardens.</p>
+</div>
+<div class="item" id="it-eelglaive">
+<p class="iname"><b>Eel-Fin Glaive</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag t-have">IF YOU HAVE</span></p>
+<p class="iline">Heavy · 4 physical · melee · needs Finesse 6</p>
+<p>A long pole with a blade cut from an arc eel’s back fin. It reaches Out of Reach foes. While you are Hasted, your core attack with it sweeps: 2 to each enemy beside the target as well.</p>
+<p class="ifrom">From: the Arc Eels’ den.</p>
+</div>
+<div class="item" id="it-counterweight">
+<p class="iname"><b>Counterweight Maul</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag t-hp">HP</span></p>
+<p class="iline">Heavy · 4 physical · melee · needs Might 5 and Spirit 4</p>
+<p>The beam-weight from the hold’s weighing-house; it weighs you against whatever you strike. If you have more HP than the enemy it hits, the blow Staggers it (it loses its secondary action; Tenacity blocks it). If you have less, the blow heals you 1.</p>
+<p class="ifrom">From: a chest in the hold.</p>
+</div>
+<div class="item" id="it-lintel">
+<p class="iname"><b>Gate-Lintel Maul</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag t-have">IF YOU HAVE</span></p>
+<p class="iline">Heavy · 5 physical · melee · needs Might 7 · Exertion: core attack unusable next round</p>
+<p>A lintel-stone from the hold’s inner gate, on an iron haft. Shatters 1 Guard. On the round its attack rests, you stand like the gate: you gain a Guard at the start of that round.</p>
+<p class="ifrom">From: a find at the hold’s inner gate.</p>
+</div>
+<h4 id="w-dual-wield">Dual wield (5)</h4>
+<div class="item" id="it-galeglass">
+<p class="iname"><b>Galeglass Blades</b> <span class="tag t-have">IF YOU HAVE</span></p>
+<p class="iline">Dual wield · 2 physical · melee · needs Finesse 6</p>
+<p>Two knives of storm-glass. While you are Hasted, your core attack strikes a second time for 1. When you defeat an enemy with them, you are Hasted next round.</p>
+<p class="ifrom">From: Lightning Elementals.</p>
+</div>
+<div class="item" id="it-crackfists">
+<p class="iname"><b>Stormcracked Fists</b> <span class="tag t-hp">HP</span></p>
+<p class="iline">Dual wield · 3 physical · melee · needs Might 5</p>
+<p>Stone knuckles split by the storm. Your hits with them deal +1 for every 3 HP you are missing (up to +3).</p>
+<p class="ifrom">From: Stormcracked Lithari.</p>
+</div>
+<div class="item" id="it-thornthunder">
+<p class="iname"><b>Thorn &amp; Thunder</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag t-have">IF YOU HAVE</span></p>
+<p class="iline">Dual wield · 3 physical · melee · needs Might 5</p>
+<p>Two hatchets: one hafted in thorn-root, one with a head of charged glass. Your first hit that lands each fight leaves the target Bleeding. After that, your hits on a Bleeding enemy Shock it, and your hits on a Shocked enemy leave it Bleeding. Tenacity blocks each as usual.</p>
+<p class="ifrom">From: a chest in the Rootways.</p>
+</div>
+<div class="item" id="it-quietknives">
+<p class="iname"><b>Quiet Knives</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag">NEW RULE</span></p>
+<p class="iline">Dual wield · 2 physical · melee · needs Finesse 6</p>
+<p>Two knives that make no sound, even when they strike. Ambush +2. An Ambush with them Silences the target until the end of its next turn: it cannot use a magic move. Tenacity blocks it.</p>
+<p class="ifrom">From: a chest in the Quiet.</p>
+</div>
+<div class="item" id="it-hooks">
+<p class="iname"><b>Current-Runner’s Hooks</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag">NEW RULE</span></p>
+<p class="iline">Dual wield · 2 physical · melee · needs Wits 5</p>
+<p>A pair of climbing hooks, left by someone who got down here before you. Your Dodge against a hazard never fails: falling rocks, a lava plume, black ice, the storm current. When you avoid a hazard, your next hit deals +2.</p>
+<p class="ifrom">From: a climb off the main path.</p>
+</div>
+<h4 id="w-staff">Staff (6)</h4>
 <div class="item" id="it-voidrod">
 <p class="iname"><b>Void-Glass Rod</b> <span class="tag">NEW RULE</span></p>
 <p class="iline">Staff · 3 magic · ranged · needs Lore 6</p>
@@ -448,32 +619,51 @@
 <p>A branch lit blue at one end and red at the other. Its bolts take turns. Aether bolt: 2 magic and Shock. Void bolt: 4 magic. It starts each fight on Aether, and the lit end shows which is next.</p>
 <p class="ifrom">From: the Charged Dryad.</p>
 </div>
-<div class="item" id="it-vorranprism">
-<p class="iname"><b>Vorran’s Prism</b> <span class="tag t-have">IF YOU HAVE</span></p>
-<p class="iline">Weapon + focus · 3 magic · ranged · needs Lore 6</p>
-<p>Facet: when one of your Wards blocks a hit, your next hit with it deals +2. Prism Lance (main action, Exertion, 2-round cooldown): 4 magic to one enemy; if you hold a Ward, 2 magic to each enemy beside it as well.</p>
-<p class="ifrom">From: the Diamond Elder Vorran.</p>
-</div>
 <div class="item" id="it-stormdrinker">
 <p class="iname"><b>Syltre’s Storm-Drinker</b> <span class="tag t-have">IF YOU HAVE</span></p>
 <p class="iline">Staff · 3 magic · ranged · needs Spirit 6</p>
 <p>Your hits with it deal +1 to a Shocked enemy. Whenever an enemy becomes Shocked, you heal 1 (up to 2 a round).</p>
 <p class="ifrom">From: Matriarch Syltre.</p>
 </div>
-<div class="item" id="it-glasssight">
-<p class="iname"><b>Glass-Sight Crossbow</b> <span class="tag t-stat">HIGHEST STAT</span></p>
-<p class="iline">Ranged · 2 physical · needs Wits 5</p>
-<p>A crossbow with a lens of crawler crystal. If Wits is your highest stat: the enemy you shoot shows who it will target this round, and your next shot at that enemy deals +1.</p>
-<p class="ifrom">From: Glassback Crawlers.</p>
+<div class="item" id="it-holdsinger">
+<p class="iname"><b>Hold-Singer’s Staff</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag t-stat">HIGHEST STAT</span></p>
+<p class="iline">Staff · 3 magic · ranged · needs Lore 5</p>
+<p>A rod of banded stone the Lithari sing through; it hums back. If Lore is your highest stat: your hits with it deal +1 for each ally who holds a Guard or a Ward (up to +2).</p>
+<p class="ifrom">From: the hold’s armoury.</p>
 </div>
-<div class="item" id="it-quartzblade">
-<p class="iname"><b>Quartz Greatblade</b> <span class="tag t-stat">HIGHEST STAT</span></p>
-<p class="iline">Heavy · 5 physical · melee · needs Might 6 · Exertion: core attack unusable next round</p>
-<p>A slab of quartz with an edge on it. If Might is your highest stat: its hits also deal 2 to one enemy beside the target.</p>
-<p class="ifrom">From: Hold Wardens.</p>
+<div class="item" id="it-sapcrook">
+<p class="iname"><b>Sapwood Crook</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag t-stat">HIGHEST STAT</span> <span class="tag t-hp">HP</span></p>
+<p class="iline">Staff · 3 physical · melee · needs Spirit 5</p>
+<p>A crook of green wood that never dried; the sap still moves in it. If Spirit is your highest stat: at the end of each round it heals 1. At half HP or less it heals you; otherwise, the ally with the least HP.</p>
+<p class="ifrom">From: a chest in the Rootways.</p>
+</div>
+<div class="item" id="it-hollowglass">
+<p class="iname"><b>Hollow-Glass Staff</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag t-hp">HP</span> <span class="tag t-have">IF YOU HAVE</span></p>
+<p class="iline">Staff · 3 magic · ranged · needs Lore 5</p>
+<p>Blown glass with nothing inside but a hum. While you are at full HP, its hits deal +1. The first time each fight you drop to half HP or less, it sings: you gain a Ward and are Hasted next round.</p>
+<p class="ifrom">From: a chest in the Glass Caverns.</p>
+</div>
+<h4 id="w-weapon-focus">Weapon + focus (3)</h4>
+<div class="item" id="it-vorranprism">
+<p class="iname"><b>Vorran’s Prism</b> <span class="tag t-have">IF YOU HAVE</span></p>
+<p class="iline">Weapon + focus · 3 magic · ranged · needs Lore 6</p>
+<p>Facet: when one of your Wards blocks a hit, your next hit with it deals +2. Prism Lance (main action, Exertion, 2-round cooldown): 4 magic to one enemy; if you hold a Ward, 2 magic to each enemy beside it as well.</p>
+<p class="ifrom">From: the Diamond Elder Vorran.</p>
+</div>
+<div class="item" id="it-collisionlens">
+<p class="iname"><b>Collision Lens</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag t-have">IF YOU HAVE</span></p>
+<p class="iline">Weapon + focus · 2 magic · ranged · needs Lore 5</p>
+<p>Two glasses in one frame, one blue and one red, that will not sit still together. Strikes with your attuned element. Your hits with it deal +2 to an enemy carrying another element’s status: Burn, Chill, Shock, Weaken, Poison, Grounded or Drenched, whichever is not your own element’s.</p>
+<p class="ifrom">From: a side puzzle, not designed yet.</p>
+</div>
+<div class="item" id="it-rootcup">
+<p class="iname"><b>Brimming Root-Cup</b> <span class="tag t-fresh">NEW 26 DEC</span> <span class="tag t-hp">HP</span> <span class="tag">NEW RULE</span></p>
+<p class="iline">Weapon + focus · 2 magic · ranged · needs Spirit 5</p>
+<p>A dryad’s drinking-cup of polished root; what it cannot hold, it gives away. When a heal of yours has some left over because the ally is at full HP, that ally gains a Ward instead (once a round, up to their cap).</p>
+<p class="ifrom">From: a dryad shrine in the Rootways.</p>
 </div>
 
-<h3 id="loot-armour">Armour (7)</h3>
+<h3 id="loot-armour">Armour (7, from the last version, unchanged)</h3>
 <div class="item" id="it-staticbark">
 <p class="iname"><b>Static Bark Vest</b> <span class="tag">NEW RULE</span></p>
 <p class="iline">Guard cap 2, Ward cap 2 · starts with 1 Guard, 1 Ward · no requirement</p>
@@ -517,7 +707,7 @@
 <p class="ifrom">From: Orrum.</p>
 </div>
 
-<h3 id="loot-trinkets">Trinkets (10)</h3>
+<h3 id="loot-trinkets">Trinkets (10, from the last version, unchanged)</h3>
 <div class="item" id="it-blindfold">
 <p class="iname"><b>Rootblind Blindfold</b> <span class="tag t-stat">HIGHEST STAT</span></p>
 <p class="iline">Trinket</p>
@@ -580,16 +770,16 @@
 </div>
 <div class="box"><p><b>The pair.</b> Worn by two heroes of one party: when both hit the same enemy in the same round, the storms meet in it: 3 magic more, once a round. <span class="tag">NEW RULE</span></p></div>
 
-<h3 id="loot-legend">The two legendaries</h3>
-<p>One for each of the two ways you named.</p>
-<div class="item" id="it-halo">
-<p class="iname"><b>The Sundered Halo</b> <span class="tag t-hp">HP</span> <span class="tag t-have">IF YOU HAVE</span></p>
+<h3 id="loot-legend">Legendary gear: yours to write</h3>
+<p>You said you will add the legendary gear yourself. The two below are what I suggested before. They are <b>placeholders only</b>, kept so the two rewards you named (all three bosses beaten; side exploration and puzzles) are not empty on the page. They are not counted in the 30 weapons.</p>
+<div class="item ph" id="it-halo">
+<p class="iname"><b>The Sundered Halo</b> <span class="tag t-hold">PLACEHOLDER</span> <span class="tag t-hp">HP</span> <span class="tag t-have">IF YOU HAVE</span></p>
 <p class="iline">Legendary trinket · no requirement</p>
 <p>Pieces of Orrum’s two rings turn behind your head. The outer ring: the first hit each fight that would take you to half HP or lower deals nothing, and you are Hasted next round. The inner ring: the first hit each fight that would down you leaves you at 1 HP, and both storms answer: 4 magic to every enemy.</p>
 <p class="ifrom">From: defeating all three: Syltre, Vorran and Orrum.</p>
 </div>
-<div class="item" id="it-unfinished">
-<p class="iname"><b>The Unfinished Echo</b> <span class="tag t-stat">HIGHEST STAT</span> <span class="tag">NEW RULE</span></p>
+<div class="item ph" id="it-unfinished">
+<p class="iname"><b>The Unfinished Echo</b> <span class="tag t-hold">PLACEHOLDER</span> <span class="tag t-stat">HIGHEST STAT</span> <span class="tag">NEW RULE</span></p>
 <p class="iline">Legendary weapon · no requirement</p>
 <p>A weapon of silver mist that has not decided what it is. It takes the shape of your highest stat; on a tie you choose on the hero sheet.</p>
 <ul>
@@ -603,49 +793,57 @@
 <p class="ifrom">From: the side puzzles.</p>
 </div>
 
-<p class="muted">The Sundered Halo is the hard path's reward: a party that sides with neither people fights both leaders and then Orrum. The Unfinished Echo is the most work on this page: five shapes to draw and five sets of numbers to balance. A simpler version would be one shape with the silver copy.</p>
+<h3 id="loot-sets">Non-class set items: yours to add</h3>
+<p>You said you will add these yourself, so none are proposed here. For reference: the game has 20 class sets, one for each specialisation, three pieces each, with one bonus at 2 pieces and another at 3.</p>
 
 <h3 id="loot-where">Where each comes from</h3>
 <table>
 <tr><th>Place</th><th>Pieces</th><th class="num">No.</th></tr>
-<tr><td>The Rootways</td><td><a href="#it-twinbough">Twin-Storm Bough</a>, <a href="#it-staticbark">Static Bark Vest</a>, <a href="#it-galecloak">Galewoven Cloak</a>, <a href="#it-blindfold">Rootblind Blindfold</a>, <a href="#it-bloodroot">Bloodroot Bracer</a></td><td class="num">5</td></tr>
-<tr><td>The Glass Caverns</td><td><a href="#it-galeglass">Galeglass Blades</a>, <a href="#it-glasssight">Glass-Sight Crossbow</a>, <a href="#it-carapace">Glassback Carapace</a>, <a href="#it-stormglassrobes">Spun-Glass Robes</a>, <a href="#it-anklet">Galewind Anklet</a></td><td class="num">5</td></tr>
-<tr><td>The Lithari hold, behind Rhalek’s door</td><td><a href="#it-ironveinmaul">Ironvein Maul</a>, <a href="#it-starspear">Warden’s Star-Spear and Shield</a>, <a href="#it-quartzblade">Quartz Greatblade</a>, <a href="#it-facetplate">Hold-Warden’s Faceted Plate</a>, <a href="#it-wardstone">Faceted Ward-Stone</a>, <a href="#it-heartstone">Heartstone of the Hold</a></td><td class="num">6</td></tr>
-<tr><td>The Quiet</td><td><a href="#it-crackfists">Stormcracked Fists</a>, <a href="#it-nulledge">Null Edge</a>, <a href="#it-voidrod">Void-Glass Rod</a>, <a href="#it-quietmantle">Mantle of the Quiet</a>, <a href="#it-hushbell">Hush Bell</a>, <a href="#it-echoshard">Echo Shard</a>, <a href="#it-levellights">Naleth’s Level Lights</a></td><td class="num">7</td></tr>
+<tr><td>The Rootways</td><td><a href="#it-twinbough">Twin-Storm Bough</a>, <a href="#it-rootknot">Charged Root-Knot</a>, <a href="#it-blowpipe">Rootblind Blowpipe</a>, <a href="#it-thornthunder">Thorn &amp; Thunder</a>, <a href="#it-sapcrook">Sapwood Crook</a>, <a href="#it-rootcup">Brimming Root-Cup</a>, <a href="#it-staticbark">Static Bark Vest</a>, <a href="#it-galecloak">Galewoven Cloak</a>, <a href="#it-blindfold">Rootblind Blindfold</a>, <a href="#it-bloodroot">Bloodroot Bracer</a></td><td class="num">10</td></tr>
+<tr><td>The Glass Caverns</td><td><a href="#it-galeglass">Galeglass Blades</a>, <a href="#it-glasssight">Glass-Sight Crossbow</a>, <a href="#it-glasswing">Glasswing Falchion</a>, <a href="#it-sinewbow">Arc-Eel Sinew Bow</a>, <a href="#it-galestars">Galeglass Stars</a>, <a href="#it-eelglaive">Eel-Fin Glaive</a>, <a href="#it-hollowglass">Hollow-Glass Staff</a>, <a href="#it-carapace">Glassback Carapace</a>, <a href="#it-stormglassrobes">Spun-Glass Robes</a>, <a href="#it-anklet">Galewind Anklet</a></td><td class="num">10</td></tr>
+<tr><td>The Lithari hold, behind Rhalek’s door</td><td><a href="#it-ironveinmaul">Ironvein Maul</a>, <a href="#it-starspear">Warden’s Star-Spear and Shield</a>, <a href="#it-quartzblade">Quartz Greatblade</a>, <a href="#it-stormjar">Storm-Jar Crossbow</a>, <a href="#it-shardsling">Warden’s Shard-Sling</a>, <a href="#it-counterweight">Counterweight Maul</a>, <a href="#it-lintel">Gate-Lintel Maul</a>, <a href="#it-holdsinger">Hold-Singer’s Staff</a>, <a href="#it-facetplate">Hold-Warden’s Faceted Plate</a>, <a href="#it-wardstone">Faceted Ward-Stone</a>, <a href="#it-heartstone">Heartstone of the Hold</a></td><td class="num">11</td></tr>
+<tr><td>The Quiet</td><td><a href="#it-crackfists">Stormcracked Fists</a>, <a href="#it-nulledge">Null Edge</a>, <a href="#it-voidrod">Void-Glass Rod</a>, <a href="#it-seampick">Seam-Finder’s Pick</a>, <a href="#it-quietknives">Quiet Knives</a>, <a href="#it-quietmantle">Mantle of the Quiet</a>, <a href="#it-hushbell">Hush Bell</a>, <a href="#it-echoshard">Echo Shard</a>, <a href="#it-levellights">Naleth’s Level Lights</a></td><td class="num">9</td></tr>
 <tr><td>The Heart: the leaders and Orrum</td><td><a href="#it-vorranprism">Vorran’s Prism</a>, <a href="#it-stormdrinker">Syltre’s Storm-Drinker</a>, <a href="#it-wrappings">The Storm-Vessel’s Wrappings</a>, <a href="#it-aetherstone">Aether Palm-Stone</a>, <a href="#it-voidstone">Void Palm-Stone</a></td><td class="num">5</td></tr>
-<tr><td>All three bosses beaten</td><td><a href="#it-halo">The Sundered Halo</a></td><td class="num">1</td></tr>
-<tr><td>Side exploration and puzzles</td><td><a href="#it-unfinished">The Unfinished Echo</a></td><td class="num">1</td></tr>
+<tr><td>All three bosses beaten</td><td><a href="#it-halo">The Sundered Halo</a> (placeholder)</td><td class="num">1</td></tr>
+<tr><td>Side exploration and puzzles</td><td><a href="#it-hooks">Current-Runner’s Hooks</a>, <a href="#it-collisionlens">Collision Lens</a>, <a href="#it-unfinished">The Unfinished Echo</a> (placeholder)</td><td class="num">3</td></tr>
 </table>
 <p class="muted">Which of these are drops, chest finds or gifts would depend on the side the party takes: a party that sides with the Lithari is given the hold's pieces and takes Syltre's; a party that sides with the dryads takes Vorran's. Not worked out yet.</p>
 
 <h3 id="loot-rules">New rules the loot needs</h3>
 <ul>
-<li><b>The two new statuses, turned on enemies.</b> For an enemy, Silenced means it cannot use a magic move that turn; Backlash means a magic move costs it 2 and Shocks it. <a href="#it-nulledge">Null Edge</a>, <a href="#it-hushbell">Hush Bell</a>, <a href="#it-voidstone">Void Palm-Stone</a>. <a href="#it-quietmantle">Mantle of the Quiet</a> makes a hero immune to both.</li>
+<li><b>The two new statuses, turned on enemies.</b> For an enemy, Silenced means it cannot use a magic move that turn; Backlash means a magic move costs it 2 and Shocks it. <a href="#it-nulledge">Null Edge</a>, <a href="#it-quietknives">Quiet Knives</a>, <a href="#it-hushbell">Hush Bell</a>, <a href="#it-voidstone">Void Palm-Stone</a>. <a href="#it-quietmantle">Mantle of the Quiet</a> makes a hero immune to both.</li>
 <li><b>Stances on a weapon.</b> <a href="#it-starspear">Warden's Star-Spear and Shield</a>.</li>
-<li><b>A count that builds and lets go.</b> <a href="#it-carapace">Glassback Carapace</a>, from the Crawler's own rule.</li>
+<li><b>A count that builds and lets go.</b> <a href="#it-carapace">Glassback Carapace</a>, from the Crawler's own rule; <a href="#it-stormjar">Storm-Jar Crossbow</a>, which fills on rounds you hold fire; <a href="#it-rootknot">Charged Root-Knot</a>, which fills when you heal. The Rising Sun Sash already counts up and spends on a hit, so these are variations on a rule the game has.</li>
+<li><b>A weapon made for things, not creatures.</b> <a href="#it-seampick">Seam-Finder's Pick</a>. The game already marks seven things as objects, thorn roots, ice prisons and bone totems among them, with 4 to 12 HP; no weapon singles them out yet. Storm Orbs would be objects too.</li>
+<li><b>Paying a Guard for a harder shot.</b> <a href="#it-shardsling">Warden's Shard-Sling</a>.</li>
+<li><b>A Dodge that cannot fail against a hazard.</b> <a href="#it-hooks">Current-Runner's Hooks</a>. The game's Dodge is 50%. If you make the storm current's dodge sure for everyone, the Hooks still matter for rocks, lava and black ice.</li>
+<li><b>A heal's leftover becoming a Ward.</b> <a href="#it-rootcup">Brimming Root-Cup</a>.</li>
 <li><b>Damage left over that jumps on.</b> <a href="#it-voidrod">Void-Glass Rod</a>.</li>
 <li><b>Bolts that take turns.</b> <a href="#it-twinbough">Twin-Storm Bough</a>, from the Charged Dryad's two hands.</li>
 <li><b>Catching a debuff and passing it on.</b> <a href="#it-wrappings">The Storm-Vessel's Wrappings</a>.</li>
-<li><b>Doing a thing twice.</b> <a href="#it-echoshard">Echo Shard</a> repeats a main action; <a href="#it-unfinished">the Unfinished Echo</a> copies a weapon hit, and takes its shape from a stat.</li>
+<li><b>Doing a thing twice.</b> <a href="#it-echoshard">Echo Shard</a> repeats a main action.</li>
 <li><b>Two trinkets that answer each other.</b> <a href="#it-aetherstone">The Palm-Stones</a>.</li>
 <li><b>Lightning drawn or thrown back.</b> <a href="#it-ironveinmaul">Ironvein Maul</a> takes an ally's Shock; <a href="#it-staticbark">Static Bark Vest</a> Shocks a melee attacker, as the Cryomancer's Fathomplate already does with Chill.</li>
 </ul>
-<p class="muted">Already in the game, so no new rule: the highest-stat test (the Urn of the Ravenous Spirit), an enemy's intent showing its target (Heart of the Fathom), an attack that misses (the Mutagen's Dodge), Haste, Guards and Wards, Shatter, Exertion.</p>
+<p class="muted">Already in the game, so no new rule: the highest-stat test (the Urn of the Ravenous Spirit; ties count), an enemy's intent showing its target (Heart of the Fathom), an attack that misses and Dodging (the Mutagen), a hybrid hit (Arcane Edge), a once-a-fight trigger at half HP (Keystone Heart, Naiad's Pearl), a hit that also strikes the enemies beside the target (Thorn Arc), reaching Out of Reach foes (Fen Glaive), each element having its own status (Fire has Burn, Lightning has Shock, and so on), Weaken, Slow, Stagger, Bleeding and Shock from weapon hits, Haste, Guards and Wards, Shatter, Exertion.</p>
 
 <h2 id="not">Not proposed yet</h2>
 <ul>
-<li>Puzzles and side content. Ideas come to you first, as you asked. The legendary weapon waits on them.</li>
+<li>Puzzles and side content. Ideas come to you first, as you asked. Two weapons wait on them: <a href="#it-hooks">Current-Runner's Hooks</a> and <a href="#it-collisionlens">Collision Lens</a>.</li>
 <li>What each ending gives, and which loot is a drop, a chest find or a gift on each side.</li>
 <li>Exact groups in each room, and how many fights each place holds.</li>
-<li>Art for the 30 pieces of loot.</li>
+<li>Art for the loot.</li>
+<li>Legendary gear and non-class set items: yours.</li>
 </ul>
 
 <h2 id="tested">What was checked</h2>
 <ul>
-<li>Every part of all the figures (146 parts) was drawn the way a fight draws it, as a strict image, after the 26 Dec redraws. All draw, none is cut by the figure's frame, and every part is well-formed. Echo's redraw uses no filters and no masks.</li>
+<li>Every part of all the figures (148 parts) was drawn the way a fight draws it, as a strict image, after this morning's redraws. All draw, none is cut by the figure's frame, and every part is well-formed. That check caught one malformed shape in Orrum's chest that a browser had let through; it is fixed. Echo's redraw uses no filters and no masks.</li>
+<li>The Lithari were compared by eye with the troll, the legionary and the warchief, standing and striking, and their hands at five times size.</li>
 <li>The game's 14 rules suites pass with the changed art files in the source.</li>
 <li>The storm current: 8,400 fights on four existing boss fights, set out in <a href="#current-fair">the test</a>. It compares pressure. It is not Orrum's fight.</li>
-<li>Not checked: the figures inside a real fight, the figures on your phone, Orrum's fight (not built), every number in the moves, and all 30 pieces of loot, none of which is built or simulated.</li>
+<li>The weapons: every name was checked against the game's 254 items and its enemy moves, and none is taken. Each rule the page calls "already in the game" was looked up in the game's own data.</li>
+<li>Not checked: the figures inside a real fight, the figures on your phone, Orrum's fight (not built), every number in the moves, and the loot, none of which is built or simulated.</li>
 <li>The art is not in the test build or the playable build. Both are as they were on 24 Dec.</li>
 </ul>
 <p class="top"><a href="#top">Back to the top</a> · <a href="../../test/">Test builds</a> · <a href="../../codex/">Codex</a></p>
