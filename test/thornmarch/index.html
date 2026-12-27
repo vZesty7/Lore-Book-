@@ -38022,9 +38022,17 @@ var RTG_LV = [
   { lv: 1, w: 2.2, route: [[1.0, 28.05], [0.6, 28.05], [0.2, 28.05], [-0.2, 28.05], [-0.55, 28.05], [-0.8, 28.05]], pads: [[0.42, 28.05, 3.3, 2.5], [-0.3, 28.05, 3.1, 2.5]], up: 0.95, down: -0.75, inTop: 0.86, inBot: -0.66,
     // (26 Dec, V: "Should have some alternate and explorable areas within each zone as well") SIDE WAYS, a look test in this one place: each leaves the path
     // at `from` (angle, radius) and runs straight north or south for `len`, `dx` aside by its end, with a round pad there. Placeholders; nothing is found in them yet.
+    // (26 Dec, night; V: "add the encounters") FIGHTS on the path: `a`, `r` where the fight is stood (a round pad is laid there, deep enough for the party's line and the foes' line
+    // on a phone held upright), `dir` the way the party is walking when it comes down from above (the foes wait just past the pad, in a row across the path). Who they are: deepfoes.js.
+    // The first is met after the look-out; the second on the wide ground before the hollow, its foes between the hollow and the way down. Placeholders.
+    fights: [{ id: 'rw1', a: 0.1, r: 28.05, dir: -1, label: 'Rootblind Dryads' }, { id: 'rw2', a: -0.395, r: 28.05, dir: -1, label: 'Arc Eels' }],
     side: [{ id: 'reach', from: [0.56, 27.2], dir: 'S', len: 7.4, dx: -1.6, w: 1.15, pad: [1.45, 1.45] },      // a spur of rock out over the shaft: a look-out
       { id: 'hollow', from: [-0.42, 29.4], dir: 'N', len: 4.9, dx: 0, w: 1.9, pad: [2.4, 1.9], cam: false }] }, // a pocket in the cliff, in a gap of the curtain of roots (it runs straight away from the lens, so its walls hide nothing and are not cut)
-  { lv: 2, w: 2.2, route: [[-0.8, 19.9], [-0.5, 19.8], [-0.27, 19.7], [0.0, 19.7], [0.3, 19.7], [0.6, 19.8], [0.9, 19.9]], pads: [[-0.27, 19.8, 3.7, 2.1], [0.56, 19.85, 2.9, 2.2]], up: -0.75, down: 0.85, inTop: -0.66, inBot: 0.76 },
+  { lv: 2, w: 2.2, route: [[-0.8, 19.9], [-0.5, 19.8], [-0.27, 19.7], [0.0, 19.7], [0.3, 19.7], [0.6, 19.8], [0.9, 19.9]], pads: [[-0.27, 19.8, 3.7, 2.1], [0.56, 19.85, 2.9, 2.2]], up: -0.75, down: 0.85, inTop: -0.66, inBot: 0.76,
+    // (26 Dec, night) the hold stands near the way in, so both of this place's fights are past it, on the way to the Quiet. Placeholders.
+    fights: [{ id: 'gc1', a: 0.06, r: 19.7, dir: 1, label: 'Glassback Crawlers' }, { id: 'gc2', a: 0.4, r: 19.8, dir: 1, label: 'A Lightning Elemental' }],
+    // (26 Dec, night; V's quest line) the dryad who reaches out to the party right before the hold; the ground before the hold's door where Rhalek's test is stood; where Rhalek stands
+    quest: { dryad: [-0.49, 21.0], dryadSpot: [-0.475, 19.8, 2.6], /* (a party is not offered a spot it arrives within 0.9 of: this one is clear of the way in from above) */ test: [RTG.hold, 18.9, 2.7], rhalek: [RTG.hold + 0.05, 20.75], rhalekAside: [RTG.hold + 0.1, 21.0] } },
   { lv: 3, w: 1.9, route: [[-2.1, 12.6], [-2.45, 12.6], [-2.8, 12.6], [-3.14159, 12.6], [-3.45, 12.6], [-3.66, 12.6]], pads: [[-3.14159, 12.55, 2.8, 1.9]], up: -2.15, down: -3.61, inTop: -2.24, inBot: -3.5 },
   { lv: 4, w: 2.0, route: [[3.14159, 9.0], [3.14159, 6.4]], pads: [[3.14159, 6.3, 3.9, 2.3]], up: 3.14159, upR: 8.6, inTop: 3.14159, inR: 7.5 },
 ];
@@ -38073,7 +38081,7 @@ function rgH0(x, z) { // the shaft itself, with the Root Gate's standing ground:
 function rgLine(lv) { // the path's centre line as points close together, and the box they lie in
   if (RTG.lines[lv]) return RTG.lines[lv]; const L = RTG_LV[lv], P = [];
   for (let i = 0; i < L.route.length - 1; i++) { const A = L.route[i], B = L.route[i + 1], n = Math.max(2, Math.ceil(Math.max(Math.abs(B[0] - A[0]) / 0.035, Math.abs(B[1] - A[1]) / 0.5))); for (let j = i ? 1 : 0; j <= n; j++) { const t = j / n, a = lerp(A[0], B[0], t), q = rgAtW(a, lerp(A[1], B[1], t)); P.push([q[0], q[1], a]); } }
-  const pads = (L.pads || []).map((p) => { const c = rgAtW(p[0], p[1]); return { c, u: [Math.sin(p[0]), -Math.cos(p[0])], t: [Math.cos(p[0]), Math.sin(p[0])], rt: p[2], rr: p[3] }; });
+  const pads = (L.pads || []).concat((L.fights || []).map((f) => [f.a, f.r - RTG_PADIN, RTG_PADR, RTG_PADR])).concat(L.quest && L.quest.test ? [[L.quest.test[0], L.quest.test[1], L.quest.test[2], L.quest.test[2]]] : []).map((p) => { const c = rgAtW(p[0], p[1]); return { c, u: [Math.sin(p[0]), -Math.cos(p[0])], t: [Math.cos(p[0]), Math.sin(p[0])], rt: p[2], rr: p[3] }; });
   const cam = P.slice(); for (const p of pads) for (const k of [-0.75, 0, 0.75]) cam.push([p.c[0] + p.t[0] * p.rt * k, p.c[1] + p.t[1] * p.rt * k]); // where the party may stand, for the camera's cut
   const segs = [P], all = cam.slice(), ends = {}; // (26 Dec) the path, then each side way: its own line and width, a pad at its end
   for (const sd of L.side || []) { const q = rgAtW(sd.from[0], sd.from[1]), dz = sd.dir === 'S' ? 1 : -1, n = Math.ceil(sd.len / 0.5), S = []; for (let j = 0; j <= n; j++) S.push([q[0] + (sd.dx || 0) * j / n, q[1] + dz * sd.len * j / n]);
@@ -38267,19 +38275,27 @@ function rgTwigLine(par, tw, o) { // a lesser root leaving a great one and runni
 function rgRootLines() { const F = rgFeatures(); if (F.lines) return F.lines; const L = []; for (const o of F.drape) { const par = rgDrapeLine(o); par.o = o; L.push({ pts: par.pts, R: o.R0 * 0.8, line: par, great: true }); for (const tw of o.twigs) { const t = rgTwigLine(par, tw, o); if (t) L.push({ pts: t.pts, R: t.R[0] * 0.7, line: t, of: o }); } } return (F.lines = L); }
 // ---------- crystal ----------
 function rgShard(b, at, h, r, dir, c0, c1, emi, Rr, tint) { // one six-sided crystal with flat faces and a point; c0 at its foot, c1 at its tip
+  // (26 Dec, night: the art pass) Before, every face glowed evenly and a stand read as flat pale sheets. Now a face is dark glass: it differs more from its
+  // neighbours, its foot is dark and it brightens toward the shoulder, and only the point burns. Down every edge runs a thin bright line, so each crystal
+  // is drawn by its edges, as on V's sheets.
   const f = frameAlong(dir), X = f[0], Y = f[1], Z = f[2], n = 6, W = (a, rr, hh) => [at[0] + (X[0] * Math.sin(a) + Z[0] * Math.cos(a)) * rr + Y[0] * hh, at[1] + (X[1] * Math.sin(a) + Z[1] * Math.cos(a)) * rr + Y[1] * hh, at[2] + (X[2] * Math.sin(a) + Z[2] * Math.cos(a)) * rr + Y[2] * hh];
-  const hs = h * (0.66 + 0.14 * Rr()), tip = W(0, 0, h), off = Rr() * 6.28;
-  for (let j = 0; j < n; j++) { const a0 = off + j / n * 6.2832, a1 = off + (j + 1) / n * 6.2832, k = 0.72 + 0.56 * Rr(), A = W(a0, r * 0.86, -0.4), B = W(a1, r * 0.86, -0.4), Cc = W(a1, r, hs), Dd = W(a0, r, hs);
+  const hs = h * (0.66 + 0.14 * Rr()), tip = W(0, 0, h), off = Rr() * 6.28, hot = mix3(c1, [1, 1, 1], 0.55), ew = Math.max(0.028, Math.min(0.11, r * 0.085));
+  for (let j = 0; j < n; j++) { const a0 = off + j / n * 6.2832, a1 = off + (j + 1) / n * 6.2832, k = 0.5 + 0.8 * Rr(), A = W(a0, r * 0.86, -0.4), B = W(a1, r * 0.86, -0.4), Cc = W(a1, r, hs), Dd = W(a0, r, hs);
     const nf = norm(cross(V.sub(B, A), V.sub(Dd, A))), mid = W((a0 + a1) / 2, r, hs * 0.5), out = V.sub(mid, [at[0] + Y[0] * hs * 0.5, at[1] + Y[1] * hs * 0.5, at[2] + Y[2] * hs * 0.5]), nn = dot(nf, out) < 0 ? [-nf[0], -nf[1], -nf[2]] : nf;
-    const cf = tint ? tint(nn, c0) : c0, ca = [cf[0] * k, cf[1] * k, cf[2] * k], cb = tint ? mix3(ca, [1, 1, 1], 0.22) : mix3(ca, c1, 0.5), e0 = emi * (0.55 + 0.5 * k), e1 = emi * (0.9 + 0.5 * k);
+    const cf = tint ? tint(nn, c0) : c0, ca = [cf[0] * k * 0.5, cf[1] * k * 0.5, cf[2] * k * 0.5], cb = tint ? mix3([cf[0] * k, cf[1] * k, cf[2] * k], [1, 1, 1], 0.16) : mix3([cf[0] * k, cf[1] * k, cf[2] * k], c1, 0.4), e0 = emi * 0.1, e1 = emi * (0.3 + 0.5 * k);
     pushV(b, A, nn, ca, e0); pushV(b, B, nn, ca, e0); pushV(b, Cc, nn, cb, e1); pushV(b, A, nn, ca, e0); pushV(b, Cc, nn, cb, e1); pushV(b, Dd, nn, cb, e1);
-    const nt = norm(cross(V.sub(Cc, Dd), V.sub(tip, Dd))), n2 = dot(nt, out) < 0 ? [-nt[0], -nt[1], -nt[2]] : nt; pushV(b, Dd, n2, cb, e1); pushV(b, Cc, n2, cb, e1); pushV(b, tip, n2, c1, emi * 1.7); }
+    const nt = norm(cross(V.sub(Cc, Dd), V.sub(tip, Dd))), n2 = dot(nt, out) < 0 ? [-nt[0], -nt[1], -nt[2]] : nt; pushV(b, Dd, n2, cb, e1); pushV(b, Cc, n2, cb, e1); pushV(b, tip, n2, c1, emi * 1.9);
+    // the edge at a0: a narrow strip standing a hair proud of the two faces it parts, from the foot to the shoulder and on to the point
+    const eo = norm(V.sub(W(a0, r, hs * 0.5), [at[0] + Y[0] * hs * 0.5, at[1] + Y[1] * hs * 0.5, at[2] + Y[2] * hs * 0.5])), A0 = W(a0 - ew / Math.max(0.2, r), r * 0.875, -0.4), A1 = W(a0 + ew / Math.max(0.2, r), r * 0.875, -0.4), D0 = W(a0 - ew / Math.max(0.2, r), r * 1.012, hs), D1 = W(a0 + ew / Math.max(0.2, r), r * 1.012, hs), ec = tint ? mix3(tint(eo, c0), [1, 1, 1], 0.5) : hot, ee = emi * 2.3;
+    pushV(b, A0, eo, ec, ee * 0.35); pushV(b, A1, eo, ec, ee * 0.35); pushV(b, D1, eo, ec, ee); pushV(b, A0, eo, ec, ee * 0.35); pushV(b, D1, eo, ec, ee); pushV(b, D0, eo, ec, ee);
+    pushV(b, D0, eo, ec, ee); pushV(b, D1, eo, ec, ee); pushV(b, tip, eo, ec, ee * 1.15); }
 }
 function rgCluster(b, c) { const Rr = rng(c.seed + 5), C = RTG_COL, c0 = c.heart ? [0.46, 0.27, 0.78] : mix3(C[c.key], c.key === 'aether' ? [0.08, 0.36, 0.95] : c.key === 'void' ? [0.9, 0.1, 0.22] : [0.45, 0.2, 0.9], 0.62), c1 = c.heart ? C[c.key + 'Hi'] : mix3(C[c.key + 'Hi'], C[c.key], 0.45), // (26 Dec) deeper at the foot: lit from within they were washed pale
     emi = c.heart ? 0.7 : c.lvl === 4 ? 0.55 : 0.4; // (26 Dec: was 0.24, 0.3, 0.36) they burn of themselves now that their places are dim
   const tint = c.heart ? (n, base) => (n[0] < -0.1 ? mix3(base, [0.22, 0.5, 1.0], 0.85 * sstep(-0.1, -0.6, n[0])) : n[0] > 0.1 ? mix3(base, [0.95, 0.16, 0.34], 0.8 * sstep(0.1, 0.6, n[0])) : base) : null; // (its west faces are the Aether's blue, its east faces the Void's red)
   rgShard(b, [c.x, c.y, c.z], c.h, c.heart ? 2.2 : c.h * 0.15 + 0.12, norm([(Rr() - 0.5) * (c.heart ? 0.06 : 0.24), 1, (Rr() - 0.5) * (c.heart ? 0.06 : 0.24)]), c0, c1, emi, Rr, tint);
-  for (let i = 1; i < c.n; i++) { const a = i / (c.n - 1) * 6.283 + Rr(), tl = (c.heart ? 0.22 : 1) * (0.25 + Rr() * 0.6), hh = c.h * (c.heart ? 0.16 + Rr() * 0.3 : 0.28 + Rr() * 0.42), off = (c.heart ? 1.7 : c.h * (0.1 + Rr() * 0.1)) + 0.15;
+  const ax = c.hero ? norm([RTG.ax - c.x, 0, RTG.az - c.z]) : null; // (26 Dec, night) the three great stands behind the Glass Caverns' path lean none of their crystals out over it: the fights are stood before them
+  for (let i = 1; i < c.n; i++) { let a = i / (c.n - 1) * 6.283 + Rr(); if (ax && Math.sin(a) * ax[0] + Math.cos(a) * ax[2] > 0.1) a += Math.PI; const tl = (c.heart ? 0.22 : c.hero ? 0.7 : 1) * (0.25 + Rr() * 0.6), hh = c.h * (c.heart ? 0.16 + Rr() * 0.3 : 0.28 + Rr() * 0.42), off = (c.heart ? 1.7 : c.h * (0.1 + Rr() * 0.1)) + 0.15;
     rgShard(b, [c.x + Math.sin(a) * off, c.y - 0.1, c.z + Math.cos(a) * off], hh, c.heart ? 0.7 + hh * 0.06 : hh * 0.16 + 0.08, norm([Math.sin(a) * tl, 1, Math.cos(a) * tl]), c0, c1, emi * (0.8 + 0.4 * Rr()), Rr, tint); }
 }
 // ---------- doors ----------
@@ -38390,7 +38406,23 @@ Object.assign(LIGHTS, {
   thequiet: { name: 'The Quiet', sun: [0.36, 0.3, 0.54], sky: [0.115, 0.085, 0.22], gnd: [0.055, 0.035, 0.095], bg: [0.034, 0.022, 0.078], fog: [0.044, 0.03, 0.098], ld: norm([0.16, -0.93, -0.33]), lamps: 1.7, flies: 0, mist: 0.9, mistCol: [0.5, 0.38, 0.72], mistA: 0.06, clouds: 0, expo: 1.1, vig: 0.54 },
   theheart: { name: 'The Heart', sun: [0.4, 0.27, 0.46], sky: [0.135, 0.065, 0.17], gnd: [0.065, 0.025, 0.075], bg: [0.04, 0.016, 0.056], fog: [0.052, 0.022, 0.072], ld: norm([0.16, -0.93, -0.33]), lamps: 1.7, flies: 0, mist: 0.7, mistCol: [0.7, 0.36, 0.7], mistA: 0.06, clouds: 0, expo: 1.1, vig: 0.54 } });
 function rgIn(lv, top) { const L = RTG_LV[lv]; if (lv === 4) return rgAtW(L.inTop, L.inR); return rgAtW(top ? L.inTop : L.inBot, L.route[0][1]); } // where the party arrives on level lv (from above, or from below)
-function rgSpots(lv) { // each place's spots: its doors, and what there is to look at
+var RTG_POST = 3.4, RTG_TRIG = 2.8, RTG_LEAD = 0; // a fight on a path: how far past the middle of its pad the foes wait; how wide the ground is that starts it (a circle round the middle of their row: it spans the path); how far before the foes that circle is centred (0: on them)
+var RTG_PADR = 3.0, RTG_PADIN = 1.1; // a fight's round pad: its radius (room for the party's line, two summons and five foes upright on a phone, with a margin), and how far its middle
+// lies from the middle of the path toward the shaft: the fight is stood on a balcony over the drop, clear of what grows against the cliff behind the path (the Glass Caverns' great crystals)
+var RTG_FIGHT = {}; for (const L of RTG_LV) for (const f of L.fights || []) RTG_FIGHT[f.id] = { lv: L.lv, f };
+function rgPostAt(lv, f, n) { // where a fight's foes stand before it starts: in a row across the path
+  const a = f.a + f.dir * RTG_POST / f.r, row = n <= 1 ? [0] : n === 2 ? [-0.95, 0.95] : [0, -1.45, 1.45], out = []; for (let i = 0; i < n; i++) out.push(i < 3 ? rgAtW(a, f.r + row[i]) : rgAtW(a + f.dir * 1.25 / f.r, f.r + (i % 2 ? 0.8 : -0.8))); return out; }
+function rgPosts(lv) { const P = {}, Q = RTG_LV[lv].quest; for (const f of RTG_LV[lv].fights || []) P[f.id] = { get ids() { return deepCrew(f.id); }, get at() { return rgPostAt(lv, f, deepCrew(f.id).length); } };
+  if (Q) { // the people of the quest line stand on the map as a place's foes do, but none of them is a fight's post: walking up to them starts nothing by itself (deepquest.js)
+    P.gc_dryadfig = { ids: ['chargeddryad'], at: [rgAtW(Q.dryad[0], Q.dryad[1])], when: (G) => !G.flags.rgHoldFallen };
+    P.gc_rhalek = { ids: ['rhalek'], at: [rgAtW(Q.rhalek[0], Q.rhalek[1])], when: (G) => !G.done.gc_test && !G.flags.rgHoldFallen };
+    P.gc_rhalek2 = { ids: ['rhalek'], at: [rgAtW(Q.rhalekAside[0], Q.rhalekAside[1])], when: (G) => !!G.done.gc_test && !G.flags.rgHoldFallen }; }
+  return P; }
+function rgFightSpot(f) { return f.a + f.dir * (RTG_POST - RTG_LEAD) / f.r; } // the angle of the middle of the ground that starts the fight
+function rgFightBack(F, x, z) { // where a party that backs away from a fight is stood: just outside that ground, on the side it is on
+  const f = F.f, aS = rgFightSpot(f); let d = rgPol(x, z)[1] - aS; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+  return rgAtW(aS + (d * f.dir < 0 ? -1 : 1) * f.dir * (RTG_TRIG + 0.4) / f.r, f.r); }
+function rgSpots(lv) { // each place's spots: its doors, what there is to look at, and (26 Dec) its fights
   const S = [], L = RTG_LV[lv], lab = (a, r, t) => { const q = rgAtW(a, r); return { lx: q[0], lz: q[1], ly: t }; }, door = (id, a, r, to, at, label, lr) => { const q = rgAtW(a, r); S.push(Object.assign({ id, kind: 'exit', to: RTG.ids[to], at, x: q[0], z: q[1], r: 0.85, label }, lab(a, lr, 2.4))); };
   if (!lv) { S.push({ id: 'rg_out', kind: 'exit', to: 'world', at: (typeof WS_DONE !== 'undefined' && WS_DONE ? [DEEPS.stand[0] * WS, (DEEPS.stand[1] + 0.55) * WS] : [DEEPS.stand[0], DEEPS.stand[1] + 0.55]), x: 40, z: 101.4, r: 0.9, label: 'Way out', lx: 40.9, lz: 101.6, ly: 1.5 });
     S.push({ id: 'rg_gate', kind: 'scene', scene: 'rgGate', x: RTG.first[0], z: RTG.first[1], r: 1.4, live: (G) => !G.flags.rgSeen }); // (no label: the flight starts by itself the first time the party walks out along the tongue)
@@ -38402,13 +38434,17 @@ function rgSpots(lv) { // each place's spots: its doors, and what there is to lo
   if (lv === 1) { const E = rgLine(1).ends; // (26 Dec) the side ways' ends: a look-out, and a place where something may one day be found
     S.push({ id: 'rw_reach', kind: 'scene', scene: 'rgReach', x: E.reach.at[0], z: E.reach.at[1] + 0.35, r: 0.9, label: 'Look out from the spur', lx: E.reach.at[0], lz: E.reach.at[1] + 1.2, ly: 1.6 });
     S.push({ id: 'rw_hollow', kind: 'scene', scene: 'rgHollow', x: E.hollow.at[0], z: E.hollow.at[1] - 0.5, r: 0.9, label: 'A hollow behind the roots', lx: E.hollow.at[0], lz: E.hollow.at[1] - 1.2, ly: 2.2 }); }
-  if (lv === 2) { const q = rgAtW(RTG.hold, 20.85); S.push(Object.assign({ id: 'gc_hold', kind: 'scene', scene: 'rgHold', x: q[0], z: q[1], r: 0.9, label: 'The hold’s door' }, lab(RTG.hold, 22.0, 3.2))); }
+  for (const f of L.fights || []) { const q = rgAtW(rgFightSpot(f), f.r), p = rgAtW(f.a + f.dir * RTG_POST / f.r, f.r), c = rgAtW(f.a, f.r - RTG_PADIN); S.push({ id: f.id, kind: 'fight', fight: f.id, x: q[0], z: q[1], r: RTG_TRIG, arena: [c[0], c[1]], label: f.label, lx: p[0], lz: p[1] - 1.2, ly: 2.3 }); }
+  if (lv === 2) { const q = rgAtW(RTG.hold, 20.3), Q = L.quest, /* (26 Dec, night) the door's spot was at 20.85, inside the ground the door and its two stone figures keep the party off: a party coming from above stopped a step short and nothing opened. It is nearer the path now, and wider. */ d = rgAtW(Q.dryadSpot[0], Q.dryadSpot[1]), df = rgAtW(Q.dryad[0], Q.dryad[1] - 0.7), t = rgAtW(Q.test[0], Q.test[1]);
+    S.push(Object.assign({ id: 'gc_hold', kind: 'scene', scene: 'rgHold', x: q[0], z: q[1], r: 1.5, label: 'The hold’s door', arena: [t[0], t[1]] }, lab(RTG.hold, 22.0, 3.2)));
+    S.push({ id: 'gc_dryads', kind: 'scene', scene: 'rgDryads', x: d[0], z: d[1], r: Q.dryadSpot[2], live: (G) => !G.flags.rgDryadMet }); // (no label: she reaches out to the party as it comes down the path; the ground that starts it spans the path)
+    S.push({ id: 'gc_dryad', kind: 'scene', scene: 'rgDryads', x: df[0], z: df[1], r: 0.9, label: 'The dryad', lx: df[0], lz: df[1] - 1.1, ly: 2.2, live: (G) => !!G.flags.rgDryadMet && !G.flags.rgHoldFallen }); }
   if (lv === 3) { const q = rgAtW(Math.PI, 12.2); S.push({ id: 'tq_view', kind: 'scene', scene: 'rgLook', x: q[0], z: q[1], r: 1.0, label: 'The great crystal', lx: q[0], lz: q[1] - 0.9, ly: 1.7 }); }
   return S;
 }
 for (const L of RTG_LV) { const lv = L.lv, id = RTG.ids[lv];
   defHub(id, { name: RTG.names[lv], mapr: [0, 0, RTG.W, RTG.D], walk: [4, 4, 76, 107], light: id, zoom: 12.5, seed: RTG.seed, gs: RTG.gs, rim: false, rooms: [], halls: [], pools: [], shaft: lv,
-    colors: { void: '#08070d', rock: ['#15131a'], floor: ['#3a352c', '#443e33'], rim: '#100e14' }, spots: rgSpots(lv), posts: {} });
+    colors: { void: '#08070d', rock: ['#15131a'], floor: ['#3a352c', '#443e33'], rim: '#100e14' }, spots: rgSpots(lv), posts: rgPosts(lv) });
   const H = HUBS[id]; H.h = (x, z) => rgHL(lv, x, z); H.open = (x, z) => rgOpenL(lv, x, z); H.near = (x, z, g) => rgSolidL(lv, x, z) < (g || 0) - 0.7; H.wet = () => false; H.paint = () => rgPaint(lv); H.layout = (add) => rgLayout(lv, add); }
 // ---- rootfly.js ----
 // ================= UNDER THE THORNSPIRE: the shaft's air, light and camera (rootgate.js is the shaft and its five places). LOOK TESTS, all placeholders =================
@@ -38424,8 +38460,17 @@ var RTGX = { t: 0, bolts: [], next: 0.8, flash: 0, mote: 0, arr: null };
 var RTG_FAR = 320;
 var RTG_FLY = { T: 26.0, title: 'The Collision Depths', pitchIn: 0.52, pitch: 0.43, back: 0.12, cam: [null, [0.46, 0.06], [0.46, 0.06], [0.44, 0.1], [0.4, 0.22]] }; // cam: each lower place's walking camera (pitch, how much further back)
 function rgOut(z) { return sstep(RTG.gate[1] + 1.5, RTG.gate[1] - 8, z); } // at the Root Gate: 0 in the passage, 1 well out on the tongue
-function rgMapCam(m, x, z) { const lv = rgLv(), k = lv ? 1 : rgOut(z), pitch = lv ? RTG_FLY.cam[lv][0] : lerp(RTG_FLY.pitchIn, RTG_FLY.pitch, k), d = m.dist * (1 + (lv ? RTG_FLY.cam[lv][1] : RTG_FLY.back * k)); return { tgt: centreOn(x, hAt(x, z) + 0.3, z, d, pitch), dist: d, pitch, k: m.k }; }
-function rgEnv(env) { env.xadd = rgBoltPass; env.cave = 0.7; if (typeof MODE !== 'undefined' && MODE === 'fight') return; const d = CAM.dist; env.fn = d * 0.9 + 2; env.ff = d + 84; env.far = RTG_FAR; env.fade0 = d + 10; env.fade1 = d + 62; env.shR = Math.max(env.shR || 9, 14); }
+// (26 Dec, night) A fight waiting on the path: held upright, a phone shows little more than two steps to each side of the party, and the paths run
+// sideways. So near a fight that has not been fought the lens leans toward its foes and draws back, and they are seen before it starts.
+var RTG_LEAN = { from: 11, full: 6, back: 0.35, most: 2.2 }; // it starts to lean this far from the foes, is leaning fully this far from them, draws back by this much, and never puts the party further than `most` from the middle of the picture
+function rgFightLean(lv, x, z) { const G = UI.G; let best = null; if (!G || !lv) return null;
+  for (const f of RTG_LV[lv].fights || []) { if (G.done[f.id]) continue; const p = rgAtW(f.a + f.dir * RTG_POST / f.r, f.r), d = Math.hypot(p[0] - x, p[1] - z); if (d < RTG_LEAN.from && (!best || d < best.d)) best = { d, p }; }
+  if (best) best.k = sstep(RTG_LEAN.from, RTG_LEAN.full, best.d); return best; }
+function rgMapCam(m, x, z) { const lv = rgLv(), k = lv ? 1 : rgOut(z), pitch = lv ? RTG_FLY.cam[lv][0] : lerp(RTG_FLY.pitchIn, RTG_FLY.pitch, k); let d = m.dist * (1 + (lv ? RTG_FLY.cam[lv][1] : RTG_FLY.back * k));
+  const F = lv ? rgFightLean(lv, x, z) : null; let cx = x, cz = z; if (F) { const s = Math.min(F.d / 2, RTG_LEAN.most) * F.k / Math.max(0.01, F.d); cx = x + (F.p[0] - x) * s; cz = z + (F.p[1] - z) * s; d *= 1 + RTG_LEAN.back * F.k; }
+  return { tgt: centreOn(cx, hAt(x, z) + 0.3, cz, d, pitch), dist: d, pitch, k: m.k }; }
+function rgEnv(env) { env.xadd = rgBoltPass; env.cave = 0.7; const d = CAM.dist; if (typeof MODE !== 'undefined' && MODE === 'fight') { env.fn = d * 0.9 + 2; env.ff = d + 84; env.far = RTG_FAR; return; } // (26 Dec, night) a fight keeps the place's own far haze: the game's usual fight haze closes in just behind the fighters and washed what stands behind them pale
+  env.fn = d * 0.9 + 2; env.ff = d + 84; env.far = RTG_FAR; env.fade0 = d + 10; env.fade1 = d + 62; env.shR = Math.max(env.shR || 9, 14); }
 // ---------- lightning (26 Dec, V: "just frozen blurry lighting or angry crackles") ----------
 // Before, a bolt was a row of soft dots: blurred, in the Quiet stuck in the air, at the Heart thrown anew every few frames. Now a bolt
 // is a drawn stroke: a ribbon along its line, turned to the lens, white-hot down its middle with its storm's colour round it (its own
@@ -38617,7 +38662,269 @@ function rgReachKeys(L) { L = L || leader(); const Y = RTG.Y[1], ax = RTG.ax, az
   return rgUnwrap([[0, rgKey([L.x + 2.4, Y + 2.7, L.z - 6.8], [L.x - 2.5, Y - 2.5, L.z + 9], { fog: fg })], [3.8, rgKey([L.x + 1.3, Y + 3.3, L.z - 2.6], [ax + 5, Y - 12, az - 9], { fog: fg })], [7.6, rgKey([L.x - 0.4, Y + 4.4, L.z + 0.6], [ax, Y - 27, az], { fog: fg })]]); }
 HUB_SCENES.rgReach = async () => { await rgFly(rgReachKeys(), 7.9, 'Over the Shaft', []); };
 HUB_SCENES.rgHollow = async () => { await infoModal('A Hollow Behind the Roots', `<p class="lede">${esc('A pocket in the rock where the curtain of roots parts. The air is still here, and the roots’ light does not reach its back wall.')}</p><p class="dim" style="margin:10px 2px 0">${esc('Look test: a side area. Nothing is found here yet, and what will be is not decided.')}</p>`, 'Back'); };
-HUB_SCENES.rgHold = async () => { await infoModal('The Door of the Hold', `<p class="lede">${esc('A door of cut stone taller than two men, shut. A seam of blue light runs down its middle, and the two stone figures beside it do not move.')}</p><p class="dim" style="margin:10px 2px 0">${esc('Look test: the Lithari are not built yet. Nothing opens here.')}</p>`, 'Leave'); };
+// (the hold's door: HUB_SCENES.rgHold is in deepquest.js now, with the quest line)
+// ---- deepfoes.js ----
+// ================= THE CREATURES UNDER THE THORNSPIRE (26 Dec, night; V: "add the encounters") =================
+// The first four of the fourteen on the proposal page, built as the page has them: the Rootblind Dryad and the Arc Eel of the Rootways,
+// the Glassback Crawler and the Lightning Elemental of the Glass Caverns. PLACEHOLDERS, every name and number, until V's OK.
+// Their drawings are art50 (elementals), art53 (beasts) and art54 (dryads); art52 (the Lithari) is joined here too, for the hold.
+// The fights stand on the paths: where is in rootgate.js (RTG_LV[].fights), who is here (DEEP_CREWS).
+//
+// What is the page's and what is mine:
+//   the page (V has read it): each creature's HP, Guard, Ward, Tenacity, its moves and their numbers; the four new rules (Static Bark, Blind Lash's
+//     target, the arc that jumps, Stored Charge and Discharge); "HP would rise with party level the way the edge dungeons' does".
+//   mine, to make them run (each is said to V): a hit counts for Static Bark when it is a hero's and deals damage or is taken by the dryad's Guard;
+//     "acted last" is the last hero to use an action (ending a turn without one does not count); a Ward stops the Lightning Elemental's arc as it
+//     stops the eel's (the page says it only of the eel); a Stun is the lost turn that delays a Discharge; the elemental counts as a Magical Entity,
+//     as the tomb's spirits do; XP and gold; who stands in each fight; the Rootblind's and the crawler's roles.
+for (const X of [typeof ART50_FOE_ART !== 'undefined' && ART50_FOE_ART, typeof ART52_FOE_ART !== 'undefined' && ART52_FOE_ART, typeof ART53_FOE_ART !== 'undefined' && ART53_FOE_ART, typeof ART54_FOE_ART !== 'undefined' && ART54_FOE_ART]) if (X) Object.assign(FOE_ART, X);
+
+const DEEP = {
+  bark: 2,          // Static Bark: magic damage to the hero who hit the dryad last, at the round's end
+  storeAt: 8,       // the crawler lets its stored charge go at the end of its turn, holding this much or more
+  litAt: 6,         // its crystal lights (the second drawing) holding this much
+  jump: [2, 1],     // an arc's second and third hits
+  hpAt: (lvl) => 0.8 + 0.04 * lvl, // an elite's HP here, by party level: the edge dungeons' own rule (Grimlocke, the Reed King, the pools)
+  tier: (lvl) => (lvl >= 7 ? 2 : lvl >= 4 ? 1 : 0), // and their crews' rule: a bigger crew from level 4 and again from level 7
+  blue: '#8fd8ff',  // their lightning is the Aether's blue, as they are drawn
+  dive: -0.72,      // how far an eel under the stone is sunk into the floor (its head and the top of its coil stay up)
+};
+STATUS.stored = { name: 'Stored Charge', icon: 'shock', color: '#9fe8ff', kind: 'trait', text: `Damage it has taken, held in its crystal. Holding ${DEEP.storeAt} or more at the end of its turn, it lets it all go: split among the heroes as magic damage.` };
+
+Object.assign(ENEMIES, {
+  rootblind: { name: 'Rootblind Dryad', tier: 'regular', role: 'Hexer', hp: 14, fig: 'rootblind', faction: 'thorn', xp: 3, gold: 3, staticBark: DEEP.bark,
+    deepTraits: [['Static Bark', `At the end of the round, the hero who hit it last takes ${DEEP.bark} magic damage and is Shocked. A Ward stops both.`], ['Blind', 'It strikes at sound: Blind Lash goes for the hero who acted last before it.']],
+    moves: [
+      { name: 'Blind Lash', kind: 'attack', dt: 'phys', dmg: 3, n: 1, tg: 'lastActed', melee: true, note: 'It strikes at the hero who acted last before it.' },
+      { name: 'Rooting Grasp', kind: 'debuff', dt: 'phys', dmg: 1, n: 1, tg: 'notSlowed', st: { slow: 1 } }],
+    brain: [['Rooting Grasp', 'noHeroSlowed', 0.5]] },
+  arceel: { name: 'Arc Eel', tier: 'regular', role: 'Skirmisher', hp: 16, ward: 1, wCap: 1, fig: 'arceel', faction: 'beast', xp: 3, gold: 2, stoneSwim: true, deepBolt: true,
+    deepTraits: [['Stone-swimmer', 'After it attacks it dives into the stone: Out of Reach until its next turn. Grounded keeps it up.']],
+    moves: [
+      { name: 'Arc Bite', kind: 'attack', dt: 'magic', dmg: 3, n: 1, tg: 'random', st: { shock: 1 }, chain: DEEP.jump, note: `The arc jumps to a second hero for ${DEEP.jump[0]} and a third for ${DEEP.jump[1]}. A Ward takes the hit and stops it there.` }] },
+  glassback: { name: 'Glassback Crawler', tier: 'regular', role: 'Brute', hp: 22, ten: 1, guard: 2, gCap: 2, fig: 'glassback', faction: 'beast', xp: 4, gold: 3, storeAt: DEEP.storeAt, deepBolt: true,
+    deepTraits: [['Stored Charge', `The damage it takes is also stored in its crystal, which lights at ${DEEP.litAt}. At the end of its turn, holding ${DEEP.storeAt} or more, it lets it all go: the total split among the heroes as magic damage, rounded up. Its Guard is gone until its next turn. A turn it loses to a Stun lets nothing go.`]],
+    moves: [
+      { name: 'Claw Snap', kind: 'attack', dt: 'phys', dmg: 3, n: 1, tg: 'random', melee: true }],
+    sec: [{ k: 'brace', name: 'Hunker', text: 'Gains 1 Guard.' }], secBrain: [['brace', 'always']] },
+  voltelem: { name: 'Lightning Elemental', tier: 'elite', role: 'Skirmisher', hp: 30, ten: 2, ward: 1, wCap: 1, conj: true, fig: 'voltelem', faction: 'aether', xp: 7, gold: 10, deepBolt: true,
+    moves: [
+      { name: 'Shock Bolt', kind: 'attack', dt: 'magic', dmg: 4, n: 1, tg: 'random', st: { shock: 1 } },
+      { name: 'Chain Lightning', kind: 'attack', dt: 'magic', dmg: 3, n: 1, tg: 'random', st: { shock: 1 }, chain: DEEP.jump, note: `It jumps to a second hero for ${DEEP.jump[0]} and a third for ${DEEP.jump[1]}. A Ward takes the hit and stops it there.` },
+      { name: 'Surge', kind: 'attack', dt: 'magic', dmg: 3, n: 'all', tg: 'random', big: true, charge: true }],
+    sec: [{ k: 'quicken', name: 'Quicken', text: 'Gains Haste next round.' }], secBrain: [['quicken', 'notHasted']] },
+});
+
+// ---------- who acted last (the Rootblind strikes at sound) ----------
+// A hero's action (a main, a secondary, an ultimate, an item) is announced by the engine as an 'act' event: the last one names the hero.
+// Their lightning is drawn as the game's own lightning, in blue: an attack event of theirs that is magic and not a melee blow carries the colour.
+{ const _em = emit; emit = function (C, ev) {
+    if (ev && C && C.units) {
+      if (ev.t === 'act' && ev.who) { const u = byUid(C, ev.who); if (u && isHero(u)) C.lastActor = u.uid; }
+      else if (ev.t === 'attack' && !ev.color && !ev.melee && ev.dt === 'magic' && ev.who) { const u = byUid(C, ev.who); if (u && u.def && u.def.deepBolt) ev.color = DEEP.blue; }
+    }
+    return _em(C, ev); }; }
+// Blind Lash has no target when the round is planned: who will have acted last is not known yet. It is settled when the dryad acts, and then
+// goes through the game's usual checks (a Taunt, a hero out of a melee blow's reach, a hidden hero, the Strawman), which can still turn it.
+{ const _pt = pickTargets; pickTargets = function (C, e, m, preview) { if (m && m.tg === 'lastActed') return preview ? [] : _pt(C, e, Object.assign({}, m, { tg: 'random' }), preview); return _pt(C, e, m, preview); };
+  const _rt = resolveTargets; resolveTargets = function (C, e) { const it = e && e.intent, m = it && it.move;
+    if (m && m.tg === 'lastActed' && !(it.targets || []).length) { const u = C.lastActor && byUid(C, C.lastActor); if (u) return _rt(C, Object.assign({}, e, { intent: Object.assign({}, it, { targets: [u.uid] }) })); }
+    return _rt(C, e); }; }
+
+// ---------- arcs (Arc Bite, Chain Lightning) and Static Bark's last hitter ----------
+// An arc: after the first hit lands, it jumps to a second hero and a third, for less each time. A Ward takes the hit it is given and the
+// arc goes no further. A hit that misses or is turned aside does not jump either.
+{ const _h = hit; hit = function (C, src, tgt, o) { const r = _h(C, src, tgt, o);
+    if (r && !r.missed && o && o.dmg > 0 && src && tgt && isHero(src) && isEnemy(tgt) && tgt.def && tgt.def.staticBark) tgt.barkAt = src.uid; // "the hero who hit it last"
+    const m = src && isEnemy(src) && src.intent && src.intent.move;
+    if (m && m.chain && o && o.attack && !o.arc && !o.execute && tgt && isHero(tgt) && src.arcAct !== C.act && r && !r.missed && !r.blocked && !C.result) { src.arcAct = C.act; const done = new Set([tgt.uid]); let from = tgt;
+      for (const d of m.chain) { const pool = heroesUp(C).filter((h) => !done.has(h.uid) && !h.st.hidden); if (!pool.length || !up(src) || C.result) break; const t = pick(pool); done.add(t.uid);
+        emit(C, { t: 'attack', who: src.uid, targets: [t.uid], melee: false, dt: 'magic', color: DEEP.blue, arcFrom: from.uid }); from = t;
+        const r2 = hit(C, src, t, { dmg: d, dt: 'magic', melee: false, st: (o.st || []).map((x) => [x[0], Object.assign({}, x[1])]), attack: true, arc: true }); if (!r2 || r2.blocked || r2.missed) break; } }
+    return r; }; }
+// Static Bark: at the round's end the hero who hit the dryad last takes its charge. The Shock is put on once the round has turned, so that it
+// deals its own damage from the next round's end, not on top of this one.
+{ const _er = endRound; endRound = function (C) { const shocked = [];
+    if (!C.result) for (const e of enemies(C)) { if (!e.def || !e.def.staticBark) continue; const h = e.barkAt && byUid(C, e.barkAt); e.barkAt = null; if (!h || !up(h)) continue;
+      emit(C, { t: 'eact', who: e.uid, name: 'Static Bark', kind: 'magic' }); emit(C, { t: 'attack', who: e.uid, targets: [h.uid], melee: false, dt: 'magic', color: DEEP.blue });
+      const r = hit(C, e, h, { dmg: e.def.staticBark, dt: 'magic', melee: false, attack: false }); if (r && !r.blocked && r.dealt > 0) shocked.push([e, h]); checkEnd(C); if (C.result) return; }
+    const out = _er(C); if (!C.result) for (const [e, h] of shocked) if (up(h)) { addSt(C, up(e) ? e : null, h, 'shock', {}); emit(C, { t: 'status', target: h.uid }); }
+    return out; }; }
+
+// ---------- the Glassback's stored charge ----------
+function deepStored(C, u) { if (u.stored > 0) u.st.stored = { n: u.stored }; else delete u.st.stored; emit(C, { t: 'status', target: u.uid }); }
+{ const _dd = dealDamage; dealDamage = function (C, src, u, v, kind, dt) { const r = _dd(C, src, u, v, kind, dt);
+    if (r && r.dealt > 0 && u && isEnemy(u) && u.def && u.def.storeAt && up(u)) { const was = u.stored || 0; u.stored = was + r.dealt; if (was < DEEP.litAt && u.stored >= DEEP.litAt) emit(C, { t: 'callout', target: u.uid, text: 'The crystal lights', cls: 'ward' }); deepStored(C, u); }
+    return r; }; }
+function deepDischarge(C, e) { const H = heroesUp(C); if (!H.length) return; const total = e.stored, each = Math.ceil(total / H.length);
+  emit(C, { t: 'eact', who: e.uid, name: `Discharge ${total}`, kind: 'magic' }); emit(C, { t: 'attack', who: e.uid, targets: H.map((h) => h.uid), melee: false, dt: 'magic', aoe: true, color: DEEP.blue });
+  e.stored = 0; deepStored(C, e); if (e.guard > 0) shatter(C, e, e.guard, 0); // its Guard is gone until its next turn (Hunker brings one back then)
+  for (const h of H) { if (!up(h)) continue; hit(C, e, h, { dmg: each, dt: 'magic', melee: false, attack: true }); if (C.result) return; }
+  checkEnd(C); }
+// ---------- the end of their turns: the crawler's Discharge, the eel's dive ----------
+{ const _ea = enemyAct; enemyAct = function (C, e) { const d = e && e.def, mine = d && (d.storeAt || d.stoneSwim); if (!mine) return _ea(C, e);
+    const stun = !!e.st.stun, crip = !!e.st.cripple; const out = _ea(C, e); if (C.result || !up(e)) return out;
+    if (d.storeAt && !stun && (e.stored || 0) >= d.storeAt) deepDischarge(C, e);
+    if (d.stoneSwim && !stun && !crip && !e.st.grounded && !e.st.farsight && up(e) && !C.result) { e.st.slip = { d: 99 }; emit(C, { t: 'callout', target: e.uid, text: 'Dives into the stone', cls: 'violet' }); emit(C, { t: 'status', target: e.uid }); }
+    return out; }; }
+
+// ---------- what the fight screen says and shows of them ----------
+{ const _ui = unitInfo; unitInfo = function (u) { const r = _ui.apply(this, arguments); const d = u && u.def; if (!d || !isEnemy(u) || !d.deepTraits) return r;
+    const kv = document.querySelector('#modal .kv'); if (kv) kv.insertAdjacentHTML('beforeend', d.deepTraits.map(([a, b]) => `<b>${esc(a)}</b><span>${esc(b)}</span>`).join(''));
+    return r; }; }
+{ const _eo = elemOf; elemOf = function (col) { return col === DEEP.blue ? 'lightning' : _eo(col); }; }
+// …and where it lands, the game's lightning strike is drawn in the same blue
+{ let tint = null; const _eb = elemBurst; elemBurst = function (el, p, g, big, t) { return _eb.call(this, el, p, g, big, t || (el === 'lightning' ? tint : null)); };
+  const _im = impacts; impacts = function (tg, col) { tint = col === DEEP.blue ? DEEP.blue : null; try { return _im.apply(this, arguments); } finally { tint = null; } }; }
+// an arc's jump is drawn from the hero it left to the hero it reaches, not from the creature again
+{ const _aa = animAttack3; animAttack3 = async function (e) { if (!e || !e.arcFrom) return _aa.apply(this, arguments);
+    const C = UI.C, a = byUid(C, e.who), f0 = figU(e.arcFrom), t = (e.targets || []).map(figU).filter((f) => f && !f.hidden)[0]; if (!a || !f0 || !t) return;
+    await new Promise((res) => launchSpell(chest(f0), chest(t), 'lightning', DEEP.blue, res)); impacts([t], DEEP.blue, e, a, false); await waitS(0.12); }; }
+// the labels are redrawn at each event with the units as they were at that moment: the eel's figure goes under the floor while it is Out of
+// Reach, and the crawler's figure is changed for its lit one while it holds DEEP.litAt or more (and back when it has let go)
+function deepLook(u, v) { const f = figU(u.uid); if (!f) return;
+  if (u.def.stoneSwim) { const under = !!(v.st && v.st.slip) && !v.dead && !u.dead && !(v.st && v.st.grounded); if (under !== !!f.deepUnder) { f.deepUnder = under; if (typeof groundRing === 'function') groundRing([f.x, hAt(f.x, f.z), f.z], DEEP.blue); } }
+  if (u.def.storeAt && !u.dead && !v.dead) { const lit = (v.stored || 0) >= DEEP.litAt; if (!!f.deepLit === lit || f.deepBusy || f.mv || f.dying || (FIGHT.ret && FIGHT.ret.has(f))) return; f.deepBusy = true;
+    (async () => { try { let g = f.deepAlt; if (!g) { g = await makeFig(foeSpec(lit ? u.id + '_c' : u.id), f.x, f.z); g.deepAlt = f; f.deepAlt = g; g.deepLit = lit; FIGHT.extra.push(g); g.hidden = true; }
+        if (FIGHT.figs[u.uid] !== f || f.mv || (FIGHT.ret && FIGHT.ret.has(f))) return; // the fight has moved on: the next redraw tries again
+        Object.assign(g, { x: f.x, z: f.z, face: f.face, flip: f.flip, hidden: false, down: f.down, downT: f.downT, fold: f.fold, dim: f.dim, dimT: f.dimT }); f.hidden = true; FIGHT.figs[u.uid] = g; if (lit) flashGlow(chest(g), DEEP.blue, 0.7); }
+      finally { f.deepBusy = false; } })(); } }
+// the fight sets every figure's height each frame (a flier's, a percher's): an eel under the stone is set after it
+{ const _ff = fightFx; fightFx = function (dt) { const r = _ff.apply(this, arguments); const C = UI.C;
+    if (C && FIGHT.figs) for (const u of C.units) { if (!u.def || !u.def.stoneSwim) continue; const f = figU(u.uid); if (f && f.deepUnder && !u.dead) { f.liftT = DEEP.dive; f.dimT = Math.max(f.dimT || 0, 0.4); }
+      if (f && f.lift < -0.02 && f.shadow) { const k = f.w * 0.24 * Math.max(0.35, 1 + f.lift); f.shadow.m = chain(M4.T(f.x + f.kx, hAt(f.x, f.z) + 0.006, f.z + 0.02), M4.S(k, 1, k * 0.55)); } } // (a figure below the floor would otherwise be given a shadow twice its size)
+    return r; }; }
+{ const _rl = refreshLabels; refreshLabels = function (uid) { const r = _rl.apply(this, arguments); const C = UI.C;
+    if (C && typeof FIGHT !== 'undefined' && FIGHT.figs) for (const u of C.units) if (u && u.def && (u.def.stoneSwim || u.def.storeAt) && isEnemy(u)) deepLook(u, viewU(u));
+    return r; }; }
+
+// ---------- the fights ----------
+// Two on each path, the second the harder. Each has three line-ups, by party level, as the edge dungeons' rooms do (levels 1 to 3, 4 to 6, 7 and
+// up), and an elite's HP follows the level as theirs does. The game's own catch-up for a party far above an area (levels.js) is kept out, as it
+// is from the pools: these have their own. The usual Veteran from level 3 still leads each group. PLACEHOLDERS.
+const DEEP_CREWS = {
+  rw1: [['rootblind', 'rootblind'], ['rootblind', 'rootblind', 'rootblind'], ['rootblind', 'rootblind', 'rootblind', 'arceel']],
+  rw2: [['arceel', 'arceel'], ['arceel', 'arceel', 'rootblind'], ['arceel', 'arceel', 'arceel', 'rootblind']],
+  gc1: [['glassback', 'glassback'], ['glassback', 'glassback', 'arceel'], ['glassback', 'glassback', 'arceel', 'arceel']],
+  gc2: [['voltelem'], ['voltelem', 'glassback'], ['voltelem', 'glassback', 'glassback']],
+};
+// a fight's line-up is settled the first time the party comes to its place, and kept: the figures on the path and the fight are the same
+function deepCrew(id) { const G = UI.G; if (!G) return DEEP_CREWS[id][0]; const D = (G.deep = G.deep || {}); D.crew = D.crew || {}; if (!D.crew[id]) D.crew[id] = DEEP_CREWS[id][DEEP.tier(G.level || 1)].slice(); return D.crew[id]; }
+{ const _sc = startCombat; startCombat = function (G, enc) { const C = _sc(G, enc);
+    if (enc && enc.deep) for (const e of C.units.filter(isEnemy)) if ((e.tier === 'elite' || e.tier === 'boss') && !e.object && e.def) e.maxHp = e.hp = Math.round(e.def.hp * DEEP.hpAt(G.level || 1));
+    return C; }; }
+const deepEnc = (id, o) => (G) => Object.assign({ terrain: 'cave', enemies: deepCrew(id).slice(), kind: 'normal', deep: true, noScale: true }, o);
+Object.assign(HUB_FIGHTS, {
+  rw1: { enc: deepEnc('rw1', { title: 'Rootblind Dryads', intro: 'Dryads, pale as roots that have never seen the day, their eyes bound over. They turn their heads to your footsteps.' }),
+    win: (G, sum, notes) => { notes.push('The path along the roots is open.'); } },
+  rw2: { enc: deepEnc('rw2', { title: 'Arc Eels', intro: 'The rock of the path ripples like water. Something long and bright is swimming in it.' }),
+    win: (G, sum, notes) => { notes.push('The stone lies still again. The way down is ahead.'); } },
+  gc1: { enc: deepEnc('gc1', { title: 'Glassback Crawlers', intro: 'What looked like a spill of crystal gets up on its legs. A slow light wakes in its back.' }),
+    win: (G, sum, notes) => { notes.push('The shells lie dark. The ledge runs on between the great crystals.'); } },
+  gc2: { enc: deepEnc('gc2', { title: 'A Lightning Elemental', kind: 'elite', intro: 'The air between the great crystals knots itself into a shape and looks at you.' }),
+    win: (G, sum, notes) => { notes.push('It comes apart into the air it was made of. The way down is ahead.'); } },
+});
+// A fight on the path cannot be walked round. Its spot spans the path, and a party that backs away is stood back on the side it came from
+// (the game's other fight posts let a party that has backed away walk on through them).
+{ const _hf = hubFight; hubFight = async function (s) { const r = await _hf.apply(this, arguments); const F = s && typeof RTG_FIGHT !== 'undefined' && RTG_FIGHT[s.fight];
+    if (F && MODE === 'map' && UI.G && !UI.G.done[s.fight] && rgLv() === F.lv) { const L = leader(); if (L) { const p = rgFightBack(F, L.x, L.z); stopWalk(); regroup(p[0], p[1]); UI.G.pos = { x: p[0], z: p[1] }; delete EX.suppress[s.id]; delete EX.suppress['post:' + s.fight]; } }
+    return r; }; }
+// ---- deepquest.js ----
+// ================= THE QUEST LINE UNDER THE THORNSPIRE: THE GLASS CAVERNS (26 Dec, night) =================
+// V, 26 Dec 22:37: "The dryads reach out to you right before the lithari hold asking you to side with them and defeat the lithari and
+// eventually orrum the being that is sealed. Reaching the hold you can do their test or out right try to defeat them, here they can task
+// you to side with them if you just accept the test enter the hold and speak with their leader. They will ask you to defeat the dryad
+// leader and seal orrum in a ritual they give you to further reinforce the containment, and undo the damages the dryads have done with
+// their giant roots and thorns."
+//
+// Built here, of that: the dryads' offer before the hold; at the hold's door the test or the attack; after the test, the leader's ask.
+// NOT built yet: the attack on the hold (the Diamond Elder's fight with his wardens) and the hold's inside as a place to walk. Choosing to
+// attack says so and changes nothing.
+// V's: the beats above and their order; Rhalek as the one who tests (his sheet: "a neutral judge who tests your resolve"); Vorran as the
+// Lithari's leader. The proposal page's: Rhalek's test as a fight he ends, and its numbers and three stances.
+// MINE, placeholders until V's OK: every spoken word; that an unnamed dryad speaks for the Matriarch (the page's question 1); that the party
+// can give the dryads no answer and come back; that the test is taken with the game's usual stakes (a hero can fall in it).
+// What the party said is kept in the run's flags (rgDryadWord, rgTested, rgLithariTask). Which side it is on is decided by what it does
+// (the page's three paths), and nothing reads these flags yet.
+
+// ---------- Quartz Warden Rhalek, and his test ----------
+const RHK = { cut: 2, answer: 3, names: ['Spear', 'Shield', 'Star'] };
+if (FOE_ART.quartzwarden) FOE_ART.rhalek = FOE_ART.quartzwarden; // he is the Quartz Warden's figure
+const rhStance = (u) => (u.hp > u.maxHp * 2 / 3 ? 0 : u.hp > u.maxHp / 3 ? 1 : 2);
+Object.assign(ENEMIES, {
+  rhalek: { name: 'Quartz Warden Rhalek', tier: 'elite', role: 'Warden', hp: 90, ten: 3, guard: 3, gCap: 4, ward: 2, wCap: 2, fig: 'quartzwarden', faction: 'lithari', xp: 8, gold: 0, yields: true, rhalek: true,
+    deepTraits: [['A test', 'At 0 HP he lowers his spear: the test is passed, and he is not killed.'],
+      ['Spear (above two thirds of his HP)', 'Spear Thrust: Shatters 1 Guard, then 5 physical to the hero with the most HP.'],
+      ['Shield (two thirds to one third)', `Every hit on him deals ${RHK.cut} less, and he answers the first hero to hit him each round with ${RHK.answer} physical.`],
+      ['Star (below one third)', 'Star Flash: 3 magic to every hero. His shield is down afterwards: no Guard until his next turn.']],
+    moves: [
+      { name: 'Spear Thrust', kind: 'attack', dt: 'phys', dmg: 5, n: 1, tg: 'highest', melee: true, shatterG: 1, when: 'rhNotStar' },
+      { name: 'Star Flash', kind: 'attack', dt: 'magic', dmg: 3, n: 'all', tg: 'random', when: 'rhStar', note: 'His shield is down afterwards: no Guard until his next turn.' }] },
+});
+{ const _ec = eCond; eCond = function (C, e, c, it) { if (c === 'rhStar') return rhStance(e) === 2; if (c === 'rhNotStar') return rhStance(e) !== 2; return _ec(C, e, c, it); }; }
+// he says each change of stance
+{ const _dd = dealDamage; dealDamage = function (C, src, u, v, kind, dt) { const mine = u && u.def && u.def.rhalek && !u.dead, s0 = mine ? rhStance(u) : 0; const r = _dd(C, src, u, v, kind, dt);
+    if (mine && !u.dead && !u.subdued && !C.result) { const s1 = rhStance(u); if (s1 !== s0) { emit(C, { t: 'callout', target: u.uid, text: RHK.names[s1] + ' stance', cls: 'gold' }); emit(C, { t: 'status', target: u.uid }); } }
+    return r; }; }
+// the Shield: every hit on him deals less (never less than 1, as with Grimlocke's stone), and the round's first hitter is answered
+{ const _h = hit; hit = function (C, src, tgt, o) { const sh = tgt && tgt.def && tgt.def.rhalek && !tgt.dead && !tgt.subdued && rhStance(tgt) === 1 && o && o.dmg > 0;
+    if (sh) o = Object.assign({}, o, { dmg: Math.max(1, o.dmg - RHK.cut) });
+    const r = _h(C, src, tgt, o);
+    if (sh && r && !r.missed && src && isHero(src) && up(src) && up(tgt) && !tgt.subdued && !C.result && tgt.rhAnswer !== C.round) { tgt.rhAnswer = C.round;
+      emit(C, { t: 'callout', target: tgt.uid, text: 'The shield answers', cls: 'gold' }); emit(C, { t: 'attack', who: tgt.uid, targets: [src.uid], melee: false, dt: 'phys' }); hit(C, tgt, src, { dmg: RHK.answer, dt: 'phys', melee: false, attack: true }); }
+    return r; }; }
+// after Star Flash his shield is down
+{ const _ea = enemyAct; enemyAct = function (C, e) { if (!e || !e.def || !e.def.rhalek) return _ea(C, e); const m = e.intent && e.intent.move, lost = !!(e.st.stun || e.st.cripple); const out = _ea(C, e);
+    if (m && m.name === 'Star Flash' && !lost && up(e) && !C.result && e.guard > 0) { shatter(C, e, e.guard, 0); emit(C, { t: 'callout', target: e.uid, text: 'His shield is down', cls: 'dim' }); }
+    return out; }; }
+// a test, not a fight to the death: the blow that would fell him ends it, and he stands
+{ const _sz = saveFromZero; saveFromZero = function (C, u) { if (u && isEnemy(u) && u.def && u.def.yields && !C.subdued) { u.hp = 1; C.subdued = u.uid; u.subdued = true; u.intent = null; u.charging = null; C.outcome = 'yielded';
+      emit(C, { t: 'heal', target: u.uid, v: 1, hp: 1 }); emit(C, { t: 'callout', target: u.uid, text: 'He lowers his spear', cls: 'gold' }); emit(C, { t: 'status', target: u.uid });
+      for (const m of enemies(C)) if (m !== u) { m.fled = true; emit(C, { t: 'flee', target: m.uid }); }
+      C.result = 'win'; C.phase = 'over'; emit(C, { t: 'end', result: 'win' }); return true; }
+    return _sz(C, u); }; }
+{ const _ea2 = enemyAct; enemyAct = function (C, e) { if (e && e.subdued) return; return _ea2(C, e); }; }
+
+HUB_FIGHTS.gc_test = { enc: (G) => ({ title: 'Rhalek’s Test', terrain: 'cave', enemies: ['rhalek'], kind: 'elite', deep: true, noScale: true, intro: 'He sets the butt of his spear on the stone. “Stand against me until I am satisfied.”' }),
+  win: (G, sum, notes) => { G.flags.rgTested = true; notes.push('Rhalek lowers his spear. “Enough. The hold will hear you.” Behind him the door of cut stone opens.'); } };
+
+// back on the map after a fight under the Thornspire, the place's standing figures are set again (Rhalek, who barred the door, now stands beside it)
+{ const _ef = endFight3; endFight3 = async function () { const r = await _ef.apply(this, arguments); try { if (typeof MODE !== 'undefined' && MODE === 'map' && rgOn()) await syncPosts(); } catch (e) { /* the figures are set at the next change of place anyway */ } return r; }; }
+
+// ---------- the scenes ----------
+const DQ_NOTE = (t) => `<p class="dim" style="margin:10px 2px 0">${esc(t)}</p>`;
+const DQ_SAY = {
+  dryad: 'A dryad steps out of the root-hung rock, a pale light moving under her bark. “The stone-folk hold a door ahead, and behind their doors a thing they have kept chained since before your kind had names. Stand with us. Break their hold, and then the bound one below, and the storm’s strength goes to the roots.”',
+  dryadAgain: 'She has not moved from the wall. “You have thought on it?”',
+  dryadYes: 'She bows her head. “Then the hold first. They will offer you a test. You need not take it.”',
+  dryadNo: '“Then go and hear what the stone-folk tell you. We will be here.”',
+  door: 'A door of cut stone taller than two men, a seam of blue light down its middle. Before it stands a Lithari in quartz plate, a spear upright in his fist: the Quartz Warden Rhalek. “None pass untested. Stand against me until I am satisfied, and the hold will hear you. Or go back the way you came.”',
+  attack: 'The attack on the hold is not built yet: the Diamond Elder’s fight, with his wardens, comes with the hold itself. Nothing happens.',
+  inside: 'Past the door, pillars cut from single crystals stand in a blue dusk. The Diamond Elder Vorran waits among them, the last to remember the first clash. “The one below is Orrum. He holds the storms apart, and we hold him. The dryads’ roots are drinking at his chains. Defeat their Matriarch. Then carry this rite down to the Heart and seal him anew, and tear out what their roots and thorns have broken.”',
+  taskYes: 'He lays a slate of cut quartz in your hands, its face crowded with lines. “The rite. It is of no use until she is down.”',
+  taskNo: '“Think, then. The roots do not wait.”',
+  insideAgain: 'The Elder has not moved. “You know what we ask.”',
+  taken: 'The Elder inclines his head. “The Matriarch first. Then the rite, at the Heart.”',
+};
+HUB_SCENES.rgDryads = async () => { const G = UI.G, first = !G.flags.rgDryadMet; G.flags.rgDryadMet = true; if (typeof save === 'function') save();
+  if (G.flags.rgDryadWord === 'yes') return infoModal('The Dryad', `<p class="lede">${esc('“The hold first.”')}</p>${DQ_NOTE('Placeholder words. Who speaks for the dryads is not decided: here, a dryad who speaks for the Matriarch.')}`, 'Leave');
+  const v = await pickModal(first ? 'A Dryad on the Path' : 'The Dryad', esc(first ? DQ_SAY.dryad : DQ_SAY.dryadAgain) + DQ_NOTE('Placeholder words. Who speaks for the dryads is not decided: here, a dryad who speaks for the Matriarch.'),
+    [{ v: 'yes', label: '“We stand with you.”', text: 'Give the dryads your word.' }, { v: 'no', label: '“We promise nothing yet.”', text: 'You can come back to her.' }], { noClose: true });
+  if (v === 'yes') { G.flags.rgDryadWord = 'yes'; if (typeof save === 'function') save(); await infoModal('The Dryad', `<p class="lede">${esc(DQ_SAY.dryadYes)}</p>`, 'Go on'); }
+  else { if (!G.flags.rgDryadWord) G.flags.rgDryadWord = 'no'; if (typeof save === 'function') save(); await infoModal('The Dryad', `<p class="lede">${esc(DQ_SAY.dryadNo)}</p>`, 'Go on'); } };
+HUB_SCENES.rgHold = async (s) => { const G = UI.G;
+  if (!G.flags.rgTested) { // the door, and Rhalek before it
+    const v = await pickModal('The Door of the Hold', esc(DQ_SAY.door) + `<br><br><span class="dim">The party is at ${partyAlive(G).map((h) => h.hp + '/' + heroMaxHp(h)).join(', ')} HP.</span>` + DQ_NOTE('Placeholder words.'),
+      [{ v: 'test', label: 'Take the test', text: 'A fight with Rhalek. He ends it when he is satisfied.' }, { v: 'attack', label: 'Attack the hold', text: 'Not built yet.' }, { v: 'back', label: 'Step back', text: 'You can come back any time.' }], { noClose: true });
+    if (v === 'test') { EX.busy = false; return startFight3(HUB_FIGHTS.gc_test.enc(G), { hubFight: 'gc_test', post: EX.posts.gc_rhalek, arena: s && s.arena }); }
+    if (v === 'attack') await infoModal('The Door of the Hold', `<p class="lede">${esc(DQ_SAY.attack)}</p>`, 'Back');
+    return; }
+  if (G.flags.rgLithariTask === 'yes') return infoModal('The Hold', `<p class="lede">${esc(DQ_SAY.taken)}</p>${DQ_NOTE('Placeholder words. The hold’s inside is not built yet: this is as far as it goes.')}`, 'Leave');
+  const first = !G.flags.rgElderMet; G.flags.rgElderMet = true; if (typeof save === 'function') save();
+  const v = await pickModal('The Hold', esc(first ? DQ_SAY.inside : DQ_SAY.insideAgain) + DQ_NOTE('Placeholder words. The hold’s inside is not built yet: this is told, not walked.'),
+    [{ v: 'yes', label: '“We will do it.”', text: 'Take the Lithari’s task and the rite.' }, { v: 'no', label: '“We will think on it.”', text: 'You can come back.' }], { noClose: true });
+  if (v === 'yes') { G.flags.rgLithariTask = 'yes'; if (typeof save === 'function') save(); await infoModal('The Hold', `<p class="lede">${esc(DQ_SAY.taskYes)}</p>`, 'Go on'); }
+  else { if (!G.flags.rgLithariTask) G.flags.rgLithariTask = 'no'; if (typeof save === 'function') save(); await infoModal('The Hold', `<p class="lede">${esc(DQ_SAY.taskNo)}</p>`, 'Go on'); } };
 // ---- fight3d.js ----
 // ================= FIGHT ON THE MAP: the demo's combat engine, played out by the puppets in the diorama =================
 const KIND_COLOR = { phys: '#ffb38a', magic: '#cfb8ff', buff: '#7fdc8a', heal: '#7fdc8a', debuff: '#ff8a8a', summon: '#c9e86a', execute: '#ff5a4a', ult: '#ffd27a' };
@@ -43423,18 +43730,51 @@ const PREVIEWS = {
         { label: 'Salute the Sun', ev: [[{ t: 'eact', who: J, name: 'Salute the Sun', kind: 'buff' }, { t: 'callout', target: J, text: 'Rising Sun ×2', cls: 'gold' }]], gap: 0.9 },
       ]; } },
 };
+// ---- (26 Dec, night) the first creatures under the Thornspire, and Rhalek: one preview each, the same way ----
+{ const B = '#8fd8ff', act = (J, name, kind) => ({ t: 'eact', who: J, name, kind }), bolt = (J, tg, o) => Object.assign({ t: 'attack', who: J, targets: tg, melee: false, dt: 'magic', color: B }, o || {}), dmg = (h, v, dt) => ({ t: 'dmg', target: h, v, dt: dt || 'magic' }), say = (u, text, cls) => ({ t: 'callout', target: u, text, cls: cls || 'gold' }), st = (u) => ({ t: 'status', target: u });
+  const arc = (J, H, name, v) => { const ev = [act(J, name, 'magic'), bolt(J, [H[0]]), dmg(H[0], v), say(H[0], 'Shock', 'ward')]; if (H[1]) ev.push(bolt(J, [H[1]], { arcFrom: H[0] }), dmg(H[1], 2)); if (H[2]) ev.push(bolt(J, [H[2]], { arcFrom: H[1] }), dmg(H[2], 1)); return ev; };
+  const unit = (C, J) => C.units.find((u) => u.uid === J);
+  Object.assign(PREVIEWS, {
+    rootblind: { title: 'Rootblind Dryad: its moves', party: ['warrior', 'mage', 'rogue'], foe: 'rootblind', spot: 'wd_warrior2', level: 2,
+      moves: (J, H) => [
+        { label: 'Blind Lash', ev: [[act(J, 'Blind Lash', 'phys'), { t: 'attack', who: J, targets: [H[H.length - 1]], melee: true, dt: 'phys' }, dmg(H[H.length - 1], 3, 'phys')]] },
+        { label: 'Rooting Grasp', ev: [[act(J, 'Rooting Grasp', 'debuff'), { t: 'attack', who: J, targets: [H[0]], melee: false, dt: 'phys' }, dmg(H[0], 1, 'phys'), say(H[0], 'Slow', 'dim')]] },
+        { label: 'Static Bark', ev: [[act(J, 'Static Bark', 'magic'), bolt(J, [H[1] || H[0]]), dmg(H[1] || H[0], 2), say(H[1] || H[0], 'Shock', 'ward')]] }] },
+    arceel: { title: 'Arc Eel: its moves', party: ['warrior', 'mage', 'rogue'], foe: 'arceel', spot: 'wd_warrior2', level: 2,
+      moves: (J, H) => [
+        { label: 'Arc Bite', ev: [arc(J, H, 'Arc Bite', 3)] },
+        { label: 'Dive into the stone', ev: [(C) => { unit(C, J).st.slip = { d: 99 }; return [say(J, 'Dives into the stone', 'violet'), st(J)]; }], gap: 1.2 },
+        { label: 'Come up', ev: [(C) => { delete unit(C, J).st.slip; return [st(J)]; }], gap: 0.8 }] },
+    glassback: { title: 'Glassback Crawler: its moves', party: ['warrior', 'mage', 'rogue'], foe: 'glassback', spot: 'wd_warrior2', level: 2,
+      moves: (J, H) => [
+        { label: 'Claw Snap', ev: [[act(J, 'Claw Snap', 'phys'), { t: 'attack', who: J, targets: [H[0]], melee: true, dt: 'phys' }, dmg(H[0], 3, 'phys')]] },
+        { label: 'The crystal lights', ev: [(C) => { const u = unit(C, J); u.stored = 7; u.st.stored = { n: 7 }; return [say(J, 'The crystal lights', 'ward'), st(J)]; }], gap: 1.0 },
+        { label: 'Discharge', ev: [(C) => { const u = unit(C, J); u.stored = 9; u.st.stored = { n: 9 }; return [st(J)]; }, [act(J, 'Discharge 9', 'magic'), bolt(J, H, { aoe: true }), ...H.map((h) => dmg(h, 3))], (C) => { const u = unit(C, J); u.stored = 0; delete u.st.stored; return [st(J)]; }], gap: 0.6 }] },
+    voltelem: { title: 'Lightning Elemental: its moves', party: ['warrior', 'mage', 'rogue'], foe: 'voltelem', spot: 'wd_warrior2',
+      moves: (J, H) => [
+        { label: 'Shock Bolt', ev: [[act(J, 'Shock Bolt', 'magic'), bolt(J, [H[0]]), dmg(H[0], 4), say(H[0], 'Shock', 'ward')]] },
+        { label: 'Chain Lightning', ev: [arc(J, H, 'Chain Lightning', 3)] },
+        { label: 'Surge', ev: [[act(J, 'Surge', 'charge'), say(J, 'Winding up', 'gold')], [act(J, 'Surge', 'magic'), bolt(J, H, { aoe: true }), ...H.map((h) => dmg(h, 3))]], gap: 1.0 },
+        { label: 'Quicken', ev: [[say(J, 'Quicken', 'violet')]], gap: 0.6 }] },
+    rhalek: { title: 'Quartz Warden Rhalek: his test', party: ['warrior', 'mage', 'rogue'], foe: 'rhalek', spot: 'wd_warrior2',
+      moves: (J, H) => [
+        { label: 'Spear Thrust', ev: [[act(J, 'Spear Thrust', 'phys'), { t: 'attack', who: J, targets: [H[0]], melee: true, dt: 'phys' }, say(H[0], 'Shattered 1 Guard', 'break'), dmg(H[0], 5, 'phys')]] },
+        { label: 'The shield answers', ev: [[say(J, 'Shield stance', 'gold')], [say(J, 'The shield answers', 'gold'), { t: 'attack', who: J, targets: [H[0]], melee: false, dt: 'phys' }, dmg(H[0], 3, 'phys')]], gap: 0.6 },
+        { label: 'Star Flash', ev: [[say(J, 'Star stance', 'gold')], [act(J, 'Star Flash', 'magic'), { t: 'attack', who: J, targets: H, melee: false, dt: 'magic', aoe: true }, ...H.map((h) => dmg(h, 3)), say(J, 'His shield is down', 'dim')]], gap: 0.6 },
+        { label: 'He lowers his spear', ev: [[say(J, 'He lowers his spear', 'gold')]], gap: 0.8 }] },
+  }); }
 async function previewRun(P) {
   const say = (t) => { const L = $('#load2'); if (L) { L.hidden = false; L.textContent = t; } };
   hideScreen(); say('Opening ' + P.title + '…');
   const seed = 20261220; seedRng(seed); UI.picks = P.party.slice(); UI.cfg = {}; for (const id of UI.picks) UI.cfg[id] = defaultCfg(id);
-  const G = UI.G = newRun(seed, UI.picks.map((id) => UI.cfg[id])); G.wander = { scout: -1, shrine: -1, warrior: -1 }; G.level = 5; G.tod = 'day';
+  const G = UI.G = newRun(seed, UI.picks.map((id) => UI.cfg[id])); G.wander = { scout: -1, shrine: -1, warrior: -1 }; G.level = P.level || 5; G.tod = 'day';
   await enterWorld(); todSync();
   const s = SPOTS.find((x) => x.id === P.spot) || { x: G.pos.x, z: G.pos.z }; stopWalk(); regroup(s.x, s.z + 1.6); fogReveal(s.x, s.z, 10); EX.suppress = {};
   await wait(0.4);
   await startFight3({ title: P.title, terrain: 'plains', enemies: [P.foe], kind: 'elite', duel: true, noScale: true }, { arena: [s.x, s.z + 0.6 * WS], duel: true, onWin: () => {}, onDuelLose: () => {} });
   const C = UI.C, j = C.units.find(isEnemy), J = j.uid, H = C.units.filter((u) => u.side === 'H' && !u.dead && FIGHT.figs[u.uid] && !FIGHT.figs[u.uid].hidden).map((u) => u.uid);
   UI.busy = true; UI.sel = null; UI.mode = null; const tray = $('#tray'); if (tray) { tray.style.visibility = 'hidden'; tray.style.pointerEvents = 'none'; } // no turns are taken here (it keeps its place, so the camera frames the fight as usual)
-  const moves = P.moves(J, H);
+  const moves = P.moves(J, H, C);
   document.head.insertAdjacentHTML('beforeend', `<style>#pvbar{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:10px max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,rgba(12,10,16,0),rgba(12,10,16,.92) 26%);font:600 15px/1.2 system-ui,sans-serif;color:#efe6cc}
 #pvbar h3{margin:0 0 8px;font:700 14px/1.2 system-ui,sans-serif;color:#e8c46a;letter-spacing:.02em}#pvbar .row{display:flex;flex-wrap:wrap;gap:8px}
 #pvbar button{flex:1 1 30%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid #6a5630;background:#2a2230;color:#f3ead2;font:inherit}
@@ -43446,7 +43786,7 @@ async function previewRun(P) {
   bar.addEventListener('click', async (e) => { const b = e.target.closest('button[data-pv]'); if (!b) return;
     if (b.dataset.pv === 'slow') { const on = (UI.speed || 1) >= 1; UI.speed = on ? 0.5 : 1; b.textContent = 'Slow motion: ' + (on ? 'on' : 'off'); b.classList.toggle('on', on); return; }
     if (playing) return; const m = moves[+b.dataset.pv]; if (!m) return; playing = true; set();
-    try { for (let i = 0; i < m.ev.length; i++) { await playEvents3(m.ev[i].map((x) => Object.assign({}, x))); if (m.gap && (i < m.ev.length - 1 || m.ev.length === 1)) await waitS(m.gap); } } catch (x) { console.warn('preview', x); }
+    try { for (let i = 0; i < m.ev.length; i++) { await playEvents3((typeof m.ev[i] === 'function' ? m.ev[i](UI.C) : m.ev[i]).map((x) => Object.assign({}, x))); if (m.gap && (i < m.ev.length - 1 || m.ev.length === 1)) await waitS(m.gap); } } catch (x) { console.warn('preview', x); }
     playing = false; set(); });
   $('#load2').hidden = true;
 }
