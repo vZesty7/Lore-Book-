@@ -31231,6 +31231,235 @@ const PROP5_IDS = ['ritual_circle', 'bog_totem', 'witch_hut', 'cauldron', 'bog_l
 }
 // the Wanderstar's event art (drawn in art20.js, which loads before PROP exists): PROP.starfall, PROP.starcage
 if (typeof STAR_PROPS !== 'undefined') Object.assign(PROP, STAR_PROPS);
+// ---- art55.js ----
+// ================= ART 55: THE LITHARI'S HOLD (27 Dec; V's four pictures, 13:34: "How the holds and areas and side areas look
+// in addition to what we have use these to enhance") =================
+// What his pictures of the hold show, and what is drawn here from them: grey-violet cut stone with gold bands and inlay; round arches with a
+// gold diamond for a keystone; tattered purple banners with the pale diamond sign; great gold rings, broken, with tents of purple cloth pitched
+// under them and a fire inside; a forge of stone blocks; a stone table with rune tablets and a lantern; a barricade of stakes and round shields
+// against the thorns; pale crystal. Standing props in the game's own prop style (ink outline, gradient shading). Looks only, PLACEHOLDERS until
+// V's OK. vb = the drawing's size, h = height in the world, lights = glowing points [x, y, colour, size], n = how many variants.
+const PROP55_IDS = ['lith_door', 'lith_statue', 'lith_wall', 'lith_banner', 'lith_tent', 'lith_forge', 'lith_tablets', 'lith_barricade', 'lith_gate', 'lith_ruin', 'lith_pillar', 'lith_ring', 'lith_lantern', 'lith_crystal'];
+{
+  const g = G2;
+  const DX = '<defs>' + [
+    lin('p55St', [[0, '#a09db2'], [0.5, '#67657c'], [1, '#2c2a3a']], 0, 0, 1, 1), lin('p55StL', [[0, '#bcb9cc'], [1, '#7a778e']], 0, 0, 1, 0), lin('p55StD', [[0, '#585670'], [1, '#1a1826']], 0, 0, 0, 1), lin('p55StV', [[0, '#908da4'], [1, '#383646']], 0, 0, 0, 1),
+    lin('p55Gold', [[0, '#ffeaa8'], [0.45, '#d0a242'], [1, '#5a3e10']], 0, 0, 1, 1), lin('p55GoldV', [[0, '#f8de94'], [1, '#7a5a1c']], 0, 0, 0, 1),
+    lin('p55Cloth', [[0, '#8262ba'], [0.6, '#4c347c'], [1, '#22163c']], 0, 0, 0, 1), lin('p55ClothL', [[0, '#9a80d0'], [1, '#553a88']], 0, 0, 1, 0), lin('p55ClothD', [[0, '#402c6a'], [1, '#150d26']], 0, 0, 0, 1),
+    rad('p55Fire', '#fff6c8', '#ffb84a', '#c8480e'), rad('p55Coal', '#ffe2a0', '#ff7a22', '#5a1404'),
+    lin('p55Wood', [[0, '#a48462'], [0.5, '#685238'], [1, '#2a1e14']], 0, 0, 1, 1), lin('p55WoodV', [[0, '#8c6e4e'], [1, '#3a2a1c']], 0, 0, 0, 1),
+    lin('p55Cry', [[0, '#f6f8ff'], [0.5, '#b8c2f2'], [1, '#6672ba']], 0, 0, 1, 1), lin('p55CryD', [[0, '#c4ccf6'], [1, '#48548f']], 0, 0, 0, 1),
+    lin('p55Sky', [[0, '#40528a'], [0.6, '#1c2548'], [1, '#0b0f20']], 0, 0, 0, 1), lin('p55Iron', [[0, '#8c909e'], [0.5, '#4a4e5c'], [1, '#15171d']], 0, 0, 1, 1),
+  ].join('') + '</defs>';
+  // ---------- shared bits ----------
+  const sig = (cx, cy, s, col, w) => Sn(`M${cx} ${cy - s} L${cx + s * 0.62} ${cy} L${cx} ${cy + s} L${cx - s * 0.62} ${cy} Z`, col || '#d6ccf0', w || 1.6) + Pn(`M${cx} ${cy - s * 0.42} L${cx + s * 0.26} ${cy} L${cx} ${cy + s * 0.42} L${cx - s * 0.26} ${cy} Z`, col || '#d6ccf0'); // the Lithari's sign: a diamond within a diamond
+  const joints = (d) => Sn(d, '#15131f', 1.1, 'opacity=".42"');
+  const flame = (cx, by, k) => Cn(cx, by - 14 * k, 20 * k, '#ff9a3a', 'opacity=".22"') + Pn(`M${cx} ${by - 36 * k} Q${cx + 12 * k} ${by - 20 * k} ${cx + 8 * k} ${by - 8 * k} Q${cx + 6 * k} ${by} ${cx} ${by} Q${cx - 8 * k} ${by} ${cx - 9 * k} ${by - 9 * k} Q${cx - 11 * k} ${by - 20 * k} ${cx} ${by - 36 * k} Z`, g('p55Fire')) + Pn(`M${cx} ${by - 22 * k} Q${cx + 6 * k} ${by - 12 * k} ${cx + 3 * k} ${by - 4 * k} Q${cx} ${by - 1} ${cx - 3 * k} ${by - 4 * k} Q${cx - 5 * k} ${by - 12 * k} ${cx} ${by - 22 * k} Z`, '#fff4c0');
+  const shard = (x, by, h, w, lean) => { const tx = x + lean, ty = by - h; return P(`M${x - w} ${by} L${x - w * 0.8 + lean * 0.5} ${by - h * 0.62} L${tx} ${ty} L${x + w * 0.9 + lean * 0.6} ${by - h * 0.55} L${x + w} ${by} Z`, g('p55Cry')) + Pn(`M${x + w * 0.1} ${by} L${tx} ${ty} L${x + w * 0.9 + lean * 0.6} ${by - h * 0.55} L${x + w} ${by} Z`, g('p55CryD'), 'opacity=".7"') + Sn(`M${x + w * 0.1} ${by} L${tx} ${ty}`, '#ffffff', 1, 'opacity=".7"'); };
+  const cloth = (d, hem) => P(d, g('p55Cloth')) + (hem ? Sn(hem, '#e2c069', 1.6) : '');
+  const thorn = (d, w) => Sn(d, '#1c1412', w + 3) + Sn(d, '#4c3830', w) + Sn(d, '#7a5c4c', Math.max(1, w * 0.3), 'opacity=".5"');
+  const bud = (x, y) => Cn(x, y, 4.2, '#b6e64a', 'opacity=".3"') + Cn(x, y, 2.1, '#c8f060');
+  const spikeT = (x, y, dx, dy) => Pn(`M${x - dy * 0.22} ${y + dx * 0.22} L${x + dx} ${y + dy} L${x + dy * 0.22} ${y - dx * 0.22} Z`, '#2a1c18');
+
+  // ---------- BANNER: tattered purple cloth with the diamond sign, on a pole (0) or hung long from a stone bracket (1) ----------
+  PROP.lith_banner = { vb: [70, 150], h: 2.0, n: 2, svg: (v) => {
+    let s = DX;
+    if (v % 2 === 0) {
+      s += P('M12 148 L13 10 L17 10 L18 148 Z', g('p55WoodV')) + P('M15 4 L19 10 L15 16 L11 10 Z', g('p55Gold')) + P('M12 17 L60 14 L60 18 L12 21 Z', g('p55Wood'));
+      s += cloth('M18 20 L58 18 L59 92 L52 84 L47 100 L40 88 L33 106 L26 90 L19 98 Z', 'M19 24 L58 22') + Sn('M30 24 L31 88 M46 23 L46 84', '#1c1230', 1.2, 'opacity=".45"') + sig(38.5, 52, 15);
+    } else {
+      s += P('M4 12 L30 8 L30 16 L10 20 L10 30 L4 30 Z', g('p55St')) + P('M26 8 L62 12 L62 16 L26 14 Z', g('p55Iron'));
+      s += cloth('M28 14 L60 16 L61 118 L55 108 L50 128 L44 112 L40 140 L35 114 L29 122 Z', 'M29 19 L60 21') + Sn('M38 20 L39 110 M51 21 L51 104', '#1c1230', 1.2, 'opacity=".45"') + sig(44.5, 56, 13) + Pn('M52 70 L58 78 L53 92 Z', '#150d26', 'opacity=".7"');
+    }
+    return s; } };
+
+  // ---------- TENT: purple cloth pitched under a broken great ring of gold, a fire inside ----------
+  PROP.lith_tent = { vb: [224, 184], h: 2.8, lights: [[112, 156, '#ffb24a', 0.55]], svg: () => {
+    let s = DX; const ex = (t, rx, ry) => { const r = t * Math.PI / 180; return [(112 + rx * Math.cos(r)).toFixed(1), (176 - ry * Math.sin(r)).toFixed(1)]; };
+    // the ring, behind and far above the cloth: a great band standing out of the ground, seen a little from the side, broken on its right shoulder, rune ticks cut round it
+    { const o1 = ex(52, 96, 140), i1 = ex(52, 83, 124), o2 = ex(30, 96, 140), i2 = ex(30, 83, 124);
+      s += P(`M16 176 A96 140 0 0 1 ${o1[0]} ${o1[1]} L${i1[0]} ${i1[1]} A83 124 0 0 0 29 176 Z`, g('p55Gold')) + P(`M${o2[0]} ${o2[1]} A96 140 0 0 1 208 176 L195 176 A83 124 0 0 0 ${i2[0]} ${i2[1]} Z`, g('p55Gold'));
+      for (let t = 62; t <= 172; t += 11) { const a = ex(t, 93.5, 136.5), c = ex(t, 85.5, 127.5); s += Sn(`M${a[0]} ${a[1]} L${c[0]} ${c[1]}`, '#4a300a', 1.6, 'opacity=".75"'); }
+      const h0 = ex(178, 90, 132), h1 = ex(56, 90, 132); s += Sn(`M${h0[0]} ${h0[1]} A90 132 0 0 1 ${h1[0]} ${h1[1]}`, '#fff2c0', 1.2, 'opacity=".5"'); }
+    s += '<g transform="translate(0 34)">';
+    // the dark under the cloth, the fire, what lies by it
+    s += P('M46 142 L50 98 Q110 84 166 100 L172 142 Z', '#0d0915');
+    s += P('M134 142 L134 124 L158 122 L160 142 Z', g('p55Wood')) + joints('M134 132 L159 131') + El(68, 136, 14, 6, g('p55ClothD')) + Cn(55, 136, 5.4, '#2a1c44');
+    s += Sn('M98 140 L126 132 M100 132 L126 140', '#2a1a10', 5.5) + Sn('M98 140 L126 132 M100 132 L126 140', '#7a5636', 3) + flame(112, 136, 0.92);
+    for (const [x, y] of [[92, 142], [100, 145], [112, 146], [124, 145], [132, 142]]) s += El(x, y, 5.2, 3, g('p55StD'));
+    // the cloth: slung between two poles under the ring, its lower edge in tatters
+    s += P('M38 68 L44 68 L47 142 L40 142 Z', g('p55WoodV')) + P('M162 86 L168 86 L171 142 L164 142 Z', g('p55WoodV'));
+    s += cloth('M28 72 Q70 46 116 52 Q148 56 174 86 L180 116 L168 106 L156 122 L143 104 L129 116 L114 100 L99 114 L84 98 L70 114 L57 100 L45 118 L34 102 Z') + Pn('M30 72 Q70 48 116 54 Q148 58 172 86 L170 93 Q146 67 116 63 Q72 58 32 80 Z', '#b29ae0', 'opacity=".45"');
+    s += Sn('M70 56 L64 106 M116 55 L114 98 M150 67 L154 114', '#1c1230', 1.4, 'opacity=".5"') + sig(92, 78, 9, '#d6ccf0', 1.3);
+    s += Sn('M40 72 L16 140 M166 90 L204 140', '#2a1a10', 2.4) + Sn('M40 72 L16 140 M166 90 L204 140', '#c8a870', 1.1);
+    s += shard(188, 143, 26, 6, 5) + shard(200, 143, 16, 5, -3) + shard(178, 143, 13, 4, -2);
+    return s + '</g>'; } };
+
+  // ---------- LOW WALL: what is left of the court's own wall, a course or two of great blocks, a gold band still on some (27 Dec: the edge of the hold's court) ----------
+  PROP.lith_wall = { vb: [220, 104], h: 1.25, n: 3, svg: (v) => {
+    let s = DX; v = v % 3;
+    if (v === 0) { // two courses, broken down to one at the right
+      s += P('M6 98 L6 44 L44 44 L44 36 L96 36 L96 50 L138 50 L138 66 L176 66 L176 78 L214 78 L214 98 Z', g('p55St')) + joints('M6 70 L138 70 M44 44 L44 70 M96 50 L96 70 M70 70 L70 98 M118 70 L118 98 M160 78 L160 98 M24 70 L24 98');
+      s += P('M6 54 L96 54 L96 62 L6 62 Z', g('p55Gold')) + P('M2 98 L2 88 L218 88 L218 98 Z', g('p55StD')) + Pn('M8 46 L42 46 L42 49 L8 49 Z', '#cfd0e6', 'opacity=".35"');
+      s += P('M182 66 L190 56 L204 60 L206 78 L182 78 Z', g('p55StL')) + shard(150, 66, 20, 5, 3) + shard(142, 66, 12, 4, -2);
+    } else if (v === 1) { // a pier still standing at the left, the wall fallen away from it
+      s += P('M10 98 L10 14 L48 14 L48 98 Z', g('p55St')) + joints('M10 40 L48 40 M10 68 L48 68 M30 14 L30 40 M24 68 L24 98') + P('M4 14 L4 4 L54 4 L54 14 Z', g('p55StL')) + P('M10 48 L48 48 L48 56 L10 56 Z', g('p55Gold'));
+      s += P('M48 98 L48 58 L82 58 L82 70 L124 70 L124 80 L170 80 L170 98 Z', g('p55StV')) + joints('M48 78 L124 78 M82 70 L82 98 M110 80 L110 98 M150 80 L150 98') + P('M2 98 L2 88 L176 88 L176 98 Z', g('p55StD'));
+      s += P('M180 98 L186 84 L204 82 L212 98 Z', g('p55StD')) + P('M190 84 L196 74 L208 78 L204 84 Z', g('p55St'));
+    } else { // one long low course with a stair of fallen blocks before it
+      s += P('M8 98 L8 58 L60 58 L60 50 L128 50 L128 60 L212 60 L212 98 Z', g('p55StV')) + joints('M8 78 L212 78 M60 58 L60 78 M128 60 L128 78 M94 78 L94 98 M40 78 L40 98 M160 78 L160 98 M186 60 L186 78');
+      s += P('M60 64 L128 64 L128 71 L60 71 Z', g('p55Gold')) + P('M2 98 L2 89 L218 89 L218 98 Z', g('p55StD')) + P('M22 98 L28 82 L54 80 L60 98 Z', g('p55St')) + P('M146 98 L150 86 L172 84 L178 98 Z', g('p55StL'));
+      s += shard(198, 60, 18, 5, -3) + shard(206, 60, 11, 4, 2);
+    }
+    return s; } };
+
+  // ---------- FORGE: a hearth of stone blocks under its chimney, an anvil beneath a purple awning ----------
+  PROP.lith_forge = { vb: [200, 150], h: 2.1, lights: [[72, 118, '#ff8a2a', 0.55], [162, 104, '#ffb24a', 0.14]], svg: () => {
+    let s = DX;
+    s += P('M54 42 L58 6 L72 2 L88 8 L92 42 Z', g('p55StV')) + joints('M57 18 L90 18 M56 30 L91 30 M73 6 L73 18 M66 18 L66 30 M82 18 L82 30');
+    s += P('M18 142 L18 54 Q18 40 32 40 L114 40 Q128 40 128 54 L128 142 Z', g('p55St')) + joints('M18 62 L128 62 M18 84 L40 84 M104 84 L128 84 M18 106 L40 106 M104 106 L128 106 M18 126 L40 126 M104 126 L128 126 M46 40 L46 62 M74 40 L74 62 M100 40 L100 62 M28 62 L28 84 M116 62 L116 84 M30 106 L30 126 M114 106 L114 126');
+    s += P('M32 142 L32 92 Q73 46 114 92 L114 142 L104 142 L104 94 Q73 62 42 94 L42 142 Z', g('p55StL')) + joints('M36 110 L42 110 M104 110 L110 110 M38 84 L45 88 M108 84 L101 88 M52 70 L57 77 M94 70 L89 77 M73 58 L73 66');
+    s += Pn('M42 142 L42 94 Q73 62 104 94 L104 142 Z', '#150a08') + En(73, 130, 27, 10, g('p55Coal')) + Cn(73, 114, 30, '#ff8a2a', 'opacity=".2"') + flame(64, 126, 0.5) + flame(82, 128, 0.42) + flame(73, 122, 0.6);
+    s += P('M73 44 L80 53 L73 62 L66 53 Z', g('p55Gold')) + P('M24 50 L40 50 L40 82 L32 75 L24 82 Z', g('p55Cloth')) + sig(32, 62, 5.4, '#d6ccf0', 1);
+    // the awning and the anvil
+    s += P('M136 74 L141 74 L143 142 L137 142 Z', g('p55WoodV')) + P('M186 80 L191 80 L193 142 L187 142 Z', g('p55WoodV'));
+    s += cloth('M120 58 L194 70 L196 94 L186 86 L176 100 L165 88 L154 102 L143 90 L132 98 L124 88 Z') + Pn('M122 60 L193 72 L193 78 L122 66 Z', '#b29ae0', 'opacity=".4"') + Sn('M150 64 L152 96 M174 68 L175 94', '#1c1230', 1.3, 'opacity=".5"');
+    s += P('M148 142 L148 122 L180 122 L180 142 Z', g('p55StD')) + joints('M148 132 L180 132 M164 122 L164 132');
+    s += P('M138 108 Q146 103 154 103 L186 103 L186 112 L174 112 L172 122 L156 122 L154 112 L147 112 Q141 112 138 108 Z', g('p55Iron')) + Sn('M156 105.4 L184 105.4', '#d6dae6', 1.1, 'opacity=".6"') + Pn('M160 98 L176 98 L176 103 L160 103 Z', '#ffb24a') + Pn('M162 99 L174 99 L174 101 L162 101 Z', '#fff0b8');
+    s += Sn('M196 142 L190 104', '#2a1a10', 4.4) + Sn('M196 142 L190 104', '#8c6e4e', 2.2) + P('M184 96 L196 98 L195 108 L183 106 Z', g('p55Iron'));
+    return s; } };
+
+  // ---------- TABLETS: a stone table with two rune tablets, a lantern and books; the sign hangs from its front ----------
+  PROP.lith_tablets = { vb: [180, 112], h: 1.25, lights: [[36, 44, '#ffc25a', 0.4]], svg: () => {
+    let s = DX;
+    s += P('M20 72 L50 72 L48 106 L22 106 Z', g('p55StD')) + P('M132 72 L162 72 L160 106 L134 106 Z', g('p55StD')) + joints('M21 88 L49 88 M133 88 L161 88');
+    s += P('M10 74 L14 62 L168 62 L172 74 Z', g('p55StL')) + Sn('M16 64.5 L166 64.5', '#e6e2f2', 1, 'opacity=".5"');
+    s += cloth('M64 72 L118 72 L118 100 L109 93 L100 105 L91 94 L82 103 L74 93 L64 100 Z') + sig(91, 83.5, 7, '#d6ccf0', 1.1);
+    // the two tablets, propped at a slant, their rows of signs cut and filled with gold
+    for (const [d, x0, y0, sk] of [['M60 62 L68 22 L112 27 L108 62 Z', 68, 30, 0.12], ['M112 62 L118 30 L158 35 L156 62 Z', 121, 38, 0.1]]) { s += P(d, g('p55StL')) + Pn(d, '#d8c9a2', 'opacity=".28"');
+      for (let r = 0; r < 4; r++) { const y = y0 + r * 7.2, x = x0 - r * 1.3; s += Sn(`M${x} ${y + 0 * sk} l8 ${0.9} m3 ${0.3} l6 ${0.7} m3 ${0.3} l9 ${1}`, '#e8c468', 1.7) ; } }
+    s += Cn(36, 46, 17, '#ffc25a', 'opacity=".2"') + P('M27 62 L27 40 L45 40 L45 62 Z', '#2a2216') + Pn('M30 43 L42 43 L42 59 L30 59 Z', g('p55Fire')) + Sn('M36 43 L36 59', '#2a2216', 1.2) + P('M24 40 L36 29 L48 40 Z', g('p55Gold')) + Sn('M36 29 Q36 22 42 22', '#5a3e10', 1.6);
+    s += P('M6 62 L6 56 L24 56 L24 62 Z', '#5a2c2c') + P('M8 56 L8 51 L25 51 L25 56 Z', g('p55ClothD')) + P('M5 51 L5 46 L22 46 L22 51 Z', '#6a5a34') + Sn('M9 59 L21 59 M11 53.5 L22 53.5', '#e2c069', 0.9, 'opacity=".7"');
+    return s; } };
+
+  // ---------- BARRICADE: stakes and rails with round shields hung on them, the thorns already through behind ----------
+  PROP.lith_barricade = { vb: [200, 124], h: 1.5, n: 2, svg: (v) => {
+    let s = DX; const two = v % 2 === 1;
+    s += thorn('M6 116 Q34 44 86 62 Q128 78 150 34 Q168 8 196 26', 7) + thorn('M36 118 Q78 74 120 94 Q160 112 194 66', 5.5) + thorn('M86 62 Q96 30 124 18', 4);
+    for (const [x, y, dx, dy] of [[30, 70, -8, -9], [62, 54, 3, -12], [104, 70, 9, -8], [140, 50, -10, -5], [164, 20, 4, -11], [70, 96, -4, 11], [150, 104, 8, 9], [112, 28, -9, -6]]) s += spikeT(x, y, dx, dy);
+    for (const [x, y] of [[48, 56], [124, 82], [158, 26], [182, 58], [98, 34]]) s += bud(x, y);
+    s += P('M6 74 L194 64 L194 73 L6 84 Z', g('p55Wood')) + P('M6 100 L194 92 L194 101 L6 110 Z', g('p55Wood'));
+    for (const [x, t, k] of two ? [[20, 40, 0], [66, 62, 1], [108, 38, 0], [150, 44, 0], [184, 36, 0]] : [[20, 40, 0], [62, 36, 0], [104, 42, 0], [146, 34, 0], [184, 40, 0]]) s += P(`M${x - 5} 118 L${x - 4} ${t + 9} L${k ? x - 3 : x} ${k ? t + 3 : t} L${x + 4} ${t + (k ? 5 : 9)} L${x + 5} 118 Z`, g('p55WoodV'));
+    for (const [cx, cy, r, tilt] of two ? [[44, 88, 15, 0], [128, 86, 15, 0], [172, 108, 13, 1]] : [[42, 88, 15, 0], [104, 84, 15, 0], [164, 82, 15, 0]]) s += (tilt ? El(cx, cy, r, r * 0.5, g('p55Wood')) : Ci(cx, cy, r, g('p55Wood'))) + (tilt ? '' : Sn(`M${cx - r + 2.6} ${cy} A${r - 2.6} ${r - 2.6} 0 1 1 ${cx + r - 2.6} ${cy} A${r - 2.6} ${r - 2.6} 0 1 1 ${cx - r + 2.6} ${cy}`, '#9a9eac', 2) + sig(cx, cy, 8, '#d6ccf0', 1.3) + Cn(cx, cy, 1.4, '#e2c069'));
+    return s; } };
+
+  // ---------- GATE: the hold's great arch at the head of its stair, a gold diamond for a keystone, the storm seen through it ----------
+  PROP.lith_gate = { vb: [300, 262], h: 4.7, lights: [[150, 150, '#8fa8ff', 0.5]], svg: () => {
+    let s = DX;
+    s += P('M38 204 L38 34 L58 22 L70 36 L92 14 L150 4 L212 12 L228 32 L244 22 L262 40 L262 204 Z', g('p55StV')) + joints('M38 60 L96 60 M204 60 L262 60 M38 84 L70 84 M230 84 L262 84 M60 22 L60 60 M240 30 L240 60 M120 9 L120 22 M180 8 L180 22');
+    s += Pn('M96 204 L96 110 A54 54 0 0 1 204 110 L204 204 Z', g('p55Sky'));
+    for (const x of [104, 132, 160]) s += Pn(`M${x} 204 L${x} 160 Q${x + 12} 142 ${x + 24} 160 L${x + 24} 204 Z`, '#121833', 'opacity=".85"');
+    s += Pn('M100 150 L200 150 L200 156 L100 156 Z', '#161d3c', 'opacity=".8"') + Sn('M118 96 L128 112 L122 118 L136 138', '#b9ccff', 1.4, 'opacity=".5"') + P('M180 204 L180 158 L202 158 L202 204 Z', '#241a2e') + Sn('M183 170 L200 170 M183 184 L200 184', '#5a4a34', 1.4) + Sn('M185 160 L185 169 M189 161 L189 169 M194 160 L194 169 M187 173 L187 183 M196 172 L196 183', '#a8524a', 1.6, 'opacity=".8"');
+    s += P('M50 110 A100 100 0 0 1 250 110 L204 110 A54 54 0 0 0 96 110 Z', g('p55StL'));
+    for (let a = 20; a < 180; a += 20) { if (a === 80 || a === 100) continue; const r = a * Math.PI / 180, c = Math.cos(r), n = Math.sin(r); s += joints(`M${(150 - 56 * c).toFixed(1)} ${(110 - 56 * n).toFixed(1)} L${(150 - 98 * c).toFixed(1)} ${(110 - 98 * n).toFixed(1)}`); }
+    s += P('M50 204 L50 110 L96 110 L96 204 Z', g('p55St')) + P('M204 204 L204 110 L250 110 L250 204 Z', g('p55St')) + joints('M50 140 L96 140 M204 140 L250 140 M50 172 L96 172 M204 172 L250 172');
+    s += P('M48 112 L98 112 L98 121 L48 121 Z', g('p55Gold')) + P('M202 112 L252 112 L252 121 L202 121 Z', g('p55Gold')) + P('M44 204 L44 190 L102 190 L102 204 Z', g('p55StD')) + P('M198 204 L198 190 L256 190 L256 204 Z', g('p55StD'));
+    s += Sn('M96 204 L96 110 A54 54 0 0 1 204 110 L204 204', '#e8c468', 2.2, 'opacity=".85"');
+    s += P('M150 10 L166 36 L150 62 L134 36 Z', g('p55Gold')) + sig(150, 36, 13, '#5a3e10', 1.5);
+    s += cloth('M60 124 L86 124 L86 182 L73 170 L60 182 Z', 'M60 128 L86 128') + sig(73, 148, 8, '#d6ccf0', 1.2) + cloth('M214 124 L240 124 L240 178 L232 170 L227 184 L220 172 L214 180 Z', 'M214 128 L240 128') + sig(227, 148, 8, '#d6ccf0', 1.2);
+    for (let i = 0; i < 5; i++) { const x0 = 30 + i * 12, x1 = 270 - i * 12, y = 254 - i * 10; s += P(`M${x0} ${y} L${x1} ${y} L${x1 - 3} ${y - 10} L${x0 + 3} ${y - 10} Z`, g(i % 2 ? 'p55St' : 'p55StL')) + Sn(`M${x0 + 4} ${y - 8.6} L${x1 - 4} ${y - 8.6}`, '#e6e2f2', 1, 'opacity=".4"'); }
+    s += P('M22 256 L26 240 L40 238 L44 256 Z', g('p55StD')) + P('M258 256 L262 244 L274 242 L280 256 Z', g('p55StD'));
+    return s; } };
+
+  // ---------- RUIN: what is left of the hold's arcades. 0: a tall pier with the spring of a broken arch; 1: two bays, one fallen ----------
+  PROP.lith_ruin = { vb: [240, 222], h: 3.8, n: 2, svg: (v) => {
+    let s = DX;
+    if (v % 2 === 0) {
+      s += P('M118 214 L118 132 L136 124 L150 136 L176 120 L200 134 L222 126 L222 214 Z', g('p55St')) + joints('M118 160 L222 160 M118 188 L150 188 M184 188 L222 188 M140 132 L140 160 M196 132 L196 160') + Pn('M150 214 L150 172 Q167 148 184 172 L184 214 Z', g('p55Sky')) + Sn('M150 214 L150 172 Q167 148 184 172 L184 214', '#e8c468', 1.8, 'opacity=".7"');
+      s += P('M70 92 Q84 40 152 22 L162 37 L150 46 Q104 58 94 104 Z', g('p55StL')) + joints('M80 66 L92 74 M98 44 L106 56 M124 30 L130 44');
+      s += P('M30 214 L30 42 L72 42 L72 214 Z', g('p55St')) + joints('M30 74 L72 74 M30 108 L72 108 M30 180 L72 180 M50 42 L50 74 M44 108 L44 144') + P('M24 42 L24 28 L78 28 L78 42 Z', g('p55StL')) + P('M30 146 L72 146 L72 155 L30 155 Z', g('p55Gold')) + P('M24 214 L24 198 L78 198 L78 214 Z', g('p55StD'));
+      s += cloth('M38 56 L64 56 L64 126 L58 116 L51 134 L45 118 L38 128 Z', 'M38 60 L64 60') + sig(51, 82, 8.5, '#d6ccf0', 1.2);
+      s += P('M84 214 L90 200 L108 198 L112 214 Z', g('p55StD')) + P('M96 200 L102 190 L114 192 L112 200 Z', g('p55St'));
+    } else {
+      s += P('M18 110 L18 58 L34 46 L52 54 L92 40 L128 50 L138 110 Z', g('p55StV')) + joints('M18 78 L134 78 M52 54 L52 78 M96 42 L96 78');
+      s += Pn('M42 214 L42 112 A38 38 0 0 1 118 112 L118 214 Z', g('p55Sky')) + P('M30 112 A50 50 0 0 1 130 112 L118 112 A38 38 0 0 0 42 112 Z', g('p55StL')) + joints('M45 82 L54 90 M68 66 L72 77 M92 66 L88 77 M115 82 L106 90') + P('M80 60 L87 70 L80 80 L73 70 Z', g('p55Gold'));
+      for (const x of [18, 118, 200]) s += P(`M${x} 214 L${x} ${x === 200 ? 96 : 110} L${x + 24} ${x === 200 ? 104 : 110} L${x + 24} 214 Z`, g('p55St')) + P(`M${x - 4} 214 L${x - 4} 200 L${x + 28} 200 L${x + 28} 214 Z`, g('p55StD')) + P(`M${x} 150 L${x + 24} 150 L${x + 24} 158 L${x} 158 Z`, g('p55Gold'));
+      s += P('M142 112 Q150 84 168 74 L176 86 Q160 96 154 114 Z', g('p55StL')) + P('M200 100 Q198 84 188 76 L198 66 Q214 78 222 104 Z', g('p55StL'));
+      s += Sn('M42 214 L42 112 A38 38 0 0 1 118 112 L118 214', '#e8c468', 1.8, 'opacity=".7"') + P('M150 214 L156 196 L176 192 L186 204 L182 214 Z', g('p55StD')) + P('M160 196 L168 184 L182 188 L178 198 Z', g('p55St'));
+    }
+    return s; } };
+
+  // ---------- PILLAR: 0 standing, gold-banded; 1 broken short, its drum beside it ----------
+  PROP.lith_pillar = { vb: [64, 150], h: 2.2, n: 2, svg: (v) => {
+    let s = DX;
+    if (v % 2 === 0) s += P('M14 146 L14 134 L50 134 L50 146 Z', g('p55StD')) + P('M19 134 L19 26 L45 26 L45 134 Z', g('p55St')) + joints('M19 60 L45 60 M19 98 L45 98') + P('M13 26 L13 14 L51 14 L51 26 Z', g('p55StL')) + P('M19 40 L45 40 L45 48 L19 48 Z', g('p55Gold')) + Sn('M30 70 L27 86 L32 96', '#15131f', 1.1, 'opacity=".5"');
+    else s += P('M10 146 L10 134 L46 134 L46 146 Z', g('p55StD')) + P('M15 134 L15 84 L24 76 L30 86 L41 80 L41 134 Z', g('p55St')) + joints('M15 108 L41 108') + P('M15 114 L41 114 L41 121 L15 121 Z', g('p55Gold')) + P('M40 146 L42 130 L58 128 L62 146 Z', g('p55StL')) + joints('M42 138 L61 138');
+    return s; } };
+
+  // ---------- RING: a length of a great gold ring, fallen and half sunk ----------
+  PROP.lith_ring = { vb: [180, 112], h: 1.35, svg: () => {
+    let s = DX + P('M8 106 A80 80 0 0 1 126.6 37 L118.5 48.5 A66 66 0 0 0 22 106 Z', g('p55Gold')) + Sn('M15 106 A73 73 0 0 1 122.5 42.7', '#fff2c0', 1.2, 'opacity=".5"');
+    for (let a = 14; a <= 110; a += 16) { const r = a * Math.PI / 180, c = Math.cos(r), n = Math.sin(r); s += Sn(`M${(88 - 78 * c).toFixed(1)} ${(106 - 78 * n).toFixed(1)} L${(88 - 68 * c).toFixed(1)} ${(106 - 68 * n).toFixed(1)}`, '#4a300a', 1.6, 'opacity=".75"'); }
+    s += P('M128 106 Q140 84 166 82 L170 94 Q152 96 142 106 Z', g('p55Gold')) + P('M96 106 L100 96 L114 94 L118 106 Z', g('p55StD'));
+    return s; } };
+
+  // ---------- LANTERN: a bronze lantern on a short post ----------
+  PROP.lith_lantern = { vb: [44, 96], h: 1.0, lights: [[22, 32, '#ffc25a', 0.42]], svg: () => DX + P('M12 94 L12 87 L32 87 L32 94 Z', g('p55StD')) + P('M19 87 L19 46 L25 46 L25 87 Z', g('p55Iron')) + Cn(22, 32, 15, '#ffc25a', 'opacity=".2"') + P('M12 46 L12 20 L32 20 L32 46 Z', '#2a2216') + Pn('M15 23 L29 23 L29 43 L15 43 Z', g('p55Fire')) + Sn('M22 23 L22 43', '#2a2216', 1.2) + P('M8 20 L22 8 L36 20 Z', g('p55Gold')) + Ci(22, 6, 2.6, g('p55Gold')) };
+
+  // ---------- CRYSTAL: pale crystal standing out of the stone ----------
+  // ---------- THE HOLD'S DOOR, from outside (27 Dec; V's picture of the ruined hold: "a gate with two statues"): an arch of cut blocks set in the cliff, a gold diamond for its keystone,
+  // two leaves of dark stone with the sign cut on each and a seam of blue light between them, three steps up to it ----------
+  PROP.lith_door = { vb: [260, 300], h: 6.4, lights: [[130, 176, '#8fd8ff', 0.55]], svg: () => {
+    let s = DX + '<defs>' + lin('p55Seam', [[0, '#eaf6ff'], [0.5, '#8fd8ff'], [1, '#3a78d0']], 0, 0, 0, 1) + lin('p55Leaf', [[0, '#34324a'], [0.5, '#1f1d30'], [1, '#0c0b16']], 0, 0, 0, 1) + '</defs>';
+    // the wall the arch is set in: broken along its head
+    s += P('M20 262 L20 46 L34 30 L52 40 L70 18 L104 8 L130 4 L168 8 L196 22 L214 14 L232 34 L240 50 L240 262 Z', g('p55StV')) + joints('M20 78 L64 78 M196 78 L240 78 M20 110 L44 110 M216 110 L240 110 M44 46 L44 78 M216 44 L216 78 M88 14 L88 30 M172 12 L172 30');
+    // the leaves and the seam
+    s += Pn('M78 262 L78 118 A52 52 0 0 1 182 118 L182 262 Z', g('p55Leaf')) + Sn('M78 262 L78 118 A52 52 0 0 1 182 118 L182 262', '#0a0912', 3);
+    s += Sn('M88 262 L88 122 A42 42 0 0 1 124 80 M172 262 L172 122 A42 42 0 0 0 136 80', '#4a4866', 1.4, 'opacity=".7"') + Sn('M88 200 L124 200 M136 200 L172 200 M88 150 L124 150 M136 150 L172 150', '#4a4866', 1.2, 'opacity=".55"');
+    s += sig(106, 176, 13, '#c9a348', 1.6) + sig(154, 176, 13, '#c9a348', 1.6);
+    s += Pn('M124 262 L124 70 L136 70 L136 262 Z', '#8fd8ff', 'opacity=".16"') + Pn('M128 262 L128 68 L132 68 L132 262 Z', g('p55Seam')) + Sn('M130 262 L130 68', '#f4fbff', 1.1);
+    // the arch: voussoirs, a gold line round the opening, the keystone
+    s += P('M34 118 A96 96 0 0 1 226 118 L182 118 A52 52 0 0 0 78 118 Z', g('p55StL'));
+    for (let a = 20; a < 180; a += 20) { if (a === 80 || a === 100) continue; const r = a * Math.PI / 180, c = Math.cos(r), n = Math.sin(r); s += joints(`M${(130 - 54 * c).toFixed(1)} ${(118 - 54 * n).toFixed(1)} L${(130 - 94 * c).toFixed(1)} ${(118 - 94 * n).toFixed(1)}`); }
+    s += Sn('M78 262 L78 118 A52 52 0 0 1 182 118 L182 262', '#e8c468', 2.2, 'opacity=".85"');
+    s += P('M130 18 L147 46 L130 74 L113 46 Z', g('p55Gold')) + sig(130, 46, 14, '#5a3e10', 1.5);
+    // the piers: stepped bases, a gold band, a cap
+    for (const x of [34, 182]) { s += P(`M${x} 262 L${x} 118 L${x + 44} 118 L${x + 44} 262 Z`, g('p55St')) + joints(`M${x} 152 L${x + 44} 152 M${x} 190 L${x + 44} 190 M${x} 226 L${x + 44} 226 M${x + 22} 118 L${x + 22} 152 M${x + 16} 190 L${x + 16} 226`);
+      s += P(`M${x - 4} 120 L${x + 48} 120 L${x + 48} 130 L${x - 4} 130 Z`, g('p55Gold')) + P(`M${x - 6} 262 L${x - 6} 244 L${x + 50} 244 L${x + 50} 262 Z`, g('p55StD')) + Pn(`M${x + 2} 134 L${x + 8} 134 L${x + 8} 240 L${x + 2} 240 Z`, '#d8d6ea', 'opacity=".16"'); }
+    // banners on the piers
+    s += cloth('M42 136 L70 136 L70 204 L63 194 L56 210 L49 196 L42 206 Z', 'M42 140 L70 140') + sig(56, 164, 9, '#d6ccf0', 1.3) + cloth('M190 136 L218 136 L218 200 L204 188 L190 202 Z', 'M190 140 L218 140') + sig(204, 162, 9, '#d6ccf0', 1.3);
+    // three steps, crystal taking hold at their ends
+    for (let i = 0; i < 3; i++) { const x0 = 14 + i * 14, x1 = 246 - i * 14, y = 292 - i * 10; s += P(`M${x0} ${y} L${x1} ${y} L${x1 - 3} ${y - 10} L${x0 + 3} ${y - 10} Z`, g(i % 2 ? 'p55St' : 'p55StL')) + Sn(`M${x0 + 4} ${y - 8.6} L${x1 - 4} ${y - 8.6}`, '#e6e2f2', 1, 'opacity=".4"'); }
+    s += shard(22, 292, 30, 6, -4) + shard(34, 292, 18, 5, 3) + shard(238, 292, 34, 7, 5) + shard(226, 292, 16, 5, -3);
+    return s; } };
+
+  // ---------- A STONE KEEPER: one of the two figures cut in stone that keep the hold's door. A Lithari in a long robe, a crown of crystal, a spear in one hand and a shield with the sign at its side. Form 1 is its mirror. ----------
+  PROP.lith_statue = { vb: [120, 240], h: 4.4, n: 2, svg: (v) => {
+    let s = DX, f = '';
+    // the plinth
+    f += P('M20 232 L20 198 L100 198 L100 232 Z', g('p55StD')) + joints('M20 216 L100 216 M48 198 L48 216 M76 216 L76 232') + P('M20 204 L100 204 L100 211 L20 211 Z', g('p55Gold')) + P('M13 198 L13 189 L107 189 L107 198 Z', g('p55StL'));
+    // the spear, behind the hand
+    f += P('M93 189 L93 46 L98 46 L98 189 Z', g('p55StV')) + P('M95.5 8 L105 34 L95.5 50 L86 34 Z', g('p55Cry')) + Pn('M95.5 8 L105 34 L95.5 50 Z', g('p55CryD'), 'opacity=".7"') + P('M89 46 L102 46 L102 52 L89 52 Z', g('p55Gold'));
+    // the robe, its folds
+    f += P('M34 189 L40 112 Q42 90 60 86 Q78 90 80 112 L88 189 Z', g('p55St')) + joints('M48 189 L52 122 M60 189 L60 118 M72 189 L69 122 M40 150 L48 152 M72 160 L84 158') + Pn('M42 112 Q44 92 60 88 L58 189 L36 189 Z', '#d8d6ea', 'opacity=".14"');
+    f += P('M40 128 L80 128 L82 137 L38 137 Z', g('p55Gold')) + P('M55 128 L65 128 L62 150 L60 156 L58 150 Z', g('p55StL'));
+    // the shield at its side
+    f += P('M14 120 L42 114 L44 162 L28 188 L14 164 Z', g('p55StL')) + joints('M28 118 L28 186') + sig(28, 146, 10, '#3a3850', 1.5);
+    // shoulders of crystal, the arms
+    f += P('M26 104 L36 82 L50 88 L46 110 L32 116 Z', g('p55StL')) + P('M94 104 L84 82 L70 88 L74 110 L88 116 Z', g('p55StL')) + joints('M36 84 L40 110 M84 84 L80 110');
+    f += P('M82 108 L92 112 L99 128 L92 136 L84 128 Z', g('p55St')) + P('M88 126 L101 124 L102 136 L90 138 Z', g('p55StL')) + P('M34 110 L42 112 L40 130 L30 128 Z', g('p55St'));
+    // the head: cut in planes, a slit of light for the eyes, the crown
+    f += P('M48 74 L50 58 L60 52 L70 58 L72 74 L64 86 L56 86 Z', g('p55StL')) + joints('M60 52 L60 86 M50 66 L70 66') + Pn('M52 66 L58 65 L58 68 L52 69 Z', '#bfe6ff') + Pn('M62 65 L68 66 L68 69 L62 68 Z', '#bfe6ff') + Cn(60, 67, 9, '#8fd8ff', 'opacity=".18"');
+    f += shard(60, 56, 34, 5, 0) + shard(50, 58, 24, 4, -6) + shard(70, 58, 24, 4, 6) + shard(43, 62, 14, 3, -7) + shard(77, 62, 14, 3, 7);
+    // age: a crack across the robe, a chip out of the plinth
+    f += Sn('M44 166 L54 160 L58 168 L70 162 L78 170', '#15131f', 1.3, 'opacity=".6"') + Pn('M86 232 L92 220 L100 222 L100 232 Z', '#15131f', 'opacity=".5"');
+    return s + (v % 2 ? `<g transform="translate(120 0) scale(-1 1)">${f}</g>` : f); } };
+
+  PROP.lith_crystal = { vb: [100, 112], h: 1.3, n: 2, lights: [[50, 62, '#b9c8ff', 0.22]], svg: (v) => DX + (v % 2 === 0
+    ? shard(30, 106, 48, 8, -8) + shard(74, 106, 40, 8, 9) + shard(50, 106, 84, 11, 3) + shard(38, 106, 26, 6, -3) + shard(64, 106, 22, 6, 4)
+    : shard(66, 106, 58, 9, 12) + shard(40, 106, 66, 10, -6) + shard(54, 106, 30, 7, 2) + shard(24, 106, 20, 5, -5) + shard(80, 106, 18, 5, 6)) + El(50, 107, 34, 4.4, g('p55StD')) };
+}
+const ART55_OBR = { lith_banner: 0.12, lith_tent: 1.15, lith_forge: 1.0, lith_tablets: 0.7, lith_barricade: 0.9, lith_gate: 0, lith_door: 0, lith_statue: 0, lith_ruin: 0.9, lith_wall: 0.8, lith_pillar: 0.3, lith_ring: 0.7, lith_lantern: 0.14, lith_crystal: 0.4 };
 // ---- region.js ----
 // ================= REGION: the whole Thornmarch of the demo, as a diorama (Brackenford, the farm, the mill, the woods and den, the fens and the lair, the hermit, the hills, the camp, the mine, the shrines) =================
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -38031,6 +38260,8 @@ var RTG_LV = [
   { lv: 2, w: 2.2, route: [[-0.8, 19.9], [-0.5, 19.8], [-0.27, 19.7], [0.0, 19.7], [0.3, 19.7], [0.6, 19.8], [0.9, 19.9]], pads: [[-0.27, 19.8, 3.7, 2.1], [0.56, 19.85, 2.9, 2.2]], up: -0.75, down: 0.85, inTop: -0.66, inBot: 0.76,
     // (26 Dec, night) the hold stands near the way in, so both of this place's fights are past it, on the way to the Quiet. Placeholders.
     fights: [{ id: 'gc1', a: 0.06, r: 19.7, dir: 1, label: 'Glassback Crawlers' }, { id: 'gc2', a: 0.4, r: 19.8, dir: 1, label: 'A Lightning Elemental' }],
+    // (27 Dec; V's picture of the ruined hold has a camp of purple tents with a fire under broken gold rings) a side way by the way in: a spur out to a shelf over the drop, an old camp on it
+    side: [{ id: 'camp', from: [-0.69, 18.6], dir: 'S', len: 3.4, dx: 2.8, w: 1.25, pad: [3.0, 2.5] }],
     // (26 Dec, night; V's quest line) the dryad who reaches out to the party right before the hold; the ground before the hold's door where Rhalek's test is stood; where Rhalek stands
     quest: { dryad: [-0.49, 21.0], dryadSpot: [-0.475, 19.8, 2.6], /* (a party is not offered a spot it arrives within 0.9 of: this one is clear of the way in from above) */ test: [RTG.hold, 18.9, 2.7], rhalek: [RTG.hold + 0.05, 20.75], rhalekAside: [RTG.hold + 0.1, 21.0] } },
   { lv: 3, w: 1.9, route: [[-2.1, 12.6], [-2.45, 12.6], [-2.8, 12.6], [-3.14159, 12.6], [-3.45, 12.6], [-3.66, 12.6]], pads: [[-3.14159, 12.55, 2.8, 1.9]], up: -2.15, down: -3.61, inTop: -2.24, inBot: -3.5 },
@@ -38314,8 +38545,9 @@ function rgDoor(b, d, Rr) { // the mark of a way between two places: a hollow ro
 // ---------- the scenery: built once, shared by all five maps ----------
 function rgZig(a, b, n, amp, Rr) { const P = [a.slice()]; for (let i = 1; i < n; i++) { const t = i / n, p = V.lerp(a, b, t), k = amp * (0.4 + 0.6 * Math.sin(Math.PI * t)); P.push([p[0] + (Rr() - 0.5) * 2 * k, p[1] + (Rr() - 0.5) * 2 * k, p[2] + (Rr() - 0.5) * 2 * k]); } P.push(b.slice()); return P; }
 function rgHoldParts() { // the Lithari's ruined hold on the Glass Caverns' ledge, against the cliff behind the path: what stands there, for the meshes and for what blocks the way
-  const a0 = RTG.hold, P = { a0, pillars: [], statues: [], door: rgAtW(a0, 22.45), seam: rgAtW(a0, 21.5) }; for (let i = 0; i < 8; i++) { if (i === 3 || i === 4) continue; P.pillars.push({ a: a0 - 0.385 + i * 0.11, r: 22.0, h: [4.6, 2.2, 4.6, 0, 0, 4.6, 3.1, 1.4][i] }); }
-  for (const sd of [-1, 1]) P.statues.push({ a: a0 + sd * 0.115, r: 21.75, sd }); return P;
+  const a0 = RTG.hold, P = { a0, pillars: [], statues: [], door: rgAtW(a0, 22.45), seam: rgAtW(a0, 21.5) }; // (27 Dec) the keepers stand wider and the inner pillars with them, so the great door between them is seen whole
+  { const off = [-0.385, -0.3, -0.215, 0, 0, 0.215, 0.3, 0.385]; for (let i = 0; i < 8; i++) { if (i === 3 || i === 4) continue; P.pillars.push({ a: a0 + off[i], r: 22.0, h: [4.6, 2.2, 4.6, 0, 0, 4.6, 3.1, 1.4][i] }); } }
+  for (const sd of [-1, 1]) P.statues.push({ a: a0 + sd * 0.15, r: 21.75, sd }); return P;
 }
 function rgScenery() {
   if (RTG.sc) return RTG.sc; const F = rgFeatures(), C = RTG_COL, out = [], Rr = rng(RTG.seed + 99), B = rgH0, sc = { objs: out, hang: [], stones: [] };
@@ -38371,10 +38603,9 @@ function rgScenery() {
   { const b = new MeshB(), H = rgHoldParts(), a0 = H.a0, Y2 = RTG.Y[2], yaw = (a) => M4.RY(-a), put = (a, r, up, size, col, emi) => { const q = rgAtW(a, r); bx(b, [q[0], Y2 + up, q[1]], size, col, yaw(a), emi || 0); };
     for (const p of H.pillars) { put(p.a, p.r, 0.2, [1.25, 0.4, 1.25], C.lithD); put(p.a, p.r, 0.4 + p.h / 2, [0.8, p.h, 0.8], C.lith); if (p.h > 4) { put(p.a, p.r, 0.4 + p.h + 0.16, [1.1, 0.32, 1.1], C.lithL); put(p.a, p.r, 0.4 + p.h - 0.5, [0.86, 0.14, 0.86], C.gold); } }
     { const pa = H.pillars, A = rgAtW(pa[0].a, 22.0), A2 = rgAtW(pa[2].a, 22.0); bar(b, [A[0], Y2 + 5.5, A[1]], [A2[0], Y2 + 5.5, A2[1]], 0.62, C.lithL); }
-    put(a0, 22.75, 3.3, [4.6, 6.6, 1.5], C.lith); put(a0, 22.75, 6.9, [5.4, 0.6, 1.9], C.lithL); put(a0, 22.75, 6.3, [4.7, 0.18, 1.6], C.gold); put(a0, 22.05, 2.6, [2.3, 5.2, 0.5], [0.05, 0.05, 0.08]); put(a0, 21.9, 2.6, [0.16, 4.6, 0.2], C.aether, 0.9);
+    put(a0, 22.75, 3.3, [4.6, 6.6, 1.5], C.lith); put(a0, 22.75, 6.9, [5.4, 0.6, 1.9], C.lithL); put(a0, 22.75, 6.3, [4.7, 0.18, 1.6], C.gold); // (27 Dec) the door itself and the two keepers are drawn now (art55.js: lith_door, lith_statue, stood in rgLayout); this block is the cliff's own stone behind the door
     put(a0, 21.5, 0.07, [4.2, 0.14, 0.9], C.lithD); // the sill before the door
-    for (const s of H.statues) { const a = s.a, r = s.r; put(a, r, 0.35, [1.5, 0.7, 1.3], C.lithD); put(a, r, 1.75, [1.25, 2.1, 0.9], C.lith); put(a, r, 3.05, [1.9, 0.55, 1.0], C.lithL); put(a, r, 3.7, [0.8, 0.8, 0.74], C.lith); put(a, r - 0.36, 3.74, [0.5, 0.11, 0.1], C.aetherHi, 1.2); put(a, r, 4.18, [0.9, 0.2, 0.84], C.gold);
-      const q = rgAtW(a + s.sd * 0.02, r - 0.55); bar(b, [q[0], Y2 + 0.2, q[1]], [q[0], Y2 + 4.4, q[1]], 0.16, C.lithL); bx(b, [q[0], Y2 + 4.6, q[1]], [0.24, 0.6, 0.24], C.aether, yaw(a), 0.8); }
+    for (const s of H.statues) put(s.a, s.r, 0.12, [2.3, 0.24, 1.5], C.lithD); // a slab under each keeper
     out.push(GL.meshFrom(b, { bound: true })); }
   // the doors between the places
   { const b = new MeshB(); for (const d of F.doors) rgDoor(b, d, Rr); out.push(GL.meshFrom(b, { bound: true })); }
@@ -38388,9 +38619,20 @@ function rgObst(lv) { // what stands in the way of walking in place lv: [x, z, r
   for (const c of F.crystals) if (c.lvl === lv && !c.heart && rgSolidL(lv, c.x, c.z) < 1.4 + c.h * 0.2) O.push([c.x, c.z, 0.5 + c.h * 0.17]); // crystal standing by the path
   return O;
 }
+// (27 Dec, from V's pictures of the hold) what the Lithari have standing on the Glass Caverns' ledge: [prop, x, z, form, size, lean, turned by].
+// The hold's great door and its two keepers are drawn standing figures, turned to face out from the cliff as the hold's stonework does
+// (see rgTurnProps); lanterns before the door, a banner and a length of a fallen ring beside it; and the old camp on its shelf (a side way).
+function rgLithProps() { const a0 = RTG.hold, P = [], H = rgHoldParts(), put = (t, a, r, v, k, lean, yaw) => { const q = rgAtW(a, r); P.push([t, q[0], q[1], v || 0, k || 1, lean, yaw]); };
+  put('lith_door', a0, 21.62, 0, 1, 0.05, a0); for (const st of H.statues) put('lith_statue', st.a, st.r, st.sd < 0 ? 0 : 1, 1, 0.08, st.a);
+  put('lith_lantern', a0 - 0.088, 20.95); put('lith_lantern', a0 + 0.088, 20.95); put('lith_banner', a0 + 0.255, 21.35); put('lith_ring', a0 + 0.345, 21.25, 0, 0.9);
+  const e = rgLine(2).ends.camp.at, at = (t, dx, dz, v, k) => P.push([t, e[0] + dx, e[1] + dz, v || 0, k || 1]);
+  // the camp: the tent stands to the east of where the spur comes onto the shelf, so the party can walk round to its open side (it stood in the spur's mouth at first and shut the shelf off)
+  at('lith_tent', RTG_CAMP.tent[0], RTG_CAMP.tent[1], 0, 0.95); at('lith_pillar', -2.0, -0.2, 1, 0.9); at('lith_banner', 2.35, 0.55, 0, 0.9); at('lith_crystal', 1.6, 1.45, 0, 0.85); at('lith_crystal', -1.7, 1.4, 1, 0.7); return P; }
+var RTG_CAMP = { tent: [1.15, -0.6], spot: [-0.3, 0.85, 0.9] }; // from the shelf's middle: where the tent stands, and the ground to stand on to look at it
 function rgLayout(lv, add) {
   const F = rgFeatures(), sc = rgScenery(); OBJS.push(...sc.objs); OBST.push(...rgObst(lv));
   for (const l of F.lamps) { const y = rgH0(l[0], l[1]); LAMPS.push({ p: [l[0] + 0.48, y + 1.5, l[1]], col: [1.0, 0.72, 0.36], s: 0.5, ground: [l[0] + 0.48, l[1] + 0.2], ph: LAMPS.length * 1.3, fire: false }); }
+  if (lv === 2) for (const [t, x, z, v, k, lean, yaw] of rgLithProps()) { add(t, x, z, v, k, lean); if (yaw != null) PLACE[PLACE.length - 1].yaw = yaw; } // (27 Dec) the Lithari's own things on their ledge
   if (!lv) { // the mountain's great thorns come down through the rock by the gate, and its small growth stands on the rim's shelf beside it
     add('gthorn_arch', 33.2, 83.6, 0, 1.5, 0.05); add('gthorn_spire', 46.9, 83.7, 0, 1.35, 0.05); add('gthorn_tangle', 33.2, 79.0, 1, 1.15, 0.08); add('gthorn_tangle', 47.0, 78.4, 0, 1.2, 0.08); add('gthorn_spire', 31.2, 75.9, 1, 1.05, 0.08); add('gthorn_arch', 49.2, 75.4, 1, 1.2, 0.06);
     for (const [x, z, v, k] of [[35.9, 79.2, 0, 0.8], [44.2, 78.7, 1, 0.9], [34.8, 76.9, 0, 1.0], [45.6, 76.4, 1, 1.0], [30.6, 79.2, 0, 1.2], [49.8, 78.2, 1, 1.2]]) add('stalagmite', x, z, v, k);
@@ -38437,11 +38679,18 @@ function rgSpots(lv) { // each place's spots: its doors, what there is to look a
   for (const f of L.fights || []) { const q = rgAtW(rgFightSpot(f), f.r), p = rgAtW(f.a + f.dir * RTG_POST / f.r, f.r), c = rgAtW(f.a, f.r - RTG_PADIN); S.push({ id: f.id, kind: 'fight', fight: f.id, x: q[0], z: q[1], r: RTG_TRIG, arena: [c[0], c[1]], label: f.label, lx: p[0], lz: p[1] - 1.2, ly: 2.3 }); }
   if (lv === 2) { const q = rgAtW(RTG.hold, 20.3), Q = L.quest, /* (26 Dec, night) the door's spot was at 20.85, inside the ground the door and its two stone figures keep the party off: a party coming from above stopped a step short and nothing opened. It is nearer the path now, and wider. */ d = rgAtW(Q.dryadSpot[0], Q.dryadSpot[1]), df = rgAtW(Q.dryad[0], Q.dryad[1] - 0.7), t = rgAtW(Q.test[0], Q.test[1]);
     S.push(Object.assign({ id: 'gc_hold', kind: 'scene', scene: 'rgHold', x: q[0], z: q[1], r: 1.5, label: 'The hold’s door', arena: [t[0], t[1]] }, lab(RTG.hold, 22.0, 3.2)));
+    { const e = rgLine(2).ends.camp.at, c = RTG_CAMP; S.push({ id: 'gc_camp', kind: 'scene', scene: 'rgCamp', x: e[0] + c.spot[0], z: e[1] + c.spot[1], r: c.spot[2], label: 'An old camp', lx: e[0] + c.tent[0], lz: e[1] + c.tent[1], ly: 2.3 }); }
     S.push({ id: 'gc_dryads', kind: 'scene', scene: 'rgDryads', x: d[0], z: d[1], r: Q.dryadSpot[2], live: (G) => !G.flags.rgDryadMet }); // (no label: she reaches out to the party as it comes down the path; the ground that starts it spans the path)
     S.push({ id: 'gc_dryad', kind: 'scene', scene: 'rgDryads', x: df[0], z: df[1], r: 0.9, label: 'The dryad', lx: df[0], lz: df[1] - 1.1, ly: 2.2, live: (G) => !!G.flags.rgDryadMet && !G.flags.rgHoldFallen }); }
   if (lv === 3) { const q = rgAtW(Math.PI, 12.2); S.push({ id: 'tq_view', kind: 'scene', scene: 'rgLook', x: q[0], z: q[1], r: 1.0, label: 'The great crystal', lx: q[0], lz: q[1] - 0.9, ly: 1.7 }); }
   return S;
 }
+Object.assign(HUB_OBR, ART55_OBR); // (the Lithari's props keep the party off the ground they stand on, here as in the hold)
+// (27 Dec) a standing prop may be turned about its foot: the game stands every prop square to the south, but the hold's door and keepers stand against a curved cliff
+function rgTurnProps() { for (const p of PLACE) if (p.yaw && p.o && !p.o.turned) { const o = p.o, y = hAt(p.x, p.z); o.m = chain(M4.T(p.x, y, p.z), M4.RY(-p.yaw), M4.T(-p.x, -y, -p.z), o.m); o.m0 = o.m; o.turned = true; } }
+{ const _bp = buildProps; buildProps = async function () { const r = await _bp.apply(this, arguments); rgTurnProps(); return r; }; }
+// in a cinematic view the game turns every standing prop to face the lens; a turned prop is part of the stonework and keeps its own facing
+{ const _cp = cullProps; cullProps = function (view, dt) { const r = _cp.apply(this, arguments); if (typeof PANO !== 'undefined' && PANO.on) for (const o of PROPOBJ) if (o.turned && !o.off && !(o.gone && UI.G && UI.G.done[o.gone])) { o.hidden = false; o.m = o.m0; } return r; }; } // (nor is it cleared away when the lens comes near: the door is the hold's face, and what stands behind it is a plain block)
 for (const L of RTG_LV) { const lv = L.lv, id = RTG.ids[lv];
   defHub(id, { name: RTG.names[lv], mapr: [0, 0, RTG.W, RTG.D], walk: [4, 4, 76, 107], light: id, zoom: 12.5, seed: RTG.seed, gs: RTG.gs, rim: false, rooms: [], halls: [], pools: [], shaft: lv,
     colors: { void: '#08070d', rock: ['#15131a'], floor: ['#3a352c', '#443e33'], rim: '#100e14' }, spots: rgSpots(lv), posts: rgPosts(lv) });
@@ -38466,8 +38715,10 @@ var RTG_LEAN = { from: 11, full: 6, back: 0.35, most: 2.2 }; // it starts to lea
 function rgFightLean(lv, x, z) { const G = UI.G; let best = null; if (!G || !lv) return null;
   for (const f of RTG_LV[lv].fights || []) { if (G.done[f.id]) continue; const p = rgAtW(f.a + f.dir * RTG_POST / f.r, f.r), d = Math.hypot(p[0] - x, p[1] - z); if (d < RTG_LEAN.from && (!best || d < best.d)) best = { d, p }; }
   if (best) best.k = sstep(RTG_LEAN.from, RTG_LEAN.full, best.d); return best; }
-function rgMapCam(m, x, z) { const lv = rgLv(), k = lv ? 1 : rgOut(z), pitch = lv ? RTG_FLY.cam[lv][0] : lerp(RTG_FLY.pitchIn, RTG_FLY.pitch, k); let d = m.dist * (1 + (lv ? RTG_FLY.cam[lv][1] : RTG_FLY.back * k));
+var RTG_LOOK = { from: 8.5, full: 4.5, north: 1.5, side: 0.25, back: 0.24, pitch: 0.07 }; // (27 Dec) before the hold's great door the view lifts to take it and its keepers in: from this far, fully at this far, eased north by this, drawn back by this, tipped up by this
+function rgMapCam(m, x, z) { const lv = rgLv(), k = lv ? 1 : rgOut(z); let pitch = lv ? RTG_FLY.cam[lv][0] : lerp(RTG_FLY.pitchIn, RTG_FLY.pitch, k); let d = m.dist * (1 + (lv ? RTG_FLY.cam[lv][1] : RTG_FLY.back * k));
   const F = lv ? rgFightLean(lv, x, z) : null; let cx = x, cz = z; if (F) { const s = Math.min(F.d / 2, RTG_LEAN.most) * F.k / Math.max(0.01, F.d); cx = x + (F.p[0] - x) * s; cz = z + (F.p[1] - z) * s; d *= 1 + RTG_LEAN.back * F.k; }
+  if (lv === 2) { const q = rgAtW(RTG.hold, 21.7), kk = sstep(RTG_LOOK.from, RTG_LOOK.full, Math.hypot(q[0] - x, q[1] - z)) * (F ? 1 - F.k : 1); if (kk > 0) { cz -= RTG_LOOK.north * kk; cx += (q[0] - x) * RTG_LOOK.side * kk; d *= 1 + RTG_LOOK.back * kk; pitch -= RTG_LOOK.pitch * kk; } } // (a live fight's lean has the view first: the door's lift takes what the lean leaves)
   return { tgt: centreOn(cx, hAt(x, z) + 0.3, cz, d, pitch), dist: d, pitch, k: m.k }; }
 function rgEnv(env) { env.xadd = rgBoltPass; env.cave = 0.7; const d = CAM.dist; if (typeof MODE !== 'undefined' && MODE === 'fight') { env.fn = d * 0.9 + 2; env.ff = d + 84; env.far = RTG_FAR; return; } // (26 Dec, night) a fight keeps the place's own far haze: the game's usual fight haze closes in just behind the fighters and washed what stands behind them pale
   env.fn = d * 0.9 + 2; env.ff = d + 84; env.far = RTG_FAR; env.fade0 = d + 10; env.fade1 = d + 62; env.shR = Math.max(env.shR || 9, 14); }
@@ -38900,7 +39151,7 @@ const DQ_SAY = {
   dryadNo: '“Then go and hear what the stone-folk tell you. We will be here.”',
   door: 'A door of cut stone taller than two men, a seam of blue light down its middle. Before it stands a Lithari in quartz plate, a spear upright in his fist: the Quartz Warden Rhalek. “None pass untested. Stand against me until I am satisfied, and the hold will hear you. Or go back the way you came.”',
   attack: 'The attack on the hold is not built yet: the Diamond Elder’s fight, with his wardens, comes with the hold itself. Nothing happens.',
-  inside: 'Past the door, pillars cut from single crystals stand in a blue dusk. The Diamond Elder Vorran waits among them, the last to remember the first clash. “The one below is Orrum. He holds the storms apart, and we hold him. The dryads’ roots are drinking at his chains. Defeat their Matriarch. Then carry this rite down to the Heart and seal him anew, and tear out what their roots and thorns have broken.”',
+  inside: 'At the foot of the great arch’s stair stands the Diamond Elder Vorran, the last to remember the first clash, a warden on either hand. “The one below is Orrum. He holds the storms apart, and we hold him. The dryads’ roots are drinking at his chains. Defeat their Matriarch. Then carry this rite down to the Heart and seal him anew, and tear out what their roots and thorns have broken.”',
   taskYes: 'He lays a slate of cut quartz in your hands, its face crowded with lines. “The rite. It is of no use until she is down.”',
   taskNo: '“Think, then. The roots do not wait.”',
   insideAgain: 'The Elder has not moved. “You know what we ask.”',
@@ -38919,12 +39170,85 @@ HUB_SCENES.rgHold = async (s) => { const G = UI.G;
     if (v === 'test') { EX.busy = false; return startFight3(HUB_FIGHTS.gc_test.enc(G), { hubFight: 'gc_test', post: EX.posts.gc_rhalek, arena: s && s.arena }); }
     if (v === 'attack') await infoModal('The Door of the Hold', `<p class="lede">${esc(DQ_SAY.attack)}</p>`, 'Back');
     return; }
-  if (G.flags.rgLithariTask === 'yes') return infoModal('The Hold', `<p class="lede">${esc(DQ_SAY.taken)}</p>${DQ_NOTE('Placeholder words. The hold’s inside is not built yet: this is as far as it goes.')}`, 'Leave');
+  // (27 Dec) the test is passed: the door opens on the hold itself (lithhold.js), and the Elder is walked to and heard there
+  EX.busy = false; return changeMap('lithhold', LHOLD.in.slice(), HUBS.lithhold.name); };
+HUB_SCENES.rgElder = async () => { const G = UI.G;
+  if (G.flags.rgLithariTask === 'yes') return infoModal('The Diamond Elder', `<p class="lede">${esc(DQ_SAY.taken)}</p>${DQ_NOTE('Placeholder words.')}`, 'Leave');
   const first = !G.flags.rgElderMet; G.flags.rgElderMet = true; if (typeof save === 'function') save();
-  const v = await pickModal('The Hold', esc(first ? DQ_SAY.inside : DQ_SAY.insideAgain) + DQ_NOTE('Placeholder words. The hold’s inside is not built yet: this is told, not walked.'),
+  const v = await pickModal('The Diamond Elder', esc(first ? DQ_SAY.inside : DQ_SAY.insideAgain) + DQ_NOTE('Placeholder words.'),
     [{ v: 'yes', label: '“We will do it.”', text: 'Take the Lithari’s task and the rite.' }, { v: 'no', label: '“We will think on it.”', text: 'You can come back.' }], { noClose: true });
-  if (v === 'yes') { G.flags.rgLithariTask = 'yes'; if (typeof save === 'function') save(); await infoModal('The Hold', `<p class="lede">${esc(DQ_SAY.taskYes)}</p>`, 'Go on'); }
-  else { if (!G.flags.rgLithariTask) G.flags.rgLithariTask = 'no'; if (typeof save === 'function') save(); await infoModal('The Hold', `<p class="lede">${esc(DQ_SAY.taskNo)}</p>`, 'Go on'); } };
+  if (v === 'yes') { G.flags.rgLithariTask = 'yes'; if (typeof save === 'function') save(); await infoModal('The Diamond Elder', `<p class="lede">${esc(DQ_SAY.taskYes)}</p>`, 'Go on'); }
+  else { if (!G.flags.rgLithariTask) G.flags.rgLithariTask = 'no'; if (typeof save === 'function') save(); await infoModal('The Diamond Elder', `<p class="lede">${esc(DQ_SAY.taskNo)}</p>`, 'Go on'); } };
+// the old camp on its shelf in the Glass Caverns (a side way; words: mine)
+HUB_SCENES.rgCamp = () => infoModal('An Old Camp', `<p class="lede">${esc('A tent of purple cloth pitched under a broken ring of gold, on a shelf of rock over the drop. Someone keeps this fire. Nobody is at it now.')}</p>${DQ_NOTE('Look only: a side area. Nothing is found here yet, and what will be is not decided.')}`, 'Leave');
+// ---- lithhold.js ----
+// ================= THE LITHARI'S HOLD, INSIDE (27 Dec) =================
+// V, 27 Dec 13:34, with four pictures: "How the holds and areas and side areas look in addition to what we have use these to enhance".
+// His picture of the hold's inside: a paved court open to the storm, gold lines laid in the floor and the diamond sign at its middle; a forge
+// of stone blocks on the left; a tent of purple cloth with a fire under a broken great ring in the middle; a great arch with a gold diamond
+// keystone at the head of a stair on the right; a barricade of stakes and shields against thorns on the right edge; scholars at a stone table
+// of rune tablets, lit by a lantern, at the front; broken arcades behind; purple banners with the diamond sign; pale crystal in the corners.
+// Built from it here: the place itself (art55.js has the props), entered through the door on the Glass Caverns' ledge once Rhalek's test is
+// passed. The Elder's ask (V's quest line, 26 Dec 22:37) is now walked to and heard here; before, it was told at the door.
+// LOOKS ONLY, PLACEHOLDERS: nothing is made, sold or read here. No smith or scholar is drawn (the game has no drawing of a Lithari at work):
+// the forge and the table stand unattended, and it says so. The two wardens are the Quartz Warden's drawing. Every word is mine.
+Object.assign(LIGHTS, { lithhold: { name: 'The Lithari’s Hold', sun: [0.5, 0.56, 0.8], sky: [0.2, 0.25, 0.43], gnd: [0.07, 0.07, 0.12], bg: [0.045, 0.06, 0.115], fog: [0.07, 0.09, 0.17], ld: norm([-0.35, -0.8, -0.45]),
+  lamps: 1.7, flies: 0, mist: 1.0, mistCol: [0.34, 0.4, 0.62], mistA: 0.07, clouds: 0, expo: 1.08, vig: 0.6 } });
+const LHOLD = { in: [9, 13.2], fire: [8.9, 8.9], elder: [13.05, 6.55], sign: [8.9, 10.35], gate: [13.75, 3.95],
+  look: { from: 6.4, full: 3.6, north: 2.1, back: 0.2, pitch: 0.09 } }; // near the great arch the view lifts to take it in (see the camera at the end)
+defHub('lithhold', { name: 'The Lithari’s Hold', mapr: [0, 0, 18, 15.4], walk: [0.4, 0.4, 17.6, 15], light: 'lithhold', zoom: 12, seed: 91, rim: false, obr: ART55_OBR,
+  colors: { void: '#090a12', rock: ['#181925', '#20212e', '#13141d'], floor: ['#3d3e52', '#494a60', '#333448', '#55566c'], rim: '#151620' },
+  rooms: [[9, 8.6, 6.5, 3.7]], halls: [[9, 14.2, 9, 11.6, 2.3], [12.4, 7.0, 13.5, 5.3, 3.0]],
+  paintExtra: (x, P) => { const S = DET_S, H = HUBS.lithhold, line = (a, b, c, d) => { const [p, q] = P(a, b), [r, s] = P(c, d); x.beginPath(); x.moveTo(p, q); x.lineTo(r, s); x.stroke(); }; x.save();
+    // the paving: long slabs in courses, their joints dark; a few cracked across
+    x.globalAlpha = 0.34; x.strokeStyle = '#12131c'; x.lineWidth = 2;
+    for (let gz = 5.3, k = 0; gz <= 12.4; gz += 1.12, k++) { let x0 = null; for (let gx = 2.4; gx <= 15.7; gx += 0.2) { const o = H.open(gx, gz); if (o && x0 == null) x0 = gx; if ((!o || gx > 15.6) && x0 != null) { line(x0, gz, gx, gz); x0 = null; } }
+      for (let gx = 3.0 + (k % 2) * 0.75; gx <= 15.4; gx += 1.5) if (H.open(gx, gz + 0.1) && H.open(gx, gz + 1.0)) line(gx, gz, gx, gz + 1.12); }
+    x.globalAlpha = 0.5; x.lineWidth = 1.6; for (const [a, b, c, d, e, f] of [[4.6, 9.9, 5.5, 10.3, 6.0, 11.0], [11.6, 7.4, 12.2, 8.2, 11.9, 8.9], [6.8, 6.3, 7.5, 6.8, 7.4, 7.5], [13.6, 9.6, 14.2, 10.2, 14.9, 10.3]]) { line(a, b, c, d); line(c, d, e, f); }
+    // the inlay: two gold rings round the fire, four lines out from them, and the Lithari's diamond set in the floor before the tent
+    const [cx, cz] = P(LHOLD.fire[0], LHOLD.fire[1]); x.globalAlpha = 0.8; x.strokeStyle = '#b08a38'; x.lineWidth = 2.6; for (const r of [1.95, 2.85]) { x.beginPath(); x.arc(cx, cz, r * S, 0, 6.3); x.stroke(); }
+    x.lineWidth = 2; for (const [dx, dz] of [[1, 0.42], [-1, 0.42], [1, -0.42], [-1, -0.42]]) { const k = 1 / Math.hypot(dx, dz), ux = dx * k, uz = dz * k; let t = 2.85; while (t < 6.4 && H.open(LHOLD.fire[0] + ux * (t + 0.3), LHOLD.fire[1] + uz * (t + 0.3))) t += 0.1; line(LHOLD.fire[0] + ux * 2.85, LHOLD.fire[1] + uz * 2.85, LHOLD.fire[0] + ux * t, LHOLD.fire[1] + uz * t); }
+    const [sx, sz] = P(LHOLD.sign[0], LHOLD.sign[1]), dm = (k, fill) => { x.beginPath(); x.moveTo(sx, sz - 0.62 * S * k); x.lineTo(sx + 0.4 * S * k, sz); x.lineTo(sx, sz + 0.62 * S * k); x.lineTo(sx - 0.4 * S * k, sz); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); } else x.stroke(); };
+    x.globalAlpha = 0.9; dm(1, '#2a2b3c'); x.lineWidth = 2.6; x.strokeStyle = '#c9a348'; dm(1); x.globalAlpha = 0.95; dm(0.46, '#c9a348');
+    // warm light on the stone round the fire and before the forge
+    for (const [fx, fz, r, a] of [[LHOLD.fire[0], LHOLD.fire[1] + 0.5, 2.6, 0.2], [4.6, 8.2, 1.9, 0.18], [12.5, 10.9, 1.3, 0.12]]) { const [px, pz] = P(fx, fz), g = x.createRadialGradient(px, pz, 0, px, pz, r * S); g.addColorStop(0, `rgba(255,170,80,${a})`); g.addColorStop(1, 'rgba(255,170,80,0)'); x.globalAlpha = 1; x.fillStyle = g; x.fillRect(px - r * S, pz - r * S, 2 * r * S, 2 * r * S); }
+    x.restore(); },
+  props: (add) => {
+    // behind the court: what is left of the arcades, and the great arch at the head of its stair
+    add('lith_ruin', 3.5, 4.9, 0, 1.0); add('lith_ruin', 8.2, 4.5, 1, 1.0); add('lith_gate', 13.75, 3.95, 0, 1.0); add('lith_pillar', 5.9, 5.5, 0, 1.0); add('lith_pillar', 10.6, 5.4, 1, 1.0); add('lith_pillar', 16.2, 5.2, 0, 0.9);
+    add('lith_banner', 11.2, 6.5, 0, 1.0); add('lith_banner', 15.7, 6.4, 0, 1.0);
+    // the forge on the left, the tent and its ring in the middle
+    add('lith_forge', 4.15, 7.35, 0, 1.0); add('lith_tent', LHOLD.fire[0], LHOLD.fire[1] - 1.0, 0, 1.0); add('lith_crystal', 2.75, 9.5, 0, 1.0); add('lith_ring', 6.1, 10.9, 0, 0.85);
+    // the barricade on the right, the mountain's thorns already behind it
+    add('gthorn_tangle', 16.5, 8.1, 0, 0.95, 0.08); add('gthorn_spire', 16.9, 9.6, 0, 0.8, 0.05); add('lith_barricade', 15.0, 8.0, 0, 1.0); add('lith_barricade', 15.25, 9.55, 1, 1.0);
+    // the table of tablets at the front, lanterns and banners by the way in
+    add('lith_tablets', 12.55, 10.4, 0, 1.0); add('lith_lantern', 14.05, 10.75, 0, 1.0); add('lith_crystal', 15.0, 11.5, 1, 0.8);
+    add('lith_banner', 7.15, 11.6, 0, 1.0); add('lith_banner', 10.9, 11.5, 0, 1.0); add('lith_lantern', 7.75, 12.5, 0, 1.0); add('lith_lantern', 10.25, 12.5, 0, 1.0);
+    // what is left of the court's own wall, round its edge (all of it off the floor)
+    add('lith_wall', 4.4, 12.15, 2, 1.0); add('lith_wall', 1.75, 10.7, 1, 1.0); add('lith_wall', 6.25, 13.65, 0, 0.95); add('lith_wall', 11.8, 13.7, 1, 0.95); add('lith_wall', 14.0, 12.5, 0, 1.0); add('lith_wall', 16.45, 11.1, 2, 0.9);
+    add('lith_crystal', 2.3, 11.6, 1, 0.9);
+  },
+  spots: [
+    { id: 'hold_out', kind: 'exit', to: 'glasscav', at: rgAtW(RTG.hold - 0.045, 19.5), x: 9, z: 14.3, r: 0.8, label: 'Out to the ledge', lx: 9.8, lz: 14.4, ly: 1.4 },
+    { id: 'hold_elder', kind: 'scene', scene: 'rgElder', x: LHOLD.elder[0] - 0.15, z: LHOLD.elder[1] + 0.75, r: 1.0, label: 'The Diamond Elder', lx: LHOLD.elder[0], lz: LHOLD.elder[1], ly: 2.15 },
+    { id: 'hold_forge', kind: 'scene', scene: 'rgHoldForge', x: 5.2, z: 8.5, r: 0.85, label: 'The forge', lx: 4.2, lz: 6.4, ly: 2.6 },
+    { id: 'hold_tablets', kind: 'scene', scene: 'rgHoldTablets', x: 11.4, z: 11.0, r: 0.85, label: 'The tablets', lx: 12.55, lz: 10.4, ly: 1.5 }, // (stood to the table's near corner: the first place for it lay inside the table's own ground and a walk aimed at it stopped short)
+    { id: 'hold_wall', kind: 'scene', scene: 'rgHoldWall', x: 14.1, z: 9.0, r: 0.85, label: 'The barricade', lx: 15.1, lz: 7.6, ly: 2.0 },
+  ],
+  // who stands here: the Elder at the foot of the great arch's stair, a warden on either side of it. None of them is a fight's post.
+  posts: { hold_elder: { ids: ['vorran'], at: [LHOLD.elder.slice()] }, hold_wardens: { ids: ['quartzwarden', 'quartzwarden'], at: [[11.55, 6.95], [14.75, 6.9]] } },
+});
+// ---------- what there is to look at (words: mine, placeholders) ----------
+{ const note = (t) => `<p class="dim" style="margin:10px 2px 0">${esc(t)}</p>`, look = (title, text, n) => () => infoModal(title, `<p class="lede">${esc(text)}</p>${note(n)}`, 'Leave');
+  HUB_SCENES.rgHoldForge = look('The Forge', 'A hearth of cut blocks under its chimney, banked low and still red. Hammers and tongs lie on the anvil’s block as if set down a moment ago.', 'Look only. No smith is drawn yet, and nothing is made or sold here: whether anything should be is not decided.');
+  HUB_SCENES.rgHoldTablets = look('The Tablets', 'Two slabs of stone propped on a table, their rows of signs cut deep and filled with gold. The gold is worn thin in the places where fingers follow the lines.', 'Look only. What the tablets say is not written.');
+  HUB_SCENES.rgHoldWall = look('The Barricade', 'Stakes, rails and old shields lashed across a breach in the wall. Thorns as thick as an arm have come through behind them, and small green buds have opened along their length.', 'Look only.'); }
+// ---------- the camera before the great arch ----------
+// The walking view looks down on the party, so a thing as tall as the great arch loses its head off the top of a phone held upright.
+// Coming up to the Elder the view eases north of the party, draws back and tips up a little, so the arch and its keystone are in the frame.
+{ const _mc = mapCam; mapCam = function (x, z) { const m = _mc(x, z); if (CUR_MAP !== 'lithhold') return m;
+    const L = LHOLD.look, k = sstep(L.from, L.full, Math.hypot(x - LHOLD.elder[0], z - LHOLD.elder[1])); if (k <= 0) return m;
+    const dist = m.dist * (1 + L.back * k), pitch = m.pitch - L.pitch * k; return Object.assign({}, m, { tgt: centreOn(x, hAt(x, z) + 0.3, z - L.north * k, dist, pitch), dist, pitch }); }; }
 // ---- fight3d.js ----
 // ================= FIGHT ON THE MAP: the demo's combat engine, played out by the puppets in the diorama =================
 const KIND_COLOR = { phys: '#ffb38a', magic: '#cfb8ff', buff: '#7fdc8a', heal: '#7fdc8a', debuff: '#ff8a8a', summon: '#c9e86a', execute: '#ff5a4a', ult: '#ffd27a' };
