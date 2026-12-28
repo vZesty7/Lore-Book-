@@ -31485,7 +31485,7 @@ const ART55_OBR = { lith_banner: 0.12, lith_tent: 1.15, lith_forge: 1.0, lith_ta
 // Picture of giant thorny roots gripping great pale crystals veined with red (MY READING: the east end of the Glass Caverns, where the three
 // great crystals stand, on the way down): roots with red tips and small green leaves, a colossal stone face beside a dark gate lit red.
 // Drawn from it: root_grip (2 forms), stone_face. Standing props in the game's own prop style. Looks only, PLACEHOLDERS until V's OK.
-const PROP56_IDS = ['quiet_ring', 'quiet_isle', 'quiet_mirror', 'quiet_pool', 'quiet_shade', 'quiet_shard', 'root_grip', 'stone_face', 'heart_stair', 'orr_sliver', 'orr_sealed', 'orr_water'];
+const PROP56_IDS = ['quiet_ring', 'quiet_isle', 'quiet_mirror', 'quiet_pool', 'quiet_shade', 'quiet_shard', 'root_grip', 'stone_face', 'heart_stair', 'orr_sliver', 'orr_sealed', 'orr_water', 'nest_holes', 'storm_stone', 'storm_ring', 'storm_coffer', 'rune_stones', 'storm_table'];
 {
   const g = G2;
   const DX = '<defs>' + [
@@ -31668,8 +31668,48 @@ const PROP56_IDS = ['quiet_ring', 'quiet_isle', 'quiet_mirror', 'quiet_pool', 'q
     for (const [x, y, rx, ry, o] of v ? [[120, 120, 88, 82, 0.22], [120, 120, 58, 52, 0.18], [120, 120, 30, 26, 0.15]] : [[112, 112, 72, 52, 0.2], [132, 132, 44, 30, 0.17], [92, 152, 26, 16, 0.15]]) s += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="#b9c4ff" stroke-width="1.7" opacity="${o}"/>`;
     s += Sn('M60 90 Q90 84 118 92 M130 150 Q160 144 188 152 M84 176 Q104 172 122 178', '#dfe6ff', 1.5, 'opacity=".3"');
     return s; } };
+  // ---------- (28 Dec) THE SIDE WAYS' PUZZLES AND CHALLENGES (deepside.js). Mine; no picture from V.
+  // THE EEL NEST: holes worn in a shelf of stone, each as wide as a shield, a blue light far down in them. Lies flat ----------
+  PROP.nest_holes = { vb: [240, 240], h: 3.0, lights: [[120, 120, '#6fc8ff', 0.25]], svg: () => { let s = DX;
+    for (const [x, y, rx, ry] of [[70, 62, 30, 22], [156, 54, 26, 19], [206, 118, 24, 18], [120, 126, 34, 25], [44, 150, 26, 19], [92, 198, 28, 20], [176, 190, 30, 22]]) {
+      s += En(x, y + 2, rx + 5, ry + 4, '#0c0a12', 'opacity=".55"') + En(x, y, rx, ry, '#030308') + `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="#8d88a8" stroke-width="1.6" opacity=".5"/>`;
+      s += En(x + rx * 0.15, y + ry * 0.2, rx * 0.5, ry * 0.45, '#2a6ad0', 'opacity=".5"') + En(x + rx * 0.2, y + ry * 0.25, rx * 0.22, ry * 0.2, '#8fd8ff', 'opacity=".75"'); }
+    return s; } };
+  // THE STORM CROSSING at the Heart (the Aether's lightning comes down on the floor west of the great crystal: rootfly.js, rgStrike). A stepping stone of fused rock, black and glazed,
+  // blue light along its edges, the floor round it scorched and cracked. Lies flat; two forms ----------
+  PROP.storm_stone = { vb: [100, 70], h: 0.7, n: 2, svg: (v) => { let s = DX; const f = v % 2;
+    s += Pn(f ? 'M4 40 L16 14 L46 4 L82 10 L98 36 L86 60 L50 68 L18 62 Z' : 'M2 34 L20 10 L56 2 L90 14 L96 44 L74 64 L36 68 L10 56 Z', '#05050c', 'opacity=".7"');
+    s += Sn(f ? 'M12 40 L2 30 M84 20 L96 12 M50 66 L46 70 M20 20 L10 8' : 'M8 30 L0 20 M90 40 L100 46 M40 66 L34 70 M70 10 L78 0', '#4aa8ff', 1.1, 'opacity=".6"');
+    s += Pn(f ? 'M22 40 L32 22 L60 18 L80 32 L72 50 L40 54 Z' : 'M20 36 L34 20 L64 18 L82 34 L70 52 L38 54 Z', '#12122a');
+    s += Pn(f ? 'M22 40 L32 22 L60 18 L80 32 L66 30 L38 32 Z' : 'M20 36 L34 20 L64 18 L82 34 L64 30 L36 32 Z', '#3a4478', 'opacity=".9"');
+    s += Sn(f ? 'M22 40 L32 22 L60 18 L80 32' : 'M20 36 L34 20 L64 18 L82 34', '#9fdcff', 1.8, 'opacity=".95"') + Sn(f ? 'M40 54 L72 50 L80 32' : 'M38 54 L70 52 L82 34', '#2a6ad0', 1.2, 'opacity=".7"');
+    return s; } };
+  // a piece of some fallen ring lying across the stones, half way: pale stone, a band of gold along it. Lies flat ----------
+  PROP.storm_ring = { vb: [130, 46], h: 0.55, svg: () => DX + Pn('M4 30 Q64 2 126 30 L122 44 Q64 18 8 44 Z', '#0a0a14', 'opacity=".55"') + P('M6 24 Q64 -2 124 24 L120 38 Q64 12 10 38 Z', g('p56StV'))
+    + Pn('M6 24 Q64 -2 124 24 L123 28 Q64 3 7 28 Z', '#e9e5f5', 'opacity=".65"') + Sn('M9 31 Q64 5 121 31', '#b08a38', 2.4, 'opacity=".95"') + joints('M40 9 L43 23 M88 9 L85 23') };
+  // what catches the light at the stones' far end: a Lithari coffer of quartz and gold on a lip of fused stone under the crystal's flank. Form 1: its lid sprung, nothing in it ----------
+  PROP.storm_coffer = { vb: [64, 58], h: 0.62, n: 2, svg: (v) => { let s = DX;
+    s += Pn('M2 56 Q32 47 62 56 Z', '#0c0a16', 'opacity=".5"') + P('M6 54 L11 41 L53 41 L58 54 Z', g('p56StD'));
+    s += P('M16 43 L16 27 L48 27 L48 43 Z', g('p56Mir')) + Sn('M16 43 L16 27 L48 27 L48 43 Z', '#b08a38', 1.6) + Sn('M16 34 H48 M32 27 V43', '#b08a38', 1.2);
+    if (v % 2) s += P('M14 27 L20 9 L52 11 L48 27 Z', g('p56StV')) + Sn('M14 27 L20 9 L52 11 L48 27', '#b08a38', 1.4) + Pn('M18 27 L46 27 L44 31 L20 31 Z', '#05050c');
+    else s += P('M14 27 L18 19 L46 19 L50 27 Z', g('p56StV')) + Sn('M14 27 L18 19 L46 19 L50 27 Z', '#b08a38', 1.4) + Cn(32, 22, 9, '#ffd870', 'opacity=".3"') + Cn(32, 22, 3.4, '#fff4c8') + Sn('M32 7 V15 M22 12 L27 18 M42 12 L37 18', '#ffe9a0', 1.3, 'opacity=".95"');
+    return s; } };
+  // THE RUNE STONES before the whole mirror: four stones set in the paving in a row, a sign cut in each and filled with gold. Lie flat ----------
+  PROP.rune_stones = { vb: [240, 70], h: 0.72, svg: () => { let s = DX;
+    const sign = [(x) => `<circle cx="${x}" cy="35" r="12" fill="none" stroke="#e8c468" stroke-width="3"/><path d="M${x + 8} 26 L${x + 15} 18" stroke="#e8c468" stroke-width="3"/>`,
+      (x) => `<path d="M${x} 52 V26" stroke="#e8c468" stroke-width="3"/><path d="M${x} 14 L${x + 7} 27 L${x - 7} 27 Z" fill="#e8c468"/>`,
+      (x) => `<path d="M${x} 16 L${x + 14} 35 L${x} 54 L${x - 14} 35 Z" fill="none" stroke="#e8c468" stroke-width="3"/>`,
+      (x) => `<path d="M${x + 5} 15 L${x - 8} 34 H${x + 1} L${x - 5} 55 L${x + 10} 32 H${x + 1} Z" fill="none" stroke="#e8c468" stroke-width="2.6"/>`];
+    for (let i = 0; i < 4; i++) { const x = 30 + i * 60; s += P(`M${x - 25} 8 L${x + 25} 8 L${x + 27} 62 L${x - 27} 62 Z`, g('p56StV')) + Pn(`M${x - 25} 8 L${x + 25} 8 L${x + 24} 14 L${x - 24} 14 Z`, '#d6d1e6', 'opacity=".5"') + sign[i](x); }
+    return s; } };
+  // THE STORM-TABLE at the old camp: a low flat stone by the fire, the slab of cut quartz lying on it, a blue light at one edge and a red at the other ----------
+  PROP.storm_table = { vb: [140, 80], h: 0.6, lights: [[36, 34, '#6fc8ff', 0.3], [104, 34, '#ff5a7a', 0.3]], svg: () => { let s = DX;
+    s += Pn('M10 78 Q70 68 130 78 Z', '#0c0a16', 'opacity=".5"') + P('M12 76 L20 46 L120 46 L128 76 Z', g('p56StD')) + P('M20 46 L30 36 L110 36 L120 46 Z', g('p56StV'));
+    s += P('M34 44 L42 28 L98 28 L106 44 Z', g('p56Mir')) + Sn('M48 40 L52 32 M62 40 L64 32 M76 40 L76 32 M90 40 L88 32 M44 36 L100 36', '#4a3e8c', 0.9, 'opacity=".7"') + Sn('M34 44 L42 28 L98 28 L106 44 Z', '#b08a38', 1.4);
+    s += Cn(38, 36, 4, '#8fd8ff') + Cn(102, 36, 4, '#ff5a7a') + Cn(38, 36, 9, '#8fd8ff', 'opacity=".25"') + Cn(102, 36, 9, '#ff5a7a', 'opacity=".25"');
+    return s; } };
 }
-const ART56_OBR = { quiet_ring: 0, quiet_isle: 0, quiet_mirror: 0.55, quiet_pool: 0, quiet_shade: 0, quiet_shard: 0, root_grip: 0, stone_face: 1.2, heart_stair: 0, orr_sliver: 0, orr_sealed: 0, orr_water: 0 };
+const ART56_OBR = { quiet_ring: 0, quiet_isle: 0, quiet_mirror: 0.55, quiet_pool: 0, quiet_shade: 0, quiet_shard: 0, root_grip: 0, stone_face: 1.2, heart_stair: 0, orr_sliver: 0, orr_sealed: 0, orr_water: 0, nest_holes: 0, storm_stone: 0, storm_ring: 0, storm_coffer: 0, rune_stones: 0, storm_table: 0.3 };
 // ---- region.js ----
 // ================= REGION: the whole Thornmarch of the demo, as a diorama (Brackenford, the farm, the mill, the woods and den, the fens and the lair, the hermit, the hills, the camp, the mine, the shrines) =================
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -33648,6 +33688,7 @@ function steer(x, z, ux, uz, dist) { // bend the path around a tree or a house t
   const nx = ux + bx, nz = uz + bz, l = Math.hypot(nx, nz) || 1; return [nx / l, nz / l];
 }
 function walkTo(x, z) {
+  EX.named = null; // (28 Dec) a walk asked for by a spot's name says so after this (goToSpot)
   const L = leader(); if (!L) return;
   x = clamp(x, WALK[0], WALK[2]); z = clamp(z, WALK[1], WALK[3]); DEST = [x, z];
   const path = findPath(L.x, L.z, x, z); STUCK = 0;
@@ -33706,6 +33747,7 @@ function checkTriggers() {
     const d = D2(L.x - s.x, L.z - s.z);
     if (EX.suppress[s.id]) { if (d > s.r + 0.9) delete EX.suppress[s.id]; continue; }
     if (d < s.r && spotLive(s)) {
+      if (s.byName && EX.named !== s.id) continue; /* (28 Dec) a spot that asks for it opens only from its name (its label, or the button under the view), never from a tap on the ground: for one that has to stand on a narrow path, where a tap to walk on would open it (deepside.js: the taken crystals) */
       if ((s.kind === 'scene' || s.kind === 'exit') && s.label && !(DEST && D2(DEST[0] - s.x, DEST[1] - s.z) <= s.r + 0.8)) continue; /* (8 Nov, V) a shop, a person or a way out opens only when you tap it (its label, its figure or the ground at it), not when you walk past it; unlabeled walk-in scenes still trigger on contact */
       if (s.kind === 'town' && ROUTE.length) { const e = ROUTE[ROUTE.length - 1]; if (D2(e[0] - s.x, e[1] - s.z) > s.r + 0.2) continue; } /* passing through Brackenford doesn't open it: only a walk that ends in town does (the dock button always does) */
       EX.suppress[s.id] = true; stopWalk(); runSpot(s); return;
@@ -33836,7 +33878,9 @@ function buildPlaceLabels() {
     el.addEventListener('click', () => goToSpot(s)); EX.labels.push({ el, s });
   }
 }
-function goToSpot(s) { if (MODE !== 'map' || EX.busy) return; const L = leader(); const dx = L.x - s.x, dz = L.z - s.z, d = Math.hypot(dx, dz) || 1; walkTo(s.x + dx / d * Math.max(0, s.r - 0.3), s.z + dz / d * Math.max(0, s.r - 0.3)); delete EX.suppress[s.id]; CAM.manual = 0; }
+function goToSpot(s) { if (MODE !== 'map' || EX.busy) return; const L = leader(); const dx = L.x - s.x, dz = L.z - s.z, d = Math.hypot(dx, dz) || 1;
+  if (s.byName && Math.hypot(dx, dz) < s.r && spotLive(s)) { stopWalk(); EX.suppress[s.id] = true; CAM.manual = 0; runSpot(s); return; } /* (28 Dec, later) a party already standing on a spot that opens from its name only (it can: a tap on the ground there does not open it) has it opened at once, as the button under the view does. Walked to, it did not open from the spot's very middle or from a third of a step off it: a walk of no length checks no triggers */
+  walkTo(s.x + dx / d * Math.max(0, s.r - 0.3), s.z + dz / d * Math.max(0, s.r - 0.3)); delete EX.suppress[s.id]; CAM.manual = 0; EX.named = s.id; /* (28 Dec) this walk was asked for by the spot's name */ }
 function labelTop(r) { const b = $('#hudMap'); if (!b || b.hidden || !b.offsetHeight) return 30; const q = b.getBoundingClientRect(); return Math.max(30, q.bottom - r.top + 28); } // a label is drawn above its point: its box must clear the bar
 function updatePlaceLabels() {
   const show = MODE === 'map'; const r = $('#stage').getBoundingClientRect(); const top = labelTop(r);
@@ -38466,7 +38510,8 @@ var RTG_LV = [
     // The first is met after the look-out; the second on the wide ground before the hollow, its foes between the hollow and the way down. Placeholders.
     fights: [{ id: 'rw1', a: 0.1, r: 28.05, dir: -1, label: 'Rootblind Dryads' }, { id: 'rw2', a: -0.395, r: 28.05, dir: -1, label: 'Arc Eels' }],
     side: [{ id: 'reach', from: [0.56, 27.2], dir: 'S', len: 7.4, dx: -1.6, w: 1.15, pad: [1.45, 1.45] },      // a spur of rock out over the shaft: a look-out
-      { id: 'hollow', from: [-0.42, 29.4], dir: 'N', len: 4.9, dx: 0, w: 1.9, pad: [2.4, 1.9], cam: false }] }, // a pocket in the cliff, in a gap of the curtain of roots (it runs straight away from the lens, so its walls hide nothing and are not cut)
+      { id: 'hollow', from: [-0.42, 29.4], dir: 'N', len: 4.9, dx: 0, w: 1.9, pad: [2.4, 1.9], cam: false },
+      { id: 'nest', from: [-0.1, 26.9], dir: 'S', len: 4.0, dx: 0.5, w: 1.25, pad: [3.2, 3.2] }] }, // (28 Dec) a holed shelf out over the shaft, between the two fights: the eel nest (deepside.js). Round and 3.2 across the half: every place of a fight stood on its middle is open ground (the party, room for two summons, four eels), so the game does not shift the fight back onto the path (it did at [3.0, 2.4]) // a pocket in the cliff, in a gap of the curtain of roots (it runs straight away from the lens, so its walls hide nothing and are not cut)
   { lv: 2, w: 2.2, route: [[-0.8, 19.9], [-0.5, 19.8], [-0.27, 19.7], [0.0, 19.7], [0.3, 19.7], [0.6, 19.8], [0.9, 19.9]], pads: [[-0.27, 19.8, 3.7, 2.1], [0.56, 19.85, 2.9, 2.2]], up: -0.75, down: 0.85, inTop: -0.66, inBot: 0.76,
     // (26 Dec, night) the hold stands near the way in, so both of this place's fights are past it, on the way to the Quiet. Placeholders.
     fights: [{ id: 'gc1', a: 0.06, r: 19.7, dir: 1, label: 'Glassback Crawlers' }, { id: 'gc2', a: 0.4, r: 19.8, dir: 1, label: 'A Lightning Elemental' }],
@@ -38879,7 +38924,7 @@ function rgLayout(lv, add) {
   const F = rgFeatures(), sc = rgScenery(); OBJS.push(...sc.objs); OBST.push(...rgObst(lv));
   for (const l of F.lamps) { const y = rgH0(l[0], l[1]); LAMPS.push({ p: [l[0] + 0.48, y + 1.5, l[1]], col: [1.0, 0.72, 0.36], s: 0.5, ground: [l[0] + 0.48, l[1] + 0.2], ph: LAMPS.length * 1.3, fire: false }); }
   if (lv === 2) for (const [t, x, z, v, k, lean, yaw, hideIf] of rgLithProps()) { add(t, x, z, v, k, lean); if (yaw != null) PLACE[PLACE.length - 1].yaw = yaw; if (hideIf) PLACE[PLACE.length - 1].hideIf = hideIf; } // (27 Dec) the Lithari's own things on their ledge
-  for (const p of lv === 2 ? rgTakenProps() : lv === 3 ? rgQuietProps() : lv === 4 ? rgHeartProps() : []) { add(p.t, p.x, p.z, p.v || 0, p.k || 1, p.lean); const e = PLACE[PLACE.length - 1]; if (p.yaw != null) e.yaw = p.yaw; if (p.y != null) e.y = p.y; if (p.bob) e.bob = p.bob; if (p.flat) e.flat = true; } // (27 Dec) the roots' grip on the great crystals; what hangs in the Quiet
+  for (const p of (lv === 2 ? rgTakenProps() : lv === 3 ? rgQuietProps() : lv === 4 ? rgHeartProps() : []).concat(typeof rgSideProps === 'function' ? rgSideProps(lv) : [])) { add(p.t, p.x, p.z, p.v || 0, p.k || 1, p.lean); const e = PLACE[PLACE.length - 1]; if (p.yaw != null) e.yaw = p.yaw; if (p.y != null) e.y = p.y; if (p.bob) e.bob = p.bob; if (p.flat) e.flat = true; if (p.hideIf) e.hideIf = p.hideIf; } // (28 Dec) and what marks the side ways' puzzles and challenges (deepside.js: rgSideProps) // (27 Dec) the roots' grip on the great crystals; what hangs in the Quiet
   if (!lv) { // the mountain's great thorns come down through the rock by the gate, and its small growth stands on the rim's shelf beside it
     add('gthorn_arch', 33.2, 83.6, 0, 1.5, 0.05); add('gthorn_spire', 46.9, 83.7, 0, 1.35, 0.05); add('gthorn_tangle', 33.2, 79.0, 1, 1.15, 0.08); add('gthorn_tangle', 47.0, 78.4, 0, 1.2, 0.08); add('gthorn_spire', 31.2, 75.9, 1, 1.05, 0.08); add('gthorn_arch', 49.2, 75.4, 1, 1.2, 0.06);
     for (const [x, z, v, k] of [[35.9, 79.2, 0, 0.8], [44.2, 78.7, 1, 0.9], [34.8, 76.9, 0, 1.0], [45.6, 76.4, 1, 1.0], [30.6, 79.2, 0, 1.2], [49.8, 78.2, 1, 1.2]]) add('stalagmite', x, z, v, k);
@@ -40307,7 +40352,7 @@ HUB_FIGHTS.or_after = { enc: (G) => (G.flags.rgAfterBoss === 'syltre'
 
 // ---------- what is said (words: mine, placeholders, round V's) ----------
 { const note = (t) => `<p class="dim" style="margin:10px 2px 0">${esc(t)}</p>`, hpLine = (G) => `<br><br><span class="dim">The party is at ${partyAlive(G).map((h) => h.hp + '/' + heroMaxHp(h)).join(', ')} HP.</span>`;
-  const relabel = () => { if (typeof buildPlaceLabels === 'function' && CUR_MAP === 'orrumroom') buildPlaceLabels(); }; // (the circle's name over the floor follows what lies or stands there)
+  const relabel = () => { if (typeof buildPlaceLabels === 'function' && CUR_MAP === 'orrumroom') buildPlaceLabels(); if (typeof refreshDock === 'function' && typeof MODE !== 'undefined' && MODE === 'map') refreshDock(); }; /* (28 Dec, later) and the bottom bar's button, which went on saying “The sliver” after an ending until the party took a step */ // (the circle's name over the floor follows what lies or stands there)
   const fightAt = (id, post) => { EX.busy = false; return startFight3(HUB_FIGHTS[id].enc(UI.G), { hubFight: id, post: EX.posts[post], arena: ORRM.arena.slice() }); };
   const SAY = {
     orrum: 'The room is round, and older than the hold above it. In its middle a giant of stone hangs over a circle of runes, bound from crown to claw, chained at the wrists and the hips to standing stones. A storm turns in each of his hands: blue in the left, red in the right. His eyes open, one of each colour. The voice does not come. He is looking at you.',
@@ -40365,8 +40410,318 @@ HUB_FIGHTS.or_after = { enc: (G) => (G.flags.rgAfterBoss === 'syltre'
 // ---------- the camera before him ----------
 // He is four times a hero's height: coming up to the circle the view eases north of the party, draws back and tips up, so that his crown is in the frame.
 { const _mc = mapCam; mapCam = function (x, z) { const m = _mc(x, z); if (CUR_MAP !== 'orrumroom') return m;
-    const L = ORRM.look, k = sstep(L.from, L.full, Math.hypot(x - ORRM.circle[0], z - ORRM.circle[1])); if (k <= 0) return m;
+    const L = ORRM.look, G = UI.G, gone = !!(G && G.done && G.done.or_boss) && !(G.flags && G.flags.rgAfterBoss && !G.done.or_after), k = sstep(L.from, L.full, Math.hypot(x - ORRM.circle[0], z - ORRM.circle[1])) * (gone ? 0.3 : 1); if (k <= 0) return m; // (28 Dec, later) once he has fallen there is no giant to frame: the view comes most of the way back down (it left the top half of the picture empty)
     const dist = m.dist * (1 + L.back * k), pitch = m.pitch - L.pitch * k; return Object.assign({}, m, { tgt: centreOn(x, hAt(x, z) + 0.3, z - L.north * k, dist, pitch), dist, pitch }); }; }
+// ---- deepside.js ----
+// ================= UNDER THE THORNSPIRE: THE SIDE WAYS' PUZZLES AND SIDE CHALLENGES (28 Dec) =================
+// V, 27 Dec 22:48: "Build the puzzles and side challengers and loot pool where and how get can add in more or rest after".
+// V's picks on the question card (27 Dec):
+//   puzzles: "Tablets and rune stones", "Cut the right roots", and his own: "Opens up a mini game where you have essentially a tablet with red and blue energy
+//     streams need to turn crystals and stones around to guide the energy streams to a destination without them colliding";
+//   side challenges: "Eel nest", "Guard the crystal", "Storm crossing".
+// V, 24 Dec: "actual puzzles and interactions with a few challenging for side content and rewards for progress not overly challenging but not super simple either".
+// Built from those. Each stands in a side area the place already had, or at a place the party has cleared:
+//   the Rootways    Cut the right roots (the hollow behind the roots);  the Eel Nest (a holed shelf off the path: a new side way);
+//   the Glass Caverns   the Storm-Table, V's own (the old camp);  Guard the crystal (the root-taken crystals at the east end, once the Lightning Elemental is beaten);
+//   the hold        the tablets give the rune stones' order (they can be read in the fallen hold too);
+//   the Quiet       the rune stones (the standing mirrors);
+//   the Heart       the storm crossing (the west edge of its floor).
+// MINE, placeholders to be said to V: every rule, number and word below; what each gives (pzReward: gold and Material now; the loot is the next part of his note).
+//   None of the six is on the way down: a party can pass every one of them by.
+
+// ---------- what a run remembers of them ----------
+function pzS(G) { G = G || UI.G; const D = (G.deep = G.deep || {}); return (D.pz = D.pz || {}); }
+const pzRng = (G, salt) => dgRng(G, salt); // fixed for the run, as the edge dungeons' own rolls are (dungeons.js)
+const pzNote = (t) => `<p class="dim" style="margin:10px 2px 0">${esc(t)}</p>`;
+const pzHurt = (G, n) => { const out = []; for (const h of partyAlive(G)) { const d = Math.min(n, Math.max(0, h.hp - 1)); h.hp -= d; out.push(d); } return out; }; // a puzzle's bite never puts a hero down: it leaves 1 HP
+// what each gives: a placeholder until the loot is placed (the next part of V's note). Told in the same window that ends the puzzle.
+const PZ_GIVES = { roots: { gold: 30, material: 2 }, runes: { gold: 45, material: 3 }, table: { gold: 40, material: 2 }, nest: { gold: 35, material: 3 }, guard: { gold: 35, material: 3 }, cross: { gold: 40, material: 2 } };
+function pzReward(G, id) { const r = PZ_GIVES[id], lines = [`+${r.gold} gold`, `+${r.material} Material`]; G.gold += r.gold; if (typeof tmKeepAdd === 'function') tmKeepAdd(G, 'material', r.material);
+  const extra = typeof fenceBonus === 'function' ? fenceBonus(G, r.gold) : 0; if (extra) { G.gold += extra; lines.push(`+${extra} gold (${ITEMS.fencescales.name})`); }
+  if (typeof deepLootFor === 'function') for (const e of deepLootFor(G, 'pz_' + id)) { addToBag(G, Object.assign({}, e)); lines.push(e.tool ? `${TOOLS[e.tool].name} (a Rogue’s tool)` : ITEMS[e.item].name); } // (the loot pool, when it is placed)
+  if (typeof save === 'function') save(); if (typeof refreshHud === 'function') refreshHud(); return lines; }
+const pzGot = (lines) => `<p>${lines.map(esc).join('<br>')}</p>`;
+// a window of a puzzle's own: `wire(sheet, done)` is given the sheet to draw in and listen on, and `done(v)` to close it with. A button marked data-act="choose" closes it with 'leave'.
+function pzOpen(html, wire) { return new Promise((resolve) => { openModal(html); const m = $('#modal'), sheet = m.querySelector('.sheet'); let over = false;
+    const done = (v) => { if (over) return; over = true; UI.modalResolve = null; m.classList.remove('open'); m.innerHTML = ''; resolve(v); };
+    UI.modalResolve = () => { if (over) return; over = true; resolve('leave'); }; wire(sheet, done); }); }
+const pzWait = (ms) => new Promise((r) => setTimeout(r, ms / Math.max(1, (typeof UI !== 'undefined' && UI.speed) || 1)));
+
+// ================= THE STORM-TABLE (V's own puzzle) =================
+// A slab of cut quartz, six squares by six. A blue stream comes in from its left edge and a red one from its right. The blue has to leave by the socket in the top
+// edge, the red by the socket in the bottom edge. On the slab lie crystals (a crystal turns a stream a quarter turn) and grooved stones (a stream runs along the groove
+// and stops across it); a tap turns one. A rock stops a stream and cannot be turned. The streams are let run when the party chooses, both at once:
+// if either fails to reach its socket nothing happens; if the two touch (pass through the same square) the table throws them back and every hero takes 2 damage.
+// Three boards; a run gets one of them. Each has exactly one answer (the search and its test: tools/rules_deepside.js; boards made by /home/claude/work/sb/build.js).
+// MINE: the whole of it past V's sentence; that the streams are run on a word and not as each piece is turned; the bite when they touch.
+const SB = { bite: 2,
+  DIRS: { E: [1, 0], W: [-1, 0], N: [0, -1], S: [0, 1] }, TURN: [{ E: 'N', N: 'E', W: 'S', S: 'W' }, { E: 'S', S: 'E', W: 'N', N: 'W' }], // a crystal lying '/' and lying '\'
+  boards: [
+    { B: { w: 6, h: 6, blue: { y: 4 }, red: { y: 2 }, goalB: { x: 3 }, goalR: { x: 4 }, pieces: [{ x: 1, y: 4, k: 'c' }, { x: 1, y: 1, k: 'c' }, { x: 3, y: 1, k: 'c' }, { x: 2, y: 2, k: 'c' }, { x: 2, y: 4, k: 'c' }, { x: 4, y: 4, k: 'c' }, { x: 2, y: 1, k: 's' }, { x: 3, y: 4, k: 's' }, { x: 1, y: 5, k: 'c' }, { x: 5, y: 3, k: 'c' }, { x: 3, y: 5, k: 'c' }, { x: 2, y: 5, k: 'c' }] }, sol: [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1], start: [1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 1, 1] },
+    { B: { w: 6, h: 6, blue: { y: 3 }, red: { y: 2 }, goalB: { x: 1 }, goalR: { x: 1 }, pieces: [{ x: 3, y: 3, k: 'c' }, { x: 3, y: 1, k: 'c' }, { x: 1, y: 1, k: 'c' }, { x: 4, y: 2, k: 'c' }, { x: 4, y: 4, k: 'c' }, { x: 1, y: 4, k: 'c' }, { x: 2, y: 3, k: 's' }, { x: 3, y: 4, k: 's' }, { x: 4, y: 0, k: 'c' }, { x: 0, y: 0, k: 'c' }, { x: 4, y: 5, k: 'c' }, { x: 0, y: 4, k: 'c' }, { x: 5, y: 1, k: 'r' }] }, sol: [0, 1, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], start: [1, 0, 0, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0] },
+    { B: { w: 6, h: 6, blue: { y: 3 }, red: { y: 1 }, goalB: { x: 1 }, goalR: { x: 2 }, pieces: [{ x: 3, y: 3, k: 'c' }, { x: 3, y: 0, k: 'c' }, { x: 1, y: 0, k: 'c' }, { x: 4, y: 1, k: 'c' }, { x: 4, y: 4, k: 'c' }, { x: 2, y: 4, k: 'c' }, { x: 3, y: 2, k: 's' }, { x: 4, y: 3, k: 's' }, { x: 0, y: 5, k: 'c' }, { x: 0, y: 0, k: 'c' }, { x: 5, y: 5, k: 'c' }, { x: 3, y: 5, k: 'c' }, { x: 1, y: 2, k: 'r' }] }, sol: [0, 1, 1, 0, 0, 0, 1, 1, 0, 1, 0, 1, 0], start: [1, 0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 1, 0] }],
+  // one stream's way over the board as it lies: the squares it passes, and how it ends ('goal', 'spill' over an edge, 'stone' across a groove, 'rock')
+  trace(B, st, who) { let x = who === 'b' ? 0 : B.w - 1, y = who === 'b' ? B.blue.y : B.red.y, d = who === 'b' ? 'E' : 'W'; const cells = [];
+    for (let n = 0; n < B.w * B.h * 4; n++) {
+      if (x < 0 || x >= B.w || y < 0 || y >= B.h) { const ok = who === 'b' ? (d === 'N' && y < 0 && x === B.goalB.x) : (d === 'S' && y >= B.h && x === B.goalR.x); return { cells, end: ok ? 'goal' : 'spill', out: [x, y, d] }; }
+      const i = B.pieces.findIndex((p) => p.x === x && p.y === y); cells.push([x, y]);
+      if (i >= 0) { const p = B.pieces[i], s = st[i] ? 1 : 0; if (p.k === 'r') return { cells, end: 'rock', out: [x, y, d] };
+        if (p.k === 's') { const along = s ? (d === 'N' || d === 'S') : (d === 'E' || d === 'W'); if (!along) return { cells, end: 'stone', out: [x, y, d] }; }
+        if (p.k === 'c') d = SB.TURN[s][d]; }
+      x += SB.DIRS[d][0]; y += SB.DIRS[d][1]; }
+    return { cells, end: 'loop', out: [x, y, d] }; },
+  run(B, st) { const b = SB.trace(B, st, 'b'), r = SB.trace(B, st, 'r'), key = (c) => c[0] + ',' + c[1], set = new Set(b.cells.map(key)), clash = r.cells.find((c) => set.has(key(c))) || null; return { b, r, clash, solved: b.end === 'goal' && r.end === 'goal' && !clash }; },
+  of(G) { const S = pzS(G); if (!S.table) { const n = Math.floor(pzRng(G, 0x7AB1)() * SB.boards.length) % SB.boards.length; S.table = { n, s: SB.boards[n].start.slice(), runs: 0, clashes: 0, solved: false }; } return S.table; },
+  // the board drawn: 50 to a square, a margin for the streams' doors and sockets
+  C: 50, M: 22, BLUE: '#6fc8ff', RED: '#ff5a7a',
+  xy(x, y) { return [SB.M + x * SB.C + SB.C / 2, SB.M + y * SB.C + SB.C / 2]; },
+  piece(p, s, i) { const [cx, cy] = SB.xy(p.x, p.y), h = SB.C / 2 - 5; let g = '';
+    if (p.k === 'r') g = `<path d="M${cx - h} ${cy + h - 4} L${cx - h + 3} ${cy - h + 8} L${cx - 4} ${cy - h} L${cx + h - 4} ${cy - h + 5} L${cx + h} ${cy + 4} L${cx + h - 8} ${cy + h} Z" fill="#221f30" stroke="#0c0a14" stroke-width="1.5"/><path d="M${cx - h + 5} ${cy - 2} L${cx + 2} ${cy - h + 7} M${cx - 3} ${cy + h - 5} L${cx + h - 7} ${cy + 2}" stroke="#3b3752" stroke-width="1.4" fill="none"/>`;
+    else if (p.k === 's') { const v = s ? 1 : 0; g = `<rect x="${cx - h}" y="${cy - h}" width="${h * 2}" height="${h * 2}" rx="7" fill="#57526e" stroke="#15131f" stroke-width="1.5"/><rect x="${cx - h + 3}" y="${cy - h + 3}" width="${h * 2 - 6}" height="${h * 2 - 6}" rx="5" fill="none" stroke="#8d88a8" stroke-width="1" opacity=".7"/>` +
+        (v ? `<rect x="${cx - 6}" y="${cy - h}" width="12" height="${h * 2}" fill="#14121e"/><path d="M${cx - 6} ${cy - h} V${cy + h} M${cx + 6} ${cy - h} V${cy + h}" stroke="#e8c468" stroke-width="1.2" opacity=".8"/>` : `<rect x="${cx - h}" y="${cy - 6}" width="${h * 2}" height="12" fill="#14121e"/><path d="M${cx - h} ${cy - 6} H${cx + h} M${cx - h} ${cy + 6} H${cx + h}" stroke="#e8c468" stroke-width="1.2" opacity=".8"/>`); }
+    else { const a = s ? [[cx - h + 4, cy - h + 4], [cx + h - 4, cy + h - 4]] : [[cx - h + 4, cy + h - 4], [cx + h - 4, cy - h + 4]]; // '\' runs top-left to bottom-right; '/' bottom-left to top-right
+      g = `<path d="M${cx} ${cy - h} L${cx + h} ${cy} L${cx} ${cy + h} L${cx - h} ${cy} Z" fill="#2a2748" stroke="#b9b2ea" stroke-width="1.2" opacity=".95"/><path d="M${a[0][0]} ${a[0][1]} L${a[1][0]} ${a[1][1]}" stroke="#f4f0ff" stroke-width="5" stroke-linecap="round"/><path d="M${a[0][0]} ${a[0][1]} L${a[1][0]} ${a[1][1]}" stroke="#8a7cd0" stroke-width="1.6" stroke-linecap="round"/>`; }
+    return `<g data-p="${i}" style="cursor:${p.k === 'r' ? 'default' : 'pointer'}">${g}<rect x="${cx - SB.C / 2}" y="${cy - SB.C / 2}" width="${SB.C}" height="${SB.C}" fill="transparent"/></g>`; },
+  svg(B, st, beams) { const C = SB.C, M = SB.M, W = B.w * C + M * 2, H = B.h * C + M * 2; let s = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:330px;display:block;margin:4px auto 2px;touch-action:manipulation" xmlns="http://www.w3.org/2000/svg">`;
+    s += `<rect x="${M - 4}" y="${M - 4}" width="${B.w * C + 8}" height="${B.h * C + 8}" rx="8" fill="#0f0d1a" stroke="#b08a38" stroke-width="2"/>`;
+    for (let i = 1; i < B.w; i++) s += `<path d="M${M + i * C} ${M} V${M + B.h * C}" stroke="#2a2740" stroke-width="1"/>`; for (let i = 1; i < B.h; i++) s += `<path d="M${M} ${M + i * C} H${M + B.w * C}" stroke="#2a2740" stroke-width="1"/>`;
+    // the two doors (a wedge pointing in) and the two sockets (a ring)
+    { const [, by] = SB.xy(0, B.blue.y), [, ry] = SB.xy(0, B.red.y), [gx] = SB.xy(B.goalB.x, 0), [hx] = SB.xy(B.goalR.x, 0);
+      s += `<path d="M2 ${by - 9} L${M - 5} ${by} L2 ${by + 9} Z" fill="${SB.BLUE}"/><path d="M${W - 2} ${ry - 9} L${W - M + 5} ${ry} L${W - 2} ${ry + 9} Z" fill="${SB.RED}"/>`;
+      s += `<circle cx="${gx}" cy="${M / 2 - 1}" r="8" fill="${beams && beams.b.end === 'goal' && beams.done ? SB.BLUE : '#0f0d1a'}" stroke="${SB.BLUE}" stroke-width="2.4"/><circle cx="${hx}" cy="${H - M / 2 + 1}" r="8" fill="${beams && beams.r.end === 'goal' && beams.done ? SB.RED : '#0f0d1a'}" stroke="${SB.RED}" stroke-width="2.4"/>`; }
+    B.pieces.forEach((p, i) => { s += SB.piece(p, st[i], i); });
+    if (beams) for (const [who, col] of [['b', SB.BLUE], ['r', SB.RED]]) { const T = beams[who], n = Math.min(beams.n, T.cells.length); if (!n) continue; const start = who === 'b' ? [M - 5, SB.xy(0, B.blue.y)[1]] : [W - M + 5, SB.xy(0, B.red.y)[1]]; const pts = [start].concat(T.cells.slice(0, n).map((c) => SB.xy(c[0], c[1])));
+        if (beams.n > T.cells.length && T.end === 'goal') pts.push(who === 'b' ? [SB.xy(B.goalB.x, 0)[0], M / 2 - 1] : [SB.xy(B.goalR.x, 0)[0], H - M / 2 + 1]);
+        const d = 'M' + pts.map((q) => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join(' L'); s += `<path d="${d}" stroke="${col}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".35"/><path d="${d}" stroke="${col}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="#ffffff" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/>`;
+        if (beams.n > T.cells.length && T.end !== 'goal') { const q = pts[pts.length - 1]; s += `<path d="M${q[0] - 6} ${q[1] - 6} L${q[0] + 6} ${q[1] + 6} M${q[0] - 6} ${q[1] + 6} L${q[0] + 6} ${q[1] - 6}" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>`; } }
+    if (beams && beams.clash && beams.showClash) { const [qx, qy] = SB.xy(beams.clash[0], beams.clash[1]); s += `<circle cx="${qx}" cy="${qy}" r="17" fill="#ffffff" opacity=".85"/><circle cx="${qx}" cy="${qy}" r="24" fill="none" stroke="#e8dcff" stroke-width="3"/>`; }
+    return s + '</svg>'; },
+  why(R) { const end = (T, name) => (T.end === 'goal' ? null : T.end === 'spill' ? `The ${name} stream runs off the table’s edge.` : T.end === 'stone' ? `The ${name} stream breaks on a stone, across its groove.` : T.end === 'rock' ? `The ${name} stream breaks on a rock.` : `The ${name} stream turns on itself and fades.`);
+    if (R.clash) return 'The two streams meet in one square. The table throws them back at you.'; return [end(R.b, 'blue'), end(R.r, 'red')].filter(Boolean).join(' '); },
+};
+HUB_SCENES.rgTable = async () => { const G = UI.G, T = SB.of(G), Bd = SB.boards[T.n].B;
+  if (T.solved) return infoModal('The Storm-Table', `<p class="lede">${esc('Both streams run their course across the slab, blue to the top and red to the foot, and do not touch. The table hums, very low.')}</p>${pzNote('Solved. Look only now.')}`, 'Leave');
+  const r = await pzOpen(`<h2>The Storm-Table</h2><p class="lede" style="margin:2px 0 2px;font-size:.92em">${esc('A slab of cut quartz, squared like a game board. Bring the blue stream to the socket at the top, and the red to the one at the foot.')}</p>
+    <div id="sbBoard"></div><p id="sbSay" class="dim" style="min-height:34px;margin:2px 2px 6px;font-size:.9em">${esc('Tap a crystal or a grooved stone to turn it. A crystal turns a stream; a stone passes it along its groove. The streams must not touch.')}</p>
+    <div style="display:flex;gap:8px"><button class="btn cta" data-pz="run" style="flex:2;width:auto"><span style="flex:1">Let the streams run</span></button><button class="btn" data-act="choose" data-i="0" style="flex:1;width:auto"><span style="flex:1">Leave</span></button></div>${pzNote('Placeholder: your idea of 27 Dec, as I read it. Streams that touch: every hero takes ' + SB.bite + ' damage. The pieces stay as you leave them.')}`,
+    (sheet, done) => { const box = sheet.querySelector('#sbBoard'), say = sheet.querySelector('#sbSay'), runBtn = sheet.querySelector('[data-pz="run"]'); let busy = false; const draw = (beams) => { box.innerHTML = SB.svg(Bd, T.s, beams); };
+      draw(null);
+      box.addEventListener('click', (e) => { if (busy) return; const g = e.target.closest('[data-p]'); if (!g) return; const i = +g.dataset.p; if (Bd.pieces[i].k === 'r') return; T.s[i] = T.s[i] ? 0 : 1; draw(null); });
+      runBtn.addEventListener('click', async () => { if (busy) return; busy = true; runBtn.disabled = true; T.runs++; const R = SB.run(Bd, T.s), beams = { b: R.b, r: R.r, clash: R.clash, n: 0, done: false, showClash: false }, last = Math.max(R.b.cells.length, R.r.cells.length) + 1;
+        // both streams grow a square at a time; if they are going to touch, they stop where the second one comes into the square the first has passed
+        let stopAt = last; if (R.clash) { const k = (c) => c[0] === R.clash[0] && c[1] === R.clash[1]; stopAt = Math.max(R.b.cells.findIndex(k), R.r.cells.findIndex(k)) + 1; }
+        for (let n = 1; n <= stopAt; n++) { beams.n = n; draw(beams); await pzWait(150); if (!sheet.isConnected) return; }
+        if (R.clash) { beams.showClash = true; draw(beams); const hurt = pzHurt(G, SB.bite); T.clashes++; say.textContent = SB.why(R) + (hurt.some((d) => d) ? ` Every hero takes ${SB.bite} damage.` : ''); say.style.color = '#ff8a8a'; if (typeof refreshHud === 'function') refreshHud(); if (typeof save === 'function') save(); await pzWait(1300); if (!sheet.isConnected) return; draw(null); }
+        else if (R.solved) { beams.done = true; beams.n = last + 1; draw(beams); say.textContent = 'Both streams reach their sockets, and do not touch.'; say.style.color = 'var(--gold)'; await pzWait(1100); T.solved = true; return done('solved'); }
+        else { beams.n = last + 1; draw(beams); say.textContent = SB.why(R); say.style.color = ''; await pzWait(900); if (!sheet.isConnected) return; }
+        busy = false; runBtn.disabled = false; }); });
+  if (typeof save === 'function') save();
+  if (r === 'solved') { const got = pzReward(G, 'table'); await infoModal('The Storm-Table', `<p class="lede">${esc('The table hums, and a drawer of cut stone slides out of its side. Whoever keeps this camp kept something in it.')}</p>${pzGot(got)}${pzNote('Placeholder. What lies in the drawer is set with the loot.')}`, 'Done'); } };
+
+// ================= THE TABLETS AND THE RUNE STONES =================
+// On the hold's table lie tablets that tell, in three lines, the order in which four signs were cut. In the Quiet, in the paving before the whole mirror, four
+// rune stones bear the same signs. Pressed in that order the mirror opens: it is a door. Pressed in any other, the stones go dark and the broken mirror's
+// splinters fly: every hero takes 2 damage, and it can be tried again. The order is set for the run; the three lines always fix it, and never state it outright.
+// A party that never got into the hold can still guess: there are 24 orders.
+// MINE: all of it; that the vault is the whole mirror; the four signs and their names; that the lines are shown again at the stones once they have been read.
+const RUNES = { bite: 2, ids: ['ring', 'spear', 'diamond', 'storm'], name: { ring: 'the Ring', spear: 'the Spear', diamond: 'the Diamond', storm: 'the Storm' },
+  glyph(id, col) { const c = col || '#e8c468'; return id === 'ring' ? `<circle cx="20" cy="20" r="11" fill="none" stroke="${c}" stroke-width="3"/><path d="M27 9 L33 3" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`
+      : id === 'spear' ? `<path d="M20 36 V12" stroke="${c}" stroke-width="3" stroke-linecap="round"/><path d="M20 3 L26 14 L14 14 Z" fill="${c}"/><path d="M14 28 H26" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`
+      : id === 'diamond' ? `<path d="M20 4 L33 20 L20 36 L7 20 Z" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round"/><path d="M7 20 H33" stroke="${c}" stroke-width="1.6"/>`
+      : `<path d="M25 3 L12 19 H21 L15 37 L30 17 H21 Z" fill="none" stroke="${c}" stroke-width="2.8" stroke-linejoin="round"/>`; },
+  icon(id, px) { return `<svg viewBox="0 0 40 40" width="${px || 18}" height="${px || 18}" style="vertical-align:-4px;margin:0 2px">${RUNES.glyph(id)}</svg>`; },
+  of(G) { const S = pzS(G); if (!S.runes) { const R = pzRng(G, 0x52A7), ord = RUNES.ids.map((id) => [R(), id]).sort((a, b) => a[0] - b[0]).map((a) => a[1]); S.runes = { order: ord, read: false, tries: 0, solved: false }; } return S.runes; },
+  // three lines that fix the order p0 p1 p2 p3 between them, none of them giving it outright. Shown in an order of their own.
+  clues(G) { const o = RUNES.of(G).order, N = (i) => RUNES.name[o[i]], cap = (t) => t.charAt(0).toUpperCase() + t.slice(1), L = [`${cap(N(2))} was cut after ${N(0)} and before ${N(3)}.`, `${cap(N(1))} was neither the first cut nor the last.`, `${cap(N(1))} was cut before ${N(2)}.`];
+    const R = pzRng(G, 0x52A8), k = Math.floor(R() * 3); return [L[k], L[(k + 1) % 3], L[(k + 2) % 3]]; },
+  cluesHtml(G) { return `<div style="margin:8px 2px;padding:8px 10px;border:1px solid #b08a3866;border-radius:10px;background:#1a172866">${RUNES.clues(G).map((t) => `<div style="margin:3px 0">${esc(t)}</div>`).join('')}<div class="dim" style="margin-top:6px;font-size:13px">${RUNES.ids.map((id) => RUNES.icon(id, 16) + esc(RUNES.name[id].replace(/^the /, ''))).join(' &nbsp; ')}</div></div>`; },
+  // every order the three lines allow: exactly one (rules_deepside.js checks it for every order there is)
+  fits(lines, names) { const perms = (a) => (a.length <= 1 ? [a] : a.flatMap((x, i) => perms(a.slice(0, i).concat(a.slice(i + 1))).map((p) => [x].concat(p)))); return perms(RUNES.ids).filter((p) => { const at = (id) => p.indexOf(id), o = names; return at(o[2]) > at(o[0]) && at(o[2]) < at(o[3]) && at(o[1]) !== 0 && at(o[1]) !== 3 && at(o[1]) < at(o[2]); }); } };
+// the hold's tablets: what they say (the hold standing or fallen)
+HUB_SCENES.rgHoldTablets = async () => { const G = UI.G, S = RUNES.of(G), fallen = !!(G.flags && G.flags.rgHoldFallen); S.read = true; if (typeof save === 'function') save();
+  return infoModal('The Tablets', `<p class="lede">${esc(fallen ? 'The table is on its side and half the slates are broken, but three lie whole where they fell. The Lithari cut their history small, and in order.' : 'Slates of cut quartz laid out in rows, each crowded with small angular marks. The Lithari cut their history small, and in order. Three of them are worn bright by handling.')}</p>${RUNES.cluesHtml(G)}${pzNote('Placeholder words. The same four signs are cut in stones somewhere below the hold. The order is set anew for each run.')}`, 'Leave'); };
+// the Quiet's standing mirrors, and the four stones before the whole one
+HUB_SCENES.rgMirror = async () => { const G = UI.G, S = RUNES.of(G);
+  const MIRROR = 'Two arches of cut stone, each holding a sheet of crystal as clear as still water. One is whole. The other has lost half its sheet, and the splinters have not fallen: they hang in the air beside it where they broke. Neither shows you standing here.';
+  if (S.solved) return infoModal('The Standing Mirrors', `<p class="lede">${esc('The whole mirror’s arch stands empty. Behind where its sheet was is a small room of cut stone, bare now. The four stones in the paving are dark.')}</p>${pzNote('Opened. Look only now.')}`, 'Leave');
+  for (;;) { const v = await pickModal('The Standing Mirrors', esc(MIRROR) + '<br><br>' + esc('In the paving before the whole mirror four stones are set in a row, a sign cut in each.') + pzNote('Placeholder words. A puzzle: the order is told somewhere above.'),
+      [{ v: 'press', label: 'Go to the four stones', text: S.read ? 'You have read the hold’s tablets.' : 'You have not found what tells their order.' }, { v: 'leave', label: 'Leave', text: 'You can come back.' }], { noClose: true });
+    if (v !== 'press') return;
+    const r = await pzOpen(`<h2>The Rune Stones</h2><p class="lede" style="margin-bottom:4px">${esc('Four stones in the paving, a sign cut in each. They give a little under the hand.')}</p>${S.read ? '<div class="dim" style="margin:6px 2px 0">From the hold’s tablets:</div>' + RUNES.cluesHtml(G) : ''}
+      <div id="rsRow" style="display:flex;gap:8px;justify-content:center;margin:12px 0 6px"></div><p id="rsSay" class="dim" style="min-height:22px;text-align:center;margin:4px 2px 10px">${esc('Press all four, one after another.')}</p>
+      <div class="choice"><button class="btn" data-pz="clear"><span style="flex:1"><span>Lift your hands</span><span class="tx">Start the order again. Nothing happens until the fourth stone is pressed.</span></span></button><button class="btn" data-act="choose" data-i="0"><span style="flex:1">Step back</span></button></div>${pzNote('Placeholder. A wrong order: every hero takes ' + RUNES.bite + ' damage, and it can be tried again.')}`,
+      (sheet, done) => { const row = sheet.querySelector('#rsRow'), say = sheet.querySelector('#rsSay'); let pressed = [], busy = false;
+        const draw = () => { row.innerHTML = RUNES.ids.map((id) => { const k = pressed.indexOf(id), on = k >= 0; return `<button data-rune="${id}" aria-label="${esc(RUNES.name[id])}" style="flex:1;max-width:84px;aspect-ratio:1/1.15;border-radius:12px;border:2px solid ${on ? '#e8c468' : '#5a5674'};background:${on ? '#3a3350' : '#221f30'};position:relative;padding:6px 4px 2px;cursor:pointer"><svg viewBox="0 0 40 40" style="width:70%;display:block;margin:0 auto">${RUNES.glyph(id, on ? '#ffeaa8' : '#a8a3bc')}</svg><span style="display:block;font-size:12px;color:${on ? '#ffeaa8' : '#a8a3bc'};margin-top:2px">${on ? k + 1 : '&nbsp;'}</span></button>`; }).join(''); };
+        draw();
+        row.addEventListener('click', async (e) => { if (busy) return; const b = e.target.closest('[data-rune]'); if (!b) return; const id = b.dataset.rune; if (pressed.includes(id)) return; pressed.push(id); draw();
+          if (pressed.length < 4) { say.textContent = `${pressed.length} of 4.`; return; } busy = true; await pzWait(500); done(pressed.join() === S.order.join() ? 'solved' : 'wrong'); });
+        sheet.querySelector('[data-pz="clear"]').addEventListener('click', () => { if (busy) return; pressed = []; draw(); say.textContent = 'Press all four, one after another.'; }); });
+    if (r === 'solved') { S.solved = true; const got = pzReward(G, 'runes'); await infoModal('The Mirror Opens', `<p class="lede">${esc('The fourth stone sinks, and the whole mirror’s sheet turns to mist and is gone. It was a door. Behind it is a room no bigger than a cupboard, cut square, and what the Lithari shut in it.')}</p>${pzGot(got)}${pzNote('Placeholder. What the vault holds is set with the loot.')}`, 'Done'); return; }
+    if (r === 'wrong') { S.tries++; const hurt = pzHurt(G, RUNES.bite); if (typeof refreshHud === 'function') refreshHud(); if (typeof save === 'function') save();
+      await infoModal('The Stones Go Dark', `<p class="lede">${esc('All four stones go dark together. Beside the broken mirror the hanging splinters turn in the air, all at once, and come at you.')}</p><p>${esc(hurt.some((d) => d) ? `Every hero takes ${RUNES.bite} damage.` : 'They have nothing left to take from you.')}</p>${pzNote('The stones rise again. The order has not changed.')}`, 'Go on'); continue; }
+    return; } };
+
+// ================= CUT THE RIGHT ROOTS (the hollow behind the roots, in the Rootways) =================
+// At the hollow's back wall five roots are knotted over a crack, and a light pulses along them one after another. Cut them in the order they pulse and the knot
+// falls open. Cut one out of turn and the roots scream: Rootblind Dryads come, on the wide ground at the hollow's mouth. After that fight the roots have knit whole
+// and pulse in a new order. The pulsing can be watched as often as the party likes.
+// MINE: all of it past "cut in the order they pulse, a wrong cut starts a fight" (the option V picked).
+const KNOT = { n: 5, pulse: 520, gap: 170,
+  seq(G, k) { const R = pzRng(G, 0x4007 + k * 97); return [0, 1, 2, 3, 4].map((i) => [R(), i]).sort((a, b) => a[0] - b[0]).map((a) => a[1]); },
+  of(G) { const S = pzS(G); if (!S.roots) S.roots = { seq: KNOT.seq(G, 0), fights: 0, solved: false }; return S.roots; },
+  crew(G) { return [['rootblind', 'rootblind'], ['rootblind', 'rootblind', 'rootblind'], ['rootblind', 'rootblind', 'rootblind', 'rootblind']][DEEP.tier((G && G.level) || 1)]; },
+  svg(cut) { const X = [40, 105, 170, 235, 300]; let s = '<svg viewBox="0 0 340 190" style="width:100%;max-width:360px;display:block;margin:8px auto 2px;touch-action:manipulation" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2" width="336" height="186" rx="10" fill="#0d0a0c"/><path d="M150 20 Q170 60 162 100 Q176 140 168 176" stroke="#1c2a52" stroke-width="5" fill="none" opacity=".8"/><path d="M150 20 Q170 60 162 100 Q176 140 168 176" stroke="#6fc8ff" stroke-width="1.2" fill="none" opacity=".5"/>';
+    X.forEach((x, i) => { const w = [8, -7, 6, -8, 7][i], d = `M${x - w} 8 Q${x + w * 1.4} 50 ${x - w * 0.6} 96 Q${x - w * 1.5} 140 ${x + w * 0.8} 182`, done = cut.includes(i);
+      s += `<g data-root="${i}" style="cursor:pointer" opacity="${done ? 0.38 : 1}"><path d="${d}" stroke="#120c0b" stroke-width="22" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#3e2c26" stroke-width="16" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#6e5244" stroke-width="7" fill="none" stroke-linecap="round"/>` +
+        `<path class="kglow" d="${d}" stroke="#d8ff9a" stroke-width="9" fill="none" stroke-linecap="round" opacity="0" style="transition:opacity .12s"/><path class="kglow" d="${d}" stroke="#ffffff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity="0" style="transition:opacity .12s"/>` +
+        [[x - w * 0.2, 46, -1], [x - w, 118, 1], [x + w * 0.2, 156, -1]].map(([tx, ty, sg]) => `<path d="M${tx + sg * 6} ${ty - 5} L${tx + sg * 17} ${ty} L${tx + sg * 6} ${ty + 5} Z" fill="#1c1210"/><path d="M${tx + sg * 11} ${ty - 2.4} L${tx + sg * 17} ${ty} L${tx + sg * 11} ${ty + 2.4} Z" fill="#d8402c"/>`).join('') +
+        (done ? `<path d="M${x - 20} 104 L${x + 20} 88" stroke="#0d0a0c" stroke-width="11"/><path d="M${x - 20} 100 L${x + 20} 84 M${x - 20} 108 L${x + 20} 92" stroke="#c9b08a" stroke-width="1.4"/>` : '') +
+        `<rect x="${x - 32}" y="4" width="64" height="182" fill="transparent"/></g>`; });
+    return s + '</svg>'; } };
+HUB_FIGHTS.rw_knot = { enc: (G) => ({ title: 'The Roots Scream', terrain: 'cave', enemies: KNOT.crew(G), kind: 'normal', deep: true, noScale: true, intro: 'The scream runs up the roots and out along the cliff. Blind heads turn toward it.' }),
+  win: (G, sum, notes) => { delete G.done.rw_knot; /* it can be fought again: once for each wrong cut */ const S = KNOT.of(G); S.fights++; S.seq = KNOT.seq(G, S.fights); notes.push('The blind ones are down. In the hollow the cut roots have knit whole again, and pulse in a new order.'); } };
+HUB_SCENES.rgHollow = async () => { const G = UI.G, S = KNOT.of(G);
+  if (S.solved) return infoModal('A Hollow Behind the Roots', `<p class="lede">${esc('The knot lies in pieces on the floor of the hollow, and the crack in the back wall stands open and empty.')}</p>${pzNote('Opened. Look only now.')}`, 'Leave');
+  const v = await pickModal('A Hollow Behind the Roots', esc('A pocket in the rock where the curtain of roots parts. At its back wall five roots are knotted over a crack, as thick as your wrist, and a light runs along them: one, then another, then another. Something is wedged in the crack behind them.') + pzNote('Placeholder words. A puzzle: cut them in the order they pulse. A wrong cut brings a fight.'),
+    [{ v: 'go', label: 'Go to the knot', text: 'Watch the roots, then cut.' }, { v: 'leave', label: 'Leave', text: 'You can come back.' }], { noClose: true });
+  if (v !== 'go') return;
+  const r = await pzOpen(`<h2>The Knot of Roots</h2><div id="knBox"></div><p id="knSay" class="dim" style="min-height:22px;text-align:center;margin:4px 2px 10px">${esc('Watch.')}</p>
+    <div class="choice"><button class="btn" data-pz="watch"><span style="flex:1"><span>Watch them again</span><span class="tx">The order does not change while you watch.</span></span></button><button class="btn" data-act="choose" data-i="0"><span style="flex:1">Step back</span></button></div>${pzNote('Placeholder. Tap a root to cut it. A root cut out of turn brings Rootblind Dryads, and the knot grows back in a new order.')}`,
+    (sheet, done) => { const box = sheet.querySelector('#knBox'), say = sheet.querySelector('#knSay'); let cut = [], busy = true;
+      const draw = () => { box.innerHTML = KNOT.svg(cut); }, glow = (i, on) => { const g = box.querySelector(`[data-root="${i}"]`); if (g) g.querySelectorAll('.kglow').forEach((e) => e.setAttribute('opacity', on ? (e.getAttribute('stroke') === '#ffffff' ? '0.9' : '0.85') : '0')); };
+      const play = async () => { busy = true; say.textContent = 'Watch.'; await pzWait(450); for (const i of S.seq) { if (!sheet.isConnected) return; if (cut.includes(i)) continue; glow(i, true); await pzWait(KNOT.pulse); glow(i, false); await pzWait(KNOT.gap); } if (!sheet.isConnected) return; busy = false; say.textContent = cut.length ? `${cut.length} of ${KNOT.n} cut. Cut the next.` : 'Now cut them, in that order.'; };
+      draw(); play();
+      box.addEventListener('click', async (e) => { if (busy) return; const g = e.target.closest('[data-root]'); if (!g) return; const i = +g.dataset.root; if (cut.includes(i)) return;
+        if (i !== S.seq[cut.length]) { busy = true; say.textContent = 'The root screams.'; say.style.color = '#ff8a8a'; glow(i, true); await pzWait(650); return done('wrong'); }
+        cut.push(i); draw(); if (cut.length === KNOT.n) { busy = true; say.textContent = 'The knot falls open.'; say.style.color = 'var(--gold)'; await pzWait(700); return done('solved'); } say.textContent = `${cut.length} of ${KNOT.n} cut. Cut the next.`; });
+      sheet.querySelector('[data-pz="watch"]').addEventListener('click', () => { if (!busy) play(); }); });
+  if (r === 'solved') { S.solved = true; const got = pzReward(G, 'roots'); return infoModal('The Knot Falls Open', `<p class="lede">${esc('The last root parts and the whole knot slides to the floor. In the crack behind it, wedged where the rock closed on it long ago, is what the roots had grown over.')}</p>${pzGot(got)}${pzNote('Placeholder. What the crack holds is set with the loot.')}`, 'Done'); }
+  if (r === 'wrong') { if (typeof save === 'function') save(); const at = SPOTS.find((x) => x.id === 'rw2'); EX.busy = false; return startFight3(HUB_FIGHTS.rw_knot.enc(G), { hubFight: 'rw_knot', arena: at && at.arena ? at.arena.slice() : [leader().x, leader().z] }); } };
+
+// ================= THE OLD CAMP (the Glass Caverns): the Storm-Table lies by its fire =================
+HUB_SCENES.rgCamp = async () => { const G = UI.G, T = SB.of(G); const CAMP = 'A tent of purple cloth pitched under a broken ring of gold, on a shelf of rock over the drop. Someone keeps this fire. Nobody is at it now.';
+  const v = await pickModal('An Old Camp', esc(CAMP) + '<br><br>' + esc(T.solved ? 'On a flat stone by the fire lies the slab of quartz, its two streams running clear.' : 'On a flat stone by the fire lies a slab of cut quartz, squared like a game board, with small crystals and stones set out on it. Two lights wait at its edges, one blue, one red.') + pzNote('Placeholder words. Who keeps the camp is not decided.'),
+    [{ v: 'table', label: 'Look at the slab', text: T.solved ? 'Solved.' : 'A puzzle: the Storm-Table.' }, { v: 'leave', label: 'Leave', text: 'You can come back.' }], { noClose: true });
+  if (v === 'table') return HUB_SCENES.rgTable(); };
+
+// ================= THE EEL NEST (a holed shelf off the Rootways' path) =================
+// Three waves of Arc Eels with no rest between: when the last eel of a wave is down the next comes up out of the stone at once. How many, by party level.
+// MINE: the numbers; that the eels of a new wave act from the round after they rise.
+// (The fight is 'rw_eels' and the spot 'rw_nest': a scene's spot named as a won fight is no longer live (hubs.js), and the shelf is still to be looked at after. The same for the
+// taken crystals below: fight 'gc_roots', spot 'gc_guard'.)
+const NEST = { waves: [[['arceel', 'arceel'], ['arceel', 'arceel'], ['arceel', 'arceel', 'arceel']], [['arceel', 'arceel'], ['arceel', 'arceel', 'arceel'], ['arceel', 'arceel', 'arceel']], [['arceel', 'arceel', 'arceel'], ['arceel', 'arceel', 'arceel'], ['arceel', 'arceel', 'arceel', 'arceel']]] };
+HUB_FIGHTS.rw_eels = { enc: (G) => { const W = NEST.waves[DEEP.tier((G && G.level) || 1)]; return { title: 'The Eel Nest', terrain: 'cave', enemies: W[0].slice(), waves: W.slice(1).map((w) => w.slice()), kind: 'elite', deep: true, noScale: true, intro: 'The holes in the shelf light one after another. They have felt you standing on their roof.' }; },
+  win: (G, sum, notes) => { pzS(G).nest = { done: true }; notes.push('The stone is still. Three times they came up, and nothing comes now.'); for (const l of pzReward(G, 'nest')) notes.push(l); notes.push('(Placeholder: what the nest holds is set with the loot.)'); } };
+// waves: a fight that names more of them goes on when the field is empty
+{ const _ce = checkEnd; checkEnd = function (C) { if (!C.result && C.enc && C.enc.waves && (C.waveN || 0) < C.enc.waves.length && heroesAll(C).some((h) => up(h)) && !C.units.some((u) => isEnemy(u) && !u.dead && !u.fled)) {
+      const ids = C.enc.waves[C.waveN || 0]; C.waveN = (C.waveN || 0) + 1; let first = null;
+      for (const id of ids) { const e = spawnEnemy(C, id); if (!e) continue; first = first || e; e.actedRound = true; emit(C, { t: 'summon', unit: e.uid }); e.intent = rollIntent(C, e, true); }
+      if (first) { emit(C, { t: 'callout', target: first.uid, text: `They come again: ${C.waveN + 1} of ${C.enc.waves.length + 1}`, cls: 'break' }); emit(C, { t: 'intents' }); return null; } }
+    return _ce.apply(this, arguments); }; }
+HUB_SCENES.rgNest = async () => { const G = UI.G; if (pzS(G).nest && pzS(G).nest.done) return infoModal('The Eel Nest', `<p class="lede">${esc('The shelf is holed like a honeycomb, each hole as wide as a shield and worn smooth. Nothing moves in them now.')}</p>${pzNote('Cleared. Look only now.')}`, 'Leave');
+  const v = await pickModal('The Eel Nest', esc('The shelf is holed like a honeycomb, each hole as wide as a shield and worn smooth. A blue light comes and goes far down in them. The stone hums under your feet.') + `<br><br><span class="dim">The party is at ${partyAlive(G).map((h) => h.hp + '/' + heroMaxHp(h)).join(', ')} HP.</span>` + pzNote('Placeholder words. A side challenge: three waves of Arc Eels, with no rest between them.'),
+    [{ v: 'go', label: 'Stamp on the stone', text: 'Three waves of Arc Eels. The next comes as the last one falls.' }, { v: 'leave', label: 'Leave it', text: 'You can come back.' }], { noClose: true });
+  if (v !== 'go') return; EX.busy = false; const e = rgLine(1).ends.nest; return startFight3(HUB_FIGHTS.rw_eels.enc(G), { hubFight: 'rw_eels', arena: e ? e.at.slice() : [leader().x, leader().z] }); };
+
+// ================= GUARD THE CRYSTAL (the root-taken crystals at the Glass Caverns' east end) =================
+// The roots have all but closed on the nearest of the three great crystals. Cut at them and they turn on it: keep the crystal standing for four rounds and they
+// wither. Strangling Roots strike the crystal, not the party, unless Taunted; one more rises at the start of the second round and of the third. If the crystal
+// breaks the fight is over and nothing is won (the party is unhurt by that); it cannot be tried twice.
+// MINE: all the numbers; the crystal as a thing on the party's side that can be warded, guarded and healed like a summoned ally; that losing it ends the fight.
+const GUARDX = { hp: 30, rounds: 4, crush: 4, rootHp: 16, rise: [2, 3], max: 5 };
+STATUS.guardcrystal = { name: 'The Great Crystal', icon: 'guard', color: '#cfe0ff', kind: 'trait', text: `Keep it standing until the end of round ${GUARDX.rounds}. The roots strike it unless they are Taunted.` };
+ENEMIES.stranglingroot = { name: 'Strangling Root', tier: 'regular', hp: GUARDX.rootHp, fig: 'rootwall', faction: 'thorn', xp: 3, gold: 0, strangler: true, noFallbackSec: true,
+  deepTraits: [['After the crystal', `It strikes the Great Crystal for ${GUARDX.crush}, not the party, unless it is Taunted.`]],
+  moves: [{ name: 'Crush', kind: 'attack', dt: 'phys', dmg: GUARDX.crush, n: 1, tg: 'crystal', tell: `${GUARDX.crush} physical damage to the Great Crystal.` }] };
+FOE_ART.stranglingroot = { w: 1.3, labY: 20 };
+const guardCrystal = (C) => C.units.find((u) => u.sid === 'greatcrystal' && up(u)) || null;
+{ const _pt = pickTargets; pickTargets = function (C, e, m, preview) { if (m && m.tg === 'crystal') { const c = guardCrystal(C); if (c) return [c.uid]; return _pt.call(this, C, e, Object.assign({}, m, { tg: 'random' }), preview); } return _pt.apply(this, arguments); }; }
+// its drawing: one of the great crystals, pale with a red edge, a root's coil at its foot (mine; the great crystals on the ledge are V's picture's)
+(() => { const K = V2K, { P, Pn, Sn, Cn, lin, def, U, pup } = K;
+  def(lin('gc57F', [[0, '#fbfcff'], [0.5, '#c9d2f8'], [1, '#7480c6']], 0, 0, 1, 1), lin('gc57D', [[0, '#b4bff0'], [1, '#3f4a8c']], 0, 0, 0, 1), lin('gc57R', [[0, '#6e5244'], [1, '#1c1210']], 0, 0, 0, 1));
+  PUP.e_greatcrystal = pup([
+    ['crys', [60, 126], () => { let s = Pn('M24 126 Q60 117 96 126 Z', '#0c0a16', 'opacity=".5"');
+      s += P('M30 124 L32 78 L41 62 L50 80 L50 124 Z', U('gc57D')) + P('M72 124 L72 86 L81 70 L90 86 L90 124 Z', U('gc57D'));
+      s += P('M42 124 L40 36 L60 4 L80 36 L78 124 Z', U('gc57F')) + Pn('M60 4 L80 36 L78 124 L60 124 Z', U('gc57D'), 'opacity=".7"') + Sn('M60 4 L60 124', '#ffffff', 1.2, 'opacity=".85"') + Sn('M40 36 L60 48 L80 36', '#ffffff', 1, 'opacity=".55"');
+      s += Sn('M80 36 L78 124', '#ff5a5a', 1.6, 'opacity=".7"') + Sn('M41 62 L50 80', '#ff5a5a', 1.2, 'opacity=".55"'); // the red edge of a taken crystal
+      { const d = 'M18 126 Q22 104 40 100 Q64 96 70 112 Q78 124 100 118'; s += Sn(d, '#120c0b', 11) + Sn(d, '#3e2c26', 7) + Sn(d, '#6e5244', 3); } // a root's coil over its foot
+      s += Pn('M36 100 L30 90 L42 96 Z', '#d8402c') + Pn('M74 108 L82 98 L80 112 Z', '#d8402c') + Cn(60, 60, 26, '#cfe0ff', 'opacity=".1"');
+      return s; }, true],
+  ], { idle: (t) => ({ breathe: Math.sin(t * 1.2) * 0.006 }), attack: () => ({}), hurt: () => ({ lean: 0.05 }), cheer: () => ({}) }, { glows: () => [['crys', 60, 56, '#cfe0ff', 0.035]] });
+  FIG.greatcrystal = (o) => PUP.e_greatcrystal.parts.map((p) => p.svg(o || {})).join(''); BUST_VB.greatcrystal = '26 0 68 70'; })();
+HUB_FIGHTS.gc_roots = { enc: (G) => { const t = DEEP.tier((G && G.level) || 1); return { title: 'Guard the Crystal', terrain: 'cave', enemies: ['stranglingroot', 'stranglingroot'].concat(t > 0 ? ['stranglingroot'] : []), kind: 'elite', deep: true, noScale: true, guard: { rise: t > 0 ? GUARDX.rise.slice() : GUARDX.rise.slice(0, 1) /* below level 4 one more root rises, not two */, extra: t > 1 ? 1 : 0 }, intro: 'The roots let go of the rock and turn, all together, on the crystal.' }; },
+  win: (G, sum, notes) => { const C = UI.C, kept = !(C && C.guardLost); pzS(G).guard = { done: true, kept };
+    if (kept) { notes.push('The roots wither back into the rock. The great crystal stands clear, and its red edge is already paling.'); for (const l of pzReward(G, 'guard')) notes.push(l); notes.push('(Placeholder: what the crystal gives is set with the loot.)'); }
+    else { sum.gold = 0; sum.xp = 0; sum.momentum = 0; sum.material = 0; sum.items = []; notes.push('The great crystal goes dark and the roots close over it. There is nothing here to save now.'); } } };
+{ const _sc = startCombat; startCombat = function (G, enc) { const C = _sc(G, enc); if (enc && enc.guard && !guardCrystal(C)) { const h = heroesUp(C)[0]; if (h) { const c = summon(C, h, { sid: 'greatcrystal', name: 'The Great Crystal', fig: 'greatcrystal', hp: GUARDX.hp, act: 'none', quick: true }); c.st.guardcrystal = { d: 99 }; c.object = true; C.guardUid = c.uid; for (const e of C.units.filter((u) => isEnemy(u) && u.def && u.def.strangler)) e.intent = rollIntent(C, e, true); } } return C; }; }
+{ const _rs = roundStartHooks; roundStartHooks = function (C) { _rs(C); if (C.result || !C.enc || !C.enc.guard) return; const g = C.enc.guard, n = (g.rise.includes(C.round) ? 1 : 0) + (C.round === 2 ? g.extra : 0);
+    for (let i = 0; i < n; i++) { if (C.units.filter((u) => isEnemy(u) && up(u)).length >= GUARDX.max) break; const e = spawnEnemy(C, 'stranglingroot'); if (!e) break; emit(C, { t: 'summon', unit: e.uid }); emit(C, { t: 'callout', target: e.uid, text: 'Another root rises', cls: 'venom' }); e.intent = rollIntent(C, e, true); } }; }
+{ const _re = roundEndHooks; roundEndHooks = function (C) { _re(C); if (C.result || !C.enc || !C.enc.guard) return; const c = guardCrystal(C);
+    if (c && C.round >= GUARDX.rounds) { emit(C, { t: 'callout', target: c.uid, text: 'The roots wither', cls: 'gold' }); for (const e of C.units.filter((u) => isEnemy(u) && up(u))) { e.hp = 0; e.dead = true; emit(C, { t: 'death', target: e.uid }); } C.result = 'win'; C.phase = 'over'; emit(C, { t: 'end', result: 'win' }); } }; }
+{ const _ce = checkEnd; checkEnd = function (C) { if (!C.result && C.enc && C.enc.guard && C.guardUid) { const c = byUid(C, C.guardUid);
+      if (c && !up(c)) { C.guardLost = true; emit(C, { t: 'callout', target: c.uid, text: 'The crystal breaks', cls: 'break' }); C.result = 'win'; C.phase = 'over'; emit(C, { t: 'end', result: 'win' }); return 'win'; }
+      if (!C.units.some((u) => isEnemy(u) && up(u)) && heroesAll(C).some((h) => up(h))) { if (C.round < Math.max(...C.enc.guard.rise)) return null; /* cut down early: more are still to rise */ } }
+    return _ce.apply(this, arguments); }; }
+HUB_SCENES.rgGuard = async () => { const G = UI.G, S = pzS(G).guard;
+  if (S && S.done) return infoModal('The Taken Crystals', `<p class="lede">${esc(S.kept ? 'The nearest of the three stands clear of the roots, taller than a house and pale as milk. Its red edge is fading.' : 'Where the nearest of the three stood, the roots have closed into a knot as big as a house. No light comes out of it.')}</p>${pzNote((S.kept ? 'Kept.' : 'Lost.') + ' Look only now.')}`, 'Leave');
+  const v = await pickModal('The Taken Crystals', esc('Three great crystals stand in the grip of roots as thick as a man. The nearest is almost closed over: only its point and one edge still show, and the edge is going red. The roots are tightening as you watch.') + `<br><br><span class="dim">The party is at ${partyAlive(G).map((h) => h.hp + '/' + heroMaxHp(h)).join(', ')} HP.</span>` + pzNote(`Placeholder words. A side challenge: keep the crystal (${GUARDX.hp} HP) standing until the end of round ${GUARDX.rounds}. One try.`),
+    [{ v: 'go', label: 'Cut at the roots', text: `They turn on the crystal. Hold them off for ${GUARDX.rounds} rounds.` }, { v: 'leave', label: 'Leave it', text: 'You can come back.' }], { noClose: true });
+  if (v !== 'go') return; EX.busy = false; const at = SPOTS.find((x) => x.id === 'gc2'); return startFight3(HUB_FIGHTS.gc_roots.enc(G), { hubFight: 'gc_roots', arena: at && at.arena ? at.arena.slice() : [leader().x, leader().z] }); };
+// (the fight's own banner when the crystal is lost: it ends as a fight won, with nothing won)
+{ const _bb = brushBanner; brushBanner = function (a, b) { if (a === 'Victory' && UI.C && UI.C.guardLost) return _bb.call(this, 'Too late', 'The crystal is broken'); return _bb.apply(this, arguments); };
+  const _im = infoModal; infoModal = function (title, html, btn) { if (title === 'Victory' && typeof MODE !== 'undefined' && MODE === 'fight' && UI.C && UI.C.guardLost) return _im.call(this, 'Too Late', html, btn); return _im.apply(this, arguments); }; }
+// the crystal stands at the west end of the party's line, on the line: behind the party it stood in front of their feet in the picture
+{ const _sx = slotXZ; slotXZ = function (side, i) { if (side < 0 && i === 3 && !FIGHT.wide && UI.C && UI.C.enc && UI.C.enc.guard) return [FIGHT.C[0] - 2.3, FIGHT.C[1] + 1.05]; return _sx.apply(this, arguments); }; }
+
+// ================= THE STORM CROSSING (the Heart: round the great crystal's west flank) =================
+// (28 Dec, later: it was a span off the floor's west edge, but there is no drop there: the Heart's floor ends at the cavern's wall. It lies where the lightning really falls.)
+// West of the great crystal the blue storm comes down on the Heart's floor again and again (rootfly.js draws those strikes), and a line of stepping stones runs through it. Three
+// stretches; for each the party picks one of two ways, and its best hero for that way rolls. A failed roll: the strike finds them, every hero takes 3 damage,
+// and they are across that stretch all the same. Two failures and the storm throws them back to the floor with nothing; it can be tried again.
+// MINE: all of it past "cross a causeway between lightning strikes, skill checks to find cover" (the option V picked).
+const CROSSWAY = { // where it lies, from the axis of the shaft: [x, z, size] of each stone from the floor's rim to the crystal's flank; the fallen ring piece; the coffer's lip
+  stones: [[-3.05, 4.25, 1.15], [-3.2, 3.6, 1.0], [-3.3, 2.95, 1.05], [-3.45, 2.3, 0.95]].map((q) => [RTG.ax + q[0], RTG.az + q[1], q[2]]), ring: [RTG.ax - 3.4, RTG.az + 2.62], end: [RTG.ax - 3.62, RTG.az + 1.7] }; // (they keep to the gap between the great crystal's foot and the Aether's cluster west of it: further round, that cluster stands between them and the lens)
+const CROSS = { bite: 3, fails: 2, legs: [
+  { title: 'The First Stretch', text: 'Open stone, black and glazed. The strikes come down on it in threes, then a gap, then threes again. Or nearly.', ways: [{ skill: 'wits', mod: 0, label: 'Count the strikes', text: 'and go on the gap.' }, { skill: 'finesse', mod: -10, label: 'Run it', text: 'and trust your feet on the glaze.' }] },
+  { title: 'The Middle', text: 'Half way, a piece of some fallen ring lies across the stones, as long as two men. It would be a roof, if it stood on its edge.', ways: [{ skill: 'might', mod: 0, label: 'Heave the stone up', text: 'and crouch under it while the storm spends itself.' }, { skill: 'lore', mod: -10, label: 'Read the storm', text: 'It leans before it falls. Stand where it is not leaning.' }] },
+  { title: 'The Last Stretch', text: 'The air here is white and tastes of metal, and the hair stands on your arms. The crystal’s flank is a dozen paces off.', ways: [{ skill: 'spirit', mod: 0, label: 'Walk. Do not run.', text: 'It strikes what flinches.' }, { skill: 'finesse', mod: -10, label: 'Sprint', text: 'A dozen paces is not far.' }] }] };
+HUB_SCENES.rgCross = async () => { const G = UI.G, S = pzS(G);
+  if (S.cross && S.cross.done) return infoModal('The Storm Crossing', `<p class="lede">${esc('The stepping stones run on through the blue storm, round the great crystal’s flank. The coffer at their far end is empty now.')}</p>${pzNote('Crossed. Look only now.')}`, 'Leave');
+  const v = await pickModal('The Storm Crossing', esc('West of the great crystal the blue storm comes down on the Heart’s floor again and again, and the floor there is fused black and smooth as glass. A line of old stepping stones runs through it, each no wider than a shield. At their far end, under the crystal’s flank, something catches the light.') + `<br><br><span class="dim">The party is at ${partyAlive(G).map((h) => h.hp + '/' + heroMaxHp(h)).join(', ')} HP.</span>` + pzNote(`Placeholder words. A side challenge: three stretches, a skill check for each. A failed check: every hero takes ${CROSS.bite} damage. Two failures and you are thrown back.`),
+    [{ v: 'go', label: 'Cross', text: 'Between the strikes.' }, { v: 'leave', label: 'Leave it', text: 'You can come back.' }], { noClose: true });
+  if (v !== 'go') return; let fails = 0; S.cross = S.cross || { tries: 0, done: false }; S.cross.tries++;
+  for (let i = 0; i < CROSS.legs.length; i++) { const L = CROSS.legs[i], best = (w) => { let bh = null, bc = -1; for (const h of partyAlive(G)) { const c = heroCheckChance(G, h, w.skill, w.mod); if (c > bc) { bc = c; bh = h; } } return { h: bh, chance: bc }; };
+    const opts = L.ways.map((w, k) => { const b = best(w); return { v: String(k), label: w.label, text: `${CLASSES[b.h.cls].name} rolls, ${w.text}`, pct: b.chance, pre: `<span class="badge" style="color:var(--gold)">${SKILLS[w.skill].name}${w.mod ? ' −' + Math.abs(w.mod) : ''}</span>` }; });
+    const k = await pickModal(L.title, esc(L.text) + (fails ? `<br><br><span class="dim">${esc('Struck once already. Once more and the storm has you off the stones.')}</span>` : ''), opts, { noClose: true }); const w = L.ways[+k || 0], b = best(w);
+    const ok = await rollCheck(b.h, b.chance, w.label);
+    if (!ok) { fails++; pzHurt(G, CROSS.bite); if (typeof refreshHud === 'function') refreshHud(); if (typeof save === 'function') save();
+      if (fails >= CROSS.fails) return infoModal('Thrown Back', `<p class="lede">${esc('The second strike lifts you off the stones. When you can see again you are back where you started, on your backs, and the crystal’s flank is as far away as it was.')}</p><p>${esc(`Every hero took ${CROSS.bite} damage, twice.`)}</p>${pzNote('It can be tried again.')}`, 'Go on');
+      await infoModal('The Strike Finds You', `<p class="lede">${esc('White, and a sound like a wall falling. You are still on the stones, and still moving.')}</p><p>${esc(`Every hero takes ${CROSS.bite} damage.`)}</p>`, 'Go on'); } }
+  S.cross.done = true; const got = pzReward(G, 'cross'); return infoModal('Under the Crystal’s Flank', `<p class="lede">${esc('A lip of fused stone no bigger than a table. What caught the light is a Lithari coffer of quartz and gold, welded to it by some old strike, its lid sprung. You take what is in it and go back the way the storm lets everything go back: slowly.')}</p>${pzGot(got)}${pzNote('Placeholder. What the coffer holds is set with the loot.')}`, 'Done'); };
+
+// ================= WHERE THEY STAND =================
+// (the hollow, the old camp, the mirrors and the hold's tablets had their spots already: their scenes are the ones above now)
+{ const H1 = HUBS.rootways, H2 = HUBS.glasscav, H4 = HUBS.theheart;
+  // the eel nest's shelf (rootgate.js: RTG_LV[1].side 'nest'): the spot is its near half, the fight its middle
+  { const e = rgLine(1).ends.nest; if (e && H1) H1.spots.push({ id: 'rw_nest', kind: 'scene', scene: 'rgNest', x: e.at[0], z: e.at[1] - 0.7, r: 0.95, label: 'The eel nest', lx: e.at[0], lz: e.at[1] + 0.9, ly: 1.3 }); }
+  // the nearest of the taken crystals, east of where the Lightning Elemental stood: once that fight is won
+  // (the crystal's own bulk fills the path's north side here, so the spot has to stand on the path itself. It is opened from its name only (byName: explore.js), never
+  // from a tap on the ground: a labelled spot opens when the ground at it is tapped, and here that would be any tap to walk on along the path)
+  { const q = rgAtW(0.47, 20.0), c = rgAtW(0.46, 21.3); if (H2) H2.spots.push({ id: 'gc_guard', kind: 'scene', scene: 'rgGuard', byName: true, x: q[0], z: q[1], r: 0.6, label: 'The taken crystals', lx: c[0], lz: c[1], ly: 3.1, live: (G) => !!G.done.gc2 }); }
+  // the storm crossing: the spot is the north-west of the Heart's floor, where the stepping stones leave it; its name hangs over the stones
+  { const c = rgLine(4).pads[0].c, q = CROSSWAY.stones[1]; if (H4) H4.spots.push({ id: 'th_cross', kind: 'scene', scene: 'rgCross', x: c[0] - 2.7, z: c[1] - 0.92, r: 0.8, label: 'The storm crossing', lx: q[0], lz: q[1], ly: 1.25 }); } }
+
+// ---------- what marks them in the places (art56.js; laid by rootgate.js with the places' other props) ----------
+function rgSideProps(lv) { const Y = RTG.Y[lv], P = [], flat = (t, x, z, k, v, o) => { const h = (PROP[t] ? PROP[t].h : 1) * k; P.push(Object.assign({ t, x, z: z + h / 2, v: v || 0, k, lean: 1.56, y: Y + 0.07 + 0.03 * k, flat: true }, o || {})); };
+  if (lv === 1) { const e = rgLine(1).ends.nest; if (e) { flat('nest_holes', e.at[0] - 0.7, e.at[1] - 0.75, 1.15); flat('nest_holes', e.at[0] + 1.6, e.at[1] - 1.3, 0.8); } }                          // the nest's holes, on its shelf
+  if (lv === 2) { const e = rgLine(2).ends.camp; if (e) P.push({ t: 'storm_table', x: e.at[0] + 0.55, z: e.at[1] + 1.35, v: 0, k: 1.1, lean: 0.06 }); }                                                 // the slab by the camp's fire
+  if (lv === 3) { const e = rgLine(3).ends.mirrors; if (e) flat('rune_stones', e.at[0] - 0.95, e.at[1] - 0.15, 1.0); }                                                       // the four stones before the whole mirror
+  if (lv === 4) { // the storm crossing: stepping stones from the floor's north-west rim round the great crystal's west flank, where the Aether's strikes come down (rootfly.js: rgStrike, 'near'),
+    // a fallen piece of a ring across them half way, and the coffer on its lip of stone at their end. Each lies at the rough floor's own height there.
+    const lay = (t, x, z, k, v) => flat(t, x, z, k, v, { y: rgHL(4, x, z) + 0.06 }), crossed = (G) => !!(G && G.deep && G.deep.pz && G.deep.pz.cross && G.deep.pz.cross.done);
+    CROSSWAY.stones.forEach((q, i) => lay('storm_stone', q[0], q[1], q[2], i)); lay('storm_ring', CROSSWAY.ring[0], CROSSWAY.ring[1], 1.0, 0); const e = CROSSWAY.end;
+    P.push({ t: 'storm_coffer', x: e[0], z: e[1], v: 0, k: 1, lean: 0.04, hideIf: (G) => crossed(G) }, { t: 'storm_coffer', x: e[0], z: e[1], v: 1, k: 1, lean: 0.04, hideIf: (G) => !crossed(G) }); }
+  return P; }
 // ---- fight3d.js ----
 // ================= FIGHT ON THE MAP: the demo's combat engine, played out by the puppets in the diorama =================
 const KIND_COLOR = { phys: '#ffb38a', magic: '#cfb8ff', buff: '#7fdc8a', heal: '#7fdc8a', debuff: '#ff8a8a', summon: '#c9e86a', execute: '#ff5a4a', ult: '#ffd27a' };
