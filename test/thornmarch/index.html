@@ -31239,7 +31239,7 @@ if (typeof STAR_PROPS !== 'undefined') Object.assign(PROP, STAR_PROPS);
 // under them and a fire inside; a forge of stone blocks; a stone table with rune tablets and a lantern; a barricade of stakes and round shields
 // against the thorns; pale crystal. Standing props in the game's own prop style (ink outline, gradient shading). Looks only, PLACEHOLDERS until
 // V's OK. vb = the drawing's size, h = height in the world, lights = glowing points [x, y, colour, size], n = how many variants.
-const PROP55_IDS = ['lith_door', 'lith_statue', 'lith_wall', 'lith_banner', 'lith_tent', 'lith_forge', 'lith_tablets', 'lith_barricade', 'lith_gate', 'lith_ruin', 'lith_pillar', 'lith_ring', 'lith_lantern', 'lith_crystal'];
+const PROP55_IDS = ['lith_door', 'lith_door_open', 'lith_statue', 'lith_wall', 'lith_banner', 'lith_tent', 'lith_forge', 'lith_tablets', 'lith_barricade', 'lith_gate', 'lith_ruin', 'lith_pillar', 'lith_ring', 'lith_lantern', 'lith_crystal'];
 {
   const g = G2;
   const DX = '<defs>' + [
@@ -31409,15 +31409,28 @@ const PROP55_IDS = ['lith_door', 'lith_statue', 'lith_wall', 'lith_banner', 'lit
   // ---------- CRYSTAL: pale crystal standing out of the stone ----------
   // ---------- THE HOLD'S DOOR, from outside (27 Dec; V's picture of the ruined hold: "a gate with two statues"): an arch of cut blocks set in the cliff, a gold diamond for its keystone,
   // two leaves of dark stone with the sign cut on each and a seam of blue light between them, three steps up to it ----------
-  PROP.lith_door = { vb: [260, 300], h: 6.4, lights: [[130, 176, '#8fd8ff', 0.55]], svg: () => {
+  // (27 Dec, night) the same door standing OPEN (lith_door_open): the leaves swung in, the dark of the passage, the court's firelight far inside and on the steps.
+  // The two stand in the same place and swap (hideIf) when the door is opened by the test or broken by the attack (rootgate.js: rgDoorOpen).
+  const door55 = (open) => {
     let s = DX + '<defs>' + lin('p55Seam', [[0, '#eaf6ff'], [0.5, '#8fd8ff'], [1, '#3a78d0']], 0, 0, 0, 1) + lin('p55Leaf', [[0, '#34324a'], [0.5, '#1f1d30'], [1, '#0c0b16']], 0, 0, 0, 1) + '</defs>';
     // the wall the arch is set in: broken along its head
     s += P('M20 262 L20 46 L34 30 L52 40 L70 18 L104 8 L130 4 L168 8 L196 22 L214 14 L232 34 L240 50 L240 262 Z', g('p55StV')) + joints('M20 78 L64 78 M196 78 L240 78 M20 110 L44 110 M216 110 L240 110 M44 46 L44 78 M216 44 L216 78 M88 14 L88 30 M172 12 L172 30');
     // the leaves and the seam
-    s += Pn('M78 262 L78 118 A52 52 0 0 1 182 118 L182 262 Z', g('p55Leaf')) + Sn('M78 262 L78 118 A52 52 0 0 1 182 118 L182 262', '#0a0912', 3);
-    s += Sn('M88 262 L88 122 A42 42 0 0 1 124 80 M172 262 L172 122 A42 42 0 0 0 136 80', '#4a4866', 1.4, 'opacity=".7"') + Sn('M88 200 L124 200 M136 200 L172 200 M88 150 L124 150 M136 150 L172 150', '#4a4866', 1.2, 'opacity=".55"');
-    s += sig(106, 176, 13, '#c9a348', 1.6) + sig(154, 176, 13, '#c9a348', 1.6);
-    s += Pn('M124 262 L124 70 L136 70 L136 262 Z', '#8fd8ff', 'opacity=".16"') + Pn('M128 262 L128 68 L132 68 L132 262 Z', g('p55Seam')) + Sn('M130 262 L130 68', '#f4fbff', 1.1);
+    if (open) { // the passage: dark, its floor running in, two piers of the court far inside and the fire between them
+      s += Pn('M78 262 L78 118 A52 52 0 0 1 182 118 L182 262 Z', '#07060d') + Pn('M78 262 L106 232 L154 232 L182 262 Z', '#2a2233') + Sn('M106 232 L154 232', '#4a3b3a', 1.2, 'opacity=".7"');
+      s += Pn('M110 232 L110 176 L117 176 L117 232 Z', '#191624') + Pn('M143 232 L143 176 L150 176 L150 232 Z', '#191624') + Pn('M106 176 A24 24 0 0 1 154 176 L150 176 A20 20 0 0 0 110 176 Z', '#191624');
+      for (const [r, o] of [[44, 0.07], [37, 0.08], [30, 0.09], [23, 0.1], [16, 0.12], [10, 0.16]]) s += Cn(130, 224, r, '#ff9d3c', `opacity="${o}"`);
+      s += flame(130, 233, 0.34);
+      s += Pn('M94 262 L118 236 L142 236 L166 262 Z', '#ffb45a', 'opacity=".16"');
+      // the leaves, swung in against the passage walls
+      for (const d of [-1, 1]) { const x = 130 + d * 52, xi = 130 + d * 31; s += Pn(`M${x} 262 L${x} 96 L${xi} 118 L${xi} 244 Z`, g('p55Leaf')) + Sn(`M${xi} 118 L${xi} 244`, '#5a5878', 1.4, 'opacity=".8"') + Sn(`M${x} 262 L${xi} 244`, '#0a0912', 1.6) + Sn(`M${(x + xi) / 2} 150 L${(x + xi) / 2} 214`, '#c9a348', 1.3, 'opacity=".7"') + Sn(`M${xi} 200 L${x} 206 M${xi} 150 L${x} 146`, '#4a4866', 1.1, 'opacity=".5"'); }
+      s += Sn('M78 262 L78 118 A52 52 0 0 1 182 118 L182 262', '#0a0912', 3);
+    } else {
+      s += Pn('M78 262 L78 118 A52 52 0 0 1 182 118 L182 262 Z', g('p55Leaf')) + Sn('M78 262 L78 118 A52 52 0 0 1 182 118 L182 262', '#0a0912', 3);
+      s += Sn('M88 262 L88 122 A42 42 0 0 1 124 80 M172 262 L172 122 A42 42 0 0 0 136 80', '#4a4866', 1.4, 'opacity=".7"') + Sn('M88 200 L124 200 M136 200 L172 200 M88 150 L124 150 M136 150 L172 150', '#4a4866', 1.2, 'opacity=".55"');
+      s += sig(106, 176, 13, '#c9a348', 1.6) + sig(154, 176, 13, '#c9a348', 1.6);
+      s += Pn('M124 262 L124 70 L136 70 L136 262 Z', '#8fd8ff', 'opacity=".16"') + Pn('M128 262 L128 68 L132 68 L132 262 Z', g('p55Seam')) + Sn('M130 262 L130 68', '#f4fbff', 1.1);
+    }
     // the arch: voussoirs, a gold line round the opening, the keystone
     s += P('M34 118 A96 96 0 0 1 226 118 L182 118 A52 52 0 0 0 78 118 Z', g('p55StL'));
     for (let a = 20; a < 180; a += 20) { if (a === 80 || a === 100) continue; const r = a * Math.PI / 180, c = Math.cos(r), n = Math.sin(r); s += joints(`M${(130 - 54 * c).toFixed(1)} ${(118 - 54 * n).toFixed(1)} L${(130 - 94 * c).toFixed(1)} ${(118 - 94 * n).toFixed(1)}`); }
@@ -31430,8 +31443,11 @@ const PROP55_IDS = ['lith_door', 'lith_statue', 'lith_wall', 'lith_banner', 'lit
     s += cloth('M42 136 L70 136 L70 204 L63 194 L56 210 L49 196 L42 206 Z', 'M42 140 L70 140') + sig(56, 164, 9, '#d6ccf0', 1.3) + cloth('M190 136 L218 136 L218 200 L204 188 L190 202 Z', 'M190 140 L218 140') + sig(204, 162, 9, '#d6ccf0', 1.3);
     // three steps, crystal taking hold at their ends
     for (let i = 0; i < 3; i++) { const x0 = 14 + i * 14, x1 = 246 - i * 14, y = 292 - i * 10; s += P(`M${x0} ${y} L${x1} ${y} L${x1 - 3} ${y - 10} L${x0 + 3} ${y - 10} Z`, g(i % 2 ? 'p55St' : 'p55StL')) + Sn(`M${x0 + 4} ${y - 8.6} L${x1 - 4} ${y - 8.6}`, '#e6e2f2', 1, 'opacity=".4"'); }
+    if (open) s += Pn('M92 262 L168 262 L200 292 L60 292 Z', '#ffb45a', 'opacity=".13"') + Pn('M108 262 L152 262 L168 292 L92 292 Z', '#ffd98a', 'opacity=".1"');
     s += shard(22, 292, 30, 6, -4) + shard(34, 292, 18, 5, 3) + shard(238, 292, 34, 7, 5) + shard(226, 292, 16, 5, -3);
-    return s; } };
+    return s; };
+  PROP.lith_door = { vb: [260, 300], h: 6.4, lights: [[130, 176, '#8fd8ff', 0.55]], svg: () => door55(false) };
+  PROP.lith_door_open = { vb: [260, 300], h: 6.4, lights: [[130, 226, '#ffb45a', 0.5]], svg: () => door55(true) };
 
   // ---------- A STONE KEEPER: one of the two figures cut in stone that keep the hold's door. A Lithari in a long robe, a crown of crystal, a spear in one hand and a shield with the sign at its side. Form 1 is its mirror. ----------
   PROP.lith_statue = { vb: [120, 240], h: 4.4, n: 2, svg: (v) => {
@@ -31459,7 +31475,7 @@ const PROP55_IDS = ['lith_door', 'lith_statue', 'lith_wall', 'lith_banner', 'lit
     ? shard(30, 106, 48, 8, -8) + shard(74, 106, 40, 8, 9) + shard(50, 106, 84, 11, 3) + shard(38, 106, 26, 6, -3) + shard(64, 106, 22, 6, 4)
     : shard(66, 106, 58, 9, 12) + shard(40, 106, 66, 10, -6) + shard(54, 106, 30, 7, 2) + shard(24, 106, 20, 5, -5) + shard(80, 106, 18, 5, 6)) + El(50, 107, 34, 4.4, g('p55StD')) };
 }
-const ART55_OBR = { lith_banner: 0.12, lith_tent: 1.15, lith_forge: 1.0, lith_tablets: 0.7, lith_barricade: 0.9, lith_gate: 0, lith_door: 0, lith_statue: 0, lith_ruin: 0.9, lith_wall: 0.8, lith_pillar: 0.3, lith_ring: 0.7, lith_lantern: 0.14, lith_crystal: 0.4 };
+const ART55_OBR = { lith_banner: 0.12, lith_tent: 1.15, lith_forge: 1.0, lith_tablets: 0.7, lith_barricade: 0.9, lith_gate: 0, lith_door: 0, lith_door_open: 0, lith_statue: 0, lith_ruin: 0.9, lith_wall: 0.8, lith_pillar: 0.3, lith_ring: 0.7, lith_lantern: 0.14, lith_crystal: 0.4 };
 // ---- art56.js ----
 // ================= ART 56: THE QUIET, AND THE ROOT-TAKEN CRYSTALS (27 Dec; the other two of V's four pictures) =================
 // V, 27 Dec 13:34: "How the holds and areas and side areas look in addition to what we have use these to enhance".
@@ -38771,12 +38787,15 @@ function rgObst(lv) { // what stands in the way of walking in place lv: [x, z, r
 // (27 Dec, from V's pictures of the hold) what the Lithari have standing on the Glass Caverns' ledge: [prop, x, z, form, size, lean, turned by].
 // The hold's great door and its two keepers are drawn standing figures, turned to face out from the cliff as the hold's stonework does
 // (see rgTurnProps); lanterns before the door, a banner and a length of a fallen ring beside it; and the old camp on its shelf (a side way).
-function rgLithProps() { const a0 = RTG.hold, P = [], H = rgHoldParts(), put = (t, a, r, v, k, lean, yaw) => { const q = rgAtW(a, r); P.push([t, q[0], q[1], v || 0, k || 1, lean, yaw]); };
-  put('lith_door', a0, 21.62, 0, 1, 0.05, a0); for (const st of H.statues) put('lith_statue', st.a, st.r, st.sd < 0 ? 0 : 1, 1, 0.08, st.a);
+// (27 Dec, night) the door is drawn twice in the same place, shut and open, and the two swap: it stands open once the test is passed or its guard is dead.
+function rgDoorOpen(G) { const f = (G && G.flags) || {}; return !!(f.rgTested || f.rgHoldAttack || f.rgHoldFallen); }
+function rgLithProps() { const a0 = RTG.hold, P = [], H = rgHoldParts(), put = (t, a, r, v, k, lean, yaw, hideIf) => { const q = rgAtW(a, r); P.push([t, q[0], q[1], v || 0, k || 1, lean, yaw, hideIf]); };
+  put('lith_door', a0, 21.62, 0, 1, 0.05, a0, (G) => rgDoorOpen(G)); for (const st of H.statues) put('lith_statue', st.a, st.r, st.sd < 0 ? 0 : 1, 1, 0.08, st.a);
   put('lith_lantern', a0 - 0.088, 20.95); put('lith_lantern', a0 + 0.088, 20.95); // (a banner and a length of ring stood to the door's east at first: that ground is the first root-taken crystal's now)
   const e = rgLine(2).ends.camp.at, at = (t, dx, dz, v, k) => P.push([t, e[0] + dx, e[1] + dz, v || 0, k || 1]);
   // the camp: the tent stands to the east of where the spur comes onto the shelf, so the party can walk round to its open side (it stood in the spur's mouth at first and shut the shelf off)
-  at('lith_tent', RTG_CAMP.tent[0], RTG_CAMP.tent[1], 0, 0.95); at('lith_pillar', -2.0, -0.2, 1, 0.9); at('lith_banner', 2.35, 0.55, 0, 0.9); at('lith_crystal', 1.6, 1.45, 0, 0.85); at('lith_crystal', -1.7, 1.4, 1, 0.7); return P; }
+  at('lith_tent', RTG_CAMP.tent[0], RTG_CAMP.tent[1], 0, 0.95); at('lith_pillar', -2.0, -0.2, 1, 0.9); at('lith_banner', 2.35, 0.55, 0, 0.9); at('lith_crystal', 1.6, 1.45, 0, 0.85); at('lith_crystal', -1.7, 1.4, 1, 0.7);
+  put('lith_door_open', a0, 21.62, 0, 1, 0.05, a0, (G) => !rgDoorOpen(G)); /* the door's open twin: last, so the ten above keep their places in the list */ return P; }
 var RTG_CAMP = { tent: [1.15, -0.6], spot: [-0.3, 0.85, 0.9] }; // from the shelf's middle: where the tent stands, and the ground to stand on to look at it
 // (27 Dec, from V's picture of the lilac void) what hangs and stands in the Quiet. y: the height its foot is held at (it hangs in the air); bob: [how far, how fast, where in its swing].
 var RTG_QUIET = { mirrorSpot: [0.1, 0.5], poolSpot: [-0.8, 0.4], ring: [Math.PI + 0.13, 8.6, 0.68], pool: [0.2, 0.85, 0.7], shade: [0.2, -1.45] }; // (the pool's shelf lies clear of the arch of the way down, which stands between it and the lens further east; the ring hangs clear of the shelf's west end; the party stands to the pool's side, because a party stood before it hides it) // pool: where its near rim lies from the shelf's middle, and its size
@@ -38801,7 +38820,7 @@ function rgTakenProps() { const P = [], T = rgTakenAt(); for (const [a, r, v, k]
 function rgLayout(lv, add) {
   const F = rgFeatures(), sc = rgScenery(); OBJS.push(...sc.objs); OBST.push(...rgObst(lv));
   for (const l of F.lamps) { const y = rgH0(l[0], l[1]); LAMPS.push({ p: [l[0] + 0.48, y + 1.5, l[1]], col: [1.0, 0.72, 0.36], s: 0.5, ground: [l[0] + 0.48, l[1] + 0.2], ph: LAMPS.length * 1.3, fire: false }); }
-  if (lv === 2) for (const [t, x, z, v, k, lean, yaw] of rgLithProps()) { add(t, x, z, v, k, lean); if (yaw != null) PLACE[PLACE.length - 1].yaw = yaw; } // (27 Dec) the Lithari's own things on their ledge
+  if (lv === 2) for (const [t, x, z, v, k, lean, yaw, hideIf] of rgLithProps()) { add(t, x, z, v, k, lean); if (yaw != null) PLACE[PLACE.length - 1].yaw = yaw; if (hideIf) PLACE[PLACE.length - 1].hideIf = hideIf; } // (27 Dec) the Lithari's own things on their ledge
   for (const p of lv === 2 ? rgTakenProps() : lv === 3 ? rgQuietProps() : []) { add(p.t, p.x, p.z, p.v || 0, p.k || 1, p.lean); const e = PLACE[PLACE.length - 1]; if (p.yaw != null) e.yaw = p.yaw; if (p.y != null) e.y = p.y; if (p.bob) e.bob = p.bob; if (p.flat) e.flat = true; } // (27 Dec) the roots' grip on the great crystals; what hangs in the Quiet
   if (!lv) { // the mountain's great thorns come down through the rock by the gate, and its small growth stands on the rim's shelf beside it
     add('gthorn_arch', 33.2, 83.6, 0, 1.5, 0.05); add('gthorn_spire', 46.9, 83.7, 0, 1.35, 0.05); add('gthorn_tangle', 33.2, 79.0, 1, 1.15, 0.08); add('gthorn_tangle', 47.0, 78.4, 0, 1.2, 0.08); add('gthorn_spire', 31.2, 75.9, 1, 1.05, 0.08); add('gthorn_arch', 49.2, 75.4, 1, 1.2, 0.06);
@@ -38827,7 +38846,7 @@ function rgPostAt(lv, f, n) { // where a fight's foes stand before it starts: in
 function rgPosts(lv) { const P = {}, Q = RTG_LV[lv].quest; for (const f of RTG_LV[lv].fights || []) P[f.id] = { get ids() { return deepCrew(f.id); }, get at() { return rgPostAt(lv, f, deepCrew(f.id).length); } };
   if (Q) { // the people of the quest line stand on the map as a place's foes do, but none of them is a fight's post: walking up to them starts nothing by itself (deepquest.js)
     P.gc_dryadfig = { ids: ['chargeddryad'], at: [rgAtW(Q.dryad[0], Q.dryad[1])], when: (G) => !G.flags.rgHoldFallen };
-    P.gc_rhalek = { ids: ['rhalek'], at: [rgAtW(Q.rhalek[0], Q.rhalek[1])], when: (G) => !G.done.gc_test && !G.flags.rgHoldFallen };
+    P.gc_rhalek = { ids: ['rhalek'], at: [rgAtW(Q.rhalek[0], Q.rhalek[1])], when: (G) => !G.done.gc_test && !G.flags.rgHoldFallen && !G.flags.rgHoldAttack };
     P.gc_rhalek2 = { ids: ['rhalek'], at: [rgAtW(Q.rhalekAside[0], Q.rhalekAside[1])], when: (G) => !!G.done.gc_test && !G.flags.rgHoldFallen }; }
   return P; }
 function rgFightSpot(f) { return f.a + f.dir * (RTG_POST - RTG_LEAD) / f.r; } // the angle of the middle of the ground that starts the fight
@@ -39203,7 +39222,7 @@ function deepDischarge(C, e) { const H = heroesUp(C); if (!H.length) return; con
 
 // ---------- what the fight screen says and shows of them ----------
 { const _ui = unitInfo; unitInfo = function (u) { const r = _ui.apply(this, arguments); const d = u && u.def; if (!d || !isEnemy(u) || !d.deepTraits) return r;
-    const kv = document.querySelector('#modal .kv'); if (kv) kv.insertAdjacentHTML('beforeend', d.deepTraits.map(([a, b]) => `<b>${esc(a)}</b><span>${esc(b)}</span>`).join(''));
+    const kv = document.querySelector('#modal .kv'); if (kv) kv.insertAdjacentHTML('beforeend', d.deepTraits.map((row) => (typeof row === 'function' ? row(UI.C, u) : row)).filter(Boolean).map(([a, b]) => `<b>${esc(a)}</b><span>${esc(b)}</span>`).join('')); // (27 Dec) a row may depend on the fight it is in
     return r; }; }
 { const _eo = elemOf; elemOf = function (col) { return col === DEEP.blue ? 'lightning' : _eo(col); }; }
 // …and where it lands, the game's lightning strike is drawn in the same blue
@@ -39243,7 +39262,7 @@ const DEEP_CREWS = {
 };
 // a fight's line-up is settled the first time the party comes to its place, and kept: the figures on the path and the fight are the same
 function deepCrew(id) { const G = UI.G; if (!G) return DEEP_CREWS[id][0]; const D = (G.deep = G.deep || {}); D.crew = D.crew || {}; if (!D.crew[id]) D.crew[id] = DEEP_CREWS[id][DEEP.tier(G.level || 1)].slice(); return D.crew[id]; }
-{ const _sc = startCombat; startCombat = function (G, enc) { const C = _sc(G, enc);
+{ const _sc = startCombat; startCombat = function (G, enc) { const C = _sc(G, enc); if (enc && enc.noYield) C.noYield = true; // (27 Dec) a fight in which nobody lowers his spear
     if (enc && enc.deep) for (const e of C.units.filter(isEnemy)) if ((e.tier === 'elite' || e.tier === 'boss') && !e.object && e.def) e.maxHp = e.hp = Math.round(e.def.hp * DEEP.hpAt(G.level || 1));
     return C; }; }
 const deepEnc = (id, o) => (G) => Object.assign({ terrain: 'cave', enemies: deepCrew(id).slice(), kind: 'normal', deep: true, noScale: true }, o);
@@ -39270,15 +39289,14 @@ Object.assign(HUB_FIGHTS, {
 // leader and seal orrum in a ritual they give you to further reinforce the containment, and undo the damages the dryads have done with
 // their giant roots and thorns."
 //
-// Built here, of that: the dryads' offer before the hold; at the hold's door the test or the attack; after the test, the leader's ask.
-// NOT built yet: the attack on the hold (the Diamond Elder's fight with his wardens) and the hold's inside as a place to walk. Choosing to
-// attack says so and changes nothing.
+// Built here, of that: the dryads' offer before the hold; at the hold's door the test or the attack; after the test, the leader's ask (heard inside the hold
+// since 27 Dec); the attack itself (27 Dec, night): the door's guard, then the court's. The Elder is not fought at the hold (V, 27 Dec 22:48: he is the Heart's).
 // V's: the beats above and their order; Rhalek as the one who tests (his sheet: "a neutral judge who tests your resolve"); Vorran as the
 // Lithari's leader. The proposal page's: Rhalek's test as a fight he ends, and its numbers and three stances.
 // MINE, placeholders until V's OK: every spoken word; that an unnamed dryad speaks for the Matriarch (the page's question 1); that the party
 // can give the dryads no answer and come back; that the test is taken with the game's usual stakes (a hero can fall in it).
-// What the party said is kept in the run's flags (rgDryadWord, rgTested, rgLithariTask). Which side it is on is decided by what it does
-// (the page's three paths), and nothing reads these flags yet.
+// What the party said and did is kept in the run's flags (rgDryadWord, rgTested, rgLithariTask, rgHoldAttack, rgHoldFallen). Which side it is on: rgSide(),
+// by what it agreed (V's pick, 27 Dec).
 
 // ---------- Quartz Warden Rhalek, and his test ----------
 const RHK = { cut: 2, answer: 3, names: ['Spear', 'Shield', 'Star'] };
@@ -39286,7 +39304,7 @@ if (FOE_ART.quartzwarden) FOE_ART.rhalek = FOE_ART.quartzwarden; // he is the Qu
 const rhStance = (u) => (u.hp > u.maxHp * 2 / 3 ? 0 : u.hp > u.maxHp / 3 ? 1 : 2);
 Object.assign(ENEMIES, {
   rhalek: { name: 'Quartz Warden Rhalek', tier: 'elite', role: 'Warden', hp: 90, ten: 3, guard: 3, gCap: 4, ward: 2, wCap: 2, fig: 'quartzwarden', faction: 'lithari', xp: 8, gold: 0, yields: true, rhalek: true,
-    deepTraits: [['A test', 'At 0 HP he lowers his spear: the test is passed, and he is not killed.'],
+    deepTraits: [(C) => (C && C.noYield ? ['Defending the door', 'This is no test. He does not lower his spear.'] : ['A test', 'At 0 HP he lowers his spear: the test is passed, and he is not killed.']),
       ['Spear (above two thirds of his HP)', 'Spear Thrust: Shatters 1 Guard, then 5 physical to the hero with the most HP.'],
       ['Shield (two thirds to one third)', `Every hit on him deals ${RHK.cut} less, and he answers the first hero to hit him each round with ${RHK.answer} physical.`],
       ['Star (below one third)', 'Star Flash: 3 magic to every hero. His shield is down afterwards: no Guard until his next turn.']],
@@ -39311,7 +39329,7 @@ Object.assign(ENEMIES, {
     if (m && m.name === 'Star Flash' && !lost && up(e) && !C.result && e.guard > 0) { shatter(C, e, e.guard, 0); emit(C, { t: 'callout', target: e.uid, text: 'His shield is down', cls: 'dim' }); }
     return out; }; }
 // a test, not a fight to the death: the blow that would fell him ends it, and he stands
-{ const _sz = saveFromZero; saveFromZero = function (C, u) { if (u && isEnemy(u) && u.def && u.def.yields && !C.subdued) { u.hp = 1; C.subdued = u.uid; u.subdued = true; u.intent = null; u.charging = null; C.outcome = 'yielded';
+{ const _sz = saveFromZero; saveFromZero = function (C, u) { if (u && isEnemy(u) && u.def && u.def.yields && !C.subdued && !C.noYield) { u.hp = 1; C.subdued = u.uid; u.subdued = true; u.intent = null; u.charging = null; C.outcome = 'yielded';
       emit(C, { t: 'heal', target: u.uid, v: 1, hp: 1 }); emit(C, { t: 'callout', target: u.uid, text: 'He lowers his spear', cls: 'gold' }); emit(C, { t: 'status', target: u.uid });
       for (const m of enemies(C)) if (m !== u) { m.fled = true; emit(C, { t: 'flee', target: m.uid }); }
       C.result = 'win'; C.phase = 'over'; emit(C, { t: 'end', result: 'win' }); return true; }
@@ -39320,6 +39338,22 @@ Object.assign(ENEMIES, {
 
 HUB_FIGHTS.gc_test = { enc: (G) => ({ title: 'Rhalek’s Test', terrain: 'cave', enemies: ['rhalek'], kind: 'elite', deep: true, noScale: true, intro: 'He sets the butt of his spear on the stone. “Stand against me until I am satisfied.”' }),
   win: (G, sum, notes) => { G.flags.rgTested = true; notes.push('Rhalek lowers his spear. “Enough. The hold will hear you.” Behind him the door of cut stone opens.'); } };
+
+// ---------- the attack on the hold (27 Dec, night). V, 22:48: "Build the hold and the lithari encounters"; and: "the heart ... is own area where fight dryad boss
+// or lithari leader", so the Diamond Elder is NOT fought here: by the time the door is broken he has gone down to the Heart. Two fights, the door and the court.
+// MINE, placeholders: that Rhalek defends the door to the death (V's sheet has him "a neutral judge" who "can be an ally"); who stands in each fight, by the
+// party's level as the path fights do; that the attack can be made only before the test, and closes the Lithari's side for good; every word.
+Object.assign(DEEP_CREWS, {
+  hold1: [['rhalek', 'holdwarden'], ['holdwarden', 'rhalek', 'holdwarden'], ['holdwarden', 'rhalek', 'holdwarden', 'holdwarden']],
+  hold2: [['ironvein', 'holdwarden'], ['holdwarden', 'ironvein', 'holdwarden'], ['holdwarden', 'ironvein', 'holdwarden', 'ironvein']], // (a Sentinel between the wardens: both are beside it)
+});
+HUB_FIGHTS.gc_hold1 = { enc: (G) => ({ title: 'The Door of the Hold', terrain: 'cave', enemies: deepCrew('hold1').slice(), kind: 'elite', deep: true, noScale: true, noYield: true, intro: 'Rhalek sets his shield. The door’s guard closes in beside him.' }),
+  win: (G, sum, notes) => { G.flags.rgHoldAttack = true; notes.push('The door’s guard is down. The door of cut stone stands open, and there is torchlight moving inside.'); } };
+HUB_FIGHTS.gc_hold2 = { enc: (G) => ({ title: 'The Hold’s Last Guard', terrain: 'cave', enemies: deepCrew('hold2').slice(), kind: 'normal', deep: true, noScale: true, intro: 'In the court the hold’s last guard stands before the fire: grey iron and quartz, shoulder to shoulder. Nobody else is here. The forge is cold, and the Elder is gone.' }),
+  win: (G, sum, notes) => { G.flags.rgHoldFallen = true; notes.push('The hold has fallen. The Diamond Elder is not among the dead. He went down before the door broke, toward the Heart.'); } };
+// which side the party is on. V's pick, 27 Dec: by what it agreed. It took the Elder's task: with the Lithari. It gave the dryad its word and took no task: with the
+// dryads. Otherwise with neither. Attacking the hold does not choose a side; it only closes the Lithari's (no test after it, so no task).
+function rgSide(G) { const f = (G && G.flags) || {}; return f.rgLithariTask === 'yes' ? 'lithari' : f.rgDryadWord === 'yes' ? 'dryad' : 'none'; }
 
 // back on the map after a fight under the Thornspire, the place's standing figures are set again (Rhalek, who barred the door, now stands beside it)
 { const _ef = endFight3; endFight3 = async function () { const r = await _ef.apply(this, arguments); try { if (typeof MODE !== 'undefined' && MODE === 'map' && rgOn()) await syncPosts(); } catch (e) { /* the figures are set at the next change of place anyway */ } return r; }; }
@@ -39332,12 +39366,12 @@ const DQ_SAY = {
   dryadYes: 'She bows her head. “Then the hold first. They will offer you a test. You need not take it.”',
   dryadNo: '“Then go and hear what the stone-folk tell you. We will be here.”',
   door: 'A door of cut stone taller than two men, a seam of blue light down its middle. Before it stands a Lithari in quartz plate, a spear upright in his fist: the Quartz Warden Rhalek. “None pass untested. Stand against me until I am satisfied, and the hold will hear you. Or go back the way you came.”',
-  attack: 'The attack on the hold is not built yet: the Diamond Elder’s fight, with his wardens, comes with the hold itself. Nothing happens.',
-  inside: 'At the foot of the great arch’s stair stands the Diamond Elder Vorran, the last to remember the first clash, a warden on either hand. “The one below is Orrum. He holds the storms apart, and we hold him. The dryads’ roots are drinking at his chains. Defeat their Matriarch. Then carry this rite down to the Heart and seal him anew, and tear out what their roots and thorns have broken.”',
+  attack: 'Rhalek does not move from the door. “Then you come as the roots come.” Behind him the seam of light widens, and the door’s guard steps out to stand with him. This is no test. He will not lower his spear, and the hold will not hear you afterwards.',
+  inside: 'At the foot of the great arch’s stair stands the Diamond Elder Vorran, the last to remember the first clash, a warden on either hand. “The one below is Orrum. He holds the storms apart, and we hold him. The dryads’ roots are drinking at his chains. Defeat their Matriarch, who has taken the Heart. Then carry this rite down to the room beneath it, where he is bound, and seal him anew, and tear out what their roots and thorns have broken.”',
   taskYes: 'He lays a slate of cut quartz in your hands, its face crowded with lines. “The rite. It is of no use until she is down.”',
   taskNo: '“Think, then. The roots do not wait.”',
   insideAgain: 'The Elder has not moved. “You know what we ask.”',
-  taken: 'The Elder inclines his head. “The Matriarch first. Then the rite, at the Heart.”',
+  taken: 'The Elder inclines his head. “The Matriarch first, at the Heart. Then the rite, in the room beneath it.”',
 };
 HUB_SCENES.rgDryads = async () => { const G = UI.G, first = !G.flags.rgDryadMet; G.flags.rgDryadMet = true; if (typeof save === 'function') save();
   if (G.flags.rgDryadWord === 'yes') return infoModal('The Dryad', `<p class="lede">${esc('“The hold first.”')}</p>${DQ_NOTE('Placeholder words. Who speaks for the dryads is not decided: here, a dryad who speaks for the Matriarch.')}`, 'Leave');
@@ -39346,13 +39380,16 @@ HUB_SCENES.rgDryads = async () => { const G = UI.G, first = !G.flags.rgDryadMet;
   if (v === 'yes') { G.flags.rgDryadWord = 'yes'; if (typeof save === 'function') save(); await infoModal('The Dryad', `<p class="lede">${esc(DQ_SAY.dryadYes)}</p>`, 'Go on'); }
   else { if (!G.flags.rgDryadWord) G.flags.rgDryadWord = 'no'; if (typeof save === 'function') save(); await infoModal('The Dryad', `<p class="lede">${esc(DQ_SAY.dryadNo)}</p>`, 'Go on'); } };
 HUB_SCENES.rgHold = async (s) => { const G = UI.G;
-  if (!G.flags.rgTested) { // the door, and Rhalek before it
+  if (!G.flags.rgTested && !G.flags.rgHoldAttack && !G.flags.rgHoldFallen) { // the door, and Rhalek before it
     const v = await pickModal('The Door of the Hold', esc(DQ_SAY.door) + `<br><br><span class="dim">The party is at ${partyAlive(G).map((h) => h.hp + '/' + heroMaxHp(h)).join(', ')} HP.</span>` + DQ_NOTE('Placeholder words.'),
-      [{ v: 'test', label: 'Take the test', text: 'A fight with Rhalek. He ends it when he is satisfied.' }, { v: 'attack', label: 'Attack the hold', text: 'Not built yet.' }, { v: 'back', label: 'Step back', text: 'You can come back any time.' }], { noClose: true });
+      [{ v: 'test', label: 'Take the test', text: 'A fight with Rhalek. He ends it when he is satisfied.' }, { v: 'attack', label: 'Attack the hold', text: 'Rhalek and the door’s guard, to the death, then the court inside.' }, { v: 'back', label: 'Step back', text: 'You can come back any time.' }], { noClose: true });
     if (v === 'test') { EX.busy = false; return startFight3(HUB_FIGHTS.gc_test.enc(G), { hubFight: 'gc_test', post: EX.posts.gc_rhalek, arena: s && s.arena }); }
-    if (v === 'attack') await infoModal('The Door of the Hold', `<p class="lede">${esc(DQ_SAY.attack)}</p>`, 'Back');
+    if (v === 'attack') { // (27 Dec, night; V: "Build the hold and the lithari encounters") asked once more, because it cannot be taken back
+      const w = await pickModal('Attack the Hold', esc(DQ_SAY.attack) + DQ_NOTE('Placeholder words. After this there is no test and no task from the Elder: the Lithari’s side is closed to this party.'),
+        [{ v: 'go', label: 'Attack', text: 'A fight to the death at the door.' }, { v: 'back', label: 'Not yet', text: 'Nothing is changed.' }], { noClose: true });
+      if (w === 'go') { EX.busy = false; const d = rgAtW(RTG.hold, 21.2); return startFight3(HUB_FIGHTS.gc_hold1.enc(G), { hubFight: 'gc_hold1', post: EX.posts.gc_rhalek, arena: s && s.arena, spawnAt: d }); } }
     return; }
-  // (27 Dec) the test is passed: the door opens on the hold itself (lithhold.js), and the Elder is walked to and heard there
+  // (27 Dec) the test is passed, or the door's guard is dead: the door opens on the hold itself (lithhold.js)
   EX.busy = false; return changeMap('lithhold', LHOLD.in.slice(), HUBS.lithhold.name); };
 HUB_SCENES.rgElder = async () => { const G = UI.G;
   if (G.flags.rgLithariTask === 'yes') return infoModal('The Diamond Elder', `<p class="lede">${esc(DQ_SAY.taken)}</p>${DQ_NOTE('Placeholder words.')}`, 'Leave');
@@ -39363,6 +39400,78 @@ HUB_SCENES.rgElder = async () => { const G = UI.G;
   else { if (!G.flags.rgLithariTask) G.flags.rgLithariTask = 'no'; if (typeof save === 'function') save(); await infoModal('The Diamond Elder', `<p class="lede">${esc(DQ_SAY.taskNo)}</p>`, 'Go on'); } };
 // the old camp on its shelf in the Glass Caverns (a side way; words: mine)
 HUB_SCENES.rgCamp = () => infoModal('An Old Camp', `<p class="lede">${esc('A tent of purple cloth pitched under a broken ring of gold, on a shelf of rock over the drop. Someone keeps this fire. Nobody is at it now.')}</p>${DQ_NOTE('Look only: a side area. Nothing is found here yet, and what will be is not decided.')}`, 'Leave');
+// ---- lithfoes.js ----
+// ================= THE LITHARI AS FOES (27 Dec, night) =================
+// V, 27 Dec 22:48: "Build the hold and the lithari encounters". The three here are the proposal page's, numbers and rules as it has them:
+//   Hold Warden          a regular who shields the Lithari beside it. "Met only by a party that did not side with the Lithari."
+//   Ironvein Sentinel    V's sheet: "Draws lightning to itself, shielding allies." A guard for other Lithari.
+//   Stormcracked Lithari V's sheet: "Overloaded by the storm. Each hit widens its cracks, making it stronger." Hostile to everyone.
+// MINE, placeholders until V's OK:
+//   - "Draws lightning" is read as the party's lightning (the page's open question: it could also be the storm's own strikes in a room).
+//   - Lightning that lands on the Sentinel itself winds it up too, not only what it draws from a neighbour.
+//   - The Ground Slam's 3 is 1 of its own and the 2 that Winding up gives (the engine adds 2 to the next main hit of whoever is Winding up).
+//   - A Crack adds 1 to the Claw Rake only (the page says "its hits" and then lists the Rake with the bonus and the Roar without it).
+//   - After an Overload the Cracks close and it starts again from none.
+// Looks: the Quartz Warden's figure for the Hold Warden; the Sentinel's and the Stormcracked's own (art52.js, rebuilt 26 Dec).
+const LITH = { crackMax: 5, roarAt: 3, burst: 4, burstSelf: 8 };
+if (FOE_ART.quartzwarden) FOE_ART.holdwarden = FOE_ART.quartzwarden;
+STATUS.cracks = { name: 'Cracks', icon: 'shock', color: '#ffb46a', kind: 'trait', text: `Each hit it takes adds one, up to ${LITH.crackMax}. Each adds 1 to its Claw Rake. With ${LITH.roarAt} or more it can roar. With ${LITH.crackMax} at the end of a round it bursts.` };
+Object.assign(ENEMIES, {
+  holdwarden: { name: 'Hold Warden', tier: 'regular', role: 'Warden', hp: 18, ten: 1, guard: 2, gCap: 3, ward: 1, wCap: 1, fig: 'quartzwarden', faction: 'lithari', xp: 4, gold: 4,
+    moves: [{ name: 'Spear Thrust', kind: 'attack', dt: 'phys', dmg: 4, n: 1, tg: 'random', melee: true }],
+    sec: [{ k: 'shieldally', name: 'Shield of the Hold', text: 'It or the Lithari beside it gains 1 Guard.' }], secBrain: [['shieldally', 'always']] },
+  ironvein: { name: 'Ironvein Sentinel', tier: 'regular', role: 'Warden', hp: 24, ten: 2, guard: 2, gCap: 3, fig: 'ironvein', faction: 'lithari', xp: 5, gold: 5, rod: true,
+    deepTraits: [['Lightning Rod', 'Shock and Lightning damage aimed at a Lithari beside it strike the Sentinel instead. It cannot be Shocked. Each strike of lightning it takes sets it Winding up.'],
+      ['Winding up', 'Its next main hit deals 2 more, and while it lasts that hit is a Ground Slam.']],
+    moves: [
+      { name: 'Maul', kind: 'attack', dt: 'phys', dmg: 5, n: 1, tg: 'random', melee: true, shatterG: 1, when: 'noWindup' },
+      { name: 'Ground Slam', kind: 'attack', dt: 'phys', dmg: 1, n: 'all', tg: 'random', st: { grounded: 1 }, when: 'lithWind', note: 'Only while Winding up, which gives the other 2: 3 physical to every hero, and Grounded.' }],
+    sec: [{ k: 'standfast', name: 'Stand Fast', text: 'It and the Lithari beside it gain 1 Guard.' }], secBrain: [['standfast', 'always']] },
+  stormcracked: { name: 'Stormcracked Lithari', tier: 'regular', role: 'Brute', hp: 26, ten: 1, fig: 'stormcracked', faction: 'lithari', xp: 5, gold: 4, cracked: true, deepBolt: true,
+    deepTraits: [['Widening Cracks', `Each hit it takes adds a Crack, up to ${LITH.crackMax}, whatever the damage. Each Crack adds 1 to its Claw Rake. Burn, Bleeding and Poison add none.`],
+      ['Overload', `With ${LITH.crackMax} Cracks at the end of a round it bursts: ${LITH.burst} magic to everyone in the fight, friend and foe, and ${LITH.burstSelf} to itself. Its Cracks close.`]],
+    moves: [
+      { name: 'Claw Rake', kind: 'attack', dt: 'phys', dmg: 3, n: 1, tg: 'random', melee: true, note: 'Plus 1 for each Crack.' },
+      { name: 'Storm Roar', kind: 'attack', dt: 'magic', dmg: 2, n: 'all', tg: 'random', st: { shock: 1 }, when: 'lithRoar', note: `Only with ${LITH.roarAt} Cracks or more.` }] },
+});
+{ const _ec = eCond; eCond = function (C, e, c, it) { if (c === 'lithWind') return !!e.st.windup; if (c === 'lithRoar') return (e.cracks || 0) >= LITH.roarAt; return _ec(C, e, c, it); }; }
+
+// ---------- the Ironvein Sentinel: Stand Fast, and the Lightning Rod ----------
+{ const _ds = doSec; doSec = function (C, e, s, ctx) { if (!s || s.k !== 'standfast') return _ds(C, e, s, ctx);
+    const grp = [e].concat(adjacentOf(C, e).filter((x) => up(x) && !x.object && x.def && x.def.faction === 'lithari'));
+    emit(C, { t: 'callout', target: e.uid, text: s.name, cls: 'violet' }); emit(C, { t: 'cast', who: e.uid, targets: grp.map((x) => x.uid) }); for (const x of grp) eGuard(C, x, 1); }; }
+const lithIsLightning = (o) => !!(o && (o.elem === 'lightning' || (o.st && o.st.shock)));
+// the Sentinel standing beside this Lithari, if one is: it is the one the lightning strikes
+function lithRodFor(C, t) { if (!t || !isEnemy(t) || !up(t) || !t.def || t.def.faction !== 'lithari' || t.def.rod) return null; return adjacentOf(C, t).find((x) => up(x) && x.def && x.def.rod) || null; }
+function lithWindUp(C, e, drawn) { if (!e || !up(e) || C.result) return; const had = !!e.st.windup; e.st.windup = { d: 99 };
+  if (drawn || !had) { emit(C, { t: 'callout', target: e.uid, text: drawn ? 'Lightning Rod' : 'Winding up', cls: 'gold' }); emit(C, { t: 'status', target: e.uid }); }
+  // its plan for the round was made before the lightning struck: if it has not acted yet it changes to the Slam now, and the party sees it
+  if (!had && !e.actedRound && e.intent && e.intent.move && e.intent.move.name !== 'Ground Slam' && !e.st.stun) { e.intent = rollIntent(C, e, true); emit(C, { t: 'intents' }); } }
+{ const _h = hit; hit = function (C, src, tgt, o) { const light = lithIsLightning(o) && !(o && o.rodded), rod = light ? lithRodFor(C, tgt) : null;
+    if (rod) { const r = _h(C, src, rod, Object.assign({}, o, { rodded: true })); lithWindUp(C, rod, true); return r; } // drawn from its neighbour
+    const r = _h(C, src, tgt, o); if (light && tgt && tgt.def && tgt.def.rod && up(tgt) && r && !r.missed) lithWindUp(C, tgt, false); // aimed at the Sentinel itself
+    return r; }; }
+{ const _as = addSt; addSt = function (C, src, tgt, k, o) { if (k === 'shock' && tgt && isEnemy(tgt) && tgt.def) {
+      if (tgt.def.rod) { if (up(tgt)) { emit(C, { t: 'callout', target: tgt.uid, text: 'Cannot be Shocked', cls: 'dim' }); lithWindUp(C, tgt, false); } return false; }
+      const rod = lithRodFor(C, tgt); if (rod) { lithWindUp(C, rod, true); return false; } } // a Shock laid on its neighbour goes to the Sentinel, which cannot be Shocked
+    return _as(C, src, tgt, k, o); }; }
+
+// ---------- the Stormcracked: Widening Cracks, the Rake that grows, the Overload ----------
+function lithCracks(C, u) { if (u.cracks > 0) u.st.cracks = { n: u.cracks }; else delete u.st.cracks; emit(C, { t: 'status', target: u.uid }); }
+{ const _h = hit; hit = function (C, src, tgt, o) {
+    if (src && src.def && src.def.cracked && src.cracks > 0 && o && o.dmg > 0 && C.lithRaking === src.uid && !o.raked) o = Object.assign({}, o, { dmg: o.dmg + src.cracks, raked: true }); // (only the Rake, only while it is making it: its burst and anything else it does are their own numbers)
+    const r = _h(C, src, tgt, o);
+    if (tgt && tgt.def && tgt.def.cracked && up(tgt) && !C.result && r && !r.missed && !r.blocked && o && (o.dmg > 0 || o.attack) && src !== tgt && (tgt.cracks || 0) < LITH.crackMax) { tgt.cracks = (tgt.cracks || 0) + 1;
+      emit(C, { t: 'callout', target: tgt.uid, text: tgt.cracks >= LITH.crackMax ? 'It is coming apart' : tgt.cracks === LITH.roarAt ? 'The cracks widen' : 'A crack', cls: tgt.cracks >= LITH.roarAt ? 'break' : 'dim' }); lithCracks(C, tgt); }
+    return r; }; }
+{ const _ea = enemyAct; enemyAct = function (C, e) { if (!e || !e.def || !e.def.cracked || !(e.intent && e.intent.move && e.intent.move.name === 'Claw Rake')) return _ea(C, e); C.lithRaking = e.uid; try { return _ea(C, e); } finally { C.lithRaking = null; } }; }
+{ const _er = endRound; endRound = function (C) {
+    for (const e of C.units.filter((u) => isEnemy(u) && up(u) && u.def && u.def.cracked && (u.cracks || 0) >= LITH.crackMax)) { if (C.result) break;
+      emit(C, { t: 'callout', target: e.uid, text: 'Overload', cls: 'break' }); const all = C.units.filter((u) => u !== e && up(u) && !u.object);
+      emit(C, { t: 'attack', who: e.uid, targets: all.map((u) => u.uid), melee: false, dt: 'magic', aoe: true, color: DEEP.blue });
+      for (const u of all) { if (C.result) break; if (isEnemy(u)) dealDamage(C, e, u, LITH.burst, 'hit', 'magic'); else hit(C, e, u, { dmg: LITH.burst, dt: 'magic', melee: false }); }
+      e.cracks = 0; lithCracks(C, e); if (up(e)) dealDamage(C, e, e, LITH.burstSelf, 'true'); }
+    if (C.result) return; return _er(C); }; }
 // ---- lithhold.js ----
 // ================= THE LITHARI'S HOLD, INSIDE (27 Dec) =================
 // V, 27 Dec 13:34, with four pictures: "How the holds and areas and side areas look in addition to what we have use these to enhance".
@@ -39377,7 +39486,9 @@ HUB_SCENES.rgCamp = () => infoModal('An Old Camp', `<p class="lede">${esc('A ten
 Object.assign(LIGHTS, { lithhold: { name: 'The Lithari’s Hold', sun: [0.5, 0.56, 0.8], sky: [0.2, 0.25, 0.43], gnd: [0.07, 0.07, 0.12], bg: [0.045, 0.06, 0.115], fog: [0.07, 0.09, 0.17], ld: norm([-0.35, -0.8, -0.45]),
   lamps: 1.7, flies: 0, mist: 1.0, mistCol: [0.34, 0.4, 0.62], mistA: 0.07, clouds: 0, expo: 1.08, vig: 0.6 } });
 const LHOLD = { in: [9, 13.2], fire: [8.9, 8.9], elder: [13.05, 6.55], sign: [8.9, 10.35], gate: [13.75, 3.95],
-  look: { from: 6.4, full: 3.6, north: 2.1, back: 0.2, pitch: 0.09 } }; // near the great arch the view lifts to take it in (see the camera at the end)
+  look: { from: 6.4, full: 3.6, north: 2.1, back: 0.2, pitch: 0.09 },
+  war: (G) => !!(G && G.flags && (G.flags.rgHoldAttack || G.flags.rgHoldFallen)),
+  calm: (G) => !(G && G.flags && G.flags.rgHoldAttack && !G.flags.rgHoldFallen) }; // calm: nobody is fighting in the court (while its last guard stands, the things to look at are not for looking at) // war: the door has been broken; the Elder and his wardens are not in the court // near the great arch the view lifts to take it in (see the camera at the end)
 defHub('lithhold', { name: 'The Lithari’s Hold', mapr: [0, 0, 18, 15.4], walk: [0.4, 0.4, 17.6, 15], light: 'lithhold', zoom: 12, seed: 91, rim: false, obr: ART55_OBR,
   colors: { void: '#090a12', rock: ['#181925', '#20212e', '#13141d'], floor: ['#3d3e52', '#494a60', '#333448', '#55566c'], rim: '#151620' },
   rooms: [[9, 8.6, 6.5, 3.7]], halls: [[9, 14.2, 9, 11.6, 2.3], [12.4, 7.0, 13.5, 5.3, 3.0]],
@@ -39412,13 +39523,16 @@ defHub('lithhold', { name: 'The Lithari’s Hold', mapr: [0, 0, 18, 15.4], walk:
   },
   spots: [
     { id: 'hold_out', kind: 'exit', to: 'glasscav', at: rgAtW(RTG.hold - 0.045, 19.5), x: 9, z: 14.3, r: 0.8, label: 'Out to the ledge', lx: 9.8, lz: 14.4, ly: 1.4 },
-    { id: 'hold_elder', kind: 'scene', scene: 'rgElder', x: LHOLD.elder[0] - 0.15, z: LHOLD.elder[1] + 0.75, r: 1.0, label: 'The Diamond Elder', lx: LHOLD.elder[0], lz: LHOLD.elder[1], ly: 2.15 },
-    { id: 'hold_forge', kind: 'scene', scene: 'rgHoldForge', x: 5.2, z: 8.5, r: 0.85, label: 'The forge', lx: 4.2, lz: 6.4, ly: 2.6 },
-    { id: 'hold_tablets', kind: 'scene', scene: 'rgHoldTablets', x: 11.4, z: 11.0, r: 0.85, label: 'The tablets', lx: 12.55, lz: 10.4, ly: 1.5 }, // (stood to the table's near corner: the first place for it lay inside the table's own ground and a walk aimed at it stopped short)
-    { id: 'hold_wall', kind: 'scene', scene: 'rgHoldWall', x: 13.8, z: 9.6, r: 0.85, label: 'The barricade', lx: 15.1, lz: 7.6, ly: 2.0 }, // (far enough from the Elder's ground that a walk aimed at him is never read as a tap on this)
+    { id: 'gc_hold2', kind: 'fight', fight: 'gc_hold2', x: 9, z: 10.45, r: 1.8, arena: [9, 10.6], label: 'The hold’s last guard', lx: 9, lz: 9.5, ly: 2.5, live: (G) => !!G.flags.rgHoldAttack && !G.done.gc_hold2 },
+    { id: 'hold_elder', kind: 'scene', scene: 'rgElder', live: (G) => !LHOLD.war(G), x: LHOLD.elder[0] - 0.15, z: LHOLD.elder[1] + 0.75, r: 1.0, label: 'The Diamond Elder', lx: LHOLD.elder[0], lz: LHOLD.elder[1], ly: 2.15 },
+    { id: 'hold_forge', kind: 'scene', live: LHOLD.calm, scene: 'rgHoldForge', x: 5.2, z: 8.5, r: 0.85, label: 'The forge', lx: 4.2, lz: 6.4, ly: 2.6 },
+    { id: 'hold_tablets', kind: 'scene', live: LHOLD.calm, scene: 'rgHoldTablets', x: 11.4, z: 11.0, r: 0.85, label: 'The tablets', lx: 12.55, lz: 10.4, ly: 1.5 }, // (stood to the table's near corner: the first place for it lay inside the table's own ground and a walk aimed at it stopped short)
+    { id: 'hold_wall', kind: 'scene', live: LHOLD.calm, scene: 'rgHoldWall', x: 13.8, z: 9.6, r: 0.85, label: 'The barricade', lx: 15.1, lz: 7.6, ly: 2.0 }, // (far enough from the Elder's ground that a walk aimed at him is never read as a tap on this)
   ],
   // who stands here: the Elder at the foot of the great arch's stair, a warden on either side of it. None of them is a fight's post.
-  posts: { hold_elder: { ids: ['vorran'], at: [LHOLD.elder.slice()] }, hold_wardens: { ids: ['quartzwarden', 'quartzwarden'], at: [[11.55, 6.95], [14.75, 6.9]] } },
+  posts: { hold_elder: { ids: ['vorran'], at: [LHOLD.elder.slice()], when: (G) => !LHOLD.war(G) }, hold_wardens: { ids: ['quartzwarden', 'quartzwarden'], at: [[11.55, 6.95], [14.75, 6.9]], when: (G) => !LHOLD.war(G) },
+    // (27 Dec, night) a hold whose door has been broken: its last guard stands in the court, about the sign in the paving, until it is beaten
+    gc_hold2: { get ids() { return deepCrew('hold2'); }, at: [[9.0, 9.55], [7.85, 9.4], [10.15, 9.4], [8.4, 8.6]], when: (G) => !!G.flags.rgHoldAttack } },
 });
 // ---------- what there is to look at (words: mine, placeholders) ----------
 { const note = (t) => `<p class="dim" style="margin:10px 2px 0">${esc(t)}</p>`, look = (title, text, n) => () => infoModal(title, `<p class="lede">${esc(text)}</p>${note(n)}`, 'Leave');
@@ -39431,6 +39545,12 @@ defHub('lithhold', { name: 'The Lithari’s Hold', mapr: [0, 0, 18, 15.4], walk:
 { const _mc = mapCam; mapCam = function (x, z) { const m = _mc(x, z); if (CUR_MAP !== 'lithhold') return m;
     const L = LHOLD.look, k = sstep(L.from, L.full, Math.hypot(x - LHOLD.elder[0], z - LHOLD.elder[1])); if (k <= 0) return m;
     const dist = m.dist * (1 + L.back * k), pitch = m.pitch - L.pitch * k; return Object.assign({}, m, { tgt: centreOn(x, hAt(x, z) + 0.3, z - L.north * k, dist, pitch), dist, pitch }); }; }
+// (27 Dec, night) a party that backs away from the court's guard is stood back toward the door, outside the guard's ground, and that ground is awake again. The game leaves a party
+// that has backed away standing inside a fight's ground with the fight asleep until it has walked well away: a tap on the guard then did nothing (the play-through check caught it).
+LHOLD.back = [9, 12.75];
+{ const _hf = hubFight; hubFight = async function (s) { const r = await _hf.apply(this, arguments);
+    if (s && s.fight === 'gc_hold2' && MODE === 'map' && CUR_MAP === 'lithhold' && UI.G && !UI.G.done.gc_hold2) { stopWalk(); regroup(LHOLD.back[0], LHOLD.back[1]); UI.G.pos = { x: LHOLD.back[0], z: LHOLD.back[1] }; delete EX.suppress[s.id]; delete EX.suppress['post:gc_hold2']; }
+    return r; }; }
 // ---- deeplooks.js ----
 // ================= THINGS TO LOOK AT UNDER THE THORNSPIRE (27 Dec) =================
 // V, 27 Dec 13:34, with four pictures: "How the holds and areas and side areas look in addition to what we have use these to enhance".
@@ -44277,6 +44397,23 @@ const PREVIEWS = {
         { label: 'The shield answers', ev: [[say(J, 'Shield stance', 'gold')], [say(J, 'The shield answers', 'gold'), { t: 'attack', who: J, targets: [H[0]], melee: false, dt: 'phys' }, dmg(H[0], 3, 'phys')]], gap: 0.6 },
         { label: 'Star Flash', ev: [[say(J, 'Star stance', 'gold')], [act(J, 'Star Flash', 'magic'), { t: 'attack', who: J, targets: H, melee: false, dt: 'magic', aoe: true }, ...H.map((h) => dmg(h, 3)), say(J, 'His shield is down', 'dim')]], gap: 0.6 },
         { label: 'He lowers his spear', ev: [[say(J, 'He lowers his spear', 'gold')]], gap: 0.8 }] },
+    // (27 Dec, night) the Lithari as foes: lithfoes.js
+    holdwarden: { title: 'Hold Warden: its moves', party: ['warrior', 'mage', 'rogue'], foe: 'holdwarden', spot: 'wd_warrior2', level: 2,
+      moves: (J, H) => [
+        { label: 'Spear Thrust', ev: [[act(J, 'Spear Thrust', 'phys'), { t: 'attack', who: J, targets: [H[0]], melee: true, dt: 'phys' }, dmg(H[0], 4, 'phys')]] },
+        { label: 'Shield of the Hold', ev: [(C) => { const u = unit(C, J), k = C.ev.length; u.guard = Math.max(0, u.guard - 1); doSec(C, u, ENEMIES.holdwarden.sec[0], {}); return C.ev.splice(k); }], gap: 0.8 }] },
+    ironvein: { title: 'Ironvein Sentinel: its moves', party: ['warrior', 'mage', 'rogue'], foe: 'ironvein', spot: 'wd_warrior2', level: 2,
+      moves: (J, H) => [
+        { label: 'Maul', ev: [[act(J, 'Maul', 'phys'), { t: 'attack', who: J, targets: [H[0]], melee: true, dt: 'phys' }, say(H[0], 'Shattered 1 Guard', 'break'), dmg(H[0], 5, 'phys')]] },
+        { label: 'Lightning Rod', ev: [(C) => { unit(C, J).st.windup = { d: 99 }; return [say(J, 'Lightning Rod', 'gold'), st(J)]; }], gap: 1.0 },
+        { label: 'Ground Slam', ev: [(C) => { unit(C, J).st.windup = { d: 99 }; return [st(J)]; }, [act(J, 'Ground Slam', 'phys'), { t: 'attack', who: J, targets: H, melee: false, dt: 'phys', aoe: true }, ...H.map((h) => dmg(h, 3, 'phys')), ...H.map((h) => say(h, 'Grounded', 'dim'))], (C) => { delete unit(C, J).st.windup; return [st(J)]; }], gap: 0.6 },
+        { label: 'Stand Fast', ev: [(C) => { const u = unit(C, J), k = C.ev.length; u.guard = Math.max(0, u.guard - 1); doSec(C, u, ENEMIES.ironvein.sec[0], {}); return C.ev.splice(k); }], gap: 0.8 }] },
+    stormcracked: { title: 'Stormcracked Lithari: its moves', party: ['warrior', 'mage', 'rogue'], foe: 'stormcracked', spot: 'wd_warrior2', level: 2,
+      moves: (J, H) => [
+        { label: 'Claw Rake', ev: [[act(J, 'Claw Rake', 'phys'), { t: 'attack', who: J, targets: [H[0]], melee: true, dt: 'phys' }, dmg(H[0], 3, 'phys')]] },
+        { label: 'The cracks widen', ev: [(C) => { const u = unit(C, J); u.cracks = 3; u.st.cracks = { n: 3 }; return [say(J, 'The cracks widen', 'break'), st(J)]; }], gap: 1.0 },
+        { label: 'Storm Roar', ev: [(C) => { const u = unit(C, J); u.cracks = 3; u.st.cracks = { n: 3 }; return [st(J)]; }, [act(J, 'Storm Roar', 'magic'), bolt(J, H, { aoe: true }), ...H.map((h) => dmg(h, 2)), ...H.map((h) => say(h, 'Shock', 'ward'))]], gap: 0.6 },
+        { label: 'Overload', ev: [(C) => { const u = unit(C, J); u.cracks = 5; u.st.cracks = { n: 5 }; return [say(J, 'It is coming apart', 'break'), st(J)]; }, [say(J, 'Overload', 'break'), bolt(J, H, { aoe: true }), ...H.map((h) => dmg(h, 4)), dmg(J, 8)], (C) => { const u = unit(C, J); u.cracks = 0; delete u.st.cracks; return [st(J)]; }], gap: 0.8 }] },
   }); }
 async function previewRun(P) {
   const say = (t) => { const L = $('#load2'); if (L) { L.hidden = false; L.textContent = t; } };
