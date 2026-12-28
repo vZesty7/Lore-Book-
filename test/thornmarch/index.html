@@ -31485,7 +31485,7 @@ const ART55_OBR = { lith_banner: 0.12, lith_tent: 1.15, lith_forge: 1.0, lith_ta
 // Picture of giant thorny roots gripping great pale crystals veined with red (MY READING: the east end of the Glass Caverns, where the three
 // great crystals stand, on the way down): roots with red tips and small green leaves, a colossal stone face beside a dark gate lit red.
 // Drawn from it: root_grip (2 forms), stone_face. Standing props in the game's own prop style. Looks only, PLACEHOLDERS until V's OK.
-const PROP56_IDS = ['quiet_ring', 'quiet_isle', 'quiet_mirror', 'quiet_pool', 'quiet_shade', 'quiet_shard', 'root_grip', 'stone_face', 'heart_stair', 'orr_sliver', 'orr_sealed', 'orr_water', 'nest_holes', 'storm_stone', 'storm_ring', 'storm_coffer', 'rune_stones', 'storm_table'];
+const PROP56_IDS = ['quiet_ring', 'quiet_isle', 'quiet_mirror', 'quiet_pool', 'quiet_shade', 'quiet_shard', 'root_grip', 'stone_face', 'heart_stair', 'orr_sliver', 'orr_sealed', 'orr_water', 'nest_holes', 'storm_stone', 'storm_ring', 'storm_coffer', 'rune_stones', 'storm_table', 'miner_body'];
 {
   const g = G2;
   const DX = '<defs>' + [
@@ -31702,6 +31702,20 @@ const PROP56_IDS = ['quiet_ring', 'quiet_isle', 'quiet_mirror', 'quiet_pool', 'q
       (x) => `<path d="M${x + 5} 15 L${x - 8} 34 H${x + 1} L${x - 5} 55 L${x + 10} 32 H${x + 1} Z" fill="none" stroke="#e8c468" stroke-width="2.6"/>`];
     for (let i = 0; i < 4; i++) { const x = 30 + i * 60; s += P(`M${x - 25} 8 L${x + 25} 8 L${x + 27} 62 L${x - 27} 62 Z`, g('p56StV')) + Pn(`M${x - 25} 8 L${x + 25} 8 L${x + 24} 14 L${x - 24} 14 Z`, '#d6d1e6', 'opacity=".5"') + sign[i](x); }
     return s; } };
+  // A DEAD MINER in the Quiet (28 Dec, midday; deepfinds.js): a Lithari lying at the ledge's edge, seen from above as the things that lie flat are: grey all through, the
+  // gold gone out of his seams, one arm reached out toward a dark lamp. Form 0: his pick under his other hand. Form 1: the pick gone. Lies flat. MY DRAWING: no picture of
+  // V's shows him ----------
+  PROP.miner_body = { vb: [120, 72], h: 0.78, n: 2, svg: (v) => { let s = DX;
+    s += Pn('M10 44 Q16 14 56 14 Q104 14 114 34 Q112 62 62 64 Q18 66 10 44 Z', '#07060e', 'opacity=".45"');
+    s += P('M64 28 L104 22 L108 30 L66 38 Z', g('p56StV')) + P('M64 37 L106 41 L105 50 L64 46 Z', g('p56StV')) + joints('M86 25 L88 34 M86 39 L86 48'); // his legs
+    s += P('M36 22 L66 27 L66 47 L36 50 Z', g('p56St')) + Pn('M36 22 L66 27 L65 31 L37 27 Z', '#c6c1d8', 'opacity=".4"'); // his back
+    s += P('M21 29 L35 26 L37 45 L23 44 Z', g('p56StL')) + Pn('M24 33 L33 32 L33 36 L25 37 Z', '#0c0a14', 'opacity=".55"'); // his head, turned to the stone
+    s += P('M38 23 L20 9 L14 15 L33 30 Z', g('p56StV')) + P('M14 15 L20 9 L13 5 L8 11 Z', g('p56StL')); // the arm reached out, and its hand
+    s += P('M38 49 L28 59 L34 64 L45 53 Z', g('p56StV')); // the other arm, drawn in
+    s += Sn('M44 27 L50 36 L45 44 L52 48', '#0c0a14', 1.3, 'opacity=".75"') + Sn('M58 29 L60 44', '#0c0a14', 1.1, 'opacity=".6"') + Sn('M74 29 L96 26 M74 43 L98 45', '#0c0a14', 1, 'opacity=".5"'); // his seams, with no light in them
+    s += P('M2 3 L10 1 L13 9 L5 12 Z', '#221f30') + Sn('M2 3 L10 1 L13 9 L5 12 Z', '#4a4560', 1.1) + Pn('M5 4 L9 3 L10 8 L6 9 Z', '#0a0912'); // the lamp, dark
+    if (!(v % 2)) s += Sn('M30 62 L92 66', '#5a4034', 3.4) + Sn('M30 62 L92 66', '#8a6a58', 1, 'opacity=".6"') + P('M22 52 Q32 58 32 70 L27 70 Q27 61 19 56 Z', g('p56StL')) + Sn('M22 52 Q32 58 32 70', '#e8c468', 1.3, 'opacity=".9"'); // the pick: its head worn bright along one edge
+    return s; } };
   // THE STORM-TABLE at the old camp: a low flat stone by the fire, the slab of cut quartz lying on it, a blue light at one edge and a red at the other ----------
   PROP.storm_table = { vb: [140, 80], h: 0.6, lights: [[36, 34, '#6fc8ff', 0.3], [104, 34, '#ff5a7a', 0.3]], svg: () => { let s = DX;
     s += Pn('M10 78 Q70 68 130 78 Z', '#0c0a16', 'opacity=".5"') + P('M12 76 L20 46 L120 46 L128 76 Z', g('p56StD')) + P('M20 46 L30 36 L110 36 L120 46 Z', g('p56StV'));
@@ -31709,7 +31723,7 @@ const PROP56_IDS = ['quiet_ring', 'quiet_isle', 'quiet_mirror', 'quiet_pool', 'q
     s += Cn(38, 36, 4, '#8fd8ff') + Cn(102, 36, 4, '#ff5a7a') + Cn(38, 36, 9, '#8fd8ff', 'opacity=".25"') + Cn(102, 36, 9, '#ff5a7a', 'opacity=".25"');
     return s; } };
 }
-const ART56_OBR = { quiet_ring: 0, quiet_isle: 0, quiet_mirror: 0.55, quiet_pool: 0, quiet_shade: 0, quiet_shard: 0, root_grip: 0, stone_face: 1.2, heart_stair: 0, orr_sliver: 0, orr_sealed: 0, orr_water: 0, nest_holes: 0, storm_stone: 0, storm_ring: 0, storm_coffer: 0, rune_stones: 0, storm_table: 0.3 };
+const ART56_OBR = { quiet_ring: 0, quiet_isle: 0, quiet_mirror: 0.55, quiet_pool: 0, quiet_shade: 0, quiet_shard: 0, root_grip: 0, stone_face: 1.2, heart_stair: 0, orr_sliver: 0, orr_sealed: 0, orr_water: 0, nest_holes: 0, storm_stone: 0, storm_ring: 0, storm_coffer: 0, rune_stones: 0, storm_table: 0.3, miner_body: 0 };
 // ---- region.js ----
 // ================= REGION: the whole Thornmarch of the demo, as a diorama (Brackenford, the farm, the mill, the woods and den, the fens and the lair, the hermit, the hills, the camp, the mine, the shrines) =================
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -38511,7 +38525,8 @@ var RTG_LV = [
     fights: [{ id: 'rw1', a: 0.1, r: 28.05, dir: -1, label: 'Rootblind Dryads' }, { id: 'rw2', a: -0.395, r: 28.05, dir: -1, label: 'Arc Eels' }],
     side: [{ id: 'reach', from: [0.56, 27.2], dir: 'S', len: 7.4, dx: -1.6, w: 1.15, pad: [1.45, 1.45] },      // a spur of rock out over the shaft: a look-out
       { id: 'hollow', from: [-0.42, 29.4], dir: 'N', len: 4.9, dx: 0, w: 1.9, pad: [2.4, 1.9], cam: false },
-      { id: 'nest', from: [-0.1, 26.9], dir: 'S', len: 4.0, dx: 0.5, w: 1.25, pad: [3.2, 3.2] }] }, // (28 Dec) a holed shelf out over the shaft, between the two fights: the eel nest (deepside.js). Round and 3.2 across the half: every place of a fight stood on its middle is open ground (the party, room for two summons, four eels), so the game does not shift the fight back onto the path (it did at [3.0, 2.4]) // a pocket in the cliff, in a gap of the curtain of roots (it runs straight away from the lens, so its walls hide nothing and are not cut)
+      { id: 'nest', from: [-0.1, 26.9], dir: 'S', len: 4.0, dx: 0.5, w: 1.25, pad: [3.2, 3.2] },
+      { id: 'shrine', from: [0.46, 29.4], dir: 'N', len: 4.6, dx: 0, w: 2.0, pad: [3.3, 3.0], cam: false }] }, /* (28 Dec, midday) a second pocket in the cliff, in the next gap but one of the curtain of roots, before the first fight: the dryads' shrine, and the Charged Dryad who keeps it (deepfinds.js). Wide enough for a fight stood in it. */ // (28 Dec) a holed shelf out over the shaft, between the two fights: the eel nest (deepside.js). Round and 3.2 across the half: every place of a fight stood on its middle is open ground (the party, room for two summons, four eels), so the game does not shift the fight back onto the path (it did at [3.0, 2.4]) // a pocket in the cliff, in a gap of the curtain of roots (it runs straight away from the lens, so its walls hide nothing and are not cut)
   { lv: 2, w: 2.2, route: [[-0.8, 19.9], [-0.5, 19.8], [-0.27, 19.7], [0.0, 19.7], [0.3, 19.7], [0.6, 19.8], [0.9, 19.9]], pads: [[-0.27, 19.8, 3.7, 2.1], [0.56, 19.85, 2.9, 2.2]], up: -0.75, down: 0.85, inTop: -0.66, inBot: 0.76,
     // (26 Dec, night) the hold stands near the way in, so both of this place's fights are past it, on the way to the Quiet. Placeholders.
     fights: [{ id: 'gc1', a: 0.06, r: 19.7, dir: 1, label: 'Glassback Crawlers' }, { id: 'gc2', a: 0.4, r: 19.8, dir: 1, label: 'A Lightning Elemental' }],
@@ -38851,9 +38866,18 @@ function rgScenery() {
     const o = GL.meshFrom(b, { bound: false }); o.m = M4.T(s.x, s.y, s.z); o.rg = s; out.push(o); sc.stones.push(o); }
   // the gate: two piers of old stone and a broken arch over the way, bound in thorn. It is colossal: the camera goes under it
   { const b = new MeshB(), gx = RTG.gate[0], gz = RTG.gate[1], half = RTG.gateHalf, ph = RTG.gatePier, pw = 1.9, ry = 3.0;
-    for (const sd of [-1, 1]) { const px = gx + sd * half; bx(b, [px, 0.35, gz], [pw + 0.7, 0.7, pw + 0.7], C.stoneD); bx(b, [px, ph / 2 + 0.5, gz], [pw, ph, pw], C.stone); bx(b, [px, ph + 0.72, gz], [pw + 0.5, 0.44, pw + 0.5], C.stoneL);
-      for (let k = 0; k < 6; k++) bx(b, [px, 1.5 + k * 1.2, gz + pw / 2 + 0.01], [pw * 0.62, 0.14, 0.05], C.stoneD); // courses cut in the face toward the way in
-      bx(b, [px - sd * 0.5, ph * 0.55, gz + pw / 2 + 0.02], [0.16, ph * 0.5, 0.05], C.stoneD); }
+    // (28 Dec, midday) the piers were one plain block each. They are laid in courses now: nine courses of cut stone, every other one of two blocks with its joint off the
+    // middle, each block a little out of true and of its own shade, dark in the joints; a worn band under the cap; a corner fallen away near the top of one; fallen blocks
+    // and moss at the foot. MY DRAWING: no picture of V's shows the gate. The game's own rules for it (the way through, what blocks the way) are untouched.
+    for (const sd of [-1, 1]) { const px = gx + sd * half, Rp = rng(RTG.seed + 401 + sd), rp = (lo, hi) => lerp(lo, hi, Rp()), shade = () => { const t = Rp(); return [lerp(C.stone[0], C.stoneL[0], t * 0.7), lerp(C.stone[1], C.stoneL[1], t * 0.7), lerp(C.stone[2], C.stoneL[2], t * 0.7)]; };
+      bx(b, [px, 0.35, gz], [pw + 0.7, 0.7, pw + 0.7], C.stoneD); bx(b, [px, ph / 2 + 0.5, gz], [pw - 0.14, ph, pw - 0.14], C.stoneD); // the plinth; the core, which is what shows in the joints
+      const nC = 9, hC = ph / nC; for (let k = 0; k < nC; k++) { const y = 0.5 + hC * (k + 0.5), hh = hC - 0.07, broke = sd < 0 && k === nC - 2;
+        if (k % 2) { const j = rp(-0.22, 0.22); for (const s2 of [-1, 1]) { if (broke && s2 === sd) { bx(b, [px + s2 * (pw / 4 + 0.12) + j / 2, y - hh * 0.2, gz - 0.2], [pw / 2 - 0.3, hh * 0.6, pw - 0.5], shade(), M4.RY(0.12)); continue; } const w = pw / 2 - 0.03 + s2 * j; bx(b, [px + s2 * (pw / 4 + 0.01) + j / 2, y, gz + rp(-0.03, 0.03)], [w, hh, pw + rp(-0.05, 0.05)], shade()); } }
+        else bx(b, [px + rp(-0.04, 0.04), y, gz + rp(-0.04, 0.04)], [pw + rp(-0.03, 0.07), hh, pw + rp(-0.03, 0.07)], shade()); }
+      bx(b, [px, ph + 0.36, gz], [pw + 0.22, 0.2, pw + 0.22], C.stoneL); bx(b, [px, ph + 0.72, gz], [pw + 0.5, 0.44, pw + 0.5], C.stoneL); // the worn band, and the cap
+      bx(b, [px - sd * 0.5, ph * 0.55, gz + pw / 2 + 0.03], [0.14, ph * 0.5, 0.05], C.stoneD); // the crack down the face toward the way in
+      for (const [dx, dz, w, h, d, ry2] of [[sd * 1.75, 1.25, 0.75, 0.5, 0.62, 0.5], [sd * 1.45, -1.5, 0.6, 0.42, 0.8, -0.35], [-sd * 0.2, 1.75, 0.5, 0.3, 0.42, 1.1]]) bx(b, [px + dx, 0.7 + h / 2 - 0.08, gz + dz], [w, h, d], shade(), M4.RY(ry2)); // what has fallen from it, lying on the plinth's corners and beside it
+      for (const [dx, dz, w, d] of [[0, pw / 2 + 0.3, pw + 0.4, 0.34], [sd * (pw / 2 + 0.3), 0, 0.34, pw + 0.3], [-sd * 0.4, -(pw / 2 + 0.3), pw * 0.7, 0.3]]) bx(b, [px + dx, 0.72, gz + dz], [w, 0.06, d], [0.13, 0.2, 0.11]); } // moss on the plinth
     const N = 9; for (let i = 0; i < N; i++) { if (i === 4) continue; const t = (i + 0.5) / N, an = Math.PI * (1 - t), cx = gx + Math.cos(an) * half, cy = ph + 0.95 + Math.sin(an) * ry, slip = i === 5 ? -0.5 : i === 3 ? -0.16 : 0; // (the keystone is gone: the arch is split, and the stones beside the gap have slipped)
       bx(b, [cx, cy + slip, gz], [1.3, 1.25, 1.7], i % 2 ? C.stone : C.stoneL, M4.RZ(an - Math.PI / 2 + (i === 5 ? 0.16 : 0))); }
     for (const sd of [-1, 1]) { const pts = [], R = [], turns = 2.6; for (let i = 0; i <= 64; i++) { const t = i / 64, an = t * turns * 6.283 + (sd > 0 ? 1 : 2.4), rr = 1.42 - 0.15 * t, y = 0.2 + t * (ph + 4.2), lean = t > 0.76 ? (t - 0.76) / 0.24 : 0; pts.push([gx + sd * half + Math.cos(an) * rr * (1 - lean * 0.5) - sd * lean * 2.0, y - lean * 0.3, gz + Math.sin(an) * rr * (1 - lean * 0.5)]); R.push(lerp(0.52, 0.14, t)); }
@@ -39240,6 +39264,7 @@ for (const X of [typeof ART50_FOE_ART !== 'undefined' && ART50_FOE_ART, typeof A
 
 const DEEP = {
   bark: 2,          // Static Bark: magic damage to the hero who hit the dryad last, at the round's end
+  barkCharged: 4,   // (28 Dec) ...on a round the Charged Dryad has charged that dryad's roots (deepfinds.js)
   storeAt: 8,       // the crawler lets its stored charge go at the end of its turn, holding this much or more
   litAt: 6,         // its crystal lights (the second drawing) holding this much
   jump: [2, 1],     // an arc's second and third hits
@@ -39306,7 +39331,7 @@ Object.assign(ENEMIES, {
 { const _er = endRound; endRound = function (C) { const shocked = [];
     if (!C.result) for (const e of enemies(C)) { if (!e.def || !e.def.staticBark) continue; const h = e.barkAt && byUid(C, e.barkAt); e.barkAt = null; if (!h || !up(h)) continue;
       emit(C, { t: 'eact', who: e.uid, name: 'Static Bark', kind: 'magic' }); emit(C, { t: 'attack', who: e.uid, targets: [h.uid], melee: false, dt: 'magic', color: DEEP.blue });
-      const r = hit(C, e, h, { dmg: e.def.staticBark, dt: 'magic', melee: false, attack: false }); if (r && !r.blocked && r.dealt > 0) shocked.push([e, h]); checkEnd(C); if (C.result) return; }
+      const r = hit(C, e, h, { dmg: e.barkCharged === C.round ? DEEP.barkCharged : e.def.staticBark, dt: 'magic', melee: false, attack: false }); if (r && !r.blocked && r.dealt > 0) shocked.push([e, h]); checkEnd(C); if (C.result) return; }
     const out = _er(C); if (!C.result) for (const [e, h] of shocked) if (up(h)) { addSt(C, up(e) ? e : null, h, 'shock', {}); emit(C, { t: 'status', target: h.uid }); }
     return out; }; }
 
@@ -39464,7 +39489,7 @@ HUB_FIGHTS.gc_hold2 = { enc: (G) => ({ title: 'The Hold’s Last Guard', terrain
   win: (G, sum, notes) => { G.flags.rgHoldFallen = true; notes.push('The hold has fallen. The Diamond Elder is not among the dead. He went down before the door broke, toward the Heart.'); } };
 // which side the party is on. V's pick, 27 Dec: by what it agreed. It took the Elder's task: with the Lithari. It gave the dryad its word and took no task: with the
 // dryads. Otherwise with neither. Attacking the hold does not choose a side; it only closes the Lithari's (no test after it, so no task).
-function rgSide(G) { const f = (G && G.flags) || {}; if (f.rgSideLock) return f.rgSideLock; /* settled when the party first comes into the Heart (heartfoes.js) */ return f.rgLithariTask === 'yes' ? 'lithari' : f.rgDryadWord === 'yes' ? 'dryad' : 'none'; }
+function rgSide(G) { const f = (G && G.flags) || {}; if (f.rgSideLock) return f.rgSideLock; /* settled when the party first comes into the Heart (heartfoes.js) */ if (f.rgNeither) return 'none'; /* (28 Dec) it laid its word down before Naleth (deepfinds.js) */ return f.rgLithariTask === 'yes' ? 'lithari' : f.rgDryadWord === 'yes' ? 'dryad' : 'none'; }
 
 // back on the map after a fight under the Thornspire, the place's standing figures are set again (Rhalek, who barred the door, now stands beside it)
 { const _ef = endFight3; endFight3 = async function () { const r = await _ef.apply(this, arguments); try { if (typeof MODE !== 'undefined' && MODE === 'map' && rgOn()) await syncPosts(); } catch (e) { /* the figures are set at the next change of place anyway */ } return r; }; }
@@ -39492,7 +39517,8 @@ const DQ_SAY = {
 // against the dryads (on first coming into the Heart): her offer could no longer count
 function rgDryadHere(G) { const f = (G && G.flags) || {}; return !f.rgHoldFallen && f.rgHeartWon !== 'syltre' && f.rgAfterBoss !== 'syltre' && !(f.rgSideLock && f.rgSideLock !== 'dryad'); }
 HUB_SCENES.rgDryads = async () => { const G = UI.G, first = !G.flags.rgDryadMet; G.flags.rgDryadMet = true; if (typeof save === 'function') save();
-  if (G.flags.rgEnding === 'feed') return infoModal('The Dryad', `<p class="lede">${esc('She is looking up, at the roots in the roof. A slow light is moving in them. “It is drunk. The roots will remember who stood aside.”')}</p>${DQ_NOTE('Placeholder words. What the dryads give for it is not written.')}`, 'Leave');
+  if (G.flags.rgNeither && G.flags.rgDryadWord === 'yes' && !G.flags.rgEnding) return infoModal('The Dryad', `<p class="lede">${esc('She does not turn her head. “The one with two lights has had you. The roots heard you set our word down. They will remember it.”')}</p>${DQ_NOTE('Placeholder words. The party laid its word down before Naleth: it stands with neither side.')}`, 'Leave');
+  if (G.flags.rgEnding === 'feed') return infoModal('The Dryad', `<p class="lede">${esc('She is looking up, at the roots in the roof. A slow light is moving in them. “It is drunk. The roots will remember who stood aside.”')}</p>${DQ_NOTE('Placeholder words.')}`, 'Leave');
   if (G.flags.rgDryadWord === 'yes') return infoModal('The Dryad', `<p class="lede">${esc(G.done.or_boss ? '“He is broken. Stand aside from what is left, and let the roots have it.”' : G.done.th_boss ? '“The old one is down. Then go on down the stair, and break what he kept.”' : '“The hold first.”')}</p>${DQ_NOTE('Placeholder words. Who speaks for the dryads is not decided: here, a dryad who speaks for the Matriarch.')}`, 'Leave');
   const v = await pickModal(first ? 'A Dryad on the Path' : 'The Dryad', esc(first ? DQ_SAY.dryad : DQ_SAY.dryadAgain) + DQ_NOTE('Placeholder words. Who speaks for the dryads is not decided: here, a dryad who speaks for the Matriarch.'),
     [{ v: 'yes', label: '“We stand with you.”', text: 'Give the dryads your word.' }, { v: 'no', label: '“We promise nothing yet.”', text: 'You can come back to her.' }], { noClose: true });
@@ -39511,8 +39537,9 @@ HUB_SCENES.rgHold = async (s) => { const G = UI.G;
   // (27 Dec) the test is passed, or the door's guard is dead: the door opens on the hold itself (lithhold.js)
   EX.busy = false; return changeMap('lithhold', LHOLD.in.slice(), HUBS.lithhold.name); };
 HUB_SCENES.rgElder = async () => { const G = UI.G;
+  if (G.flags.rgNeither && G.flags.rgLithariTask === 'yes') return infoModal('The Diamond Elder', `<p class="lede">${esc('The Elder does not rise. “I am told you set our rite down at a dryad’s feet. Then you carry nothing of ours, and I have nothing to say to you. Go down, or go up.”')}</p>${DQ_NOTE('Placeholder words. The party laid its word down before Naleth: it stands with neither side.')}`, 'Leave');
   if (G.flags.rgLithariTask === 'yes') { const f = G.flags, k = f.rgEnding === 'seal' ? 'sealed' : G.done.or_boss ? 'takenFell' : G.done.th_boss ? 'takenHeart' : 'taken';
-    return infoModal('The Diamond Elder', `<p class="lede">${esc(DQ_SAY[k])}</p>${DQ_NOTE(k === 'sealed' ? 'Placeholder words. What the Lithari give for it is not written.' : 'Placeholder words.')}`, 'Leave'); }
+    return infoModal('The Diamond Elder', `<p class="lede">${esc(DQ_SAY[k])}</p>${DQ_NOTE('Placeholder words.')}`, 'Leave'); }
   const first = !G.flags.rgElderMet; G.flags.rgElderMet = true; if (typeof save === 'function') save();
   const v = await pickModal('The Diamond Elder', esc(first ? DQ_SAY.inside : DQ_SAY.insideAgain) + DQ_NOTE('Placeholder words.'),
     [{ v: 'yes', label: '“We will do it.”', text: 'Take the Lithari’s task and the rite.' }, { v: 'no', label: '“We will think on it.”', text: 'You can come back.' }], { noClose: true });
@@ -39585,6 +39612,9 @@ function lithCracks(C, u) { if (u.cracks > 0) u.st.cracks = { n: u.cracks }; els
       emit(C, { t: 'callout', target: tgt.uid, text: tgt.cracks >= LITH.crackMax ? 'It is coming apart' : tgt.cracks === LITH.roarAt ? 'The cracks widen' : 'A crack', cls: tgt.cracks >= LITH.roarAt ? 'break' : 'dim' }); lithCracks(C, tgt); }
     return r; }; }
 { const _ea = enemyAct; enemyAct = function (C, e) { if (!e || !e.def || !e.def.cracked || !(e.intent && e.intent.move && e.intent.move.name === 'Claw Rake')) return _ea(C, e); C.lithRaking = e.uid; try { return _ea(C, e); } finally { C.lithRaking = null; } }; }
+// (28 Dec, 13:30) the number on its badge: the fight screen takes a move's own damage (intentDmg, fight3d.js), so the Rake's Cracks, which are added in the hit above, did not
+// show there: the badge said 3 whatever the Cracks. They are added where the screen reads it. (Found from the Charged Dryad's badge, which had the same gap.)
+if (typeof intentDmg === 'function') { const _id = intentDmg; intentDmg = function (C, e) { const d = _id(C, e); return e && e.def && e.def.cracked && e.cracks > 0 && e.intent && e.intent.move && e.intent.move.name === 'Claw Rake' ? d + e.cracks : d; }; }
 { const _er = endRound; endRound = function (C) {
     for (const e of C.units.filter((u) => isEnemy(u) && up(u) && u.def && u.def.cracked && (u.cracks || 0) >= LITH.crackMax)) { if (C.result) break;
       emit(C, { t: 'callout', target: e.uid, text: 'Overload', cls: 'break' }); const all = C.units.filter((u) => u !== e && up(u) && !u.object);
@@ -40158,6 +40188,9 @@ function orrSwellSync(C, e) { const down = ['a', 'v'].filter((k) => !orrHand(C, 
     return out; }; }
 
 // ---------- hits: the storms met, the storm swelling, the Crush's jump, Sever ----------
+// (28 Dec, 13:25) the number on his badge: the fight screen takes a move's own damage (intentDmg, fight3d.js), so the swelling storm's bonus, which is added in the hit below,
+// did not show there. It is added where the screen reads it. (Found from the Charged Dryad's badge, which had the same gap.)
+if (typeof intentDmg === 'function') { const _id = intentDmg; intentDmg = function (C, e) { const d = _id(C, e), m = e && e.def && e.def.orrum && e.intent ? e.intent.move : null; return m && m.hand && m.dmg && e.st.swell && orrHand(C, m.hand) ? d + ORRX.swell : d; }; }
 { const _h = hit; hit = function (C, src, tgt, o) { const S = C && C.orr; if (!S) return _h.apply(this, arguments); o = o || {};
     const hs = !!(src && isHero(src)), m = src && src.def && src.def.orrum && src.intent ? src.intent.move : null;
     if (hs && o.elem) { S.seen[o.elem] = true; if (S.sever === o.elem) { o = Object.assign({}, o, { elem: undefined, applyElem: false }); if (S.sevAct !== C.act) { S.sevAct = C.act; emit(C, { t: 'callout', target: src.uid, text: 'Severed: ' + ELEMENTS[S.sever].name, cls: 'dim' }); } } }
@@ -40358,6 +40391,7 @@ HUB_FIGHTS.or_after = { enc: (G) => (G.flags.rgAfterBoss === 'syltre'
     orrum: 'The room is round, and older than the hold above it. In its middle a giant of stone hangs over a circle of runes, bound from crown to claw, chained at the wrists and the hips to standing stones. A storm turns in each of his hands: blue in the left, red in the right. His eyes open, one of each colour. The voice does not come. He is looking at you.',
     fell: 'Light, and then none. Where he hung, a sliver of stone no longer than a hand lies in the circle, and both storms are in it. The voice is nearer than your own thoughts: “Freedom.” Then the sound of water. It comes through the walls and up through the floor, dark and fast.',
     elderNone: 'Feet on the stair. The Diamond Elder comes down it with two wardens, sees what lies in the circle, and puts himself between you and it. “You took no one’s part, and you have broken what we kept for an age. Stand away from it.”',
+    elderLaid: 'Feet on the stair. The Diamond Elder comes down it with two wardens, sees what lies in the circle, and puts himself between you and it. “You took our rite and set it down at a dryad’s feet, and now you have broken what we kept for an age. Stand away from it.”',
     elderFoe: 'Feet on the stair. The Diamond Elder comes down it with two wardens, sees what lies in the circle, and puts himself between you and it. “You broke my hold, and now you have broken what it was built to keep. You will not have this too.”',
     elderFree: 'You leave it for the water. Feet on the stair, and then the Diamond Elder is between you and the circle, two wardens with him. “We kept it an age. You carried our rite down here, and you give it to the water.” He lifts the diamond.',
     syltreFree: 'You leave it for the water. The roots in the roof tear wider, and the Matriarch comes down them to stand over the circle. “It was ours to drink. You gave your word.” The roots rise round her.',
@@ -40375,7 +40409,9 @@ HUB_FIGHTS.or_after = { enc: (G) => (G.flags.rgAfterBoss === 'syltre'
     if (v === 'go') return fightAt('or_boss', 'or_orrum'); };
   // an ending: written down, and told
   async function orrEnding(k) { const G = UI.G; G.flags.rgEnding = k; if (G.done.th_boss && G.done.or_after && G.done.or_boss) G.flags.rgThreeBosses = true; if (typeof save === 'function') save(); if (typeof syncPosts === 'function') await syncPosts(); relabel();
-    return infoModal(ENDS[k], `<p class="lede">${esc(SAY[k])}</p>${G.flags.rgThreeBosses ? note('All three are beaten: Orrum, the Matriarch and the Diamond Elder. That is the condition of the first legendary; the item is V’s to write.') : ''}${note('Placeholder words round V’s. An ending gives nothing and changes nothing above yet: what each gives is not written.')}`, 'Go on'); }
+    const gives = k === 'seal' ? 'The Elder in his hold has thanks to give: go back up to him.' : k === 'feed' ? 'The roots leave something as they draw back.' : 'Set It Free gives nothing of its own: the Sundered Halo came with the third of the three.';
+    await infoModal(ENDS[k], `<p class="lede">${esc(SAY[k])}</p>${G.flags.rgThreeBosses ? note('All three are beaten: Orrum, the Matriarch and the Diamond Elder. That is the condition of the first legendary: the Sundered Halo, a placeholder for the one V will write.') : ''}${note('Placeholder words round V’s. ' + gives + ' What the ending changes in the Thornmarch above is not written.')}`, 'Go on');
+    if (typeof deepEndingGift === 'function') await deepEndingGift(G, k); /* (28 Dec, midday) what an ending gives: deepfinds.js */ }
   // the leader who comes down for the sliver: fought at once
   async function orrLeader(text) { const G = UI.G, b = G.flags.rgAfterBoss; if (typeof save === 'function') save(); if (typeof syncPosts === 'function') await syncPosts(); relabel();
     const v = await pickModal(b === 'syltre' ? 'Matriarch Syltre' : 'The Diamond Elder', esc(text) + hpLine(G) + note('Placeholder words. A boss fight, right after his: nothing is healed between.'),
@@ -40384,12 +40420,12 @@ HUB_FIGHTS.or_after = { enc: (G) => (G.flags.rgAfterBoss === 'syltre'
   // right after he falls: the sliver, the voice, the water; then the party's side decides what comes
   async function orrFell() { const G = UI.G; G.flags.rgFellSeen = true; if (typeof save === 'function') save(); relabel();
     await infoModal('A Voice', `<p class="lede">${esc(SAY.fell)}</p>${note('Placeholder words round V’s.')}`, 'Go on');
-    if (orrSide(G) === 'none') { G.flags.rgAfterBoss = 'vorran'; return orrLeader(G.flags.rgHoldAttack ? SAY.elderFoe : SAY.elderNone); }
+    if (orrSide(G) === 'none') { G.flags.rgAfterBoss = 'vorran'; return orrLeader(G.flags.rgHoldAttack ? SAY.elderFoe : G.flags.rgNeither && G.flags.rgLithariTask === 'yes' ? SAY.elderLaid : SAY.elderNone); }
     return HUB_SCENES.rgSliver(); }
   HUB_SCENES.rgSliver = async () => { const G = UI.G, f = G.flags; if (!G.done.or_boss) return;
     if (f.rgEnding) return infoModal('The Circle', `<p class="lede">${esc(SAY.after[f.rgEnding])}</p>${note('Look only. ' + ENDS[f.rgEnding] + ' was this party’s ending.')}`, 'Leave');
     if (!f.rgFellSeen) return orrFell();
-    if (f.rgAfterBoss && !G.done.or_after) return orrLeader(f.rgAfterBoss === 'syltre' ? SAY.syltreFree : orrSide(G) === 'none' ? (f.rgHoldAttack ? SAY.elderFoe : SAY.elderNone) : SAY.elderFree);
+    if (f.rgAfterBoss && !G.done.or_after) return orrLeader(f.rgAfterBoss === 'syltre' ? SAY.syltreFree : orrSide(G) === 'none' ? (f.rgHoldAttack ? SAY.elderFoe : f.rgNeither && f.rgLithariTask === 'yes' ? SAY.elderLaid : SAY.elderNone) : SAY.elderFree);
     if (f.rgAfterBoss && G.done.or_after) return orrEnding('free'); // (the fight was won and the telling was missed: a save loaded between)
     const side = orrSide(G), L = side === 'lithari';
     const v = await pickModal('The Sliver', esc(L ? SAY.sliverL : SAY.sliverD) + note('Placeholder words round V’s. My reading of “grant the freedom”: it forsakes the side you took, so that side’s leader comes for you at once.'),
@@ -40439,7 +40475,11 @@ const PZ_GIVES = { roots: { gold: 30, material: 2 }, runes: { gold: 45, material
 function pzReward(G, id) { const r = PZ_GIVES[id], lines = [`+${r.gold} gold`, `+${r.material} Material`]; G.gold += r.gold; if (typeof tmKeepAdd === 'function') tmKeepAdd(G, 'material', r.material);
   const extra = typeof fenceBonus === 'function' ? fenceBonus(G, r.gold) : 0; if (extra) { G.gold += extra; lines.push(`+${extra} gold (${ITEMS.fencescales.name})`); }
   if (typeof deepLootFor === 'function') for (const e of deepLootFor(G, 'pz_' + id)) { addToBag(G, Object.assign({}, e)); lines.push(e.tool ? `${TOOLS[e.tool].name} (a Rogue’s tool)` : ITEMS[e.item].name); } // (the loot pool, when it is placed)
+  { const P = pzS(G); P.got = P.got || {}; P.got[id] = true; // (28 Dec, midday) all six done: the page's second legendary placeholder (deeploot2.js). A run that began before this was built counts what it had done.
+    if (typeof dlFind === 'function' && Object.keys(PZ_GIVES).every((k) => pzDone(G, k))) for (const n of dlFind(G, 'six')) { lines.push(n); lines.push('All six of the side places are done. (Placeholder: the legendary gear is V’s to write.)'); } }
   if (typeof save === 'function') save(); if (typeof refreshHud === 'function') refreshHud(); return lines; }
+// is a side place done (its reward given)? Read from what each keeps, so that a run begun before the count was kept is counted too.
+function pzDone(G, id) { const P = pzS(G); if (P.got && P.got[id]) return true; try { return id === 'table' ? !!SB.of(G).solved : id === 'runes' ? !!RUNES.of(G).solved : id === 'roots' ? !!KNOT.of(G).solved : id === 'nest' ? !!(P.nest && P.nest.done) : id === 'guard' ? !!(P.guard && P.guard.done && P.guard.kept) : id === 'cross' ? !!(P.cross && P.cross.done) : false; } catch (e) { return false; } }
 const pzGot = (lines) => `<p>${lines.map(esc).join('<br>')}</p>`;
 // a window of a puzzle's own: `wire(sheet, done)` is given the sheet to draw in and listen on, and `done(v)` to close it with. A button marked data-act="choose" closes it with 'leave'.
 function pzOpen(html, wire) { return new Promise((resolve) => { openModal(html); const m = $('#modal'), sheet = m.querySelector('.sheet'); let over = false;
@@ -40516,7 +40556,7 @@ HUB_SCENES.rgTable = async () => { const G = UI.G, T = SB.of(G), Bd = SB.boards[
         else { beams.n = last + 1; draw(beams); say.textContent = SB.why(R); say.style.color = ''; await pzWait(900); if (!sheet.isConnected) return; }
         busy = false; runBtn.disabled = false; }); });
   if (typeof save === 'function') save();
-  if (r === 'solved') { const got = pzReward(G, 'table'); await infoModal('The Storm-Table', `<p class="lede">${esc('The table hums, and a drawer of cut stone slides out of its side. Whoever keeps this camp kept something in it.')}</p>${pzGot(got)}${pzNote('Placeholder. What lies in the drawer is set with the loot.')}`, 'Done'); } };
+  if (r === 'solved') { const got = pzReward(G, 'table'); await infoModal('The Storm-Table', `<p class="lede">${esc('The table hums, and a drawer of cut stone slides out of its side. Whoever keeps this camp kept something in it.')}</p>${pzGot(got)}${pzNote('Placeholder: what lies in the drawer is mine (deeploot.js).')}`, 'Done'); } };
 
 // ================= THE TABLETS AND THE RUNE STONES =================
 // On the hold's table lie tablets that tell, in three lines, the order in which four signs were cut. In the Quiet, in the paving before the whole mirror, four
@@ -40556,7 +40596,7 @@ HUB_SCENES.rgMirror = async () => { const G = UI.G, S = RUNES.of(G);
         row.addEventListener('click', async (e) => { if (busy) return; const b = e.target.closest('[data-rune]'); if (!b) return; const id = b.dataset.rune; if (pressed.includes(id)) return; pressed.push(id); draw();
           if (pressed.length < 4) { say.textContent = `${pressed.length} of 4.`; return; } busy = true; await pzWait(500); done(pressed.join() === S.order.join() ? 'solved' : 'wrong'); });
         sheet.querySelector('[data-pz="clear"]').addEventListener('click', () => { if (busy) return; pressed = []; draw(); say.textContent = 'Press all four, one after another.'; }); });
-    if (r === 'solved') { S.solved = true; const got = pzReward(G, 'runes'); await infoModal('The Mirror Opens', `<p class="lede">${esc('The fourth stone sinks, and the whole mirror’s sheet turns to mist and is gone. It was a door. Behind it is a room no bigger than a cupboard, cut square, and what the Lithari shut in it.')}</p>${pzGot(got)}${pzNote('Placeholder. What the vault holds is set with the loot.')}`, 'Done'); return; }
+    if (r === 'solved') { S.solved = true; const got = pzReward(G, 'runes'); await infoModal('The Mirror Opens', `<p class="lede">${esc('The fourth stone sinks, and the whole mirror’s sheet turns to mist and is gone. It was a door. Behind it is a room no bigger than a cupboard, cut square, and what the Lithari shut in it.')}</p>${pzGot(got)}${pzNote('Placeholder: what the vault holds is mine (deeploot.js).')}`, 'Done'); return; }
     if (r === 'wrong') { S.tries++; const hurt = pzHurt(G, RUNES.bite); if (typeof refreshHud === 'function') refreshHud(); if (typeof save === 'function') save();
       await infoModal('The Stones Go Dark', `<p class="lede">${esc('All four stones go dark together. Beside the broken mirror the hanging splinters turn in the air, all at once, and come at you.')}</p><p>${esc(hurt.some((d) => d) ? `Every hero takes ${RUNES.bite} damage.` : 'They have nothing left to take from you.')}</p>${pzNote('The stones rise again. The order has not changed.')}`, 'Go on'); continue; }
     return; } };
@@ -40595,7 +40635,7 @@ HUB_SCENES.rgHollow = async () => { const G = UI.G, S = KNOT.of(G);
         if (i !== S.seq[cut.length]) { busy = true; say.textContent = 'The root screams.'; say.style.color = '#ff8a8a'; glow(i, true); await pzWait(650); return done('wrong'); }
         cut.push(i); draw(); if (cut.length === KNOT.n) { busy = true; say.textContent = 'The knot falls open.'; say.style.color = 'var(--gold)'; await pzWait(700); return done('solved'); } say.textContent = `${cut.length} of ${KNOT.n} cut. Cut the next.`; });
       sheet.querySelector('[data-pz="watch"]').addEventListener('click', () => { if (!busy) play(); }); });
-  if (r === 'solved') { S.solved = true; const got = pzReward(G, 'roots'); return infoModal('The Knot Falls Open', `<p class="lede">${esc('The last root parts and the whole knot slides to the floor. In the crack behind it, wedged where the rock closed on it long ago, is what the roots had grown over.')}</p>${pzGot(got)}${pzNote('Placeholder. What the crack holds is set with the loot.')}`, 'Done'); }
+  if (r === 'solved') { S.solved = true; const got = pzReward(G, 'roots'); return infoModal('The Knot Falls Open', `<p class="lede">${esc('The last root parts and the whole knot slides to the floor. In the crack behind it, wedged where the rock closed on it long ago, is what the roots had grown over.')}</p>${pzGot(got)}${pzNote('Placeholder: what the crack holds is mine (deeploot.js).')}`, 'Done'); }
   if (r === 'wrong') { if (typeof save === 'function') save(); const at = SPOTS.find((x) => x.id === 'rw2'); EX.busy = false; return startFight3(HUB_FIGHTS.rw_knot.enc(G), { hubFight: 'rw_knot', arena: at && at.arena ? at.arena.slice() : [leader().x, leader().z] }); } };
 
 // ================= THE OLD CAMP (the Glass Caverns): the Storm-Table lies by its fire =================
@@ -40611,7 +40651,7 @@ HUB_SCENES.rgCamp = async () => { const G = UI.G, T = SB.of(G); const CAMP = 'A 
 // taken crystals below: fight 'gc_roots', spot 'gc_guard'.)
 const NEST = { waves: [[['arceel', 'arceel'], ['arceel', 'arceel'], ['arceel', 'arceel', 'arceel']], [['arceel', 'arceel'], ['arceel', 'arceel', 'arceel'], ['arceel', 'arceel', 'arceel']], [['arceel', 'arceel', 'arceel'], ['arceel', 'arceel', 'arceel'], ['arceel', 'arceel', 'arceel', 'arceel']]] };
 HUB_FIGHTS.rw_eels = { enc: (G) => { const W = NEST.waves[DEEP.tier((G && G.level) || 1)]; return { title: 'The Eel Nest', terrain: 'cave', enemies: W[0].slice(), waves: W.slice(1).map((w) => w.slice()), kind: 'elite', deep: true, noScale: true, intro: 'The holes in the shelf light one after another. They have felt you standing on their roof.' }; },
-  win: (G, sum, notes) => { pzS(G).nest = { done: true }; notes.push('The stone is still. Three times they came up, and nothing comes now.'); for (const l of pzReward(G, 'nest')) notes.push(l); notes.push('(Placeholder: what the nest holds is set with the loot.)'); } };
+  win: (G, sum, notes) => { pzS(G).nest = { done: true }; notes.push('The stone is still. Three times they came up, and nothing comes now.'); for (const l of pzReward(G, 'nest')) notes.push(l); notes.push('(Placeholder: what the nest holds is mine.)'); } };
 // waves: a fight that names more of them goes on when the field is empty
 { const _ce = checkEnd; checkEnd = function (C) { if (!C.result && C.enc && C.enc.waves && (C.waveN || 0) < C.enc.waves.length && heroesAll(C).some((h) => up(h)) && !C.units.some((u) => isEnemy(u) && !u.dead && !u.fled)) {
       const ids = C.enc.waves[C.waveN || 0]; C.waveN = (C.waveN || 0) + 1; let first = null;
@@ -40651,7 +40691,7 @@ const guardCrystal = (C) => C.units.find((u) => u.sid === 'greatcrystal' && up(u
   FIG.greatcrystal = (o) => PUP.e_greatcrystal.parts.map((p) => p.svg(o || {})).join(''); BUST_VB.greatcrystal = '26 0 68 70'; })();
 HUB_FIGHTS.gc_roots = { enc: (G) => { const t = DEEP.tier((G && G.level) || 1); return { title: 'Guard the Crystal', terrain: 'cave', enemies: ['stranglingroot', 'stranglingroot'].concat(t > 0 ? ['stranglingroot'] : []), kind: 'elite', deep: true, noScale: true, guard: { rise: t > 0 ? GUARDX.rise.slice() : GUARDX.rise.slice(0, 1) /* below level 4 one more root rises, not two */, extra: t > 1 ? 1 : 0 }, intro: 'The roots let go of the rock and turn, all together, on the crystal.' }; },
   win: (G, sum, notes) => { const C = UI.C, kept = !(C && C.guardLost); pzS(G).guard = { done: true, kept };
-    if (kept) { notes.push('The roots wither back into the rock. The great crystal stands clear, and its red edge is already paling.'); for (const l of pzReward(G, 'guard')) notes.push(l); notes.push('(Placeholder: what the crystal gives is set with the loot.)'); }
+    if (kept) { notes.push('The roots wither back into the rock. The great crystal stands clear, and its red edge is already paling.'); for (const l of pzReward(G, 'guard')) notes.push(l); notes.push('(Placeholder: what the crystal gives is mine.)'); }
     else { sum.gold = 0; sum.xp = 0; sum.momentum = 0; sum.material = 0; sum.items = []; notes.push('The great crystal goes dark and the roots close over it. There is nothing here to save now.'); } } };
 { const _sc = startCombat; startCombat = function (G, enc) { const C = _sc(G, enc); if (enc && enc.guard && !guardCrystal(C)) { const h = heroesUp(C)[0]; if (h) { const c = summon(C, h, { sid: 'greatcrystal', name: 'The Great Crystal', fig: 'greatcrystal', hp: GUARDX.hp, act: 'none', quick: true }); c.st.guardcrystal = { d: 99 }; c.object = true; C.guardUid = c.uid; for (const e of C.units.filter((u) => isEnemy(u) && u.def && u.def.strangler)) e.intent = rollIntent(C, e, true); } } return C; }; }
 { const _rs = roundStartHooks; roundStartHooks = function (C) { _rs(C); if (C.result || !C.enc || !C.enc.guard) return; const g = C.enc.guard, n = (g.rise.includes(C.round) ? 1 : 0) + (C.round === 2 ? g.extra : 0);
@@ -40697,7 +40737,7 @@ HUB_SCENES.rgCross = async () => { const G = UI.G, S = pzS(G);
     if (!ok) { fails++; pzHurt(G, CROSS.bite); if (typeof refreshHud === 'function') refreshHud(); if (typeof save === 'function') save();
       if (fails >= CROSS.fails) return infoModal('Thrown Back', `<p class="lede">${esc('The second strike lifts you off the stones. When you can see again you are back where you started, on your backs, and the crystal’s flank is as far away as it was.')}</p><p>${esc(`Every hero took ${CROSS.bite} damage, twice.`)}</p>${pzNote('It can be tried again.')}`, 'Go on');
       await infoModal('The Strike Finds You', `<p class="lede">${esc('White, and a sound like a wall falling. You are still on the stones, and still moving.')}</p><p>${esc(`Every hero takes ${CROSS.bite} damage.`)}</p>`, 'Go on'); } }
-  S.cross.done = true; const got = pzReward(G, 'cross'); return infoModal('Under the Crystal’s Flank', `<p class="lede">${esc('A lip of fused stone no bigger than a table. What caught the light is a Lithari coffer of quartz and gold, welded to it by some old strike, its lid sprung. You take what is in it and go back the way the storm lets everything go back: slowly.')}</p>${pzGot(got)}${pzNote('Placeholder. What the coffer holds is set with the loot.')}`, 'Done'); };
+  S.cross.done = true; const got = pzReward(G, 'cross'); return infoModal('Under the Crystal’s Flank', `<p class="lede">${esc('A lip of fused stone no bigger than a table. What caught the light is a Lithari coffer of quartz and gold, welded to it by some old strike, its lid sprung. You take what is in it and go back the way the storm lets everything go back: slowly.')}</p>${pzGot(got)}${pzNote('Placeholder: what the coffer holds is mine.')}`, 'Done'); };
 
 // ================= WHERE THEY STAND =================
 // (the hollow, the old camp, the mirrors and the hold's tablets had their spots already: their scenes are the ones above now)
@@ -40730,6 +40770,7 @@ function rgSideProps(lv) { const Y = RTG.Y[lv], P = [], flat = (t, x, z, k, v, o
 // amount then this happens. I want about 30 new sets of gear from this epic dungeon." and (07:21) "Yes let's have new 30 weapons I will add the legendary gear in my self why you
 // suggested is placeholder I'll also add non-class set items that you can get from this dungeon".
 //
+// (28 Dec, midday: the other thirty are built too, in deeploot2.js, and every piece has a place: see "where each is got" below. What follows is this file's own note.)
 // The proposal page lists 49 pieces. BUILT HERE: nineteen of them, so that every place under the Thornspire gives something: seventeen that need no rule the game lacks (the page's
 // own list, "Already in the game, so no new rule"), and two whose new rule was small (the Mantle of the Quiet: immune to two statuses the Void Elemental already gives; the Aether
 // Palm-Stone, without its pair). The other thirty stay proposals: sixteen need rules that are not written yet (the page lists them), eight need none and can go in next (Thorn &
@@ -40900,24 +40941,38 @@ if (typeof urnActions === 'function') { const _ua = urnActions; urnActions = fun
 if (typeof vdWrap === 'function') vdWrap(ABIL.prismlance);
 
 // ================= where each is got, and how =================
+// (28 Dec, midday: all 49 pieces have a place now; deeploot2.js has the other thirty's rules.)
 // One piece from each source, once a run. Where a source has more than one piece the run's seed picks; a named piece the party already holds is never given twice.
-//   a fight on the path             one of its own foes' pieces, with the fight's other rewards
-//   Rhalek's test                   one of the hold's four, for passing
-//   the Diamond Elder, task taken   he has two more of the hold's four brought out: the party takes one (it may wait)
-//   the hold taken by force         one of the hold's four, from the court's last guard
+//   a fight                         one of its own foes' pieces, with the fight's other rewards: the five on the paths, the Echo, the Charged Dryad at her shrine
+//   Rhalek                          his Star-Spear and Shield: for passing his test, or taken from him at the door
+//   the Diamond Elder, task taken   he has two of the hold's arms brought out: the party takes one (it may wait)
+//   the hold taken by force         one of its guard's three from the court's last guard; then two from its armoury are the party's to choose between, at the forge
+//   the hold's coffer and its gate  the Quartz Reckoner and the Gate-Lintel Maul: a guest with the Elder's task is let take them; a party that took the hold takes them
 //   Matriarch Syltre                her Storm-Drinker;   the Diamond Elder Vorran   his Prism   (wherever each is fought)
-//   Orrum                           the Aether Palm-Stone
-//   the six off the paths           the nest: the Eel-Fin Glaive; the knot: the Sapwood Crook; the Storm-Table: the Collision Lens; the kept crystal: the Hollow-Glass Staff;
-//                                   the mirror's vault: the Mantle of the Quiet; the storm crossing: nothing yet (its piece, the Current-Runner's Hooks, needs a rule not written)
-const DL_HOLD = ['holdsinger', 'quartzblade', 'facetplate', 'wardstone'];
+//   Orrum                           his Wrappings; and the stone from each hand the party broke in that fight (the page: "From: Orrum's Aether Hand", "Orrum's Void Hand")
+//   the six off the paths           the nest, the knot, the Storm-Table, the kept crystal, the mirror's vault and the storm crossing: one each
+//   finds                           the shrine's cup, the miner's pick; Naleth's gift
+//   the three bosses beaten         the Sundered Halo;   all six of the side places done   the Unfinished Echo   (the page's two legendary placeholders: V's to write)
+//   an ending kept with a side      Seal It: the hold's thanks, one more of its arms, of two;   Let It Feed: the grove's thanks, one of the dryads' makings, of two
+const DL_ARMOURY = ['stormjar', 'holdsinger', 'facetplate', 'wardstone', 'heartstone'];   // what the hold keeps in its armoury
+const DL_WARDENS = ['quartzblade', 'shardsling', 'ironveinmaul'];                          // what its guard carries
+const DL_HOLD = DL_ARMOURY.concat(DL_WARDENS);                                             // the hold's arms: what the Elder can have brought out
+const DL_GROVE = ['twinbough', 'rootknot', 'rootcup', 'staticbark', 'blowpipe', 'blindfold', 'bloodroot', 'thornthunder', 'sapcrook', 'galecloak']; // what the dryads make and carry
 const DEEP_LOOT = {
-  rw1: { how: 'On the Rootblind Dryads.', pool: ['blowpipe', 'blindfold'] }, rw2: { how: 'Strung from the Arc Eels.', pool: ['sinewbow'] },
-  gc1: { how: 'Cut from a Glassback’s shell.', pool: ['glasssight'] }, gc2: { how: 'Left where the Lightning Elemental came apart.', pool: ['galeglass', 'anklet'] },
-  tq1: { how: 'Among the shards on the ledge.', pool: ['crackfists'] },
-  gc_test: { how: 'Rhalek’s, for passing his test.', pool: DL_HOLD }, gc_hold2: { how: 'From the hold’s armoury, taken.', pool: DL_HOLD }, elder: { how: 'From the hold’s armoury, given.', pool: DL_HOLD },
-  boss_syltre: { how: 'The Matriarch’s own.', pool: ['stormdrinker'] }, boss_vorran: { how: 'The Diamond Elder’s own.', pool: ['vorranprism'] }, or_boss: { how: 'From Orrum’s left palm.', pool: ['aetherstone'] },
-  pz_nest: { how: 'In the nest.', pool: ['eelglaive'] }, pz_roots: { how: 'Behind the knot.', pool: ['sapcrook'] }, pz_table: { how: 'In the table’s drawer.', pool: ['collisionlens'] },
-  pz_guard: { how: 'At the kept crystal’s foot.', pool: ['hollowglass'] }, pz_runes: { how: 'In the mirror’s vault.', pool: ['quietmantle'] }, pz_cross: { how: '', pool: [] },
+  rw1: { how: 'On the Rootblind Dryads.', pool: ['blowpipe', 'blindfold', 'staticbark'] }, rw2: { how: 'Strung from the Arc Eels.', pool: ['sinewbow'] },
+  rw_shrine: { how: 'The Charged Dryad’s own.', pool: ['twinbough', 'rootknot'] }, find_cup: { how: 'On the shrine’s stone.', pool: ['rootcup'] },
+  gc1: { how: 'Cut from a Glassback’s shell.', pool: ['glasssight', 'glasswing', 'carapace'] }, gc2: { how: 'Left where the Lightning Elemental came apart.', pool: ['galeglass', 'anklet', 'galestars'] },
+  tq1: { how: 'Among the shards on the ledge.', pool: ['crackfists', 'nulledge', 'voidrod'] }, tq_echo: { how: 'What the Echo left where it stood.', pool: ['echoshard'] },
+  find_miner: { how: 'In the dead miner’s hand.', pool: ['seampick'] }, naleth: { how: 'Naleth’s gift.', pool: ['levellights'] },
+  gc_test: { how: 'Rhalek’s own, for passing his test.', pool: ['starspear'] }, gc_hold1: { how: 'Rhalek’s, taken from him at the door.', pool: ['starspear'] },
+  gc_hold2: { how: 'From the hold’s last guard.', pool: DL_WARDENS }, elder: { how: 'From the hold’s armoury, given.', pool: DL_HOLD }, hold_armoury: { how: 'From the hold’s armoury, taken.', pool: DL_ARMOURY },
+  find_chest: { how: 'In the hold’s coffer.', pool: ['counterweight'] }, find_gate: { how: 'Leaning at the inner gate.', pool: ['lintel'] },
+  boss_syltre: { how: 'The Matriarch’s own.', pool: ['stormdrinker'] }, boss_vorran: { how: 'The Diamond Elder’s own.', pool: ['vorranprism'] },
+  or_boss: { how: 'Orrum’s grave-cloth.', pool: ['wrappings'] }, or_hand_a: { how: 'From his left palm: the hand you broke.', pool: ['aetherstone'] }, or_hand_v: { how: 'From his right palm: the hand you broke.', pool: ['voidstone'] },
+  pz_nest: { how: 'In the nest.', pool: ['eelglaive', 'galecloak'] }, pz_roots: { how: 'Behind the knot.', pool: ['sapcrook', 'thornthunder', 'bloodroot'] }, pz_table: { how: 'In the table’s drawer.', pool: ['collisionlens'] },
+  pz_guard: { how: 'At the kept crystal’s foot.', pool: ['hollowglass', 'stormglassrobes'] }, pz_runes: { how: 'In the mirror’s vault.', pool: ['quietmantle', 'quietknives', 'hushbell'] }, pz_cross: { how: 'In the coffer under the crystal’s flank.', pool: ['hooks'] },
+  three: { how: 'All three have fallen: Orrum, the Matriarch and the Diamond Elder.', pool: ['halo'] }, six: { how: 'All six of the side places are done.', pool: ['unfinished'] },
+  end_seal: { how: 'The hold’s thanks.', pool: DL_HOLD.concat(['counterweight', 'lintel']) }, end_feed: { how: 'The grove’s thanks.', pool: DL_GROVE },
 };
 function dlOwned(G) { const S = new Set(); for (const h of G.party || []) for (const k of ['weapon', 'weapon2', 'gear', 'trinket']) if (h[k]) S.add(h[k]); for (const b of G.bag || []) if (b && b.item) S.add(b.item); return S; }
 function dlState(G) { G.deep = G.deep || {}; G.deep.loot = G.deep.loot || {}; return G.deep.loot; }
@@ -40927,19 +40982,527 @@ function deepLootPool(G, key) { const src = DEEP_LOOT[key]; if (!src) return [];
   const R = dgRng(G, dlSalt(key)); return P.map((id) => [R(), id]).sort((a, b) => a[0] - b[0]).map((a) => a[1]); }
 // a source's one piece: given once
 function deepLootFor(G, key) { const L = dlState(G); if (L[key] || !DEEP_LOOT[key]) return []; const P = deepLootPool(G, key); if (!P.length) { L[key] = 'none'; return []; } L[key] = P[0]; return [{ item: P[0] }]; }
-// the fights: the piece comes with the fight's other rewards
-{ const hook = (id, keyOf) => { const F = HUB_FIGHTS[id]; if (!F || F.dlHooked) return; F.dlHooked = true; const win0 = F.win;
-    F.win = function (G, sum, notes) { const r = win0 ? win0.apply(this, arguments) : undefined; if (UI.C && UI.C.guardLost) return r; const key = keyOf ? keyOf(G) : id; if (!key) return r;
-      for (const e of deepLootFor(G, key)) { sum.items = sum.items || []; sum.items.push(e); if (notes) notes.push(`${DEEP_LOOT[key].how} (Placeholder: where each piece is got is mine.)`); } return r; }; }; // (the win window names the piece itself, under Loot)
-  for (const id of ['rw1', 'rw2', 'gc1', 'gc2', 'tq1', 'gc_test', 'gc_hold2', 'or_boss']) hook(id);
-  hook('th_boss', (G) => (G.flags.rgHeartWon ? 'boss_' + G.flags.rgHeartWon : null)); hook('or_after', (G) => (G.flags.rgAfterWon ? 'boss_' + G.flags.rgAfterWon : null)); }
-// the Diamond Elder, once his task is taken: two of the hold's pieces are brought out, and the party takes one
-{ const el0 = HUB_SCENES.rgElder; if (el0) HUB_SCENES.rgElder = async function () { const r = await el0.apply(this, arguments); const G = UI.G, L = dlState(G);
-    if (G.flags.rgLithariTask !== 'yes' || L.elder || G.flags.rgEnding) return r; const P = deepLootPool(G, 'elder').slice(0, 2); if (!P.length) { L.elder = 'none'; return r; }
-    const v = await pickModal('From the Armoury', esc('The Elder has a warden bring two things up from the hold’s armoury and lay them on the stone between you. “You go down for us. Take one.”') + `<p class="dim" style="margin:10px 2px 0">${esc('Placeholder: that he gives one of two is mine. The other stays in the hold.')}</p>`,
-      P.map((id) => ({ v: id, label: ITEMS[id].name, text: (typeof itemLine === 'function' ? itemLine(id) : ITEMS[id].text).replace(DL_PH, '') })).concat([{ v: 'wait', label: 'Not yet', text: 'He will keep them out for you.' }]), { noClose: true });
-    if (v && v !== 'wait' && ITEMS[v]) { L.elder = v; addToBag(G, { item: v }); if (typeof save === 'function') save(); if (typeof refreshHud === 'function') refreshHud(); await infoModal('From the Armoury', `<p class="lede">${esc(ITEMS[v].name + ' is yours.')}</p><p>${esc(typeof itemLine === 'function' ? itemLine(v) : ITEMS[v].text)}</p>`, 'Go on'); }
+const DL_WHERE_NOTE = '(Placeholder: where each piece is got is mine.)';
+// the fights: the piece comes with the fight's other rewards (the win window names the piece itself, under Loot)
+function dlHookFight(id, keysOf) { const F = HUB_FIGHTS[id]; if (!F || F.dlHooked) return; F.dlHooked = true; const win0 = F.win;
+  F.win = function (G, sum, notes) { const r = win0 ? win0.apply(this, arguments) : undefined; if (UI.C && UI.C.guardLost) return r; const keys = keysOf ? [].concat(keysOf(G) || []) : [id];
+    for (const key of keys) { if (!key) continue; for (const e of deepLootFor(G, key)) { sum.items = sum.items || []; sum.items.push(e); if (notes) notes.push(`${DEEP_LOOT[key].how} ${DL_WHERE_NOTE}`); } } return r; }; }
+for (const id of ['rw1', 'rw2', 'gc1', 'gc2', 'tq1', 'tq_echo', 'gc_test', 'gc_hold1', 'gc_hold2']) dlHookFight(id);
+dlHookFight('th_boss', (G) => (G.flags.rgHeartWon ? 'boss_' + G.flags.rgHeartWon : null));
+// the leader who comes after Orrum: their own piece; and if that makes three, the Halo
+dlHookFight('or_after', (G) => [G.flags.rgAfterWon ? 'boss_' + G.flags.rgAfterWon : null, G.done.th_boss && G.done.or_boss ? 'three' : null]);
+// Orrum: his Wrappings, and the stone of each hand that was broken in the fight (orrumfoes.js keeps which: C.orr.broke)
+dlHookFight('or_boss', (G) => { const B = (UI.C && UI.C.orr && UI.C.orr.broke) || {}; return ['or_boss', B.a != null ? 'or_hand_a' : null, B.v != null ? 'or_hand_v' : null]; });
+// a choice of two from a source: the party is shown two and takes one; `wait` leaves both for a later visit. Returns the piece taken, or null.
+async function dlChoose(G, key, title, lede, note, waitText) { const L = dlState(G); if (L[key] || !DEEP_LOOT[key]) return null; const P = deepLootPool(G, key).slice(0, 2); if (!P.length) { L[key] = 'none'; return null; }
+  const line = (id) => (typeof itemLine === 'function' ? itemLine(id) : ITEMS[id].text);
+  const v = await pickModal(title, esc(lede) + (note ? `<p class="dim" style="margin:10px 2px 0">${esc(note)}</p>` : ''), P.map((id) => ({ v: id, label: ITEMS[id].name, text: line(id).replace(DL_PH, '') })).concat(waitText ? [{ v: 'wait', label: 'Not yet', text: waitText }] : []), { noClose: true });
+  if (!v || v === 'wait' || !ITEMS[v] || !P.includes(v)) return null;
+  L[key] = v; addToBag(G, { item: v }); if (typeof save === 'function') save(); if (typeof refreshHud === 'function') refreshHud();
+  await infoModal(title, `<p class="lede">${esc(ITEMS[v].name + ' is yours.')}</p><p>${esc(line(v))}</p>`, 'Go on'); return v; }
+// a find: one piece, told in a window of its own. Returns the lines to show (empty if there is nothing, or it was taken before).
+function dlFind(G, key) { const out = []; for (const e of deepLootFor(G, key)) { addToBag(G, Object.assign({}, e)); out.push(ITEMS[e.item].name); } if (out.length) { if (typeof save === 'function') save(); if (typeof refreshHud === 'function') refreshHud(); } return out; }
+// the Diamond Elder, once his task is taken: two of the hold's arms are brought out, and the party takes one
+{ const el0 = HUB_SCENES.rgElder; if (el0) HUB_SCENES.rgElder = async function () { const r = await el0.apply(this, arguments); const G = UI.G;
+    if (G.flags.rgLithariTask !== 'yes' || G.flags.rgNeither || dlState(G).elder || G.flags.rgEnding) return r; // (a party that laid the task down before Naleth is given nothing more)
+    await dlChoose(G, 'elder', 'From the Armoury', 'The Elder has a warden bring two things up from the hold’s armoury and lay them on the stone between you. “You go down for us. Take one.”', 'Placeholder: that he gives one of two is mine. The other stays in the hold.', 'He will keep them out for you.');
     return r; }; }
+// ---- deeploot2.js ----
+// deeploot2.js (28 Dec, midday): the rest of the Thornspire's loot. With deeploot.js, all 49 of the proposal page's pieces are in the game.
+// V, 28 Dec 11:29, after reading what was not built ("the other 30 pieces ... Naleth and the Charged Dryad ... the three endings give nothing yet"):
+//   "Please proceed and finish the dungeon and the items and the rest".
+// Each piece is built with the rule the proposal page gives it. Every name, number, requirement and price is a PLACEHOLDER until V's OK.
+// V's two open picks were not answered, so the page's own offers are in, as placeholders: the Bloodroot Bracer's new effect ("While you are at half HP or less,
+// each attack of yours heals you 1 HP for every enemy it damages, up to 3 HP a round"), and the Counterweight Maul's new name (Quartz Reckoner).
+// The two legendaries are the page's placeholders (V, 26 Dec: "I will add the legendary gear in my self why you suggested is placeholder"): built so that the two rewards
+// he named (all three bosses; side exploration and puzzles) are not empty. They are his to replace.
+//
+// THE NEW RULES, as the page's "New rules the loot needs" has them, and MY READINGS where it is silent:
+//   Silence and Backlash on an enemy: Silenced, it cannot use a magic move on its next turn (the move is lost); with Backlash, a magic move costs it 2 and Shocks it. Both last
+//     until the end of its next turn; Tenacity blocks each. MINE: an enemy's magic move is one that deals magic damage, or a heal, a buff or a summon (a hero's heals and buffs
+//     count as magic by V's 25 Dec ruling); Backlash's 2 cannot be blocked, as a hero's cannot.
+//   Stances (Warden's Star-Spear and Shield): changed with a secondary action that costs nothing, once a round; it starts each fight in the Spear stance. MINE: the Shield
+//     stance's Ward comes when a Guard of yours stops a hit, once a round.
+//   Counts that build and let go: the Glassback Carapace counts all damage its wearer takes (hits and the rest); the Storm-Jar fills at the end of a round in which its
+//     wielder made no attack with it; the Charged Root-Knot fills when its wielder heals another hero. MINE: a count is spent by the next attack with the weapon whether or not
+//     the attack is blocked.
+//   Seam-Finder's Pick: +3 to things the game marks as objects (thorn roots, ice prisons, bone totems, the Diamond Cage, Storm Orbs). MINE: not Orrum's two hands, which the
+//     game also files as objects: they are his.
+//   Warden's Shard-Sling: "you may spend one of your Guards" is an action of its own, Shard Shot, beside the plain attack.
+//   Current-Runner's Hooks: Dodge never fails against rocks, a lava plume or black ice; Get Clear of the storm current was sure already. Avoiding any of them (Dodge, Leap
+//     Clear, Get Clear) gives the +2 on the next attack.
+//   Brimming Root-Cup: MINE: "the ally" is another hero, not the wielder.
+//   Void-Glass Rod: the damage left over is what the killing hit dealt beyond the HP the enemy had; MINE: it jumps to an enemy picked at random.
+//   Twin-Storm Bough: every attack with it changes the bolt, landed or not.
+//   The Storm-Vessel's Wrappings: MINE: what it catches is one of the statuses an enemy can carry too (Burn, Shock, Chill, Poison, Blight, Weaken, Slow, Cripple, Stagger,
+//     Grounded, Bleeding, Stun, Drenched, Silence, Backlash); anything else lands as usual.
+//   Echo Shard: read as the Echo reads an ability (voidfoes.js): the main action's biggest hit again at 1 less on a foe you pick (every foe, if it struck more than one),
+//     with the statuses it carried; or its heal at 1 less on an ally you pick; or its debuffs again; or its buffs, Guard and Ward at 1 less on yourself. A basic attack counts.
+//     An item or an ultimate does not.
+//   Static Bark Vest: MINE: "hit you in melee" is a melee attack that reaches you, blocked or not (as Charged answers), not one that misses.
+//   Void Palm-Stone: MINE: "hit you with magic" likewise: a magic attack that reaches you, blocked or not.
+//   Galeglass Stars, Glasswing Falchion: "when it defeats an enemy" is a kill credited to the hero while it is in hand (as the Galeglass Blades).
+//   Quartz Reckoner: MINE: the two are weighed as they stood before the blow.
+//   Heartstone of the Hold: the hit is moved to the wearer as plain damage (no Guard or Ward of theirs is spent), and is cut so that it leaves them at 1 HP at the least.
+//   The Sundered Halo: the outer ring is looked at first. The inner ring's answer is a hit of 4 magic on each enemy (a Ward stops it).
+//   The Unfinished Echo: MINE: on a tie it takes the first of Might, Finesse, Wits, Lore, Spirit (the page: "on a tie you choose on the hero sheet"; no chooser is built).
+//     The silver copy strikes an enemy picked at random for half of what the attack dealt.
+const DL2 = { rod: 2, spear: 1, bough: 2, pick: 3, jarCap: 3, shard: 2, hook: 2, wing: 1, knotCap: 2, level: 1, levelHeal: 1, voidHit: 1, robes: 1, robesHp: 10, heartHp: 13, cara: 8, caraHit: 3,
+  cloak: 1, back: 2, brCap: 3, haloHit: 4, wrapCap: 2 };
+const DL_LEG = ' (Placeholder: the legendary gear is V’s to write.)';
+const DL_PASS = new Set(['burn', 'shock', 'chill', 'poison', 'blight', 'weaken', 'slow', 'cripple', 'frostbite', 'grounded', 'bleeding', 'stun', 'drenched', 'silenced', 'backlash']);
+const DL_SHAPES = { might: 'greatsword', finesse: 'twin blades', wits: 'crossbow', lore: 'staff', spirit: 'sceptre' };
+const dlShape = (h) => DL_STATS.find((k) => dlTop(h, k)) || 'might';
+
+Object.assign(ITEMS, {
+  // ---------- weapons ----------
+  ironveinmaul: { slot: 'weapon', name: 'Ironvein Maul', named: true, cat: 'Heavy', dmg: 4, dt: 'phys', range: 'melee', req: { might: 6 }, price: 170, shatter: 1, dlRod: true,
+    text: `Its core attack Shatters 1 Guard first. Lightning Rod: once a round, when an ally would be Shocked, you are Shocked instead. While you are Shocked, your hits with it deal +${DL2.rod}.` + DL_PH },
+  starspear: { slot: 'weapon', name: 'Warden’s Star-Spear and Shield', named: true, cat: 'Standard', shield: true, dmg: 3, dt: 'phys', range: 'melee', req: { might: 5 }, price: 170, dlStar: true,
+    text: `Two stances; change once a round, free. Spear: it reaches Out of Reach foes, and hits an enemy with no Guard for +${DL2.spear}. Shield: when your Guard blocks a hit, you gain a Ward (once a round).` + DL_PH },
+  nulledge: { slot: 'weapon', name: 'Null Edge', named: true, cat: 'Standard', dmg: 3, dt: 'phys', range: 'melee', req: { finesse: 5 }, price: 160, shatterW: 1, dlNull: true,
+    text: `A blade of dull red glass that drinks spells. Its core attack Shatters 1 Ward first. An enemy it hits has Backlash until the end of its next turn: if it uses a magic move, it takes ${DL2.back} and is Shocked. Tenacity blocks it.` + DL_PH },
+  voidrod: { slot: 'weapon', name: 'Void-Glass Rod', named: true, cat: 'Staff', dmg: 3, dt: 'magic', range: 'ranged', req: { lore: 6 }, price: 170, dlVoidRod: true,
+    text: 'Void Jump, once a round: when one of your magic hits defeats an enemy, the damage left over jumps to another enemy. A Ward stops it.' + DL_PH },
+  twinbough: { slot: 'weapon', name: 'Twin-Storm Bough', named: true, cat: 'Staff', dmg: 2, dt: 'magic', range: 'ranged', req: { spirit: 5 }, price: 170, dlBough: true,
+    text: `A branch lit blue at one end and red at the other. Its bolts take turns. Aether bolt: 2 magic and Shock. Void bolt: ${2 + DL2.bough} magic. It starts each fight on Aether. Tenacity blocks the Shock.` + DL_PH },
+  rootknot: { slot: 'weapon', name: 'Charged Root-Knot', named: true, cat: 'Standard', dmg: 3, dt: 'phys', range: 'melee', req: { spirit: 5 }, price: 160, dlKnot: true,
+    text: `A fist of living root grown shut round a storm-seed. If Spirit is your highest stat: each time you heal an ally, the knot takes a charge (it holds ${DL2.knotCap}). Your next hit with it spends them: +1 for each, and with ${DL2.knotCap} it also Shocks. Tenacity blocks the Shock.` + DL_PH },
+  glasswing: { slot: 'weapon', name: 'Glasswing Falchion', named: true, cat: 'Standard', dmg: 3, dt: 'phys', range: 'melee', req: { finesse: 5, lore: 4 }, price: 160, dlWing: true,
+    text: `A blade ground from a crawler’s wing-case; light runs along it. While you hold a Ward, its hits deal +${DL2.wing} magic on top (a hybrid hit: a Guard stops only the physical part, a Ward only the magic part). When it defeats an enemy, you gain a Ward.` + DL_PH },
+  seampick: { slot: 'weapon', name: 'Seam-Finder’s Pick', named: true, cat: 'Standard', dmg: 3, dt: 'phys', range: 'melee', req: { wits: 5 }, price: 140, dlPick: true,
+    text: `A Lithari miner’s pick; it knows where a thing will split. +${DL2.pick} damage to things that are not creatures: thorn roots, prisons of ice, bone totems, and the Storm Orbs down here. If Wits is your highest stat: against a creature, its core attack Shatters 1 Guard first.` + DL_PH },
+  stormjar: { slot: 'weapon', name: 'Storm-Jar Crossbow', named: true, cat: 'Ranged', dmg: 2, dt: 'phys', range: 'ranged', req: { wits: 6 }, price: 170, dlJar: true,
+    text: `The Lithari bottle the storm; this crossbow has one of their jars under the rail. At the end of each round in which you did not shoot it, the jar gains a charge (it holds ${DL2.jarCap}). A shot spends them all: +1 damage for each, and with ${DL2.jarCap} the bolt also Shocks the target and each enemy beside it. Tenacity blocks the Shock.` + DL_PH },
+  shardsling: { slot: 'weapon', name: 'Warden’s Shard-Sling', named: true, cat: 'Ranged', dmg: 3, dt: 'phys', range: 'ranged', req: { might: 5 }, price: 150, dlSling: true,
+    text: `A Lithari throwing-arm of iron and sinew, made for hurling quartz. Shard Shot (main action, in place of its attack): spend one of your Guards; the shot deals +${DL2.shard} and Shatters 1 Guard first.` + DL_PH },
+  galestars: { slot: 'weapon', name: 'Galeglass Stars', named: true, cat: 'Ranged', dmg: 2, dt: 'phys', range: 'ranged', req: { finesse: 5 }, price: 140, ambush: 1, dlStars: true,
+    text: 'Four-pointed throwing stars of storm-glass; the wind brings them back. Ambush +1. If Finesse is your highest stat: when they defeat an enemy, you are Dodging until your next turn (the next attack on you has a 50% chance to miss).' + DL_PH },
+  counterweight: { slot: 'weapon', name: 'Quartz Reckoner', named: true, cat: 'Heavy', dmg: 4, dt: 'phys', range: 'melee', req: { might: 5, spirit: 4 }, price: 160, dlReckon: true,
+    text: 'A block of the hold’s quartz on an iron haft, cut by the Lithari to weigh one thing against another. It weighs you against whatever you strike. If you have more HP than the enemy it hits, the blow Staggers it (it loses its secondary action; Tenacity blocks it). If you have less, the blow heals you 1.' + DL_PH },
+  lintel: { slot: 'weapon', name: 'Gate-Lintel Maul', named: true, cat: 'Heavy', dmg: 5, dt: 'phys', range: 'melee', req: { might: 7 }, price: 180, exert: true, shatter: 1, dlLintel: true,
+    text: 'A lintel-stone from the hold’s inner gate, on an iron haft. Shatters 1 Guard. Exertion: its attack rests next round. On the round its attack rests, you stand like the gate: you gain a Guard at the start of that round.' + DL_PH },
+  thornthunder: { slot: 'weapon', name: 'Thorn & Thunder', named: true, cat: 'Dual wield', dmg: 3, dt: 'phys', range: 'melee', req: { might: 5 }, price: 150, dlTT: true,
+    text: 'Two hatchets: one hafted in thorn-root, one with a head of charged glass. Your first hit that lands each fight leaves the target Bleeding. After that, your hits on a Bleeding enemy Shock it, and your hits on a Shocked enemy leave it Bleeding. Tenacity blocks each as usual.' + DL_PH },
+  quietknives: { slot: 'weapon', name: 'Quiet Knives', named: true, cat: 'Dual wield', dmg: 2, dt: 'phys', range: 'melee', req: { finesse: 6 }, price: 160, ambush: 2, dlQK: true,
+    text: 'Two knives that make no sound, even when they strike. Ambush +2. An Ambush with them Silences the target until the end of its next turn: it cannot use a magic move. Tenacity blocks it.' + DL_PH },
+  hooks: { slot: 'weapon', name: 'Current-Runner’s Hooks', named: true, cat: 'Dual wield', dmg: 2, dt: 'phys', range: 'melee', req: { wits: 5 }, price: 150, dlHooks: true,
+    text: `A pair of climbing hooks, left by someone who got down here before you. Your Dodge against a hazard never fails: falling rocks, a lava plume, black ice, the storm current. When you avoid a hazard, your next hit deals +${DL2.hook}.` + DL_PH },
+  rootcup: { slot: 'weapon', name: 'Brimming Root-Cup', named: true, cat: 'Weapon + focus', dmg: 2, dt: 'magic', range: 'ranged', req: { spirit: 5 }, price: 150, dlCup: true,
+    text: 'A dryad’s drinking-cup of polished root; what it cannot hold, it gives away. When a heal of yours has some left over because the ally is at full HP, that ally gains a Ward instead (once a round, up to their cap).' + DL_PH },
+  // ---------- armour ----------
+  staticbark: { slot: 'gear', name: 'Static Bark Vest', named: true, gCap: 2, wCap: 2, g0: 1, w0: 1, price: 140, dlBark: true,
+    text: 'Rootblind bark that crackles when struck. The first enemy to hit you in melee each round is Shocked. Tenacity blocks it.' + DL_PH },
+  carapace: { slot: 'gear', name: 'Glassback Carapace', named: true, gCap: 3, wCap: 1, g0: 2, w0: 0, req: { might: 5 }, price: 160, dlCara: true,
+    text: `Stored Charge: the crystal counts the damage you take. At ${DL2.cara} it lets go: ${DL2.caraHit} magic to every enemy, and the count starts again.` + DL_PH },
+  galecloak: { slot: 'gear', name: 'Galewoven Cloak', named: true, gCap: 2, wCap: 2, g0: 1, w0: 1, req: { finesse: 5 }, price: 150, dlCloak: true,
+    text: `If Finesse is your highest stat: the first attack on you each fight misses. While you are Hasted, each hit on you deals ${DL2.cloak} less.` + DL_PH },
+  stormglassrobes: { slot: 'gear', name: 'Spun-Glass Robes', named: true, gCap: 0, wCap: 3, g0: 0, w0: 2, req: { lore: 5 }, price: 150, dlRobes: true,
+    text: `Thin as breath and as easy to break. If your max HP is ${DL2.robesHp} or less, your magic hits deal +${DL2.robes}.` + DL_PH },
+  wrappings: { slot: 'gear', name: 'The Storm-Vessel’s Wrappings', named: true, gCap: 2, wCap: 3, g0: 1, w0: 2, price: 220, dlWrap: true,
+    text: `Orrum’s grave-cloth. The first debuff an enemy would put on you each round is caught in the wrappings instead (they hold up to ${DL2.wrapCap}). Your next hit that lands passes them on to that enemy. Tenacity blocks them as usual.` + DL_PH },
+  // ---------- trinkets ----------
+  bloodroot: { slot: 'trinket', name: 'Bloodroot Bracer', named: true, price: 140, dlBlood: true,
+    text: `A root that drinks from the wrist, and when it is thirsty, from whatever you wound. While you are at half HP or less, each attack of yours heals you 1 HP for every enemy it damages, up to ${DL2.brCap} HP a round. (Placeholder: the page’s offer for its new effect; V has not picked.)` },
+  hushbell: { slot: 'trinket', name: 'Hush Bell', named: true, price: 150, dlBell: true,
+    text: 'A bell with no clapper. Once per fight, as your secondary action: one enemy is Silenced until the end of its next turn. It cannot use a magic move. Tenacity blocks it.' + DL_PH },
+  echoshard: { slot: 'trinket', name: 'Echo Shard', named: true, price: 170, dlShard: true,
+    text: 'A splinter of silver mist that repeats what it last saw. Once per fight, as your secondary action: the ability you used as your main action this turn happens again, at 1 less. Not an ultimate.' + DL_PH },
+  levellights: { slot: 'trinket', name: 'Naleth’s Level Lights', named: true, price: 160, dlLevel: true,
+    text: `A blue light and a red light on one cord. While you hold the same number of Guards and Wards, and at least one of each, your hits deal +${DL2.level} and your heals restore ${DL2.levelHeal} more.` + DL_PH },
+  heartstone: { slot: 'trinket', name: 'Heartstone of the Hold', named: true, price: 160, dlHeart: true,
+    text: `If your max HP is ${DL2.heartHp} or more: once per fight, when an ally would be downed, you take that hit instead. It cannot take you below 1 HP.` + DL_PH },
+  voidstone: { slot: 'trinket', name: 'Void Palm-Stone', named: true, price: 200, dlVoidStone: true,
+    text: `The red stone from Orrum’s right palm. Your hits deal +${DL2.voidHit} to an enemy whose intent is a magic move. The first enemy to hit you with magic each fight gets Backlash.` + DL_PH },
+  // ---------- the two legendaries: the page's placeholders, V's to write ----------
+  halo: { slot: 'trinket', name: 'The Sundered Halo', named: true, legendary: true, price: 0, dlHalo: true,
+    text: `Legendary. Pieces of Orrum’s two rings turn behind your head. The outer ring: the first hit each fight that would take you to half HP or lower deals nothing, and you are Hasted next round. The inner ring: the first hit each fight that would down you leaves you at 1 HP, and both storms answer: ${DL2.haloHit} magic to every enemy.` + DL_LEG },
+  unfinished: { slot: 'weapon', name: 'The Unfinished Echo', named: true, legendary: true, cat: 'Standard', dmg: 3, dt: 'phys', range: 'melee', price: 0, dlUnfinished: true,
+    text: 'Legendary. A weapon of silver mist that has not decided what it is. In a fight it takes the shape of your highest stat. Might: a greatsword (Heavy, 5 physical, Shatters 1 Guard). Finesse: twin blades (Dual wield, 3 physical, Ambush +2). Wits: a crossbow (Ranged, 3 physical, and a second bolt for 1). Lore: a staff (4 magic, ranged, strikes with your attuned element). Spirit: a sceptre (Weapon + focus, 3 magic; each hit heals the lowest-HP ally 1). In any shape, once a round: after your weapon attack, a silver copy of it strikes another enemy for half the damage, rounded down. On a tie the first of Might, Finesse, Wits, Lore, Spirit.' + DL_LEG },
+  // (the shapes it takes in a fight: never in the bag)
+  unfinished_might: { slot: 'weapon', name: 'The Unfinished Echo (greatsword)', named: true, legendary: true, cat: 'Heavy', dmg: 5, dt: 'phys', range: 'melee', price: 0, shatter: 1, dlUnfinished: true, dlShapeOf: 'unfinished', text: 'The Unfinished Echo, as a greatsword.' },
+  unfinished_finesse: { slot: 'weapon', name: 'The Unfinished Echo (twin blades)', named: true, legendary: true, cat: 'Dual wield', dmg: 3, dt: 'phys', range: 'melee', price: 0, ambush: 2, dlUnfinished: true, dlShapeOf: 'unfinished', text: 'The Unfinished Echo, as twin blades.' },
+  unfinished_wits: { slot: 'weapon', name: 'The Unfinished Echo (crossbow)', named: true, legendary: true, cat: 'Ranged', dmg: 3, dt: 'phys', range: 'ranged', price: 0, dlBolt2: 1, dlUnfinished: true, dlShapeOf: 'unfinished', text: 'The Unfinished Echo, as a crossbow.' },
+  unfinished_lore: { slot: 'weapon', name: 'The Unfinished Echo (staff)', named: true, legendary: true, cat: 'Staff', dmg: 4, dt: 'magic', range: 'ranged', price: 0, attuned: true, dlUnfinished: true, dlShapeOf: 'unfinished', text: 'The Unfinished Echo, as a staff.' },
+  unfinished_spirit: { slot: 'weapon', name: 'The Unfinished Echo (sceptre)', named: true, legendary: true, cat: 'Weapon + focus', dmg: 3, dt: 'magic', range: 'ranged', price: 0, healOnHit: true, dlUnfinished: true, dlShapeOf: 'unfinished', text: 'The Unfinished Echo, as a sceptre.' },
+});
+const DEEP_PIECES2 = ['ironveinmaul', 'starspear', 'nulledge', 'voidrod', 'twinbough', 'rootknot', 'glasswing', 'seampick', 'stormjar', 'shardsling', 'galestars', 'counterweight', 'lintel', 'thornthunder', 'quietknives', 'hooks', 'rootcup',
+  'staticbark', 'carapace', 'galecloak', 'stormglassrobes', 'wrappings', 'bloodroot', 'hushbell', 'echoshard', 'levellights', 'heartstone', 'voidstone', 'halo', 'unfinished'];
+for (const id of DEEP_PIECES2) DEEP_PIECES.push(id);
+
+// ---------- two stances, shown on the hero ----------
+STATUS.dlspear = { name: 'Spear stance', icon: 'phys', color: '#cfe0ff', kind: 'buff', text: `Warden’s Star-Spear and Shield: reaches Out of Reach foes; +${DL2.spear} to an enemy with no Guard. Change Stance (free, once a round) takes up the shield.` };
+STATUS.dlshield = { name: 'Shield stance', icon: 'guard', color: '#cfe0ff', kind: 'buff', text: 'Warden’s Star-Spear and Shield: when your Guard blocks a hit, you gain a Ward (once a round). Change Stance (free, once a round) takes up the spear.' };
+function dlStanceShow(C, u) { if (!u || !u.st) return; const on = !!(u.weapons && wpn(u) && wpn(u).dlStar && up(u)), sh = on && u.dlStance === 'shield';
+  const want = { dlspear: on && !sh, dlshield: sh }; let ch = false; for (const k of ['dlspear', 'dlshield']) { if (want[k] && !u.st[k]) { u.st[k] = {}; ch = true; } else if (!want[k] && u.st[k]) { delete u.st[k]; ch = true; } } if (ch && C && C.ev) emit(C, { t: 'status', target: u.uid }); }
+
+// ---------- Silence and Backlash on an enemy ----------
+// what an enemy means to do: is it a magic move?
+function dlMagicMove(C, e) { const it = e && e.intent, m = it && it.move; if (!m) return false; const M = m.kind === 'charge' && m.charged ? m.charged : m;
+  return it.dt === 'magic' || M.dt === 'magic' || (M.magicDmg || 0) > 0 || M.kind === 'heal' || M.kind === 'buff' || M.kind === 'summon'; }
+// put one on an enemy: it lasts until the end of that enemy's next turn (lifted in enemyAct, below)
+function dlEnemyHex(C, src, e, k) { if (!e || !isEnemy(e) || !up(e) || C.result) return false; const ok = addSt(C, src, e, k, { d: 9 }); if (ok) emit(C, { t: 'callout', target: e.uid, text: STATUS[k].name, cls: 'violet' }); return ok; }
+{ const _ea = enemyAct; enemyAct = function (C, e) {
+    if (!e || !e.st || (!e.st.silenced && !e.st.backlash)) return _ea.apply(this, arguments);
+    const sil = !!e.st.silenced, back = !!e.st.backlash, it = e.intent, magic = dlMagicMove(C, e), lost = !!(e.st.stun || e.st.cripple), n0 = C.ev ? C.ev.length : 0; let out;
+    if (sil && magic && !lost && it) { // the move is lost: the game's own rule for a lost main action carries it (every foe that heeds a Cripple heeds this), and the move it meant is set aside
+      if (it.move && it.move.kind === 'charge') e.charging = null;
+      e.intent = Object.assign({}, it, { move: { name: it.move.name, kind: 'silenced', n: 0, dmg: 0 }, kind: 'silenced', targets: [], strike: false }); e.st.cripple = { d: 1, dlSil: true };
+      try { out = _ea.apply(this, arguments); } finally { if (e.st && e.st.cripple && e.st.cripple.dlSil) delete e.st.cripple; }
+      if (C.ev) for (const ev of C.ev.slice(n0)) if (ev && ev.t === 'callout' && ev.target === e.uid && ev.text === 'Crippled') { ev.text = 'Silenced'; ev.cls = 'violet'; }
+    } else { out = _ea.apply(this, arguments);
+      if (back && magic && !lost && up(e) && !C.result) { emit(C, { t: 'callout', target: e.uid, text: 'Backlash', cls: 'break' }); dealDamage(C, null, e, DL2.back, 'true'); if (up(e)) addSt(C, null, e, 'shock', {}); checkEnd(C); } }
+    if (e.st) { let ch = false; if (sil && e.st.silenced) { delete e.st.silenced; ch = true; } if (back && e.st.backlash) { delete e.st.backlash; ch = true; } if (ch) { recalcCaps(C, e); emit(C, { t: 'status', target: e.uid }); } }
+    return out; }; }
+
+// ================= in fights =================
+{
+  const _ib = itemHitBonus; itemHitBonus = function (C, u, t, o) {
+    let d = _ib(C, u, t, o); if (!u || !u.h || !t) return d; const W = dlW(u), tr = u.h.trinket;
+    if (W && o.weapon) {
+      if (W.dlRod && u.st.shock) d += DL2.rod;
+      if (W.dlStar && u.dlStance !== 'shield' && t.guard <= 0) d += DL2.spear;
+      if (W.dlBough && u.dlBoughV) d += DL2.bough;
+      if (W.dlKnot && u.dlKnotN) d += u.dlKnotN;
+      if (W.dlPick && t.object && !(t.def && t.def.handK)) d += DL2.pick;
+      if (W.dlJar && u.dlJarN) d += u.dlJarN;
+    }
+    if (u.dlHookPlus && o.attack) d += DL2.hook;
+    if (tr === 'levellights' && u.guard >= 1 && u.guard === u.ward) d += DL2.level;
+    if (tr === 'voidstone' && isEnemy(t) && dlMagicMove(C, t)) d += DL2.voidHit;
+    if (u.h.gear === 'stormglassrobes' && u.maxHp <= DL2.robesHp && (o.dt === 'magic' || (C && C.spellforged > 0 && o.weapon))) d += DL2.robes;
+    return d;
+  };
+  const _h = hit; hit = function (C, src, tgt, o) {
+    o = o || {}; const heroSrc = !!(src && isHero(src) && src.h), W = heroSrc ? dlW(src) : null, n0 = C.ev ? C.ev.length : 0, hp0 = tgt ? tgt.hp : 0;
+    if (heroSrc && tgt && tgt.st) { o.dlWasBleed = !!tgt.st.bleeding; o.dlHp0 = tgt.hp; o.dlSrcHp0 = src.hp; }
+    if (W && W.dlPick && o.isCore && tgt && !tgt.object && dlTop(src.h, 'wits')) o.shatterG = Math.max(o.shatterG || 0, 1);
+    if (src && isEnemy(src) && tgt && isHero(tgt) && tgt.h && tgt.h.gear === 'galecloak' && dlHasted(tgt) && (o.dmg || 0) > 0) o = Object.assign({}, o, { bonus: (o.bonus || 0) - DL2.cloak });
+    const hookNow = heroSrc && src.dlHookPlus && o.attack && !o.plain, wpnHit = !!(W && o.weapon && !o.plain && !o.dlSecond);
+    const r = _h(C, src, tgt, o);
+    if (hookNow) src.dlHookPlus = false;
+    if (wpnHit) { if (W.dlBough) src.dlBoughV = !src.dlBoughV; if (W.dlKnot && src.dlKnotN) src.dlKnotN = 0; if (W.dlJar) { src.dlJarN = 0; src.dlJarShot = C.round; } }
+    const reached = !!(r && !r.missed), evs = C.ev ? C.ev.slice(n0) : [];
+    if (src && isEnemy(src) && tgt && isHero(tgt) && tgt.h && reached && !C.result) {
+      // the Star-Spear's shield: a Guard stopped it
+      const TW = dlW(tgt); if (TW && TW.dlStar && tgt.dlStance === 'shield' && up(tgt) && tgt.dlStarR !== C.round && evs.some((e) => e && e.t === 'block' && e.target === tgt.uid && e.kind === 'guard')) { tgt.dlStarR = C.round; if (gainWard(C, tgt, 1) > 0) emit(C, { t: 'callout', target: tgt.uid, text: 'Shield stance', cls: 'ward' }); }
+      // Static Bark: the round's first melee attacker
+      if (tgt.h.gear === 'staticbark' && o.melee && o.attack && up(tgt) && up(src) && tgt.dlBarkR !== C.round) { tgt.dlBarkR = C.round; emit(C, { t: 'callout', target: tgt.uid, text: 'Static Bark', cls: 'gold' }); addSt(C, tgt, src, 'shock', {}); }
+      // the Void Palm-Stone: the fight's first magic attacker
+      if (tgt.h.trinket === 'voidstone' && (o.dt || 'phys') === 'magic' && o.attack && up(tgt) && up(src) && !tgt.dlVoidDone) { tgt.dlVoidDone = true; dlEnemyHex(C, tgt, src, 'backlash'); }
+    }
+    if (W && tgt && isEnemy(tgt) && !C.result) {
+      // the Glasswing Falchion's magic part (its own token meets it)
+      if (W.dlWing && o.weapon && !o.plain && !o.dlSecond && src.ward > 0 && up(tgt) && up(src)) { const r2 = hit(C, src, tgt, { dmg: DL2.wing, dt: 'magic', plain: true, noAmbush: true, dlSecond: true }); if (r2 && r2.killed) heroKill(C, src, tgt, 'glasswing'); }
+      // the Void-Glass Rod: what is left over jumps on
+      if (W.dlVoidRod && r && r.killed && (o.dt || 'phys') === 'magic' && !o.dlJump && src.dlJumpR !== C.round && !C.result) { const left = (r.dealt || 0) - hp0, L = enemies(C).filter((e) => e !== tgt && up(e));
+        if (left > 0 && L.length) { src.dlJumpR = C.round; const e2 = pick(L); emit(C, { t: 'callout', target: e2.uid, text: `Void Jump ${left}`, cls: 'violet' }); const r2 = hit(C, src, e2, { dmg: left, dt: 'magic', plain: true, noAmbush: true, dlJump: true }); if (r2 && r2.killed) heroKill(C, src, e2, 'voidrod'); } }
+      // the Unfinished Echo: the crossbow's second bolt; in any shape, the silver copy
+      if (W.dlBolt2 && o.isCore && !o.dlSecond && up(tgt) && up(src) && !C.result) { const r2 = hit(C, src, tgt, { dmg: W.dlBolt2, dt: 'phys', attack: true, ranged: true, plain: true, noAmbush: true, dlSecond: true }); if (r2 && r2.killed) heroKill(C, src, tgt, 'unfinished'); }
+      if (W.dlUnfinished && o.isCore && !o.dlSecond && r && r.dealt > 0 && src.dlCopyR !== C.round && up(src) && !C.result) { const n = Math.floor(r.dealt / 2), L = enemies(C).filter((e) => e !== tgt && up(e));
+        if (n > 0 && L.length) { src.dlCopyR = C.round; const e2 = pick(L); emit(C, { t: 'callout', target: e2.uid, text: 'Silver copy', cls: 'dim' }); const r2 = hit(C, src, e2, { dmg: n, dt: o.dt || 'phys', plain: true, noAmbush: true, dlSecond: true }); if (r2 && r2.killed) heroKill(C, src, e2, 'unfinished'); } }
+    }
+    return r;
+  };
+  const _ah = afterHeroHit; afterHeroHit = function (C, src, tgt, o, res) {
+    _ah(C, src, tgt, o, res); if (!src || !src.h || !tgt || C.result) return; const W = dlW(src), foe = isEnemy(tgt);
+    if (W && o.weapon && foe && !o.dlSecond) {
+      if (W.dlTT && up(tgt)) { if (!src.dlTTDone) { src.dlTTDone = true; addSt(C, src, tgt, 'bleeding', {}); } else { if (o.dlWasBleed && up(tgt)) addSt(C, src, tgt, 'shock', {}); if (o.dlWasShock && up(tgt)) addSt(C, src, tgt, 'bleeding', {}); } }
+      if (W.dlNull && up(tgt)) dlEnemyHex(C, src, tgt, 'backlash');
+      if (W.dlQK && o.ambush && up(tgt)) dlEnemyHex(C, src, tgt, 'silenced');
+      if (W.dlReckon) { const mine = o.dlSrcHp0 != null ? o.dlSrcHp0 : src.hp, theirs = o.dlHp0 != null ? o.dlHp0 : tgt.hp;
+        if (mine > theirs) { if (up(tgt) && addSt(C, src, tgt, 'frostbite', {})) emit(C, { t: 'callout', target: tgt.uid, text: 'Outweighed', cls: 'dim' }); } else if (mine < theirs && up(src) && src.hp < src.maxHp) healU(C, src, src, 1); }
+      if (W.dlBough && !src.dlBoughV && up(tgt)) addSt(C, src, tgt, 'shock', {});
+      if (W.dlKnot && (src.dlKnotN || 0) >= DL2.knotCap && up(tgt)) addSt(C, src, tgt, 'shock', {});
+      if (W.dlJar && (src.dlJarN || 0) >= DL2.jarCap) for (const e of [tgt].concat(adjacentOf(C, tgt))) if (up(e)) addSt(C, src, e, 'shock', {});
+    }
+    // the Wrappings: what they caught goes to the enemy this hit landed on
+    if (src.h.gear === 'wrappings' && foe && src.dlCaught && src.dlCaught.length && up(tgt)) { const L = src.dlCaught; src.dlCaught = []; emit(C, { t: 'callout', target: tgt.uid, text: 'From the Wrappings', cls: 'gold' }); for (const [k, so] of L) if (up(tgt)) addSt(C, src, tgt, k, so); }
+    // the Bloodroot Bracer: each enemy an attack of yours damages, once
+    if (src.h.trinket === 'bloodroot' && foe && res && res.dealt > 0 && up(src) && src.hp <= src.maxHp / 2) { if (src.dlBrAct !== C.act) { src.dlBrAct = C.act; src.dlBrSeen = {}; } if (src.dlBrR !== C.round) { src.dlBrR = C.round; src.dlBrN = 0; }
+      if (!src.dlBrSeen[tgt.uid] && src.dlBrN < DL2.brCap) { src.dlBrSeen[tgt.uid] = 1; src.dlBrN++; healU(C, src, src, 1); } }
+  };
+  const _hk = heroKill; heroKill = function (C, u, t, src) {
+    const fresh = !!(t && t.dead && !t.killCredited); _hk(C, u, t, src);
+    if (!fresh || !u || !isHero(u) || !t.killCredited || !up(u) || C.result) return; const W = dlW(u); if (!W) return;
+    if (W.dlStars && dlTop(u.h, 'finesse') && !u.st.dodging) { u.st.dodging = { d: 1 }; emit(C, { t: 'callout', target: u.uid, text: 'Dodging', cls: 'gold' }); emit(C, { t: 'status', target: u.uid }); }
+    if (W.dlWing) gainWard(C, u, 1);
+  };
+  const _as = addSt; addSt = function (C, src, tgt, k, o) {
+    if (tgt && isHero(tgt) && up(tgt) && tgt.h && C && !C.result) {
+      // the Ironvein Maul's Lightning Rod: an ally's Shock is drawn to the wielder
+      if (k === 'shock' && !(o && o.dlRod)) { const rod = heroesUp(C).find((h) => h !== tgt && dlW(h) && dlW(h).dlRod && h.dlRodR !== C.round);
+        if (rod) { rod.dlRodR = C.round; emit(C, { t: 'callout', target: rod.uid, text: 'Lightning Rod', cls: 'gold' }); return _as(C, src, rod, k, Object.assign({}, o || {}, { dlRod: true })); } }
+      // the Wrappings: the round's first debuff from an enemy is caught
+      if (tgt.h.gear === 'wrappings' && src && isEnemy(src) && DL_PASS.has(k) && tgt.dlWrapR !== C.round && (tgt.dlCaught || []).length < DL2.wrapCap) { tgt.dlWrapR = C.round; (tgt.dlCaught = tgt.dlCaught || []).push([k, Object.assign({}, o || {})]);
+        emit(C, { t: 'callout', target: tgt.uid, text: `Caught: ${STATUS[k] ? STATUS[k].name : k}`, cls: 'gold' }); return false; }
+    }
+    return _as(C, src, tgt, k, o);
+  };
+  const _hl = healU; healU = function (C, src, u, v) {
+    const hs = src && isHero(src) && src.h && up(src) ? src : null, wasDown = !!(u && u.downed); let vv = v;
+    if (hs && v > 0 && u && !wasDown && hs.h.trinket === 'levellights' && hs.guard >= 1 && hs.guard === hs.ward) vv += DL2.levelHeal;
+    const room = u && !wasDown && !u.dead ? Math.max(0, u.maxHp - u.hp) : 0;
+    const r = _hl.call(this, C, src, u, vv);
+    if (hs && u && isHero(u) && u !== hs && !wasDown && v > 0 && up(u) && C && !C.result) { const W = dlW(hs);
+      if (W && W.dlCup && vv > room && hs.dlCupR !== C.round && gainWard(C, u, 1) > 0) { hs.dlCupR = C.round; emit(C, { t: 'callout', target: u.uid, text: 'Brimming', cls: 'ward' }); }
+      if (W && W.dlKnot && r > 0 && dlTop(hs.h, 'spirit') && (hs.dlKnotN || 0) < DL2.knotCap) { hs.dlKnotN = (hs.dlKnotN || 0) + 1; emit(C, { t: 'callout', target: hs.uid, text: `Knot ${hs.dlKnotN}/${DL2.knotCap}`, cls: 'dim' }); } }
+    return r;
+  };
+  // the Galewoven Cloak: the fight's first attack on its wearer misses
+  const _hm = heroMiss; heroMiss = function (C, e, h) { if (h && h.h && h.h.gear === 'galecloak' && !h.dlCloakUsed && dlTop(h.h, 'finesse')) { h.dlCloakUsed = true; emit(C, { t: 'callout', target: h.uid, text: 'Galewoven: miss', cls: 'gold' }); return true; } return _hm.apply(this, arguments); };
+  // damage as it is about to be taken: the Halo's two rings, the Heartstone; and after it, the Carapace's count
+  const _dd = dealDamage; dealDamage = function (C, src, u, v, kind, dt) {
+    if (u && isHero(u) && u.h && up(u) && v > 0 && kind === 'hit' && C && !C.result) { const eff = v + (u.injured ? 1 : 0);
+      if (u.h.trinket === 'halo') {
+        if (!u.dlHaloOut && u.hp > u.maxHp / 2 && u.hp - eff <= u.maxHp / 2) { u.dlHaloOut = true; emit(C, { t: 'callout', target: u.uid, text: 'The outer ring', cls: 'gold' }); addSt(C, u, u, 'haste', { d: 2 }); return { dealt: 0, killed: false }; }
+        if (!u.dlHaloIn && u.hp - eff <= 0) { u.dlHaloIn = true; const d1 = Math.max(0, u.hp - 1); u.hp = 1; emit(C, { t: 'dmg', target: u.uid, v: d1, hp: 1, dt: dt || 'phys' }); emit(C, { t: 'callout', target: u.uid, text: 'The inner ring', cls: 'gold' });
+          for (const e of enemies(C)) { if (!up(e) || C.result) continue; const r2 = hit(C, u, e, { dmg: DL2.haloHit, dt: 'magic', plain: true, noAmbush: true }); if (r2 && r2.killed) heroKill(C, u, e, 'halo'); }
+          return { dealt: d1, killed: false }; } }
+      if (u.hp - eff <= 0) { const hs = heroesUp(C).find((a) => a !== u && a.h && a.h.trinket === 'heartstone' && a.maxHp >= DL2.heartHp && !a.dlHeartUsed && a.hp > 1);
+        if (hs) { hs.dlHeartUsed = true; emit(C, { t: 'callout', target: hs.uid, text: 'Heartstone', cls: 'gold' }); emit(C, { t: 'callout', target: u.uid, text: 'Spared', cls: 'gold' });
+          const take = Math.min(v, hs.hp - 1 - (hs.injured ? 1 : 0)); if (take > 0) dealDamage(C, src, hs, take, 'true'); return { dealt: 0, killed: false }; } }
+    }
+    const r = _dd.apply(this, arguments);
+    if (u && isHero(u) && u.h && u.h.gear === 'carapace' && r && r.dealt > 0 && C) { u.dlCara = (u.dlCara || 0) + r.dealt;
+      if (u.dlCara >= DL2.cara && up(u) && !C.result && !u.dlCaraBusy) { u.dlCaraBusy = true; try { while (u.dlCara >= DL2.cara && up(u) && !C.result) { u.dlCara -= DL2.cara; emit(C, { t: 'callout', target: u.uid, text: 'Stored Charge', cls: 'gold' });
+            for (const e of enemies(C)) { if (!up(e) || C.result) continue; const r2 = hit(C, u, e, { dmg: DL2.caraHit, dt: 'magic', plain: true, noAmbush: true }); if (r2 && r2.killed) heroKill(C, u, e, 'carapace'); } } } finally { u.dlCaraBusy = false; } }
+      else if (up(u) && !C.result) emit(C, { t: 'callout', target: u.uid, text: `Stored ${Math.min(u.dlCara, DL2.cara)}/${DL2.cara}`, cls: 'dim' }); }
+    return r;
+  };
+  // the fight's start: the Unfinished Echo takes its shape; the Star-Spear's stance is shown
+  const _b2 = buildHeroUnit2; buildHeroUnit2 = function (C, h, u) { _b2(C, h, u); if (u && u.weapons) u.weapons = u.weapons.map((id) => (id === 'unfinished' ? 'unfinished_' + dlShape(h) : id)); };
+  const _f2 = fightStart2; fightStart2 = function (C) { _f2(C); for (const u of heroesUp(C)) dlStanceShow(C, u); };
+  // each round's start: the Gate-Lintel Maul stands like the gate on the round its attack rests
+  const _rs = roundStartHooks; roundStartHooks = function (C) {
+    _rs(C); if (C.result) return;
+    for (const u of heroesUp(C)) { if (!u.h) continue; const W = dlW(u); if (W && W.dlLintel && u.exertRound === C.round) gainGuard(C, u, 1); dlStanceShow(C, u); }
+  };
+  // each round's end: the Storm-Jar fills on a round it was not shot
+  const _re = roundEndHooks; roundEndHooks = function (C) {
+    _re(C); if (C.result) return;
+    for (const u of heroesUp(C)) { if (!u.weapons || !u.weapons.includes('stormjar') || u.dlJarShot === C.round || (u.dlJarN || 0) >= DL2.jarCap) continue; u.dlJarN = (u.dlJarN || 0) + 1; emit(C, { t: 'callout', target: u.uid, text: `Jar ${u.dlJarN}/${DL2.jarCap}`, cls: 'dim' }); }
+  };
+  // the Star-Spear reaches in its Spear stance
+  const _cr = canReach; canReach = function (C, u, t, ab) { if (ab && ab.range === 'weapon' && u && isHero(u) && u.weapons && wpn(u) && wpn(u).dlStar && u.dlStance !== 'shield') return true; return _cr.apply(this, arguments); };
+  // the Hooks: a Dodge that cannot fail; any way out of a hazard readies the next hit
+  const dlHooked = (u) => !!(u && u.weapons && wpn(u) && wpn(u).dlHooks), hazOn = (u) => !!(u && u.st && (u.st.plume || u.st.rocks || u.st.blackice || u.st.current));
+  for (const id of ['dodge', 'leap', 'getclear']) { const A = ABIL[id]; if (!A || A.dlHookWrapped) continue; A.dlHookWrapped = true; const use0 = A.use;
+    A.use = function (C, u, t, opt) { const was = hazOn(u), hk = dlHooked(u);
+      if (id === 'dodge' && hk && was) { for (const k of ['plume', 'rocks', 'blackice']) delete u.st[k]; emit(C, { t: 'callout', target: u.uid, text: 'Dodged (Hooks)', cls: 'gold' }); emit(C, { t: 'status', target: u.uid }); }
+      else use0.apply(this, arguments);
+      if (hk && was && !hazOn(u) && up(u)) { u.dlHookPlus = true; emit(C, { t: 'callout', target: u.uid, text: `Next hit +${DL2.hook}`, cls: 'dim' }); } }; }
+}
+
+// ---------- the pieces' own actions ----------
+// Warden's Star-Spear and Shield: change stance (a secondary action that costs nothing, once a round)
+defAbil('starstance', { name: 'Change Stance', act: 'sec', tgt: 'none', kind: 'buff', free: () => true,
+  avail: (C, u) => !!(u.weapons && wpn(u) && wpn(u).dlStar && u.dlStanceR !== C.round),
+  text: (u) => (u && u.dlStance === 'shield' ? `Free, once a round. Take up the spear: it reaches Out of Reach foes, and hits an enemy with no Guard for +${DL2.spear}.` : 'Free, once a round. Take up the shield: when your Guard blocks a hit, you gain a Ward (once a round).'),
+  use: (C, u) => { u.dlStance = u.dlStance === 'shield' ? 'spear' : 'shield'; u.dlStanceR = C.round; emit(C, { t: 'callout', target: u.uid, text: u.dlStance === 'shield' ? 'Shield stance' : 'Spear stance', cls: 'gold' }); dlStanceShow(C, u); } });
+// Warden's Shard-Sling: Shard Shot
+defAbil('shardshot', { name: 'Shard Shot', act: 'main', tgt: 'enemy', range: 'weapon', kind: 'phys', wact: true,
+  avail: (C, u) => !!(u.weapons && wpn(u) && wpn(u).dlSling && u.guard > 0),
+  text: (u) => { const o = coreO({}, u, null, false); return `Spend one of your Guards: ${o.dmg + DL2.shard} physical, ranged, and it Shatters 1 Guard first.`; },
+  use: (C, u, t) => { u.guard = Math.max(0, u.guard - 1); emit(C, { t: 'tokens', target: u.uid, g: u.guard, w: u.ward, kind: 'guard' });
+    const o = coreO(C, u, null, true); o.bonus = (o.bonus || 0) + DL2.shard; o.shatterG = Math.max(o.shatterG || 0, 1); u.ambushPlus = (u.cls === 'rogue' ? peff(u) : 0) + (u.ambushW || 0);
+    emit(C, { t: 'attack', who: u.uid, targets: [t.uid], melee: false, dt: o.dt, color: '#dfe6ee' }); const r = hit(C, u, t, o); if (r && r.killed) heroKill(C, u, t, 'shardshot'); } });
+// Hush Bell
+defAbil('hushbell', { name: 'Hush Bell', act: 'sec', tgt: 'enemy', range: 'any', kind: 'buff',
+  avail: (C, u) => !!(u.h && u.h.trinket === 'hushbell' && !u.dlBellUsed),
+  text: () => 'Once per fight: one enemy is Silenced until the end of its next turn. It cannot use a magic move. Tenacity blocks it.',
+  use: (C, u, t) => { u.dlBellUsed = true; emit(C, { t: 'cast', who: u.uid, targets: [t.uid] }); if (!dlEnemyHex(C, u, t, 'silenced') && up(t)) emit(C, { t: 'callout', target: t.uid, text: 'Unmoved', cls: 'dim' }); } });
+// Echo Shard: the turn's main action, read as the Echo reads one (voidfoes.js), happens again at 1 less
+function dlReadMain(A) { const Rc = A && A.rec; if (!Rc) return null;
+  if (Rc.hits.length) { const top = Rc.hits.slice().sort((a, b) => b.n - a.n)[0], all = !!Rc.aoe || new Set(Rc.hits.map((x) => x.tgt)).size >= 2; return { type: 'hit', n: top.n, dt: top.dt, melee: !!top.melee && !all, all, st: Object.assign({}, Rc.st) }; }
+  if (Rc.heal > 0) return { type: 'heal', n: Rc.heal };
+  if (Object.keys(Rc.st).length) return { type: 'hex', st: Object.assign({}, Rc.st) };
+  if (Object.keys(Rc.buff).length || Rc.guard > 0 || Rc.ward > 0) return { type: 'buff', buff: Object.assign({}, Rc.buff), guard: Rc.guard, ward: Rc.ward };
+  return null; }
+if (typeof voidSettle === 'function') { const _vs = voidSettle; voidSettle = function (C) { const A = C && C.voidAct, pre = !!(A && A.open && !A.settled); const r = _vs.apply(this, arguments);
+    if (pre && A.settled) { const u = byUid(C, A.uid), ab = ABIL[A.id]; if (u && ab && A.id !== 'item' && A.id !== 'replicate' && abilAct(u, ab) === 'main') u.dlMain = { round: C.round, id: A.id, name: A.name, copy: dlReadMain(A) }; }
+    return r; }; }
+const dlShardCopy = (C, u) => (u && u.dlMain && C && u.dlMain.round === C.round ? u.dlMain.copy : null);
+const dlLess = (n) => Math.max(0, (n || 0) - 1);
+function dlShardSays(c) { if (!c) return 'nothing to repeat yet'; const st = Object.keys(c.st || {}).map((k) => (STATUS[k] ? STATUS[k].name : k)).join(', ');
+  if (c.type === 'hit') return `${dlLess(c.n)} ${c.dt === 'magic' ? 'magic' : 'physical'} to ${c.all ? 'every enemy' : 'one enemy'}${st ? ', and ' + st : ''}`;
+  if (c.type === 'heal') return `heal one ally ${dlLess(c.n)}`; if (c.type === 'hex') return `${st} on one enemy`;
+  const b = Object.keys(c.buff || {}).map((k) => (STATUS[k] ? STATUS[k].name : k)); if (dlLess(c.guard)) b.push(`${dlLess(c.guard)} Guard`); if (dlLess(c.ward)) b.push(`${dlLess(c.ward)} Ward`); return b.length ? `you gain ${b.join(', ')}` : 'nothing comes of it'; }
+defAbil('echoshard', { name: 'Echo Shard', act: 'sec', range: 'any', kind: 'buff', tgt: 'none',
+  tgtFn: (u) => { const c = u && u.dlMain ? u.dlMain.copy : null; return !c ? 'none' : c.type === 'hit' ? (c.all ? 'none' : 'enemy') : c.type === 'hex' ? 'enemy' : c.type === 'heal' ? 'ally' : 'none'; },
+  valid: (C, u, t) => { const c = dlShardCopy(C, u); return !(c && c.type === 'hit' && c.melee && t && isEnemy(t)) || canReach(C, u, t, { range: 'melee' }); },
+  avail: (C, u) => !!(u.h && u.h.trinket === 'echoshard' && !u.dlShardUsed && dlShardCopy(C, u)),
+  text: (u) => `Once per fight: your main action this turn happens again, at 1 less${u && u.dlMain && u.dlMain.copy ? ` (${u.dlMain.name}: ${dlShardSays(u.dlMain.copy)})` : ''}. Not an ultimate.`,
+  use: (C, u, t) => { const M = u.dlMain, c = M && M.copy; if (!c) return; u.dlShardUsed = true; emit(C, { t: 'callout', target: u.uid, text: `Echo: ${M.name}`, cls: 'dim' });
+    if (c.type === 'hit') { const T = c.all ? enemies(C).slice() : [t], n = dlLess(c.n); emit(C, { t: 'attack', who: u.uid, targets: T.map((e) => e.uid), melee: !!c.melee, dt: c.dt, aoe: !!c.all, color: '#dfe6ee' });
+      for (const e of T) { if (!e || !up(e) || C.result) continue; let stopped = false; if (n > 0) { const r = hit(C, u, e, { dmg: n, dt: c.dt, attack: true, melee: !!c.melee, ranged: !c.melee, plain: true, noAmbush: true }); stopped = !!(r && r.blocked); if (r && r.killed) heroKill(C, u, e, 'echoshard'); }
+        if (!stopped && up(e)) for (const [k, v] of Object.entries(c.st || {})) if (up(e)) addSt(C, u, e, k, echoStOpt(k, v)); } }
+    else if (c.type === 'heal') { emit(C, { t: 'cast', who: u.uid, targets: [t.uid], heal: true }); if (dlLess(c.n) > 0) healU(C, u, t, dlLess(c.n)); }
+    else if (c.type === 'hex') { emit(C, { t: 'cast', who: u.uid, targets: [t.uid] }); for (const [k, v] of Object.entries(c.st)) if (up(t)) addSt(C, u, t, k, echoStOpt(k, v)); }
+    else { emit(C, { t: 'cast', who: u.uid, targets: [u.uid] }); for (const [k, v] of Object.entries(c.buff || {})) { if (k === 'regen') { if (dlLess(v) > 0) addSt(C, u, u, 'regen', { v: dlLess(v), d: 2 }); } else addSt(C, u, u, k, { d: 2 }); }
+      if (dlLess(c.guard) > 0) gainGuard(C, u, dlLess(c.guard)); if (dlLess(c.ward) > 0) gainWard(C, u, dlLess(c.ward)); } } });
+{ const _hal = heroActionList; heroActionList = function (C, u) { const out = _hal(C, u); for (const id of ['shardshot', 'starstance', 'hushbell', 'echoshard']) { const ab = ABIL[id]; if (ab && ab.avail(C, u) && !out.includes(ab)) out.push(ab); } return out; }; }
+if (typeof urnActions === 'function') { const _ua = urnActions; urnActions = function (h) { const ids = _ua(h); for (const wn of [h.weapon, h.weapon2]) if (wn && ITEMS[wn] && ITEMS[wn].dlSling && !ids.includes('shardshot')) ids.push('shardshot'); return ids; }; }
+if (typeof vdWrap === 'function') vdWrap(ABIL.shardshot);
+// what the attack's own line says of a count, a bolt or a stance
+{ const at = ABIL.attack, _t = at.text; at.text = function (u) { let s = _t.apply(this, arguments); const w = u && u.weapons ? wpn(u) : null; if (!w) return s;
+    if (w.dlBough) s += u.dlBoughV ? ` Next: the Void bolt (+${DL2.bough}).` : ' Next: the Aether bolt (Shock).';
+    if (w.dlJar) s += ` Jar: ${u.dlJarN || 0}/${DL2.jarCap}.`;
+    if (w.dlKnot && u.dlKnotN) s += ` Knot: ${u.dlKnotN}/${DL2.knotCap}.`;
+    if (w.dlStar) s += u.dlStance === 'shield' ? ' Shield stance.' : ' Spear stance.';
+    if (u.dlHookPlus) s += ` Hooks: +${DL2.hook}.`;
+    return s; }; }
+// (the bag never holds a shape: a shape is the Unfinished Echo while a fight lasts)
+if (typeof itemLine === 'function') { const _il = itemLine; itemLine = function (id) { return id === 'unfinished' ? ITEMS.unfinished.text : _il.apply(this, arguments); }; }
+// a Warrior's other weapon comes to hand: the stance's mark follows
+if (ABIL.swap && !ABIL.swap.dlStanceWrapped) { const A = ABIL.swap, u0 = A.use; A.dlStanceWrapped = true; A.use = function (C, u) { const r = u0.apply(this, arguments); dlStanceShow(C, u); return r; }; }
+// ---- deepfinds.js ----
+// deepfinds.js (28 Dec, midday): what was left of the Thornspire. The Charged Dryad and her shrine, Naleth, the finds, the hold's coffer and gate, what the endings give.
+// V, 28 Dec 11:29, after reading what was not built: "Please proceed and finish the dungeon and the items and the rest".
+// Each is built from the proposal page where the page says anything, and is MINE where it does not. All of it is a PLACEHOLDER until V's OK.
+//   THE CHARGED DRYAD (the page: "Elite. 40 HP, Ward 2, Tenacity 2. She swaps hands every round. The lit hand shows what comes next. Aether Bolt (blue hand): 3 magic to every
+//     hero. Void Bolt (red hand): 7 magic to one hero at random. Through the Grove: each other dryad standing adds 1 to her bolt. Charge the Roots (secondary): one Rootblind
+//     Dryad's Static Bark deals 4 this round."). MINE: she starts on the blue hand; the hand changes with the round whether or not she acted; Charge the Roots comes every
+//     round while a Rootblind Dryad stands, and goes to a dryad that was hit this round if there is one; where she is met: a shrine in a
+//     second pocket of the Rootways' cliff, a fight the party chooses, with Rootblind Dryads beside her (one, two or three by party level). A party that has given the dryads
+//     its word is not fought: she gives it her piece.
+//   NALETH (the page: "A dryad touched by both storms, offering a third path. No fight proposed. She is met in the Quiet, and she is how the party learns it can side with
+//     neither."). MINE: where she stands; every word; that a party which took a side may lay its word down before her, until it has come into the Heart; that her gift, the
+//     Level Lights, goes to a party that stands with neither side when it speaks with her.
+//   THE FINDS (the page names a source for each piece and no more): the shrine's cup, after the Charged Dryad; a Lithari miner's body in the Quiet; a coffer in the hold and
+//     a maul at its inner gate, for a guest who carries the Elder's task or a party that took the hold; two things left in the armoury of a hold taken by force, at the forge.
+//   WHAT AN ENDING GIVES (the page: "not written"). MINE: Seal It: the Elder, in his hold, has one more of the hold's arms for the party, of two. Let It Feed: the roots
+//     leave one of the dryads' makings in the sealed room, of two. Set It Free: nothing of its own; the Sundered Halo came with the third boss. Nothing changes in the
+//     Thornmarch above: that is not written.
+//   All six of the side places done: the Unfinished Echo, told in the window that ends the sixth (deepside.js: pzReward). A party that lost the crystal cannot have it.
+const DFX = { blue: 3, red: 7, grove: 1 };
+const DF_NOTE = (t) => `<p class="dim" style="margin:10px 2px 0">${esc(t)}</p>`;
+const dfGot = (lines) => (lines.length ? `<p>${lines.map(esc).join('<br>')}</p>` : '');
+
+// ================= THE CHARGED DRYAD =================
+ENEMIES.chargeddryad = { name: 'Charged Dryad', tier: 'elite', hp: 40, ten: 2, ward: 2, wCap: 2, fig: 'chargeddryad', faction: 'thorn', xp: 9, gold: 14, dryad: true, twoHands: true,
+  deepTraits: [['Two hands', 'She swaps hands every round, and starts on the blue. The blue hand throws the Aether Bolt at every hero; the red hand throws the Void Bolt at one.'],
+    ['Through the Grove', `Each other dryad standing adds ${DFX.grove} to her bolt.`]],
+  moves: [
+    { name: 'Aether Bolt', kind: 'attack', dt: 'magic', dmg: DFX.blue, n: 'all', tg: 'random', when: 'stormBlue', bolt: 'blue', tell: `The blue hand: ${DFX.blue} magic damage to every hero, +${DFX.grove} for each other dryad standing. A Ward stops it.` },
+    { name: 'Void Bolt', kind: 'attack', dt: 'magic', dmg: DFX.red, n: 1, tg: 'random', when: 'stormRed', bolt: 'red', tell: `The red hand: ${DFX.red} magic damage to one hero at random, +${DFX.grove} for each other dryad standing. A Ward stops it.` }],
+  sec: [{ k: 'chargeroots', name: 'Charge the Roots', text: `One Rootblind Dryad’s Static Bark deals ${DEEP.barkCharged} this round.` }] };
+ENEMIES.rootblind.dryad = true; SEC_ICON.chargeroots = 'shock';
+{ // her hand follows the round: blue on the round she is first seen, then red, then blue
+  const others = (C, e) => enemies(C).filter((x) => x !== e && up(x) && x.def && x.def.dryad).length;
+  const _ri = rollIntent; rollIntent = function (C, e, fresh) { const two = !!(e && e.def && e.def.twoHands); if (two) { const r = Math.max(1, (C && C.round) || 1); if (e.cdR0 == null) e.cdR0 = r; e.stormBolt = (r - e.cdR0) % 2 ? 'red' : 'blue'; }
+    const it = _ri.apply(this, arguments); if (two && it && it.move && it.move.bolt) it.dmg = it.move.dmg + others(C, e) * DFX.grove; /* what her intent shows counts the dryads standing */ return it; };
+  // ...and is counted again when one of them falls
+  const _oz = onZero; onZero = function (C, src, u) { const r = _oz.apply(this, arguments); if (u && isEnemy(u) && u.def && u.def.dryad && C && !C.result) { let ch = false; for (const e of enemies(C)) if (e.def && e.def.twoHands && e.intent && e.intent.move && e.intent.move.bolt) { const d = e.intent.move.dmg + others(C, e) * DFX.grove; if (e.intent.dmg !== d) { e.intent.dmg = d; ch = true; } } if (ch) emit(C, { t: 'intents' }); } return r; };
+  // (28 Dec, 13:20) the fight screen does not read an intent's own number: its badge and its sheet sentence take the move's damage (intentDmg, fight3d.js). In the first
+  // full play-through her badge said 3 with two dryads beside her, and she dealt 5. So the grove is added where the screen reads it.
+  if (typeof intentDmg === 'function') { const _id = intentDmg; intentDmg = function (C, e) { const d = _id(C, e); return e && e.def && e.def.twoHands && e.intent && e.intent.move && e.intent.move.bolt ? d + others(C, e) * DFX.grove : d; }; }
+  // Through the Grove
+  const _h = hit; hit = function (C, src, tgt, o) { if (src && isEnemy(src) && src.def && src.def.twoHands && o && o.attack && tgt && tgt.side === 'H') { const n = enemies(C).filter((x) => x !== src && up(x) && x.def && x.def.dryad).length; if (n) o = Object.assign({}, o, { bonus: (o.bonus || 0) + n * DFX.grove }); } return _h(C, src, tgt, o); };
+  // Charge the Roots
+  const barked = (C, e) => enemies(C).filter((x) => x !== e && up(x) && x.def && x.def.staticBark);
+  const _so = secOk; secOk = function (C, e, s, it) { if (s && s.k === 'chargeroots') return barked(C, e).length > 0; return _so.apply(this, arguments); };
+  const _ds = doSec; doSec = function (C, e, s, ctx) { if (!s || s.k !== 'chargeroots') return _ds.apply(this, arguments); const L = barked(C, e); if (!L.length) return; const t = L.find((x) => x.barkAt) || pick(L); t.barkCharged = C.round;
+    emit(C, { t: 'callout', target: e.uid, text: s.name, cls: 'break' }); emit(C, { t: 'cast', who: e.uid, targets: [t.uid] }); emit(C, { t: 'callout', target: t.uid, text: `Static Bark ${DEEP.barkCharged}`, cls: 'ward' }); };
+}
+// her fight: at the shrine, with Rootblind Dryads beside her (by party level, as the paths' fights are)
+DEEP_CREWS.rw_shrine = [['chargeddryad', 'rootblind'], ['chargeddryad', 'rootblind', 'rootblind'], ['chargeddryad', 'rootblind', 'rootblind', 'rootblind']];
+HUB_FIGHTS.rw_shrine = { enc: (G) => ({ title: 'The Charged Dryad', terrain: 'cave', enemies: deepCrew('rw_shrine').slice(), kind: 'elite', deep: true, noScale: true, intro: 'The blue hand lifts. The blind ones on either side of her turn their heads to your breathing.' }),
+  win: (G, sum, notes) => { notes.push('The lights go out of her hands. The shrine stands untended, the cup on its step still full.'); } };
+dlHookFight('rw_shrine');
+
+// ================= WHERE THE NEW THINGS STAND =================
+const DFP = { // offsets from the shrine's pocket's end (rootgate.js: RTG_LV[1].side 'shrine'); angles and radii on the Quiet's ledge; places in the hold
+  shrine: { stone: [0, -1.95], stones: [[-1.75, -1.2], [1.8, -1.05]], spot: [0, 2.6, 0.95], arena: [0, 0.9], post: [[0, -0.75], [-1.5, 0.05], [1.5, 0.05], [-0.55, 0.85]] },
+  naleth: { a: -2.8, r: 11.55, spotR: 12.25 }, miner: { a: 2.86, r: 13.45, spotR: 12.75 },
+  coffer: [4.3, 10.4], cofferSpot: [4.95, 10.7, 0.7], gateSpot: [13.5, 4.95, 0.75] };
+const dfShrineAt = () => { const e = rgLine(1).ends.shrine; return e ? e.at : null; };
+const dfShrineDone = (G) => !!(G.done.rw_shrine || G.flags.rgShrinePeace);
+{ const H1 = HUBS.rootways, H3 = HUBS.thequiet, HH = HUBS.lithhold, S = DFP.shrine, e = dfShrineAt();
+  // the shrine: its dryads stand at it until they are fought (a party with the dryads' word is not fought: they stay)
+  if (e && H1) { H1.posts.rw_shrinefig = { get ids() { return deepCrew('rw_shrine'); }, get at() { return deepCrew('rw_shrine').map((id, i) => [e[0] + S.post[i][0], e[1] + S.post[i][1]]); }, when: (G) => !G.done.rw_shrine };
+    H1.spots.push({ id: 'rw_grove', kind: 'scene', scene: 'rgShrine', x: e[0] + S.spot[0], z: e[1] + S.spot[1], r: S.spot[2], label: 'A shrine in the roots', lx: e[0] + S.stone[0], lz: e[1] + S.stone[1], ly: 2.9 }); }
+  // Naleth, at the inner edge of the Quiet's ledge, before the Void Elemental; the miner's body at its outer edge, past it. Both stand beside the path, so each is opened
+  // from its name or the button under the view only (byName: explore.js), never by a tap to walk on.
+  if (H3) { const n = rgAtW(DFP.naleth.a, DFP.naleth.r), ns = rgAtW(DFP.naleth.a, DFP.naleth.spotR), m = rgAtW(DFP.miner.a, DFP.miner.r), ms = rgAtW(DFP.miner.a, DFP.miner.spotR);
+    H3.posts.tq_nalethfig = { ids: ['naleth'], at: [[n[0], n[1]]], when: () => true };
+    H3.spots.push({ id: 'tq_naleth', kind: 'scene', scene: 'rgNaleth', byName: true, x: ns[0], z: ns[1], r: 0.75, label: 'Naleth', lx: n[0], lz: n[1], ly: 2.5 });
+    H3.spots.push({ id: 'tq_miner', kind: 'scene', scene: 'rgMiner', byName: true, x: ms[0], z: ms[1], r: 0.7, label: 'A dead miner', lx: m[0], lz: m[1], ly: 0.8 }); }
+  // the hold: a coffer by the west wall, and the inner gate at the head of the stair
+  if (HH) { const calm = (G) => LHOLD.calm(G);
+    HH.spots.push({ id: 'hold_coffer', kind: 'scene', live: calm, scene: 'rgHoldCoffer', x: DFP.cofferSpot[0], z: DFP.cofferSpot[1], r: DFP.cofferSpot[2], label: 'A coffer', lx: DFP.coffer[0], lz: DFP.coffer[1], ly: 1.3 });
+    HH.spots.push({ id: 'hold_gate', kind: 'scene', live: calm, byName: true, scene: 'rgHoldGate', x: DFP.gateSpot[0], z: DFP.gateSpot[1], r: DFP.gateSpot[2], label: 'The inner gate', lx: LHOLD.gate[0], lz: LHOLD.gate[1] + 0.3, ly: 3.6 });
+    const p0 = HH.props; HH.props = function (add, Rr) { if (p0) p0.apply(this, arguments); const took = (G) => !!(G && G.deep && G.deep.loot && G.deep.loot.find_chest);
+      add('storm_coffer', DFP.coffer[0], DFP.coffer[1], 0, 1.05, 0.04); PLACE[PLACE.length - 1].hideIf = (G) => took(G || UI.G); add('storm_coffer', DFP.coffer[0], DFP.coffer[1], 1, 1.05, 0.04); PLACE[PLACE.length - 1].hideIf = (G) => !took(G || UI.G); }; } }
+// what marks them (laid by rootgate.js with the side places' other props: deepside.js rgSideProps)
+{ const _sp = rgSideProps; rgSideProps = function (lv) { const P = _sp.apply(this, arguments);
+    if (lv === 1) { const e = dfShrineAt(), S = DFP.shrine; if (e) { P.push({ t: PROP.wild_shrine ? 'wild_shrine' : 'moonstone', x: e[0] + S.stone[0], z: e[1] + S.stone[1], v: 0, k: 1.0, lean: 0.08 }); for (const [dx, dz] of S.stones) P.push({ t: PROP.wild_stone ? 'wild_stone' : 'moonstone', x: e[0] + dx, z: e[1] + dz, v: 0, k: 0.85, lean: 0.1 }); } }
+    if (lv === 3) { const m = rgAtW(DFP.miner.a, DFP.miner.r), took = (G) => !!(G && G.deep && G.deep.loot && G.deep.loot.find_miner), k = 1.7, h = (PROP.miner_body ? PROP.miner_body.h : 0.78) * k, lie = (v, hideIf) => ({ t: 'miner_body', x: m[0], z: m[1] + h / 2, v, k, lean: 1.56, y: RTG.Y[3] + 0.07 + 0.03 * k, flat: true, hideIf }); // (he lies flat: a standing thing at the ledge's near edge is folded away whenever the party stands behind it)
+      P.push(lie(0, (G) => took(G)), lie(1, (G) => !took(G))); }
+    return P; }; }
+
+// ================= THE SHRINE =================
+HUB_SCENES.rgShrine = async (s) => { const G = UI.G, L = dlState(G), SHRINE = 'The roots part on a pocket of rock lit green from below. At its back a mossy stone stands wrapped in thorned roots, a tree cut into it and glowing; two smaller stones lean beside it. A cup of polished root is set on its step.';
+  const cup = async (lede) => { if (L.find_cup) return infoModal('A Shrine in the Roots', `<p class="lede">${esc(SHRINE + ' The step is bare where the cup stood.')}</p>${DF_NOTE('Look only now.')}`, 'Leave');
+    const got = dlFind(G, 'find_cup'); return infoModal('A Shrine in the Roots', `<p class="lede">${esc(lede)}</p>${dfGot(got)}${DF_NOTE('Placeholder: what the shrine holds is mine. The shrine is the Wild shrine’s drawing; it has none of its own yet.')}`, 'Done'); };
+  if (dfShrineDone(G)) return cup(G.flags.rgShrinePeace ? 'She nods at the cup on the step. “Drink, or carry it. It fills again.” It is brimming, and it stays brimming when you lift it.' : 'The shrine stands untended. The cup on its step is brimming, and it stays brimming when you lift it.');
+  const HERE = SHRINE + ' A dryad stands before it with her hair lifted as if under water, a blue light in one hand and a red light in the other. Others, blind, crouch in the roots on either side.';
+  if (rgSide(G) === 'dryad') { G.flags.rgShrinePeace = true; if (typeof save === 'function') save(); const got = dlFind(G, 'rw_shrine');
+    await infoModal('A Shrine in the Roots', `<p class="lede">${esc(HERE + ' The lights turn toward you, and lower. “The grove’s word runs ahead of you.” She takes something down from the roots over the stone and holds it out.')}</p>${dfGot(got)}${DF_NOTE('Placeholder words. A party that has given the dryads its word is not fought here: that is mine.')}`, 'Go on'); return cup('She nods at the cup on the step. “Drink, or carry it. It fills again.” It is brimming, and it stays brimming when you lift it.'); }
+  const v = await pickModal('A Shrine in the Roots', esc(HERE + ' She has not moved, but both lights have turned toward you.') + (typeof deepHpLine === 'function' ? deepHpLine(G, 'chargeddryad') : '') + DF_NOTE('Placeholder words. A fight you choose: the Charged Dryad, an elite, and the Rootblind beside her. Her bolts take turns: blue on every hero, then red on one.'),
+    [{ v: 'go', label: 'Fight', text: 'The Charged Dryad and her blind kin.' }, { v: 'back', label: 'Step back', text: 'The path is behind you. You can come back.' }], { noClose: true });
+  if (v !== 'go') return; EX.busy = false; const e = dfShrineAt(); return startFight3(HUB_FIGHTS.rw_shrine.enc(G), { hubFight: 'rw_shrine', post: EX.posts.rw_shrinefig, arena: e ? [e[0] + DFP.shrine.arena[0], e[1] + DFP.shrine.arena[1]] : [leader().x, leader().z] }); };
+
+// ================= NALETH =================
+HUB_SCENES.rgNaleth = async () => { const G = UI.G, f = G.flags, L = dlState(G), locked = !!f.rgSideLock, side = rgSide(G);
+  const HER = 'A dryad stands at the ledge’s inner edge with her eyes half closed, a blue light over one palm and a red light over the other, held level. She does not turn.';
+  const gift = async (lede) => { const got = dlFind(G, 'naleth'); return infoModal('Naleth', `<p class="lede">${esc(lede)}</p>${dfGot(got)}${DF_NOTE('Placeholder words. With neither side there are two leaders to face: the Matriarch at the Heart, and the Diamond Elder after what is sealed below. That her gift goes to a party that stands with neither is mine.')}`, 'Go on'); };
+  if (side === 'none') { if (!L.naleth) return gift(HER + ' “You carry nobody’s word. Good. Each of them asked you to carry half. Nobody down here asks what the whole wants.” She loops a cord over your wrist without looking: a blue light and a red light on it. “Hold it level.”');
+    return infoModal('Naleth', `<p class="lede">${esc(HER + ' “Level,” she says. Nothing else.')}</p>${DF_NOTE('Look only now.')}`, 'Leave'); }
+  if (locked) return infoModal('Naleth', `<p class="lede">${esc(HER + ' “It is chosen now. Carry it to its end.”')}</p>${DF_NOTE('Placeholder words. The party’s side was settled when it first came into the Heart.')}`, 'Leave');
+  const whose = side === 'lithari' ? 'the Elder’s rite' : 'the grove’s word';
+  const v = await pickModal('Naleth', esc(HER + ` “You are carrying ${whose}. Each of them asked you to carry half. Nobody down here asks what the whole wants.” The two lights do not move. “You may set it down. It is not too late until you stand at the Heart.”`) + DF_NOTE('Placeholder words. Mine: a party that took a side may lay its word down here, until it has come into the Heart. Then it stands with neither: the Matriarch is at the Heart, and the Diamond Elder comes after what is sealed below. Both must be fought.'),
+    [{ v: 'lay', label: 'Lay your word down', text: 'Stand with neither side. The hard road: both leaders, and what is sealed.' }, { v: 'keep', label: 'Keep your word', text: 'Nothing is changed. You can come back before the Heart.' }], { noClose: true });
+  if (v !== 'lay') return; f.rgNeither = true; if (typeof save === 'function') save(); if (typeof syncPosts === 'function') await syncPosts();
+  return gift('You say it aloud, and it is done. She opens her eyes for the first time: one blue, one red. “Then you hold it level already.” She loops a cord over your wrist: a blue light and a red light on it.'); };
+
+// ================= THE MINER =================
+HUB_SCENES.rgMiner = async () => { const G = UI.G, L = dlState(G);
+  if (L.find_miner) return infoModal('A Dead Miner', `<p class="lede">${esc('A Lithari lies at the ledge’s edge, grey all through, the gold gone out of his seams. One arm is reached out toward a lamp that has gone dark. The other hand is empty now.')}</p>${DF_NOTE('Look only now.')}`, 'Leave');
+  const got = dlFind(G, 'find_miner'); return infoModal('A Dead Miner', `<p class="lede">${esc('A Lithari lies at the ledge’s edge, grey all through, the gold gone out of his seams. One arm is reached out toward a lamp that has gone dark. Under his other hand lies a pick, its head worn bright along one edge: he was looking for the place where the Quiet would split. You take it from under his hand.')}</p>${dfGot(got)}${DF_NOTE('Placeholder: the words and the drawing are mine.')}`, 'Done'); };
+
+// ================= THE HOLD: THE COFFER, THE INNER GATE, THE ARMOURY =================
+const dfHoldMay = (G) => !!(G.flags.rgHoldFallen || (G.flags.rgLithariTask === 'yes' && !G.flags.rgNeither)); // a party that took the hold, or a guest who carries the Elder's task
+HUB_SCENES.rgHoldCoffer = async () => { const G = UI.G, L = dlState(G), fallen = !!G.flags.rgHoldFallen;
+  if (L.find_chest) return infoModal('A Coffer', `<p class="lede">${esc('A coffer of quartz bound in gold by the west wall. Its lid stands open on a bed of grey wool, and nothing else.')}</p>${DF_NOTE('Look only now.')}`, 'Leave');
+  if (!dfHoldMay(G)) return infoModal('A Coffer', `<p class="lede">${esc('A coffer of quartz bound in gold by the west wall, shut. A warden’s eyes follow your hand toward it. It is not yours to open.')}</p>${DF_NOTE('Placeholder: it opens for a party that carries the Elder’s task, or that has taken the hold.')}`, 'Leave');
+  const got = dlFind(G, 'find_chest'); return infoModal('A Coffer', `<p class="lede">${esc((fallen ? 'Nobody is left to say no. ' : 'The warden nods once. ') + 'The lid lifts on a bed of grey wool. On it lies a block of the hold’s quartz on an iron haft, cut square, with a notch for each thing it was ever weighed against.')}</p>${dfGot(got)}${DF_NOTE('Placeholder: where it lies is mine.')}`, 'Done'); };
+HUB_SCENES.rgHoldGate = async () => { const G = UI.G, L = dlState(G), fallen = !!G.flags.rgHoldFallen, GATE = 'The great arch stands at the head of its stair, a gold diamond in its keystone. Beyond it the stair goes up into the dark of the hold.';
+  if (L.find_gate) return infoModal('The Inner Gate', `<p class="lede">${esc(GATE)}</p>${DF_NOTE('Look only now.')}`, 'Leave');
+  if (!dfHoldMay(G)) return infoModal('The Inner Gate', `<p class="lede">${esc(GATE + ' Against its foot leans a maul with a lintel-stone for a head. The Elder’s eyes are on you while you look at it.')}</p>${DF_NOTE('Placeholder: it is given to a party that carries the Elder’s task, or taken by one that has taken the hold.')}`, 'Leave');
+  const got = dlFind(G, 'find_gate'); return infoModal('The Inner Gate', `<p class="lede">${esc(GATE + (fallen ? ' Against its foot leans a maul with a lintel-stone for a head: the stone that lay over this gate before the arch was raised. Nobody stops you.' : ' Against its foot leans a maul with a lintel-stone for a head: the stone that lay over this gate before the arch was raised. “Take it down with you,” the Elder says. “It has held this door long enough.”'))}</p>${dfGot(got)}${DF_NOTE('Placeholder: where it stands is mine.')}`, 'Done'); };
+// a hold taken by force: at the forge, the armoury behind it stands open
+{ const f0 = HUB_SCENES.rgHoldForge; HUB_SCENES.rgHoldForge = async function () { const r = f0 ? await f0.apply(this, arguments) : undefined; const G = UI.G;
+    if (!G.flags.rgHoldFallen || dlState(G).hold_armoury) return r;
+    await dlChoose(G, 'hold_armoury', 'The Armoury', 'Behind the forge a low door stands open on racks of stone and iron. Most of what was kept here went up the stair with the Elder. Two things are left that are worth the carrying.', 'Placeholder: that a hold taken by force leaves a choice of two is mine.', 'Leave them for now.');
+    return r; }; }
+
+// ================= WHAT AN ENDING GIVES =================
+// Let It Feed: in the sealed room, as the roots draw back (orrumroom.js calls this after the ending is told). Seal It: the Elder's thanks, in his hold (below).
+async function deepEndingGift(G, k) { if (k !== 'feed' || dlState(G).end_feed) return null;
+  return dlChoose(G, 'end_feed', 'What the Roots Leave', 'The roots draw back up through the roof, slow and heavy with what they drank. Two things they carried down with them hang in the last of them, within reach.', 'Placeholder: what Let It Feed gives is mine.', null); }
+{ const el0 = HUB_SCENES.rgElder; if (el0) HUB_SCENES.rgElder = async function () { const r = await el0.apply(this, arguments); const G = UI.G;
+    if (G.flags.rgEnding !== 'seal' || dlState(G).end_seal) return r;
+    await dlChoose(G, 'end_seal', 'The Hold’s Thanks', 'The Elder has a warden bring two things up from the armoury and lay them on the stone between you. “What was kept is kept. The hold does not forget who carried the rite. Take one.”', 'Placeholder: what Seal It gives is mine.', 'He will keep them out for you.');
+    return r; }; }
+
+// ---------- where each piece is found, for the game's own lists ----------
+if (typeof GEAR2_WHERE !== 'undefined') { const where = {}; for (const [key, src] of Object.entries(DEEP_LOOT)) for (const id of src.pool) (where[id] = where[id] || []).push(key);
+  const NAME = { rw1: 'the Rootblind Dryads', rw2: 'the Arc Eels', rw_shrine: 'the Charged Dryad, at her shrine', find_cup: 'the shrine in the Rootways', gc1: 'the Glassback Crawlers', gc2: 'the Lightning Elemental', tq1: 'the Void Elemental’s fight', tq_echo: 'the Echo', find_miner: 'a dead miner in the Quiet', naleth: 'Naleth’s gift',
+    gc_test: 'Rhalek, for passing his test', gc_hold1: 'Rhalek, at the door', gc_hold2: 'the hold’s last guard', elder: 'the Diamond Elder’s gift', hold_armoury: 'the armoury of a hold taken by force', find_chest: 'a coffer in the hold', find_gate: 'the hold’s inner gate', boss_syltre: 'Matriarch Syltre', boss_vorran: 'the Diamond Elder Vorran',
+    or_boss: 'Orrum', or_hand_a: 'Orrum’s Aether Hand, broken', or_hand_v: 'Orrum’s Void Hand, broken', pz_nest: 'the eel nest', pz_roots: 'the knot of roots', pz_table: 'the Storm-Table', pz_guard: 'the kept crystal', pz_runes: 'the mirror’s vault', pz_cross: 'the storm crossing',
+    three: 'all three bosses beaten', six: 'all six side places done', end_seal: 'the hold’s thanks (Seal It)', end_feed: 'what the roots leave (Let It Feed)' };
+  for (const [id, keys] of Object.entries(where)) GEAR2_WHERE[id] = ['Under the Thornspire: ' + keys.map((k) => NAME[k] || k).join('; ')]; }
 // ---- fight3d.js ----
 // ================= FIGHT ON THE MAP: the demo's combat engine, played out by the puppets in the diorama =================
 const KIND_COLOR = { phys: '#ffb38a', magic: '#cfb8ff', buff: '#7fdc8a', heal: '#7fdc8a', debuff: '#ff8a8a', summon: '#c9e86a', execute: '#ff5a4a', ult: '#ffd27a' };
@@ -42170,7 +42733,7 @@ function refreshHud() {
 }
 function refreshDock() {
   const G = UI.G; const el = $('#dockAct'); if (!el || !G) return; const L = leader();
-  const nearTown = L && D2(L.x - POIS.town.x, L.z - POIS.town.z) < 3.4;
+  const nearTown = CUR_MAP === 'world' && L && D2(L.x - POIS.town.x, L.z - POIS.town.z) < 3.4; /* (28 Dec) only on the world map: inside the Lithari's hold, whose court lies at the town's numbers on its own map, a dead "Brackenford" button showed wherever no spot was near */
   const util = `<button class="iconbtn" data-act="bag" aria-label="Supplies">${icon('bag')}</button><button class="iconbtn" data-act="journal" aria-label="Quests">${icon('scroll')}</button>`;
   const m = G.quests.main; let tip = 'Tap the ground to walk. Walk into a place, or up to a group, to meet it.';
   if (m.state === 'active' && m.step === 0) tip = 'Your lead: <b>the Burned Farm</b>, up the north road (gold pin).';
@@ -45827,6 +46390,12 @@ const PREVIEWS = {
         { label: 'Drinks the Storm', ev: [(C) => { const u = unit(C, J); u.st.charged = { d: 99 }; return [say(J, 'Drinks the Storm', 'break'), st(J)]; }], gap: 1.0 },
         { label: 'Aether Bolt', ev: [[act(J, 'Aether Bolt', 'magic'), bolt(J, H, { aoe: true }), ...H.map((h) => dmg(h, 3))]] },
         { label: 'Void Bolt', ev: [[act(J, 'Void Bolt', 'magic'), bolt(J, [H[0]], { color: '#ff5a7a' }), dmg(H[0], 7)]] }] },
+    // (28 Dec, midday) the Charged Dryad, with a Rootblind Dryad beside her: deepfinds.js
+    chargeddryad: { title: 'Charged Dryad: her moves', party: ['warrior', 'mage', 'rogue'], foe: 'chargeddryad', foes: ['chargeddryad', 'rootblind'], spot: 'wd_warrior2', level: 5,
+      moves: (J, H) => [
+        { label: 'Aether Bolt', ev: [[act(J, 'Aether Bolt', 'magic'), bolt(J, H, { aoe: true }), ...H.map((h) => dmg(h, 4))]] },
+        { label: 'Void Bolt', ev: [[act(J, 'Void Bolt', 'magic'), bolt(J, [H[0]], { color: '#ff5a7a' }), dmg(H[0], 8)]] },
+        { label: 'Charge the Roots', ev: [(C) => { const rb = C.units.find((u) => u.id === 'rootblind' && up(u)); if (!rb) return [say(J, 'No Rootblind Dryad stands', 'dim')]; return [say(J, 'Charge the Roots', 'break'), { t: 'cast', who: J, targets: [rb.uid] }, say(rb.uid, 'Static Bark 4', 'ward')]; }], gap: 1.0 }] },
     // (28 Dec) Orrum, with his two hands: orrumfoes.js
     orrum: { title: 'Orrum the Storm-Vessel: his moves', party: ['warrior', 'mage', 'rogue'], foe: 'orrum', foes: ['orrum', 'aetherhand', 'voidhand'], spot: 'wd_warrior2', level: 5,
       moves: (J, H) => { const RED = '#ff5a7a', red = (tg, o) => bolt(J, tg, Object.assign({ color: RED }, o || {})), last = H[H.length - 1], mid = H[1] || H[0];
