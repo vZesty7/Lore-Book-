@@ -31485,7 +31485,7 @@ const ART55_OBR = { lith_banner: 0.12, lith_tent: 1.15, lith_forge: 1.0, lith_ta
 // Picture of giant thorny roots gripping great pale crystals veined with red (MY READING: the east end of the Glass Caverns, where the three
 // great crystals stand, on the way down): roots with red tips and small green leaves, a colossal stone face beside a dark gate lit red.
 // Drawn from it: root_grip (2 forms), stone_face. Standing props in the game's own prop style. Looks only, PLACEHOLDERS until V's OK.
-const PROP56_IDS = ['quiet_ring', 'quiet_isle', 'quiet_mirror', 'quiet_pool', 'quiet_shade', 'quiet_shard', 'root_grip', 'stone_face', 'heart_stair'];
+const PROP56_IDS = ['quiet_ring', 'quiet_isle', 'quiet_mirror', 'quiet_pool', 'quiet_shade', 'quiet_shard', 'root_grip', 'stone_face', 'heart_stair', 'orr_sliver', 'orr_sealed', 'orr_water'];
 {
   const g = G2;
   const DX = '<defs>' + [
@@ -31647,8 +31647,29 @@ const PROP56_IDS = ['quiet_ring', 'quiet_isle', 'quiet_mirror', 'quiet_pool', 'q
     { const d = 'M2 150 Q10 92 22 60 Q34 30 70 22 Q92 18 104 8'; s += Sn(d, '#120c0b', 13) + Sn(d, '#33231e', 9) + Sn(d, '#4c362d', 5) + Sn(d, '#8a6a58', 1.6, 'opacity=".5"'); }
     for (const [x, y, dx, dy] of [[8, 112, -8, -3], [26, 52, -6, -7], [64, 22, 1, -9]]) s += Pn(`M${x - dy * 0.3} ${y + dx * 0.3} L${x + dx} ${y + dy} L${x + dy * 0.3} ${y - dx * 0.3} Z`, '#1c1210') + Pn(`M${x + dx * 0.45 - dy * 0.14} ${y + dy * 0.45 + dx * 0.14} L${x + dx} ${y + dy} L${x + dx * 0.45 + dy * 0.14} ${y + dy * 0.45 - dx * 0.14} Z`, '#d8402c');
     return s; } };
+  // ---------- (28 Dec) THE SEALED ROOM AFTER ORRUM'S FALL. Mine: V's words (26 Dec 13:53), no picture.
+  // THE SLIVER: "a sliver of energy and stone after the explosion of his defeat is left". A splinter of stone no longer than a hand, both storms in it.
+  // It crackles: a vein of blue down one edge and of red down the other, a light of each colour beside it ----------
+  const sliverStone = (dull) => P('M62 22 L76 62 L70 96 L84 118 L58 140 L44 110 L50 84 L40 56 Z', g(dull ? 'p56StD' : 'p56St')) + Pn('M62 22 L76 62 L60 70 L40 56 Z', '#ffffff', `opacity="${dull ? 0.12 : 0.3}"`) + Pn('M70 96 L84 118 L58 140 L60 104 Z', '#0c0a14', 'opacity=".3"') + joints('M60 70 L50 84 M60 70 L70 96 M60 104 L44 110');
+  PROP.orr_sliver = { vb: [120, 150], h: 1.3, lights: [[38, 84, '#8fd8ff', 0.5], [84, 84, '#ff5a7a', 0.5]], svg: () => { let s = DX;
+    s += En(46, 84, 40, 56, '#8fd8ff', 'opacity=".13"') + En(76, 84, 40, 56, '#ff5a7a', 'opacity=".12"') + En(60, 84, 24, 34, '#ffffff', 'opacity=".12"') + sliverStone(false);
+    s += Sn('M62 22 L57 52 L64 78 L55 104 L58 140', '#8fd8ff', 2.8, 'opacity=".95"') + Sn('M62 22 L57 52 L64 78 L55 104 L58 140', '#ffffff', 0.9, 'opacity=".9"');
+    s += Sn('M76 62 L66 72 L72 98 L62 112', '#ff5a7a', 2.6, 'opacity=".95"') + Sn('M76 62 L66 72 L72 98 L62 112', '#ffffff', 0.8, 'opacity=".8"');
+    for (const [x, y, k, f] of [[30, 40, 4, 'p56Blue'], [92, 52, 4, 'p56Red'], [24, 100, 3, 'p56Blue'], [98, 104, 3, 'p56Red'], [60, 8, 3, 'p56Mir']]) s += mote(x, y, k, f);
+    s += Sn('M40 56 L28 48 L32 40 M44 110 L34 116', '#8fd8ff', 1.2, 'opacity=".8"') + Sn('M84 118 L96 112 L94 104 M76 62 L88 56', '#ff5a7a', 1.2, 'opacity=".8"');
+    return s; } };
+  // the same stone bound again by the Lithari's rite: dull, three bands of gold round it, no light of its own
+  PROP.orr_sealed = { vb: [120, 150], h: 1.3, svg: () => DX + sliverStone(true) + Sn('M47 62 L73 66 M47 96 L73 100 M51 124 L70 127', '#e8c468', 1.8, 'opacity=".85"') + Sn('M47 64 L73 68 M47 98 L73 102', '#5a3e10', 0.9, 'opacity=".6"') };
+  // THE WATER: "dark rushing in waters that break through the walls and grounds after the explosion". Lies flat. Form 0 is a tongue of it come in from the wall;
+  // form 1 is a round sheet, for the circle when the sliver is let go ----------
+  PROP.orr_water = { vb: [240, 240], h: 3.0, n: 2, svg: (v) => { let s = DX; v = v % 2;
+    const body = v ? 'M120 10 Q190 12 222 70 Q240 126 212 180 Q170 234 110 228 Q44 226 18 168 Q0 108 34 54 Q68 10 120 10 Z' : 'M30 60 Q70 20 130 34 Q196 30 222 84 Q238 130 196 150 Q210 196 160 214 Q104 232 70 196 Q22 186 16 130 Q8 88 30 60 Z';
+    s += Pn(body, '#05050d', 'opacity=".8"') + Pn(body, '#1c2a5e', 'opacity=".3"');
+    for (const [x, y, rx, ry, o] of v ? [[120, 120, 88, 82, 0.22], [120, 120, 58, 52, 0.18], [120, 120, 30, 26, 0.15]] : [[112, 112, 72, 52, 0.2], [132, 132, 44, 30, 0.17], [92, 152, 26, 16, 0.15]]) s += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="#b9c4ff" stroke-width="1.7" opacity="${o}"/>`;
+    s += Sn('M60 90 Q90 84 118 92 M130 150 Q160 144 188 152 M84 176 Q104 172 122 178', '#dfe6ff', 1.5, 'opacity=".3"');
+    return s; } };
 }
-const ART56_OBR = { quiet_ring: 0, quiet_isle: 0, quiet_mirror: 0.55, quiet_pool: 0, quiet_shade: 0, quiet_shard: 0, root_grip: 0, stone_face: 1.2, heart_stair: 0 };
+const ART56_OBR = { quiet_ring: 0, quiet_isle: 0, quiet_mirror: 0.55, quiet_pool: 0, quiet_shade: 0, quiet_shard: 0, root_grip: 0, stone_face: 1.2, heart_stair: 0, orr_sliver: 0, orr_sealed: 0, orr_water: 0 };
 // ---- region.js ----
 // ================= REGION: the whole Thornmarch of the demo, as a diorama (Brackenford, the farm, the mill, the woods and den, the fens and the lair, the hermit, the hills, the camp, the mine, the shrines) =================
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -38885,7 +38906,7 @@ function rgPostAt(lv, f, n) { // where a fight's foes stand before it starts: in
   const a = f.a + f.dir * rgPostD(f) / f.r, row = n <= 1 ? [0] : n === 2 ? [-0.95, 0.95] : [0, -1.45, 1.45], out = []; for (let i = 0; i < n; i++) out.push(i < 3 ? rgAtW(a, f.r + row[i]) : rgAtW(a + f.dir * 1.25 / f.r, f.r + (i % 2 ? 0.8 : -0.8))); return out; }
 function rgPosts(lv) { const P = {}, Q = RTG_LV[lv].quest; for (const f of RTG_LV[lv].fights || []) P[f.id] = { get ids() { return deepCrew(f.id); }, get at() { return rgPostAt(lv, f, deepCrew(f.id).length); } };
   if (Q) { // the people of the quest line stand on the map as a place's foes do, but none of them is a fight's post: walking up to them starts nothing by itself (deepquest.js)
-    P.gc_dryadfig = { ids: ['chargeddryad'], at: [rgAtW(Q.dryad[0], Q.dryad[1])], when: (G) => !G.flags.rgHoldFallen };
+    P.gc_dryadfig = { ids: ['chargeddryad'], at: [rgAtW(Q.dryad[0], Q.dryad[1])], when: (G) => rgDryadHere(G) };
     P.gc_rhalek = { ids: ['rhalek'], at: [rgAtW(Q.rhalek[0], Q.rhalek[1])], when: (G) => !G.done.gc_test && !G.flags.rgHoldFallen && !G.flags.rgHoldAttack };
     P.gc_rhalek2 = { ids: ['rhalek'], at: [rgAtW(Q.rhalekAside[0], Q.rhalekAside[1])], when: (G) => !!G.done.gc_test && !G.flags.rgHoldFallen }; }
   if (lv === 3) { const pl = rgLine(3).ends.pool.at; P.tq_echofig = { ids: ['echo'], at: [[pl[0] + RTG_QUIET.echo[0], pl[1] + RTG_QUIET.echo[1]]], when: (G) => !G.done.tq_echo }; } // (27 Dec, night) the Echo at the still pool: not a fight's post (walking up to it starts nothing; the pool's own window offers the fight)
@@ -38911,7 +38932,7 @@ function rgSpots(lv) { // each place's spots: its doors, what there is to look a
     S.push(Object.assign({ id: 'gc_hold', kind: 'scene', scene: 'rgHold', x: q[0], z: q[1], r: 1.5, label: 'The hold’s door', arena: [t[0], t[1]] }, lab(RTG.hold, 22.0, 3.2)));
     { const e = rgLine(2).ends.camp.at, c = RTG_CAMP; S.push({ id: 'gc_camp', kind: 'scene', scene: 'rgCamp', x: e[0] + c.spot[0], z: e[1] + c.spot[1], r: c.spot[2], label: 'An old camp', lx: e[0] + c.tent[0], lz: e[1] + c.tent[1], ly: 2.3 }); }
     S.push({ id: 'gc_dryads', kind: 'scene', scene: 'rgDryads', x: d[0], z: d[1], r: Q.dryadSpot[2], live: (G) => !G.flags.rgDryadMet }); // (no label: she reaches out to the party as it comes down the path; the ground that starts it spans the path)
-    S.push({ id: 'gc_dryad', kind: 'scene', scene: 'rgDryads', x: df[0], z: df[1], r: 0.9, label: 'The dryad', lx: df[0], lz: df[1] - 1.1, ly: 2.2, live: (G) => !!G.flags.rgDryadMet && !G.flags.rgHoldFallen }); }
+    S.push({ id: 'gc_dryad', kind: 'scene', scene: 'rgDryads', x: df[0], z: df[1], r: 0.9, label: 'The dryad', lx: df[0], lz: df[1] - 1.1, ly: 2.2, live: (G) => !!G.flags.rgDryadMet && rgDryadHere(G) }); }
   if (lv === 3) { const q = rgAtW(Math.PI, 12.2); S.push({ id: 'tq_view', kind: 'scene', scene: 'rgLook', x: q[0], z: q[1], r: 1.0, label: 'The great crystal', lx: q[0], lz: q[1] - 0.9, ly: 1.7, live: (G) => !!G.done.tq1 }); // (27 Dec, night) the look-out is where the Void Elemental stands: it is the party's once that fight is won
     const E = rgLine(3).ends, m = E.mirrors.at, pl = E.pool.at; // (27 Dec) the side ways' ends: looks only
     S.push({ id: 'tq_mirror', kind: 'scene', scene: 'rgMirror', x: m[0] + RTG_QUIET.mirrorSpot[0], z: m[1] + RTG_QUIET.mirrorSpot[1], r: 0.9, label: 'The standing mirrors', lx: m[0], lz: m[1] - 1.0, ly: 3.4 });
@@ -39304,8 +39325,12 @@ const DEEP_CREWS = {
 // a fight's line-up is settled the first time the party comes to its place, and kept: the figures on the path and the fight are the same
 function deepCrew(id) { const G = UI.G; if (!G) return DEEP_CREWS[id][0]; const D = (G.deep = G.deep || {}); D.crew = D.crew || {}; if (!D.crew[id]) D.crew[id] = DEEP_CREWS[id][DEEP.tier(G.level || 1)].slice(); return D.crew[id]; }
 { const _sc = startCombat; startCombat = function (G, enc) { const C = _sc(G, enc); if (enc && enc.noYield) C.noYield = true; // (27 Dec) a fight in which nobody lowers his spear
-    if (enc && enc.deep) for (const e of C.units.filter(isEnemy)) if ((e.tier === 'elite' || e.tier === 'boss') && !e.object && e.def) e.maxHp = e.hp = Math.round(e.def.hp * DEEP.hpAt(G.level || 1));
     return C; }; }
+// an elite's or a boss's HP by party level. (28 Dec) Set when the foe is made, not after the fight has opened: a foe that acts in the opening (Orrum, Hasted in his first
+// phase) showed its unscaled HP for a moment, and anything it had lost in the opening was given back.
+{ const _se = spawnEnemy; spawnEnemy = function (C, id) { const e = _se.apply(this, arguments);
+    if (e && C && C.enc && C.enc.deep && (e.tier === 'elite' || e.tier === 'boss') && !e.object && e.def) e.maxHp = e.hp = Math.round(e.def.hp * DEEP.hpAt((C.G && C.G.level) || 1));
+    return e; }; }
 const deepEnc = (id, o) => (G) => Object.assign({ terrain: 'cave', enemies: deepCrew(id).slice(), kind: 'normal', deep: true, noScale: true }, o);
 Object.assign(HUB_FIGHTS, {
   rw1: { enc: deepEnc('rw1', { title: 'Rootblind Dryads', intro: 'Dryads, pale as roots that have never seen the day, their eyes bound over. They turn their heads to your footsteps.' }),
@@ -39413,9 +39438,17 @@ const DQ_SAY = {
   taskNo: '“Think, then. The roots do not wait.”',
   insideAgain: 'The Elder has not moved. “You know what we ask.”',
   taken: 'The Elder inclines his head. “The Matriarch first, at the Heart. Then the rite, in the room beneath it.”',
+  // (28 Dec, later) what he says as the party's errand goes on: the Matriarch down; Orrum down and the sliver left lying; the stone sealed
+  takenHeart: 'The Elder inclines his head. “She is down. Then the stair behind where she stood is open, and the rite is of use. He is beneath it. Go down.”',
+  takenFell: 'The Elder is on his feet. “We felt him break. What is left of him lies in the circle, and the water is coming. Speak the rite over it.”',
+  sealed: 'The Elder lays his hand flat on the stone of the hold. “It is bound. The hold will stand a while longer, and it will remember who spoke the rite.”',
 };
+// the dryad on the path is there until the hold falls (27 Dec). (28 Dec, later) Nor is she there once the Matriarch is dead, or once the party's side is settled
+// against the dryads (on first coming into the Heart): her offer could no longer count
+function rgDryadHere(G) { const f = (G && G.flags) || {}; return !f.rgHoldFallen && f.rgHeartWon !== 'syltre' && f.rgAfterBoss !== 'syltre' && !(f.rgSideLock && f.rgSideLock !== 'dryad'); }
 HUB_SCENES.rgDryads = async () => { const G = UI.G, first = !G.flags.rgDryadMet; G.flags.rgDryadMet = true; if (typeof save === 'function') save();
-  if (G.flags.rgDryadWord === 'yes') return infoModal('The Dryad', `<p class="lede">${esc('“The hold first.”')}</p>${DQ_NOTE('Placeholder words. Who speaks for the dryads is not decided: here, a dryad who speaks for the Matriarch.')}`, 'Leave');
+  if (G.flags.rgEnding === 'feed') return infoModal('The Dryad', `<p class="lede">${esc('She is looking up, at the roots in the roof. A slow light is moving in them. “It is drunk. The roots will remember who stood aside.”')}</p>${DQ_NOTE('Placeholder words. What the dryads give for it is not written.')}`, 'Leave');
+  if (G.flags.rgDryadWord === 'yes') return infoModal('The Dryad', `<p class="lede">${esc(G.done.or_boss ? '“He is broken. Stand aside from what is left, and let the roots have it.”' : G.done.th_boss ? '“The old one is down. Then go on down the stair, and break what he kept.”' : '“The hold first.”')}</p>${DQ_NOTE('Placeholder words. Who speaks for the dryads is not decided: here, a dryad who speaks for the Matriarch.')}`, 'Leave');
   const v = await pickModal(first ? 'A Dryad on the Path' : 'The Dryad', esc(first ? DQ_SAY.dryad : DQ_SAY.dryadAgain) + DQ_NOTE('Placeholder words. Who speaks for the dryads is not decided: here, a dryad who speaks for the Matriarch.'),
     [{ v: 'yes', label: '“We stand with you.”', text: 'Give the dryads your word.' }, { v: 'no', label: '“We promise nothing yet.”', text: 'You can come back to her.' }], { noClose: true });
   if (v === 'yes') { G.flags.rgDryadWord = 'yes'; if (typeof save === 'function') save(); await infoModal('The Dryad', `<p class="lede">${esc(DQ_SAY.dryadYes)}</p>`, 'Go on'); }
@@ -39433,7 +39466,8 @@ HUB_SCENES.rgHold = async (s) => { const G = UI.G;
   // (27 Dec) the test is passed, or the door's guard is dead: the door opens on the hold itself (lithhold.js)
   EX.busy = false; return changeMap('lithhold', LHOLD.in.slice(), HUBS.lithhold.name); };
 HUB_SCENES.rgElder = async () => { const G = UI.G;
-  if (G.flags.rgLithariTask === 'yes') return infoModal('The Diamond Elder', `<p class="lede">${esc(DQ_SAY.taken)}</p>${DQ_NOTE('Placeholder words.')}`, 'Leave');
+  if (G.flags.rgLithariTask === 'yes') { const f = G.flags, k = f.rgEnding === 'seal' ? 'sealed' : G.done.or_boss ? 'takenFell' : G.done.th_boss ? 'takenHeart' : 'taken';
+    return infoModal('The Diamond Elder', `<p class="lede">${esc(DQ_SAY[k])}</p>${DQ_NOTE(k === 'sealed' ? 'Placeholder words. What the Lithari give for it is not written.' : 'Placeholder words.')}`, 'Leave'); }
   const first = !G.flags.rgElderMet; G.flags.rgElderMet = true; if (typeof save === 'function') save();
   const v = await pickModal('The Diamond Elder', esc(first ? DQ_SAY.inside : DQ_SAY.insideAgain) + DQ_NOTE('Placeholder words.'),
     [{ v: 'yes', label: '“We will do it.”', text: 'Take the Lithari’s task and the rite.' }, { v: 'no', label: '“We will think on it.”', text: 'You can come back.' }], { noClose: true });
@@ -39590,7 +39624,7 @@ defHub('lithhold', { name: 'The Lithari’s Hold', mapr: [0, 0, 18, 15.4], walk:
 // that has backed away standing inside a fight's ground with the fight asleep until it has walked well away: a tap on the guard then did nothing (the play-through check caught it).
 // (27 Dec, night) the Elder is in his hold while it stands, until a party that has not taken his task goes down to the Quiet: after that he has gone below himself
 // (he is met at the Heart by a party that gave the dryads its word, and after Orrum by one that gave nobody its word: heartfoes.js). His two wardens keep the court.
-LHOLD.elderIn = (G) => !LHOLD.war(G) && (rgSide(G) === 'lithari' || !(G.flags && G.flags.rgSideLock)); // (28 Dec: he was gone as soon as a party without his task had seen the Quiet, which shut the Lithari's side on a party that only looked ahead. Now he stays until the party's side is settled, on first coming into the Heart.)
+LHOLD.elderIn = (G) => !LHOLD.war(G) && !(G.flags && G.flags.rgAfterBoss === 'vorran') /* (28 Dec, later) he has gone down for the sliver: a party that granted the freedom fights him in the sealed room */ && (rgSide(G) === 'lithari' || !(G.flags && G.flags.rgSideLock)); // (28 Dec: he was gone as soon as a party without his task had seen the Quiet, which shut the Lithari's side on a party that only looked ahead. Now he stays until the party's side is settled, on first coming into the Heart.)
 LHOLD.back = [9, 12.75];
 { const _hf = hubFight; hubFight = async function (s) { const r = await _hf.apply(this, arguments);
     if (s && s.fight === 'gc_hold2' && MODE === 'map' && CUR_MAP === 'lithhold' && UI.G && !UI.G.done.gc_hold2) { stopWalk(); regroup(LHOLD.back[0], LHOLD.back[1]); UI.G.pos = { x: LHOLD.back[0], z: LHOLD.back[1] }; delete EX.suppress[s.id]; delete EX.suppress['post:gc_hold2']; }
@@ -39963,15 +39997,376 @@ HUB_SCENES.rgHeartBoss = async (s) => { const G = UI.G; if (G.done.th_boss) retu
   const v = await pickModal(b === 'vorran' ? 'The Diamond Elder' : 'Matriarch Syltre', esc(txt) + `<br><br><span class="dim">The party is at ${partyAlive(G).map((h) => h.hp + '/' + heroMaxHp(h)).join(', ')} HP.</span>` + DQ_NOTE('Placeholder words. A boss fight.'),
     [{ v: 'go', label: 'Fight', text: b === 'vorran' ? 'The Elder and two Hold Wardens.' : 'The Matriarch and her two Risen Roots.' }, { v: 'back', label: 'Step back', text: 'The way up is behind you. You can come back.' }], { noClose: true });
   if (v !== 'go') return; EX.busy = false; return startFight3(HUB_FIGHTS.th_boss.enc(G), { hubFight: 'th_boss', post: EX.posts.th_leader, arena: RTG_HEART.arena.slice() }); };
-HUB_SCENES.rgStairDown = () => infoModal('The Stair Down', `<p class="lede">${esc('A stair of cut stone, older than the hold, goes down from the Heart into the dark under it. The air that comes up it is cold and tastes of rain.')}</p>${DQ_NOTE('Not built yet: the sealed room below, and the one who is bound there.')}`, 'Leave');
 // the Heart's own spots and figures (rootgate.js builds the place; these are added to it)
 { const H4 = HUBS.theheart, A = RTG_HEART.arena, B = [A[0], A[1] - 1.15]; // (where the leader stands: the fight's middle slot)
   H4.spots.push({ id: 'th_boss', kind: 'scene', scene: 'rgHeartBoss', x: B[0], z: B[1], r: RTG_HEART.spot, get label() { return UI.G && rgHeartBoss(UI.G) === 'vorran' ? 'The Diamond Elder' : 'Matriarch Syltre'; }, lx: B[0], lz: B[1] - 1.3, ly: 3.2, live: (G) => !G.done.th_boss });
-  H4.spots.push({ id: 'th_down', kind: 'scene', scene: 'rgStairDown', x: RTG_HEART.down[0], z: RTG_HEART.down[1], r: 0.9, label: 'The stair down', lx: RTG_STAIR[0], lz: RTG_STAIR[1], ly: 3.1, live: (G) => !!G.done.th_boss }); // (its name hangs over the stair-head: rootgate.js, RTG_STAIR)
+  H4.spots.push({ id: 'th_down', kind: 'exit', to: 'orrumroom', get at() { return ORRM.in.slice(); } /* (28 Dec) down to the sealed room: orrumroom.js */, x: RTG_HEART.down[0], z: RTG_HEART.down[1], r: 0.9, label: 'The stair down', lx: RTG_STAIR[0], lz: RTG_STAIR[1], ly: 3.1, live: (G) => !!G.done.th_boss }); // (its name hangs over the stair-head: rootgate.js, RTG_STAIR)
   H4.posts = Object.assign(H4.posts || {}, { th_leader: { get ids() { return UI.G ? rgHeartCrew(UI.G) : ['risenroot', 'syltre', 'risenroot']; }, get at() { return rgHeartPosts(); }, when: (G) => !G.done.th_boss } });
   // the first time the party comes into the Heart: its side is settled, and (after the place's first look and the voice) the leader speaks
   const _oe = H4.onEnter; H4.onEnter = async function (G) { G = G || UI.G; if (G && !G.flags.rgSideLock) { G.flags.rgSideLock = rgSide(G); if (typeof save === 'function') save(); }
     const r = _oe ? await _oe.apply(this, arguments) : undefined; if (G && !G.flags.rgHeartMet && !G.done.th_boss) { G.flags.rgHeartMet = true; if (typeof save === 'function') save(); await HUB_SCENES.rgHeartBoss(); } return r; }; }
+// ---- orrumfoes.js ----
+// ================= ORRUM THE STORM-VESSEL: HIS FIGHT (28 Dec) =================
+// V, 27 Dec 22:48: "there is an other region after the heart where you fight Orrum it’s his containment room and where he is sealed". The room is orrumroom.js.
+// His fight is built as the proposal page has it (V, 26 Dec: his skills and interactions are fine as they stand there, with the storm current added, which is V's own):
+//   Orrum: final boss, 240 HP in three phases of 80, Guard 2, Ward 2, Tenacity 5, refilled each phase. His two hands are struck on their own, 30 HP each.
+//   Phase 1, Aether: he acts first each round. Gale Sweep (3 magic to every hero), Aether Lance (5 magic to one hero and Shock).
+//   Phase 2, Void: Void Crush (he marks a hero; on his next turn 9 magic to that hero, then the blow jumps to another for 5), Rift (4 magic to two heroes and Weaken).
+//   Phase 3, Sever: at the start of each round he shuts one element, never the same twice running. He uses both hands' attacks in turn.
+//   The Hands: a broken hand's attacks stop for 2 rounds. Both broken within a round of each other: he is Stunned for a round and every hit on him deals 3 more.
+//     Only one broken: the other hand's attacks deal 2 more until the broken one is back.
+//   Storm Orbs and the current (V, 26 Dec): the hand that is not striking sets a Storm Orb on its own side (10 HP). While it stands, the hero at that end of the line is
+//     marked at the start of each round and struck for 3 magic at its end. A Ward blocks it. Get Clear (secondary action) avoids it. Destroying the orb stops it at
+//     once, and the hand needs one round to gather another. A broken hand sets none.
+// MINE, placeholders to be said to V:
+//   "the heroes on the outside" are the two at the ends of the party's line (the first and the last hero standing; one current only if one hero is left), and the dodge is
+//     sure: the page's Decision 2, which V has not answered. No way to change places in the line is built;
+//   a phase ends when his HP falls to two thirds and to one third of the whole (damage past the line is not lost);
+//   the Crush's mark cannot be blocked; its blow can (a Ward), and it jumps only if it lands. If the Void Hand breaks while a hero is marked, the mark fades. If the marked
+//     hero is down when it falls, it falls on another;
+//   when the hand whose turn it is lies broken he has no attack that round;
+//   "Stunned for a round": he loses his next turn, and the 3 more lasts until the end of the round in which he loses it;
+//   Sever shuts an element the party has used in this fight or carries (an attunement, a realm, a weapon's). That round a hero's hit loses that element (its bonus and its
+//     status), and that element's status cannot be put on anyone and is lifted from everyone until the round ends. The page says "heroes cannot use abilities of it": the
+//     game does not file its abilities by element, so they can still be used, for their plain damage;
+//   the hands and the orbs are drawn here (V's picture of the hands is of the giant's own; no picture of an orb).
+const ORRX = { hp: 240, hand: 30, back: 2, orb: 10, current: 3, meet: 3, swell: 2, gale: 3, lance: 5, crush: 9, jump: 5, rift: 4, blue: '#8fd8ff', red: '#ff5a7a' };
+const ORR_HAND = { a: { id: 'aetherhand', name: 'Aether', side: 'left', col: ORRX.blue, orb: 'stormorb_a' }, v: { id: 'voidhand', name: 'Void', side: 'right', col: ORRX.red, orb: 'stormorb_v' } };
+STATUS.crushmark = { name: 'Void Crush', icon: 'mark', color: ORRX.red, kind: 'mark', text: `Orrum has marked this hero. On his next turn: ${ORRX.crush} magic damage (a Ward blocks it). If it lands it jumps to another hero for ${ORRX.jump}.` };
+STATUS.current = { name: 'Storm Current', icon: 'shock', color: ORRX.blue, kind: 'hazard', text: `A current runs down this edge of the room. At the end of the round it hits for ${ORRX.current} magic damage. A Ward blocks it. Get Clear (secondary action) avoids it for sure. Destroying the Storm Orb on this side stops it.` };
+STATUS.stormsmeet = { name: 'The Storms Meet', icon: 'broken', color: '#e8dcff', kind: 'trait', text: `Both his hands are broken. He loses his next turn, and until that round ends every hit on him deals ${ORRX.meet} more.` };
+STATUS.swell = { name: 'The Storm Swells', icon: 'strength', color: '#ffb46a', kind: 'buff', text: `One of his hands is broken: the other hand’s attacks deal ${ORRX.swell} more until it is back.` };
+for (const k of Object.keys(ELEMENTS)) { const E = ELEMENTS[k], sn = STATUS[E.st] ? STATUS[E.st].name : E.st;
+  STATUS['sever_' + k] = { name: 'Severed: ' + E.name, icon: 'broken', color: E.color, kind: 'trait', text: `${E.name} is shut this round. A hero’s hit loses it: no bonus from it, no ${sn}. ${sn} cannot be put on anyone, and is lifted from everyone until the round ends.` }; }
+
+const orrS = (C) => C.orr || (C.orr = { back: {}, broke: {}, gather: {}, sever: null, last: null, seen: {}, hold: [] });
+const orrBoss = (C) => C.units.find((u) => u.def && u.def.orrum && up(u)) || null;
+const orrHand = (C, k) => C.units.find((u) => u.def && u.def.handK === k && up(u)) || null;
+const orrOrb = (C, k) => C.units.find((u) => u.def && u.def.orbK === k && up(u)) || null;
+const orrPhase = (e) => (e && e.orrPhase) || 1;
+// whose turn it is to strike: the Aether Hand in the first phase, the Void Hand in the second, each in turn in the third; a Crush that has been marked falls first
+function orrActing(C, e) { if (e.crushT) return 'v'; const p = orrPhase(e); return p === 1 ? 'a' : p === 2 ? 'v' : ((e.orr3 || 0) % 2 ? 'v' : 'a'); }
+const ORR_WAIT = { name: 'The storm gathers', kind: 'wait', n: 0, dmg: 0, when: 'orrIdle', tell: 'The hand whose turn it is lies broken: he has no attack this round.' };
+const ORR_STUN = { name: 'Stunned', kind: 'wait', n: 0, dmg: 0, tell: 'The storms met: he loses this turn.' }, orrStunPlan = () => ({ move: ORR_STUN, idx: -1, kind: 'wait', n: 0, dmg: 0, targets: [], sec: null });
+
+Object.assign(ENEMIES, {
+  orrum: { name: 'Orrum the Storm-Vessel', tier: 'boss', boss: true, hp: ORRX.hp, ten: 5, guard: 2, gCap: 2, ward: 2, wCap: 2, fig: 'orrum', faction: 'storm', xp: 40, gold: 60, named: true, orrum: true, conj: false, noFallbackSec: true,
+    deepTraits: [
+      (C, u) => ['Three phases', `${['', 'Now: the first, Aether. He acts first each round, and the Aether Hand strikes.', 'Now: the second, Void. The Void Hand strikes.', 'Now: the third, Sever. Each round he shuts one element, and the hands strike in turn.'][orrPhase(u)]} A phase ends at two thirds and at one third of his HP; his Guard, Ward and Tenacity are refilled.`],
+      ['His hands', `Each can be struck on its own (${ORRX.hand} HP). A broken hand’s attacks stop for ${ORRX.back} rounds, and it sets no orb. Break both within a round of each other and the storms meet: he loses his next turn and every hit on him deals ${ORRX.meet} more. Break only one and the other hand’s attacks deal ${ORRX.swell} more until it is back.`],
+      ['Storm Orbs', `The hand that is not striking sets an orb on its side (${ORRX.orb} HP). While it stands, the hero at that end of your line is marked at the start of each round and struck for ${ORRX.current} magic at its end. A Ward blocks it; Get Clear (secondary action) avoids it; destroying the orb stops it, and the hand needs a round to gather another.`],
+      (C, u) => { const S = C && C.orr, k = S && S.sever; return ['Sever', orrPhase(u) < 3 ? 'In his third phase: at the start of each round he shuts one element the party has used or carries, never the same twice running.' : k ? STATUS['sever_' + k].text : 'No element is shut this round.']; }],
+    moves: [
+      { name: 'Gale Sweep', kind: 'attack', dt: 'magic', dmg: ORRX.gale, n: 'all', tg: 'random', hand: 'a', bolt: 'blue', when: 'orrA' },
+      { name: 'Aether Lance', kind: 'attack', dt: 'magic', dmg: ORRX.lance, n: 1, tg: 'random', st: { shock: 1 }, hand: 'a', bolt: 'blue', when: 'orrA' },
+      { name: 'Void Crush', kind: 'debuff', dt: 'magic', dmg: 0, n: 1, tg: 'random', hand: 'v', crushMark: true, when: 'orrMark', tell: `He marks a hero. On his next turn: ${ORRX.crush} magic damage to that hero, and if it lands it jumps to another for ${ORRX.jump}. A Ward blocks the blow.` },
+      { name: 'Void Crush falls', kind: 'attack', dt: 'magic', dmg: ORRX.crush, n: 1, tg: 'crushed', hand: 'v', bolt: 'red', crushFall: true, when: 'orrFall', tell: `${ORRX.crush} magic damage to the hero he marked. If it lands it jumps to another hero for ${ORRX.jump}.` },
+      { name: 'Rift', kind: 'attack', dt: 'magic', dmg: ORRX.rift, n: 2, tg: 'random', st: { weaken: 2 }, hand: 'v', bolt: 'red', when: 'orrRift' },
+      ORR_WAIT],
+    brain: [['Void Crush falls', 'orrFall']],
+    sec: [{ k: 'orb_v', name: 'Storm Orb (Void)', text: 'The Void Hand, at rest, sets a Storm Orb on your right.' }, { k: 'orb_a', name: 'Storm Orb (Aether)', text: 'The Aether Hand, at rest, sets a Storm Orb on your left.' }], secBrain: [['orb_v', 'always'], ['orb_a', 'always']] },
+  aetherhand: { name: 'The Aether Hand', tier: 'object', object: true, hp: ORRX.hand, fig: 'aetherhand', faction: 'storm', xp: 0, gold: 0, handK: 'a',
+    moves: [{ name: 'Holds the Aether', kind: 'wait', n: 0, dmg: 0, tell: `His left hand, the blue storm in it. Break it (${ORRX.hand} HP) and its attacks stop for ${ORRX.back} rounds: Gale Sweep and Aether Lance.` }] },
+  voidhand: { name: 'The Void Hand', tier: 'object', object: true, hp: ORRX.hand, fig: 'voidhand', faction: 'storm', xp: 0, gold: 0, handK: 'v',
+    moves: [{ name: 'Holds the Void', kind: 'wait', n: 0, dmg: 0, tell: `His right hand, the red storm in it. Break it (${ORRX.hand} HP) and its attacks stop for ${ORRX.back} rounds: Void Crush and Rift.` }] },
+  stormorb_a: { name: 'Storm Orb', tier: 'object', object: true, hp: ORRX.orb, fig: 'stormorb_a', faction: 'storm', xp: 0, gold: 0, orbK: 'a',
+    moves: [{ name: 'Drives the current', kind: 'wait', n: 0, dmg: 0, tell: `A current runs down your left edge while it stands: ${ORRX.current} magic to the hero at that end, at the end of each round.` }] },
+  stormorb_v: { name: 'Storm Orb', tier: 'object', object: true, hp: ORRX.orb, fig: 'stormorb_v', faction: 'storm', xp: 0, gold: 0, orbK: 'v',
+    moves: [{ name: 'Drives the current', kind: 'wait', n: 0, dmg: 0, tell: `A current runs down your right edge while it stands: ${ORRX.current} magic to the hero at that end, at the end of each round.` }] },
+});
+
+// ---------- his plan ----------
+{ const _ec = eCond; eCond = function (C, e, c, it) {
+    if (typeof c === 'string' && c.slice(0, 3) === 'orr') { const k = orrActing(C, e), h = !!orrHand(C, k);
+      if (c === 'orrA') return k === 'a' && h; if (c === 'orrMark' || c === 'orrRift') return k === 'v' && h && !e.crushT; if (c === 'orrFall') return !!e.crushT && h; if (c === 'orrIdle') return !h; }
+    return _ec.apply(this, arguments); };
+  // the round's plan is made by the game before the hands, the element and the currents are settled: his is made after them (the round's start, below)
+  const _ri = rollIntent; rollIntent = function (C, e, fresh) { if (e && e.def && e.def.orrum && !fresh && C.orrPlan !== e.uid) return e.intent && e.intent.move ? e.intent : { move: ORR_WAIT, idx: 5, kind: 'wait', n: 0, dmg: 0, targets: [], sec: null }; return _ri.apply(this, arguments); };
+  const _pt = pickTargets; pickTargets = function (C, e, m, preview) { if (m && m.tg === 'crushed') { const t = e.crushT ? byUid(C, e.crushT) : null; if (t && up(t)) return [t.uid]; return _pt(C, e, Object.assign({}, m, { tg: 'random' }), preview); } return _pt.apply(this, arguments); };
+  const _rt = resolveTargets; resolveTargets = function (C, e) { const it = e && e.intent, m = it && it.move;
+    if (m && m.tg === 'crushed') { const t = e.crushT ? byUid(C, e.crushT) : null; if (t && up(t)) return { tgts: [t.uid] }; const m2 = Object.assign({}, m, { tg: 'random' }); return _rt(C, Object.assign({}, e, { intent: Object.assign({}, it, { move: m2, targets: _pt(C, e, m2) }) })); }
+    return _rt.apply(this, arguments); };
+  // the hand at rest sets its orb: when it stands, has no orb out, and is not still gathering one
+  const orbOk = (C, e, k, it) => { const S = orrS(C), m = it && it.move; return !!orrHand(C, k) && !orrOrb(C, k) && C.round >= (S.gather[k] || 0) && !(m && m.hand === k); };
+  const _so = secOk; secOk = function (C, e, s, it) { if (s && (s.k === 'orb_a' || s.k === 'orb_v')) return orbOk(C, e, s.k.slice(4), it); return _so.apply(this, arguments); };
+  const _ds = doSec; doSec = function (C, e, s, ctx) { if (!s || (s.k !== 'orb_a' && s.k !== 'orb_v')) return _ds.apply(this, arguments);
+    const k = s.k.slice(4), h = orrHand(C, k); if (!h || orrOrb(C, k)) return; const o = spawnEnemy(C, ORR_HAND[k].orb); if (!o) return; o.actedRound = true;
+    emit(C, { t: 'callout', target: h.uid, text: 'Storm Orb', cls: 'break' }); emit(C, { t: 'summon', unit: o.uid }); o.intent = _ri(C, o, true); emit(C, { t: 'intents' }); }; }
+// (his plan may be made again within a round: a hand breaks, a phase turns. The game remembers the last move and secondary so as not to repeat them; a plan that is thrown
+// away must not count as one, so each making starts from what was remembered when the round began.)
+function orrPlan(C, e) { if (e.orrR !== C.round) { e.orrR = C.round; e.orrPrev = [e.lastMove, e.lastBig, e.lastSec]; } else if (e.orrPrev && !e.actedRound) { e.lastMove = e.orrPrev[0]; e.lastBig = e.orrPrev[1]; e.lastSec = e.orrPrev[2]; }
+  C.orrPlan = e.uid; try { e.intent = rollIntent(C, e, true); } finally { C.orrPlan = null; } }
+function orrUnmark(C, e) { const t = e.crushT ? byUid(C, e.crushT) : null; e.crushT = null; if (t && t.st && t.st.crushmark) { delete t.st.crushmark; emit(C, { t: 'status', target: t.uid }); } }
+function orrSwellSync(C, e) { const down = ['a', 'v'].filter((k) => !orrHand(C, k)).length, on = down === 1; if (on === !!e.st.swell) return; if (on) e.st.swell = { d: 99 }; else delete e.st.swell; emit(C, { t: 'status', target: e.uid }); }
+
+// ---------- his turn; the hands and the orbs only hold ----------
+{ const _ea = enemyAct; enemyAct = function (C, e) { const d = e && e.def; if (!d || !(d.orrum || d.handK || d.orbK)) return _ea.apply(this, arguments);
+    if (d.handK || d.orbK) { C.act++; return; }
+    if (e.orrLose) { e.orrLose = false; e.orrLost = C.round; C.act++; delete e.st.stun; emit(C, { t: 'callout', target: e.uid, text: 'Stunned', cls: 'ward' }); emit(C, { t: 'status', target: e.uid }); return; } // the storms met
+    const it = e.intent, m = it && it.move, lost = !!(e.st.stun || e.st.cripple); let out;
+    if (m && m.crushMark) { // the mark is laid by this code (the game's own turn only names it, and plays his secondary)
+      e.intent = Object.assign({}, it, { move: Object.assign({}, m, { kind: 'hex', n: 0 }), kind: 'hex', targets: [] }); out = _ea(C, e); e.intent = it;
+      if (!lost && up(e) && !C.result && orrHand(C, 'v')) { const tb = e.st.taunt ? byUid(C, e.st.taunt.by) : null, pool = heroesUp(C).filter((h) => !h.st.hidden), t = tb && up(tb) && isHero(tb) ? tb : (pool.length ? pick(pool) : null);
+        if (t) { e.crushT = t.uid; t.st.crushmark = { d: 99, by: e.uid }; emit(C, { t: 'cast', who: e.uid, targets: [t.uid] }); emit(C, { t: 'callout', target: t.uid, text: 'Marked: Void Crush', cls: 'break' }); emit(C, { t: 'status', target: t.uid }); } } }
+    else { out = _ea.apply(this, arguments); if (m && m.crushFall && !lost) orrUnmark(C, e); }
+    if (orrPhase(e) === 3 && !lost && !(m && m.crushFall)) e.orr3 = (e.orr3 || 0) + 1; // (the fall is the second half of the Crush: it is not a turn of its own in the hands' taking turns)
+    return out; }; }
+
+// ---------- hits: the storms met, the storm swelling, the Crush's jump, Sever ----------
+{ const _h = hit; hit = function (C, src, tgt, o) { const S = C && C.orr; if (!S) return _h.apply(this, arguments); o = o || {};
+    const hs = !!(src && isHero(src)), m = src && src.def && src.def.orrum && src.intent ? src.intent.move : null;
+    if (hs && o.elem) { S.seen[o.elem] = true; if (S.sever === o.elem) { o = Object.assign({}, o, { elem: undefined, applyElem: false }); if (S.sevAct !== C.act) { S.sevAct = C.act; emit(C, { t: 'callout', target: src.uid, text: 'Severed: ' + ELEMENTS[S.sever].name, cls: 'dim' }); } } }
+    if (tgt && tgt.def && tgt.def.orrum && tgt.st.stormsmeet && src && src.side === 'H' && (o.dmg || 0) > 0) { o = Object.assign({}, o, { bonus: (o.bonus || 0) + ORRX.meet }); if (tgt.meetAct !== C.act) { tgt.meetAct = C.act; emit(C, { t: 'callout', target: tgt.uid, text: `The storms meet +${ORRX.meet}`, cls: 'break' }); } }
+    if (m && m.hand && o.attack && !o.jumped && src.st.swell && orrHand(C, m.hand)) o = Object.assign({}, o, { bonus: (o.bonus || 0) + ORRX.swell });
+    const r = _h(C, src, tgt, o);
+    if (m && m.crushFall && o.attack && !o.jumped && tgt && isHero(tgt) && src.jumpAct !== C.act && r && !r.missed && !r.blocked && !C.result && up(src)) { src.jumpAct = C.act; // the blow jumps
+      const rest = heroesUp(C).filter((h) => h !== tgt && !h.st.hidden), t2 = rest.length ? pick(rest) : null;
+      if (t2) { emit(C, { t: 'attack', who: src.uid, targets: [t2.uid], melee: false, dt: 'magic', color: ORRX.red, arcFrom: tgt.uid }); hit(C, src, t2, { dmg: ORRX.jump, dt: 'magic', melee: false, attack: true, jumped: true }); } }
+    return r; };
+  const _as = addSt; addSt = function (C, src, tgt, k, o) { const S = C && C.orr; if (S && src && src.side === 'H') { const el = Object.keys(ELEMENTS).find((x) => ELEMENTS[x].st === k); if (el) S.seen[el] = true; } /* a hero who puts an element's status on someone has used that element (Serpent's Kiss: poison) */
+    if (S && S.sever && ELEMENTS[S.sever].st === k && tgt && up(tgt)) { if (S.sevStAct !== C.act) { S.sevStAct = C.act; emit(C, { t: 'callout', target: tgt.uid, text: 'Severed', cls: 'dim' }); } return false; } return _as.apply(this, arguments); }; }
+
+// ---------- the phases ----------
+function orrPhaseTo(C, e, p) { e.orrPhase = p; delete e.st.haste; delete e.st.broken; e.ten = e.tenMax;
+  emit(C, { t: 'callout', target: e.uid, text: p === 2 ? 'The Void wakes' : 'Sever', cls: 'violet' }); if (e.guard < 2) eGuard(C, e, 2 - e.guard); if (e.ward < 2) eWard(C, e, 2 - e.ward); emit(C, { t: 'status', target: e.uid });
+  if (!e.actedRound && !e.orrLose) { orrPlan(C, e); emit(C, { t: 'intents' }); } }
+{ const _dd = dealDamage; dealDamage = function (C, src, u, v, kind, dt) { const r = _dd.apply(this, arguments);
+    if (u && u.def && u.def.orrum && up(u) && !C.result) { const p = u.hp <= u.maxHp / 3 ? 3 : u.hp <= u.maxHp * 2 / 3 ? 2 : 1; if (p > orrPhase(u)) orrPhaseTo(C, u, p); }
+    return r; }; }
+
+// ---------- a hand breaks; an orb is destroyed ----------
+{ const _oz = onZero; onZero = function (C, src, u) { const r = _oz.apply(this, arguments), d = u && u.def; if (!u || !u.dead || !d || C.result || !(d.handK || d.orbK)) return r; const S = orrS(C), e = orrBoss(C);
+    if (d.orbK) { S.gather[d.orbK] = C.round + 2; let any = false; for (const h of heroesAll(C)) if (h.st.current && h.st.current.k === d.orbK) { delete h.st.current; any = true; emit(C, { t: 'status', target: h.uid }); }
+      if (any) emit(C, { t: 'callout', target: u.uid, text: 'The current dies', cls: 'gold' }); return r; }
+    const k = d.handK, o = k === 'a' ? 'v' : 'a'; S.broke[k] = C.round; S.back[k] = C.round + ORRX.back + 1; if (!e) return r;
+    emit(C, { t: 'callout', target: e.uid, text: `The ${ORR_HAND[k].name} Hand breaks`, cls: 'break' });
+    if (k === 'v' && e.crushT) { const t = byUid(C, e.crushT); orrUnmark(C, e); if (t && up(t)) emit(C, { t: 'callout', target: t.uid, text: 'The mark fades', cls: 'gold' }); }
+    if (!orrHand(C, o) && S.broke[o] != null && C.round - S.broke[o] <= 1 && !e.st.stormsmeet) { e.orrLose = true; e.st.stormsmeet = { d: 99 }; emit(C, { t: 'callout', target: e.uid, text: 'The storms meet', cls: 'gold' }); emit(C, { t: 'status', target: e.uid }); e.intent = orrStunPlan(); emit(C, { t: 'intents' }); } // (what is shown is his next turn, whether it is this round's or the next's)
+    orrSwellSync(C, e);
+    if (!e.actedRound && !e.orrLose) { orrPlan(C, e); emit(C, { t: 'intents' }); } // the plan he had may have been that hand's
+    return r; }; }
+
+// ---------- the round's start and end ----------
+function orrPartyElems(C) { const S = orrS(C), out = Object.assign({}, S.seen);
+  for (const u of heroesUp(C)) { for (const k of u.elems || []) if (k) out[k] = true; if (u.elem) out[u.elem] = true; if (u.realm && typeof REALMS !== 'undefined' && REALMS[u.realm]) out[REALMS[u.realm].elem] = true; const w = u.weapons ? wpn(u) : null; if (w && w.elem) out[w.elem] = true; }
+  return Object.keys(out).filter((k) => ELEMENTS[k]); }
+function orrSeverEnd(C) { const S = orrS(C); for (const [uid, k, v] of S.hold) { const u = byUid(C, uid); if (u && up(u) && !u.st[k]) { u.st[k] = v; emit(C, { t: 'status', target: u.uid }); } } S.hold = [];
+  if (S.sever) { const e = orrBoss(C); if (e && e.st['sever_' + S.sever]) { delete e.st['sever_' + S.sever]; emit(C, { t: 'status', target: e.uid }); } S.last = S.sever; S.sever = null; } }
+function orrSeverPick(C, e) { const S = orrS(C), have = orrPartyElems(C).filter((k) => k !== S.last), pool = have.length ? have : Object.keys(ELEMENTS).filter((k) => k !== S.last), k = pick(pool); if (!k) return;
+  S.sever = k; e.st['sever_' + k] = { d: 99 }; emit(C, { t: 'callout', target: e.uid, text: 'Sever: ' + ELEMENTS[k].name, cls: 'violet' }); emit(C, { t: 'status', target: e.uid });
+  const st = ELEMENTS[k].st; for (const u of C.units) if (up(u) && u.st[st]) { S.hold.push([u.uid, st, u.st[st]]); delete u.st[st]; emit(C, { t: 'status', target: u.uid }); } }
+function orrCurrents(C) { for (const h of heroesAll(C)) if (h.st.current) delete h.st.current; const H = heroesUp(C); if (!H.length) return; const ends = { a: H[0], v: H[H.length - 1] }, got = {};
+  for (const k of ['a', 'v']) { const o = orrOrb(C, k), h = ends[k]; if (!o || got[h.uid]) continue; got[h.uid] = true; h.st.current = { d: 99, k, by: o.uid };
+    emit(C, { t: 'callout', target: h.uid, text: 'Storm current!', cls: 'break' }); emit(C, { t: 'hazard', target: h.uid, k: 'current' }); emit(C, { t: 'status', target: h.uid }); } }
+{ const _rs = roundStartHooks; roundStartHooks = function (C) { _rs(C); if (C.result) return; const e = orrBoss(C); if (!e) return; const S = orrS(C);
+    orrSeverEnd(C);
+    for (const k of ['a', 'v']) if (S.back[k] != null && C.round >= S.back[k] && !orrHand(C, k)) { S.back[k] = null; const h = spawnEnemy(C, ORR_HAND[k].id); if (!h) continue; h.actedRound = false;
+      emit(C, { t: 'summon', unit: h.uid }); emit(C, { t: 'callout', target: h.uid, text: 'The hand closes again', cls: 'violet' }); h.intent = rollIntent(C, h, true); }
+    orrSwellSync(C, e);
+    if (orrPhase(e) === 1 && !(C.enc && C.enc.duel)) { e.st.haste = { d: 1 }; emit(C, { t: 'status', target: e.uid }); } // (not in a move preview, which is a fight nobody takes turns in)
+    if (orrPhase(e) === 3) orrSeverPick(C, e);
+    orrCurrents(C);
+    if (e.orrLose) e.intent = orrStunPlan(); else orrPlan(C, e); };
+  const _re = roundEndHooks; roundEndHooks = function (C) { _re(C); if (C.result || !C.orr) return; const e = orrBoss(C);
+    for (const h of heroesAll(C)) { const m = h.st.current; if (!m) continue; delete h.st.current; emit(C, { t: 'status', target: h.uid }); const o = byUid(C, m.by); if (!up(h) || !o || !up(o)) continue;
+      emit(C, { t: 'attack', who: o.uid, targets: [h.uid], melee: false, dt: 'magic', color: ORR_HAND[m.k].col }); hit(C, o, h, { dmg: ORRX.current, dt: 'magic', melee: false, plain: true }); checkEnd(C); if (C.result) return; }
+    if (e && e.st.stormsmeet && e.orrLost === C.round) { delete e.st.stormsmeet; emit(C, { t: 'status', target: e.uid }); } }; }
+
+// ---------- Get Clear ----------
+defAbil('getclear', { name: 'Get Clear', act: 'sec', tgt: 'none', kind: 'buff', avail: (C, u) => !!(u && u.st && u.st.current), text: () => 'Duck behind a fallen ring-stone or climb above the current: it cannot hit you this round.',
+  use: (C, u) => { delete u.st.current; emit(C, { t: 'callout', target: u.uid, text: 'Clear', cls: 'gold' }); emit(C, { t: 'status', target: u.uid }); } });
+{ const _al = heroActionList; heroActionList = function (C, u) { const out = _al.apply(this, arguments); if (u && u.st && u.st.current && !out.includes(ABIL.getclear)) { const i = out.indexOf(ABIL.leap); out.splice(i < 0 ? out.length : i, 0, ABIL.getclear); } return out; }; }
+
+// ---------- how they stand: the giant deep at the middle, a hand at each of his palms, an orb at each edge of the room ----------
+// (in his fight four of the game's places for a foe are moved: the two beside the middle to his palms, the two at the back row's ends out to the room's edges. A hand that
+// closes again and an orb that is set again take their own place back.)
+const ORR_SLOTS = { 1: [-1.74, -1.62], 2: [1.74, -1.62], 6: [-2.75, -0.2], 5: [2.75, -0.2] }, ORR_HOME = { aetherhand: 1, voidhand: 2, stormorb_a: 6, stormorb_v: 5 };
+{ const _sx = slotXZ; slotXZ = function (side, i) { if (side > 0 && ORR_SLOTS[i] && !FIGHT.wide && UI.C && UI.C.orr) return [FIGHT.C[0] + ORR_SLOTS[i][0], FIGHT.C[1] + ORR_SLOTS[i][1]]; return _sx.apply(this, arguments); };
+  const _fs = freeSlot; freeSlot = function (side) { if (side > 0 && UI.C && UI.C.orr) { const u = UI.C.units.find((x) => isEnemy(x) && !x.dead && !x.fled && FIGHT.slot[x.uid] == null && ORR_HOME[x.id] != null); if (u) return ORR_HOME[u.id]; } return _fs.apply(this, arguments); }; }
+
+// ---------- looks: a hand is the storm held in one of his palms; an orb is a ball of that storm set down in a cradle of broken ring-stone ----------
+// (no picture of either from V: placeholders. The hand's figure is only a halo at the height of his palm: the hand itself is the giant's own, drawn on him.)
+FOE_ART.orrum = Object.assign({ w: 3.3, labY: -26 }, typeof ART51_FOE_ART !== 'undefined' ? ART51_FOE_ART.orrum : null, { deep: true }); // his figure's size is art51's; he stands deep at the middle of the fight
+Object.assign(FOE_ART, { aetherhand: { w: 2.0, labY: -8 }, voidhand: { w: 2.0, labY: -8 }, stormorb_a: { w: 1.3, labY: 62 }, stormorb_v: { w: 1.3, labY: 62 } });
+(() => { const K = V2K, { P, Pn, Sn, Cn, lin, def, pup } = K, f1 = (v) => (+v).toFixed(1);
+  const rr = (seed) => { let x = seed * 9301 + 49297; return () => { x = (x * 9301 + 49297) % 233280; return x / 233280; }; };
+  const zig = (a, b, n, amp, R) => { let d = `M${f1(a[0])} ${f1(a[1])}`; const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L; for (let i = 1; i <= n; i++) { const t = i / n, o = i === n ? 0 : (R() - 0.5) * 2 * amp; d += ` L${f1(a[0] + dx * t + nx * o)} ${f1(a[1] + dy * t + ny * o)}`; } return d; };
+  def(lin('or57St', [[0, '#8a86a0'], [0.5, '#4c4864'], [1, '#1c1a2a']], 0, 0, 1, 1), lin('or57StL', [[0, '#b4b0c8'], [1, '#5e5a78']], 0, 0, 0, 1));
+  for (const [k, col, hot, deep] of [['a', ORRX.blue, '#f2fbff', '#2a6ad0'], ['v', ORRX.red, '#fff0ee', '#a01838']]) {
+    // the hand: a halo round his palm, shards of his ring turning in it, the storm at its middle
+    const c = [60, 23], R1 = rr(k === 'a' ? 11 : 17);
+    PUP['e_' + ORR_HAND[k].id] = pup([
+      ['glow', c, () => Cn(c[0], c[1], 30, col, 'opacity=".10"') + Cn(c[0], c[1], 22, col, 'opacity=".14"') + Cn(c[0], c[1], 14, col, 'opacity=".2"'), true],
+      ['ring', c, () => { let s = `<circle cx="${c[0]}" cy="${c[1]}" r="24" fill="none" stroke="${col}" stroke-width="1.4" stroke-dasharray="9 7" opacity=".75"/>`;
+        for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832 + 0.3, x = c[0] + Math.cos(a) * 24, y = c[1] + Math.sin(a) * 24, w = 3.4 + (i % 2) * 1.4; s += P(`M${f1(x - w)} ${f1(y)} L${f1(x)} ${f1(y - w * 1.3)} L${f1(x + w)} ${f1(y)} L${f1(x)} ${f1(y + w * 1.3)} Z`, K.U('or57St')); } return s; }],
+      ['arcs', c, () => { let s = ''; for (let i = 0; i < 7; i++) { const a = i / 7 * 6.2832 + R1() * 0.6, L = 13 + R1() * 8, d = zig(c, [c[0] + Math.cos(a) * L, c[1] + Math.sin(a) * L], 4, 2.4, R1); s += Sn(d, deep, 2.6, 'opacity=".55"') + Sn(d, col, 1.5) + Sn(d, hot, 0.6, 'opacity=".9"'); } return s; }, true],
+      ['core', c, () => Cn(c[0], c[1], 7.4, col) + Cn(c[0], c[1], 4.2, hot) + Sn(`M${c[0] - 6} ${c[1]} L${c[0] + 6} ${c[1]} M${c[0]} ${c[1] - 6} L${c[0]} ${c[1] + 6}`, hot, 0.8, 'opacity=".9"'), true],
+    ], { idle: (t) => ({ ring: t * 0.5 * (k === 'a' ? 1 : -1), arcs: Math.sin(t * 2.3) * 0.25, breathe: Math.sin(t * 2.1) * 0.03 }), attack: (t) => ({ ring: t * 2.4, arcs: 0.5, breathe: 0.08 }), hurt: () => ({ ring: 0.4, arcs: -0.4, breathe: -0.06 }), cheer: (t) => ({ ring: t }) },
+    { glows: () => [['core', c[0], c[1], col, 0.09, 1]] });
+    FIG[ORR_HAND[k].id] = (o) => PUP['e_' + ORR_HAND[k].id].parts.map((p) => p.svg(o || {})).join(''); BUST_VB[ORR_HAND[k].id] = '28 -9 64 64';
+    // the orb: a ball of the storm in a cradle of three pieces of broken ring-stone, small bolts standing up from it
+    const o0 = [60, 92], R2 = rr(k === 'a' ? 23 : 29);
+    PUP['e_' + ORR_HAND[k].orb] = pup([
+      ['base', [60, 122], () => Pn('M26 122 Q60 114 94 122 Z', '#07060e', 'opacity=".5"') + P('M30 122 L34 104 L46 100 L50 122 Z', K.U('or57St')) + P('M70 122 L74 100 L86 105 L90 122 Z', K.U('or57St')) + P('M44 122 L50 110 L70 110 L76 122 Z', K.U('or57StL')) + Sn('M36 110 L44 108 M76 108 L84 110 M54 116 L66 116', '#e8c468', 1.1, 'opacity=".6"')],
+      ['glow', o0, () => Cn(o0[0], o0[1], 30, col, 'opacity=".10"') + Cn(o0[0], o0[1], 23, col, 'opacity=".16"'), true],
+      ['arcs', o0, () => { let s = ''; for (let i = 0; i < 6; i++) { const a = -2.6 + i * 0.42 + R2() * 0.2, L = 20 + R2() * 12, d = zig(o0, [o0[0] + Math.cos(a) * L, o0[1] + Math.sin(a) * L], 4, 2.6, R2); s += Sn(d, deep, 2.4, 'opacity=".5"') + Sn(d, col, 1.4) + Sn(d, hot, 0.6, 'opacity=".9"'); } return s; }, true],
+      ['orb', o0, () => Cn(o0[0], o0[1], 16, deep) + Cn(o0[0], o0[1], 14, col) + Cn(o0[0] - 3, o0[1] - 4, 8, hot, 'opacity=".75"') + `<circle cx="${o0[0]}" cy="${o0[1]}" r="16" fill="none" stroke="#0c0a16" stroke-width="1.4"/>` + Sn(zig([o0[0] - 12, o0[1] + 3], [o0[0] + 12, o0[1] - 2], 5, 3, R2), hot, 1, 'opacity=".9"'), true],
+    ], { idle: (t) => ({ arcs: Math.sin(t * 3.1) * 0.12, breathe: Math.sin(t * 2.6) * 0.035 }), attack: () => ({ arcs: 0.3, breathe: 0.1 }), hurt: () => ({ lean: 0.05, breathe: -0.06 }), cheer: () => ({}) },
+    { glows: () => [['orb', o0[0], o0[1], col, 0.08, 1]] });
+    FIG[ORR_HAND[k].orb] = (o) => PUP['e_' + ORR_HAND[k].orb].parts.map((p) => p.svg(o || {})).join(''); BUST_VB[ORR_HAND[k].orb] = '28 62 64 64'; }
+})();
+// ---- orrumroom.js ----
+// ================= ORRUM'S SEALED ROOM, THE CHOICE AFTER HIM, THE THREE ENDINGS (28 Dec) =================
+// V, 27 Dec 22:48: "there is an other region after the heart where you fight Orrum it’s his containment room and where he is sealed ... after you defeat Orrum you have a
+// choice grant the freedom meaning you will have to fight the dryad boss or the lithari boss right after."
+// V, 26 Dec 13:53: "Set free ending is you defeat orrum and a sliver of energy and stone after the explosion of his defeat is left you hear a voice freedom , same voice when
+// you enter the quite and the heart, voice is inside your head. You can leave the stone crackling with energy which now will be enveloped with dark rushing in waters that
+// break through the walls and grounds after the explosion. Can have the dryads use there throne and roots to drain the energy and consume that’s side with them, or destroy
+// the roots and seal the stone and allow the lithari to contain and sustain their home."
+// V's pick, 27 Dec: with neither side taken, "One at Heart, one after Orrum".
+// Built from those:
+//   the room, under the Heart, down the stair that opens when the Heart's leader falls. Orrum hangs over his circle in its middle and speaks to no one; the party may step back;
+//   his fight (orrumfoes.js);
+//   when he falls: the sliver, the voice ("Freedom"), the water. Then, by the party's side:
+//     with the Lithari   Seal It (their rite), or grant the freedom: the Diamond Elder comes down and is fought at once; then Set It Free;
+//     with the dryads    Let It Feed (their roots), or grant the freedom: the Matriarch comes down and is fought at once; then Set It Free;
+//     with neither       the Diamond Elder comes down at once (the Matriarch was at the Heart); then Set It Free.
+// MINE, placeholders to be said to V:
+//   the room is UNDER the Heart (his word is "after"); its name, its look and every word;
+//   my reading of "grant the freedom": it forsakes the side the party took, so that side's own leader is the one fought right after;
+//   a party that took a side may leave the sliver lying and come back to choose; the leader who comes down waits by it if the party gets away from that fight;
+//   an ending gives nothing and changes nothing above yet (V: "changes the region and loot" is his sheet's; what each gives is his to write). It is written down in the
+//     save (rgEnding), with whether all three bosses fell (rgThreeBosses: the condition of V's first legendary, which is his to write);
+//   after an ending the room can still be walked into and out of.
+Object.assign(LIGHTS, { orrumroom: { name: 'The Sealed Room', sun: [0.46, 0.44, 0.78], sky: [0.2, 0.17, 0.42], gnd: [0.06, 0.05, 0.12], bg: [0.03, 0.028, 0.075], fog: [0.07, 0.06, 0.16], ld: norm([-0.2, -0.85, -0.4]),
+  lamps: 1.5, flies: 0, mist: 1.0, mistCol: [0.36, 0.3, 0.62], mistA: 0.09, clouds: 0, expo: 1.06, vig: 0.7 } });
+const ORRM = { in: [10, 14.5], up: [10, 15.75], arena: [10, 8.7], circle: [10, 6.95], look: { from: 15, full: 7.4, north: 2.3, back: 0.34, pitch: 0.13 } }; // (the look reaches the stair's foot: he is in the frame from the first step into the room)
+ORRM.orrum = [ORRM.arena[0], ORRM.arena[1] - 1.75]; // where he hangs: the fight's deep middle place, so that he does not move when it starts
+const orrSide = (G) => (G && G.flags && G.flags.rgSideLock) || rgSide(G);
+const orrAfterCrew = (G) => (G && G.flags && G.flags.rgAfterBoss === 'syltre' ? ['risenroot', 'syltre', 'risenroot'] : ['holdwarden', 'vorran', 'holdwarden']);
+defHub('orrumroom', { name: 'The Sealed Room', mapr: [0, 0, 20, 17.4], walk: [0.4, 0.4, 19.6, 17], light: 'orrumroom', zoom: 12, seed: 97, rim: false, obr: Object.assign({}, ART55_OBR, ART56_OBR),
+  colors: { void: '#05040c', rock: ['#12101e', '#1a1830', '#0e0c18'], floor: ['#2c2844', '#363254', '#26223c', '#403c5e'], rim: '#0f0d1a' },
+  rooms: [[10, 8.5, 7.0, 4.9]], halls: [[10, 16.2, 10, 12.6, 2.6]],
+  paintExtra: (x, P) => { const S = DET_S, H = HUBS.orrumroom, c = ORRM.circle, line = (a, b, c2, d) => { const [p, q] = P(a, b), [r, s] = P(c2, d); x.beginPath(); x.moveTo(p, q); x.lineTo(r, s); x.stroke(); }; x.save();
+    // the floor: rings of long curved slabs about the circle, their joints dark
+    x.globalAlpha = 0.3; x.strokeStyle = '#0c0a16'; x.lineWidth = 2; const [cx, cz] = P(c[0], c[1]);
+    for (const r of [4.3, 5.4, 6.5]) { x.beginPath(); x.ellipse(cx, cz, r * S, r * 0.72 * S, 0, 0, 6.2832); x.stroke(); }
+    for (let i = 0; i < 18; i++) { const a = i / 18 * 6.2832 + 0.17, r0 = i % 2 ? 4.3 : 3.5, r1 = i % 2 ? 6.5 : 5.4; line(c[0] + Math.cos(a) * r0, c[1] + Math.sin(a) * r0 * 0.72, c[0] + Math.cos(a) * r1, c[1] + Math.sin(a) * r1 * 0.72); }
+    // the binding circle he hangs over: a dark disc, three rings in gold and violet, runes cut round it
+    x.globalAlpha = 0.55; x.fillStyle = '#14112a'; x.beginPath(); x.ellipse(cx, cz, 3.4 * S, 3.4 * 0.72 * S, 0, 0, 6.2832); x.fill();
+    for (const [r, col, w, al] of [[3.4, '#b08a38', 3, 0.85], [2.95, '#8a6cff', 2, 0.7], [2.2, '#b08a38', 2, 0.6]]) { x.globalAlpha = al; x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.ellipse(cx, cz, r * S, r * 0.72 * S, 0, 0, 6.2832); x.stroke(); }
+    x.globalAlpha = 0.8; x.strokeStyle = '#d8b65a'; x.lineWidth = 1.6;
+    for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832, r = 3.17, px = c[0] + Math.cos(a) * r, pz = c[1] + Math.sin(a) * r * 0.72, k = 0.13; if (i % 3 === 0) { line(px - k, pz - k, px + k, pz); line(px + k, pz, px - k, pz + k); } else if (i % 3 === 1) { line(px - k, pz, px + k, pz); line(px, pz - k, px, pz + k); } else { line(px - k, pz + k, px, pz - k); line(px, pz - k, px + k, pz + k); } }
+    // the two storms have cracked the floor: blue runs out to the west, red to the east
+    for (const [sg, col] of [[-1, '#6fc4ff'], [1, '#ff5a7a']]) { x.strokeStyle = col; for (const [a0, len, al] of [[0.25, 2.6, 0.75], [-0.2, 3.1, 0.7], [0.62, 1.9, 0.6], [-0.55, 2.2, 0.55]]) { x.globalAlpha = al; x.lineWidth = 2;
+        let px = c[0] + sg * 3.45 * Math.cos(a0), pz = c[1] + 3.45 * 0.72 * Math.sin(a0); const n = 6; for (let i = 0; i < n; i++) { const nx = px + sg * len / n * (0.8 + 0.4 * ((i * 7 + 3) % 5) / 4), nz = pz + Math.sin(a0) * 0.3 + (((i * 5 + (sg > 0 ? 2 : 0)) % 3) - 1) * 0.22; if (!H.open(nx, nz)) break; line(px, pz, nx, nz); px = nx; pz = nz; } }
+      const [gx, gz] = P(c[0] + sg * 4.6, c[1] + 0.3), g = x.createRadialGradient(gx, gz, 0, gx, gz, 3.2 * S); g.addColorStop(0, sg < 0 ? 'rgba(90,170,255,0.2)' : 'rgba(255,80,110,0.19)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = 1; x.fillStyle = g; x.fillRect(gx - 3.2 * S, gz - 3.2 * S, 6.4 * S, 6.4 * S); }
+    // the stair's foot, at the hall's south end: steps going up toward the view, each a little wider and paler than the one before, a cold light at their head
+    { const u = ORRM.up, n = 5; for (let i = 0; i < n; i++) { const z0 = u[1] - 0.55 + i * 0.26, w = 0.78 + i * 0.07, [p, q] = P(u[0] - w, z0), [r, s2] = P(u[0] + w, z0 + 0.2); x.globalAlpha = 0.5 + i * 0.09; x.fillStyle = ['#3d3960', '#474270', '#524c80', '#5e5892', '#6b65a4'][i]; x.fillRect(p, q, r - p, s2 - q); x.globalAlpha = 0.5; x.fillStyle = '#b9b2ea'; x.fillRect(p, q, r - p, Math.max(1.5, (s2 - q) * 0.16)); }
+      const [gx, gz] = P(u[0], u[1] + 0.75), g = x.createRadialGradient(gx, gz, 0, gx, gz, 1.5 * S); g.addColorStop(0, 'rgba(190,180,255,0.3)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = 1; x.fillStyle = g; x.fillRect(gx - 1.5 * S, gz - 1.5 * S, 3 * S, 3 * S); }
+    x.restore(); },
+  props: (add) => { const hang = (t, px, pz, v, k, y, bob) => { add(t, px, pz, v, k, 0.04); const e = typeof PLACE !== 'undefined' ? PLACE[PLACE.length - 1] : null; if (e && e.type === t) { e.y = y; if (bob) e.bob = bob; } };
+    // (the stair's foot is painted on the floor: paintExtra) pillars of the old room round its wall, pieces of his broken ring fallen among them (what a hero gets clear behind)
+    add('lith_pillar', 4.3, 5.9, 0, 1.0); add('lith_pillar', 15.7, 5.9, 1, 1.0); add('lith_pillar', 3.6, 10.6, 1, 0.95); add('lith_pillar', 16.4, 10.6, 0, 0.95); add('lith_pillar', 7.0, 4.25, 1, 0.9); add('lith_pillar', 13.0, 4.25, 0, 0.9);
+    add('lith_ring', 5.4, 11.7, 0, 0.9); add('lith_ring', 14.8, 11.6, 0, 0.85); add('lith_ring', 3.9, 8.2, 0, 0.7);
+    add('lith_crystal', 2.9, 7.0, 0, 0.9); add('lith_crystal', 17.2, 7.2, 1, 0.9); add('lith_crystal', 6.2, 12.6, 1, 0.7); add('lith_crystal', 13.9, 12.7, 0, 0.7);
+    // the dryads' roots have come down through the roof on the east side (what the Lithari's rite would break, what the dryads would drink through)
+    add('gthorn_tangle', 16.6, 4.6, 0, 0.95, 0.08); add('gthorn_spire', 17.4, 9.0, 0, 0.75, 0.05); add('roots', 15.2, 4.1, 1, 0.9);
+    // a splinter of each storm hung still in the air: the Aether's on the west, the Void's on the east
+    hang('quiet_shard', 4.9, 7.4, 0, 0.6, 1.5, [0.1, 0.5, 0.7]); hang('quiet_shard', 15.1, 7.5, 1, 0.6, 1.6, [0.1, 0.44, 2.6]);
+    // what is in the room after his fall, each shown by the party's progress (V, 26 Dec 13:53: the sliver; the dark water; the roots that drain it; the stone sealed)
+    const fell = (G) => !!(G && G.done && G.done.or_boss), end = (G) => (G && G.flags && G.flags.rgEnding) || null, c = ORRM.circle;
+    const shown = (f) => { const e = PLACE[PLACE.length - 1]; if (e) e.hideIf = (G) => !f(G || UI.G); return e; };
+    const lie = (t, px, pz, v, k, f) => { const h = (PROP[t] ? PROP[t].h : 3) * k; add(t, px, pz + h / 2, v, k, 1.56); const e = shown(f); if (e && e.type === t) { e.y = 0.08 + 0.045 * k; e.flat = true; } }; // (laid a finger above the floor from edge to edge: lower, its near half lay under the stone)
+    hang('orr_sliver', c[0], c[1] + 0.1, 0, 0.8, 0.55, [0.06, 1.1, 0]); shown((G) => fell(G) && !end(G));                 // the sliver, crackling, a hand above the circle
+    add('orr_sealed', c[0], c[1] + 0.1, 0, 0.8, 0.5); shown((G) => end(G) === 'seal');                                      // sealed: dull, banded, set down
+    for (const [px, pz, k] of [[4.6, 8.9, 1.05], [15.3, 9.3, 1.0], [6.6, 5.3, 0.85], [13.2, 5.0, 0.9], [6.3, 11.6, 0.8], [13.8, 11.4, 0.85]]) lie('orr_water', px, pz, 0, k, fell); // the water, in from the walls
+    lie('orr_water', c[0], c[1], 1, 2.2, (G) => end(G) === 'free');                                                             // let go: the water has the circle
+    add('root_grip', c[0], c[1] + 0.55, 0, 0.62, 0.04); shown((G) => end(G) === 'feed'); add('root_grip', c[0], c[1] - 0.5, 1, 0.5, 0.04); shown((G) => end(G) === 'feed'); }, // fed: roots fill the circle
+  spots: [
+    { id: 'or_up', kind: 'exit', to: 'theheart', at: [RTG.ax, RTG.az + 5.6], x: ORRM.up[0], z: ORRM.up[1], r: 0.85, label: 'The stair up', lx: ORRM.up[0], lz: ORRM.up[1] + 0.45, ly: 0.45 },
+    { id: 'or_orrum', kind: 'scene', scene: 'rgOrrum', x: ORRM.arena[0], z: ORRM.arena[1] + 0.4, r: 1.3, label: 'Orrum', /* (short: the place's button under the view carries it too) */ lx: ORRM.orrum[0], lz: ORRM.orrum[1], ly: 4.6, live: (G) => !G.done.or_boss },
+    { id: 'or_sliver', kind: 'scene', scene: 'rgSliver', x: ORRM.circle[0], z: ORRM.circle[1] + 1.15, r: 1.2, get label() { const G = UI.G, f = (G && G.flags) || {}; return f.rgEnding ? 'The circle' : f.rgAfterBoss && !G.done.or_after ? (f.rgAfterBoss === 'syltre' ? 'Matriarch Syltre' : 'The Diamond Elder') : 'The sliver'; }, lx: ORRM.circle[0], lz: ORRM.circle[1], ly: 2.4, live: (G) => !!G.done.or_boss },
+  ],
+  posts: { or_orrum: { ids: ['orrum'], at: [ORRM.orrum.slice()], when: (G) => !G.done.or_boss },
+    // the leader who comes down after him stands at the circle until beaten (seen only if the party got away from that fight, or loaded a save made between)
+    or_leader: { get ids() { return orrAfterCrew(UI.G); }, get at() { const A = ORRM.arena; return [1, 0, 2].map((i) => [A[0] + NSLOTS[i][0], A[1] + NSLOTS[i][1]]); }, when: (G) => !!(G.flags.rgAfterBoss && G.done.or_boss && !G.done.or_after) } },
+});
+// (the stair at the Heart goes down to it: heartfoes.js, the spot th_down)
+
+// ---------- the fights ----------
+HUB_FIGHTS.or_boss = { enc: (G) => ({ title: 'Orrum the Storm-Vessel', terrain: 'cave', enemies: ['orrum', 'aetherhand', 'voidhand'], kind: 'boss', deep: true, noScale: true, intro: 'The chains at his wrists draw tight. The storm in each hand turns faster.' }),
+  win: (G, sum, notes) => { G.flags.rgOrrumFell = true; notes.push('He comes apart in light. Where he hung, a sliver of stone no longer than a hand lies in the circle, and both storms are in it.'); } };
+HUB_FIGHTS.or_after = { enc: (G) => (G.flags.rgAfterBoss === 'syltre'
+      ? { title: 'Matriarch Syltre', terrain: 'cave', enemies: orrAfterCrew(G), kind: 'boss', deep: true, noScale: true, heartBoss: 'syltre', intro: 'Roots as thick as walls come down through the roof, and she comes down with them.' }
+      : { title: 'The Diamond Elder', terrain: 'cave', enemies: orrAfterCrew(G), kind: 'boss', deep: true, noScale: true, heartBoss: 'vorran', intro: 'The Elder lifts the diamond. His wardens lock shields before the circle.' }),
+  win: (G, sum, notes) => { const b = G.flags.rgAfterBoss; G.flags.rgAfterWon = b; notes.push(b === 'syltre' ? 'Her roots let go. Nothing stands between the water and the stone now.' : 'The Elder’s diamond goes dark. Nothing stands between the water and the stone now.'); } };
+// the leader's fight after him is the Heart's own: whoever joins it stands on the outside of the back row there too (heartfoes.js keeps that for 'th_boss')
+{ const _fs = freeSlot; freeSlot = function (side) { const i = _fs.apply(this, arguments); if (side < 0 || FIGHT.wide || !FIGHT.ctx || FIGHT.ctx.hubFight !== 'or_after' || (i !== 3 && i !== 4)) return i;
+    const used = new Set(Object.entries(FIGHT.slot).filter(([uid]) => { const u = byUid(UI.C, uid); return u && u.side !== 'H' && !u.dead && !u.fled; }).map(([, k]) => k)); for (const k of [5, 6]) if (!used.has(k)) return k; return i; }; }
+
+// ---------- what is said (words: mine, placeholders, round V's) ----------
+{ const note = (t) => `<p class="dim" style="margin:10px 2px 0">${esc(t)}</p>`, hpLine = (G) => `<br><br><span class="dim">The party is at ${partyAlive(G).map((h) => h.hp + '/' + heroMaxHp(h)).join(', ')} HP.</span>`;
+  const relabel = () => { if (typeof buildPlaceLabels === 'function' && CUR_MAP === 'orrumroom') buildPlaceLabels(); }; // (the circle's name over the floor follows what lies or stands there)
+  const fightAt = (id, post) => { EX.busy = false; return startFight3(HUB_FIGHTS[id].enc(UI.G), { hubFight: id, post: EX.posts[post], arena: ORRM.arena.slice() }); };
+  const SAY = {
+    orrum: 'The room is round, and older than the hold above it. In its middle a giant of stone hangs over a circle of runes, bound from crown to claw, chained at the wrists and the hips to standing stones. A storm turns in each of his hands: blue in the left, red in the right. His eyes open, one of each colour. The voice does not come. He is looking at you.',
+    fell: 'Light, and then none. Where he hung, a sliver of stone no longer than a hand lies in the circle, and both storms are in it. The voice is nearer than your own thoughts: “Freedom.” Then the sound of water. It comes through the walls and up through the floor, dark and fast.',
+    elderNone: 'Feet on the stair. The Diamond Elder comes down it with two wardens, sees what lies in the circle, and puts himself between you and it. “You took no one’s part, and you have broken what we kept for an age. Stand away from it.”',
+    elderFoe: 'Feet on the stair. The Diamond Elder comes down it with two wardens, sees what lies in the circle, and puts himself between you and it. “You broke my hold, and now you have broken what it was built to keep. You will not have this too.”',
+    elderFree: 'You leave it for the water. Feet on the stair, and then the Diamond Elder is between you and the circle, two wardens with him. “We kept it an age. You carried our rite down here, and you give it to the water.” He lifts the diamond.',
+    syltreFree: 'You leave it for the water. The roots in the roof tear wider, and the Matriarch comes down them to stand over the circle. “It was ours to drink. You gave your word.” The roots rise round her.',
+    sliverL: 'The sliver lies in the circle, crackling, and the water is rising round the circle’s edge. The Elder’s rite is yours to speak: break the roots that have come down through the roof, and bind the stone again. Or do what the voice asked.',
+    sliverD: 'The sliver lies in the circle, crackling, and the water is rising round the circle’s edge. The dryads’ roots hang down through the roof above it, waiting. Stand aside and they will drink it. Or do what the voice asked.',
+    seal: 'You break the roots where they come through the roof and speak the Lithari’s rite over the sliver. The runes of the circle take light one after another, and the stone goes dull. The water slows, and stops at the circle’s edge. The hold above will stand a while longer.',
+    feed: 'You stand aside. The roots come down through the roof like slow rain, find the sliver and close on it. The light goes out of the stone and up into the wood. Somewhere far above, the Thornspire’s thorns are greening.',
+    free: 'You let it lie. The water takes the circle, and then the sliver: turns it over once, and carries it down into the dark under the mountain. The voice does not speak again.',
+    after: { seal: 'The circle’s runes still hold a little light. The stone in its middle is dull and quiet. Water stands at the circle’s edge and comes no further.', feed: 'Roots fill the circle from the roof to the floor, and a slow light moves up inside them. Nothing is left of the stone.', free: 'Black water covers the circle to the depth of a hand, and moves, slowly, toward a crack in the floor. Nothing lies in it.' } };
+  const ENDS = { seal: 'Seal It', feed: 'Let It Feed', free: 'Set It Free' };
+  // he hangs there until the party chooses to fight him
+  HUB_SCENES.rgOrrum = async () => { const G = UI.G; if (G.done.or_boss) return;
+    const v = await pickModal('Orrum the Storm-Vessel', esc(SAY.orrum) + hpLine(G) + note('Placeholder words. The last fight of the dungeon: three phases, his two hands, the storm current.'),
+      [{ v: 'go', label: 'Fight', text: 'Orrum, and his two hands.' }, { v: 'back', label: 'Step back', text: 'The stair up is behind you. You can come back.' }], { noClose: true });
+    if (v === 'go') return fightAt('or_boss', 'or_orrum'); };
+  // an ending: written down, and told
+  async function orrEnding(k) { const G = UI.G; G.flags.rgEnding = k; if (G.done.th_boss && G.done.or_after && G.done.or_boss) G.flags.rgThreeBosses = true; if (typeof save === 'function') save(); if (typeof syncPosts === 'function') await syncPosts(); relabel();
+    return infoModal(ENDS[k], `<p class="lede">${esc(SAY[k])}</p>${G.flags.rgThreeBosses ? note('All three are beaten: Orrum, the Matriarch and the Diamond Elder. That is the condition of the first legendary; the item is V’s to write.') : ''}${note('Placeholder words round V’s. An ending gives nothing and changes nothing above yet: what each gives is not written.')}`, 'Go on'); }
+  // the leader who comes down for the sliver: fought at once
+  async function orrLeader(text) { const G = UI.G, b = G.flags.rgAfterBoss; if (typeof save === 'function') save(); if (typeof syncPosts === 'function') await syncPosts(); relabel();
+    const v = await pickModal(b === 'syltre' ? 'Matriarch Syltre' : 'The Diamond Elder', esc(text) + hpLine(G) + note('Placeholder words. A boss fight, right after his: nothing is healed between.'),
+      [{ v: 'go', label: 'Fight', text: b === 'syltre' ? 'The Matriarch and her two Risen Roots.' : 'The Elder and two Hold Wardens.' }], { noClose: true });
+    if (v === 'go') return fightAt('or_after', 'or_leader'); }
+  // right after he falls: the sliver, the voice, the water; then the party's side decides what comes
+  async function orrFell() { const G = UI.G; G.flags.rgFellSeen = true; if (typeof save === 'function') save(); relabel();
+    await infoModal('A Voice', `<p class="lede">${esc(SAY.fell)}</p>${note('Placeholder words round V’s.')}`, 'Go on');
+    if (orrSide(G) === 'none') { G.flags.rgAfterBoss = 'vorran'; return orrLeader(G.flags.rgHoldAttack ? SAY.elderFoe : SAY.elderNone); }
+    return HUB_SCENES.rgSliver(); }
+  HUB_SCENES.rgSliver = async () => { const G = UI.G, f = G.flags; if (!G.done.or_boss) return;
+    if (f.rgEnding) return infoModal('The Circle', `<p class="lede">${esc(SAY.after[f.rgEnding])}</p>${note('Look only. ' + ENDS[f.rgEnding] + ' was this party’s ending.')}`, 'Leave');
+    if (!f.rgFellSeen) return orrFell();
+    if (f.rgAfterBoss && !G.done.or_after) return orrLeader(f.rgAfterBoss === 'syltre' ? SAY.syltreFree : orrSide(G) === 'none' ? (f.rgHoldAttack ? SAY.elderFoe : SAY.elderNone) : SAY.elderFree);
+    if (f.rgAfterBoss && G.done.or_after) return orrEnding('free'); // (the fight was won and the telling was missed: a save loaded between)
+    const side = orrSide(G), L = side === 'lithari';
+    const v = await pickModal('The Sliver', esc(L ? SAY.sliverL : SAY.sliverD) + note('Placeholder words round V’s. My reading of “grant the freedom”: it forsakes the side you took, so that side’s leader comes for you at once.'),
+      [L ? { v: 'seal', label: 'Seal it', text: 'The Lithari’s rite. The stone is bound again and their home is kept.' } : { v: 'feed', label: 'Let it feed', text: 'Stand aside. The dryads’ roots drink it.' },
+        { v: 'free', label: 'Grant the freedom', text: L ? 'Leave it to the water. The Diamond Elder will come down for it: a fight, at once.' : 'Leave it to the water. The Matriarch will come down for it: a fight, at once.' },
+        { v: 'back', label: 'Not yet', text: 'Leave it lying in the circle. You can come back.' }], { noClose: true });
+    if (v === 'seal' || v === 'feed') return orrEnding(v);
+    if (v === 'free') { f.rgAfterBoss = L ? 'vorran' : 'syltre'; return orrLeader(L ? SAY.elderFree : SAY.syltreFree); } };
+  // back on the room's floor after a fight there: what follows it is told at once
+  const _ef = endFight3; endFight3 = async function () { const r = await _ef.apply(this, arguments);
+    try { const G = UI.G; if (G && typeof MODE !== 'undefined' && MODE === 'map' && CUR_MAP === 'orrumroom' && G.done.or_boss && !G.flags.rgEnding) { if (typeof syncPosts === 'function') await syncPosts();
+        if (G.flags.rgAfterBoss && G.done.or_after) await orrEnding('free'); else if (!G.flags.rgFellSeen) await orrFell(); } } catch (e) { console.warn('orrumroom', e); }
+    return r; };
+  // the first time the party comes down, he is seen at once
+  const H = HUBS.orrumroom, _oe = H.onEnter; H.onEnter = async function (G) { G = G || UI.G; const r = _oe ? await _oe.apply(this, arguments) : undefined;
+    if (G && !G.flags.rgOrrumMet && !G.done.or_boss) { G.flags.rgOrrumMet = true; if (typeof save === 'function') save(); await HUB_SCENES.rgOrrum(); } return r; }; }
+
+// ---------- the camera before him ----------
+// He is four times a hero's height: coming up to the circle the view eases north of the party, draws back and tips up, so that his crown is in the frame.
+{ const _mc = mapCam; mapCam = function (x, z) { const m = _mc(x, z); if (CUR_MAP !== 'orrumroom') return m;
+    const L = ORRM.look, k = sstep(L.from, L.full, Math.hypot(x - ORRM.circle[0], z - ORRM.circle[1])); if (k <= 0) return m;
+    const dist = m.dist * (1 + L.back * k), pitch = m.pitch - L.pitch * k; return Object.assign({}, m, { tgt: centreOn(x, hAt(x, z) + 0.3, z - L.north * k, dist, pitch), dist, pitch }); }; }
 // ---- fight3d.js ----
 // ================= FIGHT ON THE MAP: the demo's combat engine, played out by the puppets in the diorama =================
 const KIND_COLOR = { phys: '#ffb38a', magic: '#cfb8ff', buff: '#7fdc8a', heal: '#7fdc8a', debuff: '#ff8a8a', summon: '#c9e86a', execute: '#ff5a4a', ult: '#ffd27a' };
@@ -40041,7 +40436,9 @@ async function startFight3(enc, ctx) {
   heroesAll(C).forEach((u) => { const i = +u.uid.slice(1); const f = PARTY[i]; FIGHT.figs[u.uid] = f; if (f) { f.hidden = !!(u.dead || u.benched); /* (19 Dec) a one-on-one duel: the others stand aside */ f.poseHold = null; f.downT = 0; f.down = 0; f.fold = 0; } FIGHT.slot[u.uid] = FIGHT.wide ? i : [1, 0, 2][i]; });
   // foes: reuse the figures already standing there, the rest come out of the dark
   const pool = (ctx.group ? ctx.group.figs : ctx.post ? ctx.post.figs : []).slice(); const used = new Set();
-  const foes = C.units.filter(isEnemy);
+  // (28 Dec) a foe that was called in while the first round opened (a Hasted foe acts before the scene stands) is brought in by its own 'summon' event, not built here:
+  // built here it stood twice, once in the list's order and once where the event put it
+  const pend = new Set((C.ev || []).filter((e) => e && e.t === 'summon').map((e) => e.unit)); const foes = C.units.filter(isEnemy).filter((u) => !pend.has(u.uid));
   const lead = foes.find((u) => u.tier === 'elite' || u.boss);
   const order = lead ? [lead].concat(foes.filter((u) => u !== lead)) : foes; const seq = [0, 1, 2, 3, 4, 5, 6, 7];
   for (let i = 0; i < order.length; i++) {
@@ -44857,6 +45254,22 @@ const PREVIEWS = {
         { label: 'Drinks the Storm', ev: [(C) => { const u = unit(C, J); u.st.charged = { d: 99 }; return [say(J, 'Drinks the Storm', 'break'), st(J)]; }], gap: 1.0 },
         { label: 'Aether Bolt', ev: [[act(J, 'Aether Bolt', 'magic'), bolt(J, H, { aoe: true }), ...H.map((h) => dmg(h, 3))]] },
         { label: 'Void Bolt', ev: [[act(J, 'Void Bolt', 'magic'), bolt(J, [H[0]], { color: '#ff5a7a' }), dmg(H[0], 7)]] }] },
+    // (28 Dec) Orrum, with his two hands: orrumfoes.js
+    orrum: { title: 'Orrum the Storm-Vessel: his moves', party: ['warrior', 'mage', 'rogue'], foe: 'orrum', foes: ['orrum', 'aetherhand', 'voidhand'], spot: 'wd_warrior2', level: 5,
+      moves: (J, H) => { const RED = '#ff5a7a', red = (tg, o) => bolt(J, tg, Object.assign({ color: RED }, o || {})), last = H[H.length - 1], mid = H[1] || H[0];
+        const brk = (k) => (C) => { const h = orrHand(C, k); if (!h) return [say(J, 'That hand is broken already', 'dim')]; const n = C.ev.length; dealDamage(C, null, h, h.hp, 'true'); return C.ev.splice(n); };
+        return [
+        { label: 'Gale Sweep', ev: [[act(J, 'Gale Sweep', 'magic'), bolt(J, H, { aoe: true }), ...H.map((h) => dmg(h, 3))]] },
+        { label: 'Aether Lance', ev: [[act(J, 'Aether Lance', 'magic'), bolt(J, [H[0]]), dmg(H[0], 5), say(H[0], 'Shock', 'ward')]] },
+        { label: 'Void Crush', ev: [(C) => { unit(C, mid).st.crushmark = { d: 99 }; return [act(J, 'Void Crush', 'debuff'), { t: 'cast', who: J, targets: [mid] }, say(mid, 'Marked: Void Crush', 'break'), st(mid)]; },
+            (C) => { delete unit(C, mid).st.crushmark; return [act(J, 'Void Crush falls', 'magic'), red([mid]), dmg(mid, 9), red([last], { arcFrom: mid }), dmg(last, 5), st(mid)]; }], gap: 1.1 },
+        { label: 'Rift', ev: [[act(J, 'Rift', 'magic'), red([H[0], last]), dmg(H[0], 4), dmg(last, 4), say(H[0], 'Weaken', 'dim'), say(last, 'Weaken', 'dim')]] },
+        { label: 'Storm Orb, and the current', ev: [(C) => { const n = C.ev.length; if (!orrOrb(C, 'v')) doSec(C, unit(C, J), ENEMIES.orrum.sec[0], {}); const o = orrOrb(C, 'v'), h = unit(C, last); if (o && h) { h.st.current = { d: 99, k: 'v', by: o.uid }; emit(C, { t: 'callout', target: h.uid, text: 'Storm current!', cls: 'break' }); emit(C, { t: 'hazard', target: h.uid, k: 'current' }); emit(C, { t: 'status', target: h.uid }); } return C.ev.splice(n); },
+            (C) => { const o = orrOrb(C, 'v'), h = unit(C, last); delete h.st.current; return o ? [{ t: 'attack', who: o.uid, targets: [last], melee: false, dt: 'magic', color: RED }, dmg(last, 3), st(last)] : [st(last)]; }], gap: 1.2 },
+        { label: 'The Aether Hand breaks', ev: [brk('a')], gap: 1.0 },
+        { label: 'The Void Hand breaks', ev: [brk('v')], gap: 1.0 },
+        { label: 'The hands close again', ev: [(C) => { const n = C.ev.length, e = unit(C, J); for (const k of ['a', 'v']) if (!orrHand(C, k)) { const h = spawnEnemy(C, ORR_HAND[k].id); if (h) { emit(C, { t: 'summon', unit: h.uid }); emit(C, { t: 'callout', target: h.uid, text: 'The hand closes again', cls: 'violet' }); h.intent = rollIntent(C, h, true); } } C.orr.back = {}; C.orr.broke = {}; e.orrLose = false; delete e.st.stormsmeet; orrSwellSync(C, e); emit(C, { t: 'status', target: J }); emit(C, { t: 'intents' }); return C.ev.splice(n); }], gap: 1.0 },
+        { label: 'Sever', ev: [(C) => { const n = C.ev.length; orrSeverEnd(C); orrSeverPick(C, unit(C, J)); return C.ev.splice(n); }], gap: 1.0 }]; } },
   }); }
 async function previewRun(P) {
   const say = (t) => { const L = $('#load2'); if (L) { L.hidden = false; L.textContent = t; } };
@@ -44866,7 +45279,7 @@ async function previewRun(P) {
   await enterWorld(); todSync();
   const s = SPOTS.find((x) => x.id === P.spot) || { x: G.pos.x, z: G.pos.z }; stopWalk(); regroup(s.x, s.z + 1.6); fogReveal(s.x, s.z, 10); EX.suppress = {};
   await wait(0.4);
-  await startFight3({ title: P.title, terrain: 'plains', enemies: [P.foe], kind: 'elite', duel: true, noScale: true }, { arena: [s.x, s.z + 0.6 * WS], duel: true, onWin: () => {}, onDuelLose: () => {} });
+  await startFight3({ title: P.title, terrain: 'plains', enemies: P.foes || [P.foe] /* (28 Dec: a preview may bring more than one figure; the first is the one whose moves are shown) */, kind: 'elite', duel: true, noScale: true }, { arena: [s.x, s.z + 0.6 * WS], duel: true, onWin: () => {}, onDuelLose: () => {} });
   const C = UI.C, j = C.units.find(isEnemy), J = j.uid, H = C.units.filter((u) => u.side === 'H' && !u.dead && FIGHT.figs[u.uid] && !FIGHT.figs[u.uid].hidden).map((u) => u.uid);
   UI.busy = true; UI.sel = null; UI.mode = null; const tray = $('#tray'); if (tray) { tray.style.visibility = 'hidden'; tray.style.pointerEvents = 'none'; } // no turns are taken here (it keeps its place, so the camera frames the fight as usual)
   const moves = P.moves(J, H, C);
