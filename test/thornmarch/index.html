@@ -31485,7 +31485,7 @@ const ART55_OBR = { lith_banner: 0.12, lith_tent: 1.15, lith_forge: 1.0, lith_ta
 // Picture of giant thorny roots gripping great pale crystals veined with red (MY READING: the east end of the Glass Caverns, where the three
 // great crystals stand, on the way down): roots with red tips and small green leaves, a colossal stone face beside a dark gate lit red.
 // Drawn from it: root_grip (2 forms), stone_face. Standing props in the game's own prop style. Looks only, PLACEHOLDERS until V's OK.
-const PROP56_IDS = ['quiet_ring', 'quiet_isle', 'quiet_mirror', 'quiet_pool', 'quiet_shade', 'quiet_shard', 'root_grip', 'stone_face'];
+const PROP56_IDS = ['quiet_ring', 'quiet_isle', 'quiet_mirror', 'quiet_pool', 'quiet_shade', 'quiet_shard', 'root_grip', 'stone_face', 'heart_stair'];
 {
   const g = G2;
   const DX = '<defs>' + [
@@ -31620,8 +31620,35 @@ const PROP56_IDS = ['quiet_ring', 'quiet_isle', 'quiet_mirror', 'quiet_pool', 'q
     for (const [x, y, dx, dy] of [[20, 190, -12, -5], [50, 108, -9, -10], [98, 70, -2, -13], [156, 62, 3, -13], [200, 38, 9, -10]]) s += Pn(`M${x - dy * 0.3} ${y + dx * 0.3} L${x + dx} ${y + dy} L${x + dy * 0.3} ${y - dx * 0.3} Z`, '#1c1210') + Pn(`M${x + dx * 0.45 - dy * 0.14} ${y + dy * 0.45 + dx * 0.14} L${x + dx} ${y + dy} L${x + dx * 0.45 + dy * 0.14} ${y + dy * 0.45 - dx * 0.14} Z`, '#d8402c');
     s += P('M14 262 L20 244 L44 240 L52 262 Z', g('p56StD')) + P('M178 262 L184 248 L210 244 L218 262 Z', g('p56StD')) + P('M196 262 L204 252 L222 254 L226 262 Z', g('p56StV'));
     return s; } };
+
+  // ---------- THE STAIR-HEAD AT THE HEART (28 Dec; no picture of it from V, MINE, a placeholder): a squat doorway of cut stone at the far rim of the Heart's floor, under the foot
+  // of the great crystal. Its mouth is dark; steps go down inside it and a cold light comes up them. The leader met at the Heart stands before it. ----------
+  PROP.heart_stair = { vb: [220, 190], h: 2.7, lights: [[110, 140, '#8a7cd0', 0.4]], svg: () => {
+    let s = DX + '<defs>' + lin('p56Mouth', [[0, '#05040b'], [0.55, '#0e0a22'], [1, '#2a2058']], 0, 0, 0, 1) + rad('p56Below', '#d8ccff', '#7a66d8', '#2a2058') + '</defs>';
+    // the mouth, and the steps going down inside it: each lower step is drawn narrower and dimmer, toward a cold light at the bottom
+    s += Pn('M60 60 L160 60 L160 186 L60 186 Z', g('p56Mouth'));
+    s += Cn(110, 122, 26, g('p56Below'), 'opacity=".5"') + Cn(104, 120, 9, '#8fd8ff', 'opacity=".28"') + Cn(117, 124, 8, '#ff7a5c', 'opacity=".22"');
+    { const St = [[186, 50], [171, 42], [158, 35], [147, 29], [138, 24], [131, 20]]; for (let i = 0; i < St.length - 1; i++) { const [y0, w0] = St[i], [y1, w1] = St[i + 1], k = 1 - i / (St.length - 1), ym = y0 - (y0 - y1) * 0.42;
+        s += Pn(`M${110 - w0} ${y0} L${110 + w0} ${y0} L${110 + w0 * 0.97} ${ym} L${110 - w0 * 0.97} ${ym} Z`, '#8d88a6', `opacity="${(0.16 + 0.6 * k).toFixed(2)}"`); // the tread
+        s += Pn(`M${110 - w0 * 0.97} ${ym} L${110 + w0 * 0.97} ${ym} L${110 + w1} ${y1} L${110 - w1} ${y1} Z`, '#1a1630', `opacity="${(0.55 + 0.35 * k).toFixed(2)}"`); // the riser of the step above it, in shadow
+        s += Sn(`M${110 - w0} ${y0} L${110 + w0} ${y0}`, '#d9d4ee', 1.2, `opacity="${(0.12 + 0.5 * k).toFixed(2)}"`); }
+      s += Pn('M60 186 L60 60 L80 60 L79 131 Z', '#05040b', 'opacity=".55"') + Pn('M160 186 L160 60 L140 60 L141 131 Z', '#05040b', 'opacity=".55"'); } // the passage's walls closing in
+    // the two jambs and the cap-stone over them
+    s += P('M28 186 L30 58 L62 58 L60 186 Z', g('p56St')) + P('M160 186 L158 58 L190 58 L192 186 Z', g('p56St'));
+    s += Pn('M52 186 L53 58 L62 58 L60 186 Z', '#0c0a14', 'opacity=".3"') + Pn('M160 186 L158 58 L167 58 L168 186 Z', '#0c0a14', 'opacity=".3"');
+    s += P('M16 62 L20 30 L200 30 L204 62 Z', g('p56StL')) + Pn('M20 30 L30 20 L190 20 L200 30 Z', '#d6d1e6') + Sn('M20 30 L30 20 L190 20 L200 30', '#15131f', 1.4, 'opacity=".7"') + Pn('M16 62 L18 50 L202 50 L204 62 Z', '#0c0a14', 'opacity=".25"');
+    s += Sn('M22 50 L198 50', '#e8c468', 2.2, 'opacity=".8"') + Sn('M22 53 L198 53', '#5a3e10', 1, 'opacity=".6"') + P('M110 26 L119 37 L110 48 L101 37 Z', g('p56Gold')) + Sn('M110 30 L110 44', '#fff4c8', 1, 'opacity=".7"');
+    s += joints('M29 100 L61 100 M29 144 L61 144 M159 100 L191 100 M159 144 L191 144 M64 30 L62 50 M156 30 L158 50 M110 50 L110 62');
+    // cuts on the jambs: the Lithari's angular marks, gold in the grooves
+    for (const [x, y] of [[45, 78], [45, 120], [45, 164], [175, 78], [175, 120], [175, 164]]) s += Sn(`M${x - 6} ${y - 7} L${x + 6} ${y} L${x - 6} ${y + 7}`, '#e8c468', 1.4, 'opacity=".55"');
+    // the threshold, and two kerb stones
+    s += P('M46 190 L50 180 L170 180 L174 190 Z', g('p56StV')) + Sn('M52 181 L168 181', '#d9d4ee', 1, 'opacity=".5"') + P('M8 190 L12 172 L30 170 L34 190 Z', g('p56StD')) + P('M186 190 L190 170 L208 172 L212 190 Z', g('p56StD'));
+    // a root over the cap-stone's left corner and down the left jamb: the dryads' growth has reached even here
+    { const d = 'M2 150 Q10 92 22 60 Q34 30 70 22 Q92 18 104 8'; s += Sn(d, '#120c0b', 13) + Sn(d, '#33231e', 9) + Sn(d, '#4c362d', 5) + Sn(d, '#8a6a58', 1.6, 'opacity=".5"'); }
+    for (const [x, y, dx, dy] of [[8, 112, -8, -3], [26, 52, -6, -7], [64, 22, 1, -9]]) s += Pn(`M${x - dy * 0.3} ${y + dx * 0.3} L${x + dx} ${y + dy} L${x + dy * 0.3} ${y - dx * 0.3} Z`, '#1c1210') + Pn(`M${x + dx * 0.45 - dy * 0.14} ${y + dy * 0.45 + dx * 0.14} L${x + dx} ${y + dy} L${x + dx * 0.45 + dy * 0.14} ${y + dy * 0.45 - dx * 0.14} Z`, '#d8402c');
+    return s; } };
 }
-const ART56_OBR = { quiet_ring: 0, quiet_isle: 0, quiet_mirror: 0.55, quiet_pool: 0, quiet_shade: 0, quiet_shard: 0, root_grip: 0, stone_face: 1.2 };
+const ART56_OBR = { quiet_ring: 0, quiet_isle: 0, quiet_mirror: 0.55, quiet_pool: 0, quiet_shade: 0, quiet_shard: 0, root_grip: 0, stone_face: 1.2, heart_stair: 0 };
 // ---- region.js ----
 // ================= REGION: the whole Thornmarch of the demo, as a diorama (Brackenford, the farm, the mill, the woods and den, the fens and the lair, the hermit, the hills, the camp, the mine, the shrines) =================
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -38426,11 +38453,15 @@ var RTG_LV = [
     side: [{ id: 'camp', from: [-0.69, 18.6], dir: 'S', len: 3.4, dx: 2.8, w: 1.25, pad: [3.0, 2.5] }],
     // (26 Dec, night; V's quest line) the dryad who reaches out to the party right before the hold; the ground before the hold's door where Rhalek's test is stood; where Rhalek stands
     quest: { dryad: [-0.49, 21.0], dryadSpot: [-0.475, 19.8, 2.6], /* (a party is not offered a spot it arrives within 0.9 of: this one is clear of the way in from above) */ test: [RTG.hold, 18.9, 2.7], rhalek: [RTG.hold + 0.05, 20.75], rhalekAside: [RTG.hold + 0.1, 21.0] } },
-  { lv: 3, w: 1.9, route: [[-2.1, 12.6], [-2.45, 12.6], [-2.8, 12.6], [-3.14159, 12.6], [-3.45, 12.6], [-3.66, 12.6]], pads: [[-3.14159, 12.55, 2.8, 1.9]], up: -2.15, down: -3.61, inTop: -2.24, inBot: -3.5,
+  { lv: 3, w: 1.9, route: [[-2.1, 12.6], [-2.45, 12.6], [-2.8, 12.6], [-3.14159, 12.6], [-3.45, 12.6], [-3.66, 12.6]], pads: [[-3.14159, 12.25, 2.8, 2.25]], up: -2.15, down: -3.61, inTop: -2.24, inBot: -3.5, // (27 Dec, night: the middle's wide ground reaches 0.65 further toward the shaft than it did, a balcony before the great ring; its cliff side is where it was)
+    // (27 Dec, night; V: "build the quite fights") ONE FIGHT on the path, and it is stood on the ledge's own wide middle, before the great ring: this ledge is too short for a balcony of
+    // its own and the ring hangs where one would reach. So this fight sets its own numbers: no pad of its own (pad: 0), its foes wait where the fight is stood (post: 0), and its middle
+    // lies `padIn` from the path's toward the shaft. Who: voidfoes.js.
+    fights: [{ id: 'tq1', a: -3.14159, r: 12.6, dir: -1, label: 'A Void Elemental', pad: 0, post: 0, padIn: 0.6 }],
     // (27 Dec; V's picture of the lilac void: mirror arches on the left, a round still pool on the right, stepping ways out to them) two side ways out over the drop: a causeway to a court of
     // standing mirrors on the west, another to the still pool on the east
-    side: [{ id: 'mirrors', from: [-2.52, 11.8], dir: 'N', len: 2.7, dx: -1.2, w: 1.0, pad: [2.2, 1.6] }, { id: 'pool', from: [-3.4, 11.8], dir: 'N', len: 3.2, dx: 0.6, w: 1.0, pad: [2.0, 1.8] }] },
-  { lv: 4, w: 2.0, route: [[3.14159, 9.0], [3.14159, 6.4]], pads: [[3.14159, 6.3, 3.9, 2.3]], up: 3.14159, upR: 8.6, inTop: 3.14159, inR: 7.5 },
+    side: [{ id: 'mirrors', from: [-2.52, 11.8], dir: 'N', len: 2.7, dx: -1.2, w: 1.0, pad: [2.2, 1.6] }, { id: 'pool', from: [-3.4, 11.8], dir: 'N', len: 3.2, dx: 0.6, w: 1.0, pad: [2.25, 2.3] }] }, // (27 Dec, night: the pool's shelf is wider, for the fight that may be had on it)
+  { lv: 4, w: 2.0, route: [[3.14159, 9.0], [3.14159, 6.4]], pads: [[3.14159, 5.9, 4.2, 2.9]], up: 3.14159, upR: 8.6, inTop: 3.14159, inR: 7.5 }, // (27 Dec, night: the Heart's floor is a little wider and reaches a step nearer the great crystal, for the leader's fight: it was [6.3, 3.9, 2.3])
 ];
 var RTG_COL = { // 0..1, the screen's own values: a floor colour for each level, the cavern's walls, the paving
   floor: [[0.29, 0.27, 0.24], [0.15, 0.19, 0.13], [0.13, 0.19, 0.3], [0.17, 0.13, 0.28], [0.17, 0.08, 0.2]], // (26 Dec) darker below the gate: in the dark it is the light that is seen
@@ -38477,7 +38508,7 @@ function rgH0(x, z) { // the shaft itself, with the Root Gate's standing ground:
 function rgLine(lv) { // the path's centre line as points close together, and the box they lie in
   if (RTG.lines[lv]) return RTG.lines[lv]; const L = RTG_LV[lv], P = [];
   for (let i = 0; i < L.route.length - 1; i++) { const A = L.route[i], B = L.route[i + 1], n = Math.max(2, Math.ceil(Math.max(Math.abs(B[0] - A[0]) / 0.035, Math.abs(B[1] - A[1]) / 0.5))); for (let j = i ? 1 : 0; j <= n; j++) { const t = j / n, a = lerp(A[0], B[0], t), q = rgAtW(a, lerp(A[1], B[1], t)); P.push([q[0], q[1], a]); } }
-  const pads = (L.pads || []).concat((L.fights || []).map((f) => [f.a, f.r - RTG_PADIN, RTG_PADR, RTG_PADR])).concat(L.quest && L.quest.test ? [[L.quest.test[0], L.quest.test[1], L.quest.test[2], L.quest.test[2]]] : []).map((p) => { const c = rgAtW(p[0], p[1]); return { c, u: [Math.sin(p[0]), -Math.cos(p[0])], t: [Math.cos(p[0]), Math.sin(p[0])], rt: p[2], rr: p[3] }; });
+  const pads = (L.pads || []).concat((L.fights || []).filter((f) => f.pad !== 0).map((f) => [f.a, f.r - rgPadIn(f), f.pad || RTG_PADR, f.pad || RTG_PADR])).concat(L.quest && L.quest.test ? [[L.quest.test[0], L.quest.test[1], L.quest.test[2], L.quest.test[2]]] : []).map((p) => { const c = rgAtW(p[0], p[1]); return { c, u: [Math.sin(p[0]), -Math.cos(p[0])], t: [Math.cos(p[0]), Math.sin(p[0])], rt: p[2], rr: p[3] }; });
   const cam = P.slice(); for (const p of pads) for (const k of [-0.75, 0, 0.75]) cam.push([p.c[0] + p.t[0] * p.rt * k, p.c[1] + p.t[1] * p.rt * k]); // where the party may stand, for the camera's cut
   const segs = [P], all = cam.slice(), ends = {}; // (26 Dec) the path, then each side way: its own line and width, a pad at its end
   for (const sd of L.side || []) { const q = rgAtW(sd.from[0], sd.from[1]), dz = sd.dir === 'S' ? 1 : -1, n = Math.ceil(sd.len / 0.5), S = []; for (let j = 0; j <= n; j++) S.push([q[0] + (sd.dx || 0) * j / n, q[1] + dz * sd.len * j / n]);
@@ -38702,7 +38733,9 @@ function rgDoor(b, d, Rr) { // the mark of a way between two places: a hollow ro
     lathe(b, [[1.5, -2.6, '#2a1c14'], [1.72, -0.6], [1.86, 0.5], [1.62, 1.05], [1.28, 0.75], [1.22, -0.8], [0.9, -2.4]], { at, X: fr[0], Y: fr[1], Z: fr[2], n: 11, colFn: (a, hh, c0, s) => bk.col(s * 5, Math.round(a * 1.75), 0.2, [0, y, 0]), crease: 60 });
     lathe(b, [[0, -0.9, '#06040a'], [1.2, -0.9], [1.2, -0.7]], { at, X: fr[0], Y: fr[1], Z: fr[2], n: 11 }); // the dark of its throat
     for (let i = 0; i < 5; i++) { const an = Rr() * 6.28, p0 = [at[0] + (fr[0][0] * Math.cos(an) + fr[2][0] * Math.sin(an)) * 1.7 + fr[1][0] * 0.6, at[1] + (fr[0][1] * Math.cos(an) + fr[2][1] * Math.sin(an)) * 1.7 + fr[1][1] * 0.6, at[2] + (fr[0][2] * Math.cos(an) + fr[2][2] * Math.sin(an)) * 1.7 + fr[1][2] * 0.6]; spike(b, p0, [p0[0] + (fr[0][0] * Math.cos(an) + fr[2][0] * Math.sin(an)) * 0.9, p0[1] + (fr[0][1] * Math.cos(an) + fr[2][1] * Math.sin(an)) * 0.9 + 0.2, p0[2] + (fr[0][2] * Math.cos(an) + fr[2][2] * Math.sin(an)) * 0.9], 0.2, C.barkD, { n: 5 }); }
-  } else if (d.kind === 'posts') { for (const s of [-1, 1]) { bx(b, W(s * 1.25, 0.7, 0), [0.56, 1.4, 0.56], C.lithD, rot); bx(b, W(s * 1.25, 0.12, 0), [0.84, 0.24, 0.84], C.lith, rot); bx(b, W(s * 1.25, 1.55, 0), [0.34, 0.3, 0.34], C.coll, rot, 0.8); }
+  } else if (d.kind === 'posts') { // (28 Dec) two lit stones set FLAT in the path. They were posts a man's height: in the Heart's fight the lens of a close-up flies just there, and a post
+    // (and then a knee-high stone, tried the same night) stood in front of the blow. Flat, nothing stands between the lens and the party's line.
+    for (const s of [-1, 1]) { bx(b, W(s * 1.25, 0.04, 0), [0.9, 0.08, 0.9], C.lith, rot); bx(b, W(s * 1.25, 0.075, 0), [0.66, 0.05, 0.66], C.lithD, rot); bx(b, W(s * 1.25, 0.1, 0), [0.4, 0.04, 0.4], C.coll, rot, 0.8); }
   } else { const st = d.kind === 'stone', c1 = st ? C.lith : C.lithD, c2 = st ? C.lithL : C.lith, hh = st ? 4.4 : 3.6, hw = st ? 1.35 : 1.25;
     for (const s of [-1, 1]) { bx(b, W(s * hw, hh / 2, 0), [0.62, hh, 0.7], c1, rot); bx(b, W(s * hw, 0.16, 0), [0.9, 0.32, 0.95], C.lithD, rot); bx(b, W(s * hw, hh - 0.55, 0.02), [0.66, 0.12, 0.74], C.gold, rot); }
     bx(b, W(0, hh + 0.3, 0), [hw * 2 + 1.2, 0.6, 0.86], c2, rot); if (st) { bx(b, W(0, hh / 2, -0.28), [hw * 2 - 0.6, hh, 0.2], [0.05, 0.05, 0.08], rot); bx(b, W(0, hh / 2, -0.15), [0.13, hh - 0.5, 0.1], C.aether, rot, 0.9); } else bx(b, W(0, hh + 0.72, 0), [0.5, 0.26, 0.5], C.coll, rot, 0.8); }
@@ -38779,7 +38812,7 @@ function rgScenery() {
 function rgObst(lv) { // what stands in the way of walking in place lv: [x, z, radius]
   const F = rgFeatures(), O = [];
   if (!lv) { for (const l of F.lamps) if (rgOpenL(0, l[0], l[1])) O.push([l[0], l[1], 0.2]); for (const sd of [-1, 1]) O.push([RTG.gate[0] + sd * RTG.gateHalf, RTG.gate[1], 1.25]); }
-  for (const d of F.doors) if (d.lv === lv && d.free) for (const s of [-1.25, 1.25]) O.push([d.at[0] + Math.cos(d.face) * s, d.at[1] + Math.sin(d.face) * s, 0.5]); // a standing arch's two posts
+  for (const d of F.doors) if (d.lv === lv && d.free && d.kind !== 'posts') for (const s of [-1.25, 1.25]) O.push([d.at[0] + Math.cos(d.face) * s, d.at[1] + Math.sin(d.face) * s, 0.5]); // a standing arch's two posts
   if (lv === 2) { const H = rgHoldParts(); for (const p of H.pillars) { const q = rgAtW(p.a, p.r); O.push([q[0], q[1], 0.62]); } for (const s of H.statues) { const q = rgAtW(s.a, s.r); O.push([q[0], q[1], 0.95]); } { const q = rgAtW(H.a0, 22.3); O.push([q[0], q[1], 1.6]); } }
   for (const c of F.crystals) if (c.lvl === lv && !c.heart && rgSolidL(lv, c.x, c.z) < 1.4 + c.h * 0.2) O.push([c.x, c.z, 0.5 + c.h * 0.17]); // crystal standing by the path
   return O;
@@ -38798,7 +38831,7 @@ function rgLithProps() { const a0 = RTG.hold, P = [], H = rgHoldParts(), put = (
   put('lith_door_open', a0, 21.62, 0, 1, 0.05, a0, (G) => !rgDoorOpen(G)); /* the door's open twin: last, so the ten above keep their places in the list */ return P; }
 var RTG_CAMP = { tent: [1.15, -0.6], spot: [-0.3, 0.85, 0.9] }; // from the shelf's middle: where the tent stands, and the ground to stand on to look at it
 // (27 Dec, from V's picture of the lilac void) what hangs and stands in the Quiet. y: the height its foot is held at (it hangs in the air); bob: [how far, how fast, where in its swing].
-var RTG_QUIET = { mirrorSpot: [0.1, 0.5], poolSpot: [-0.8, 0.4], ring: [Math.PI + 0.13, 8.6, 0.68], pool: [0.2, 0.85, 0.7], shade: [0.2, -1.45] }; // (the pool's shelf lies clear of the arch of the way down, which stands between it and the lens further east; the ring hangs clear of the shelf's west end; the party stands to the pool's side, because a party stood before it hides it) // pool: where its near rim lies from the shelf's middle, and its size
+var RTG_QUIET = { mirrorSpot: [0.1, 0.5], poolSpot: [-1.45, 0.3], ring: [Math.PI + 0.13, 8.6, 0.68], pool: [-0.4, 0.85, 0.7], shade: [-0.4, -1.45], echo: [-0.4, -1.45], echoArena: [-0.4, -0.3] }; // (27 Dec, night: the pool lies 0.6 further west than it did, clear of the north pier of the arch of the way down, which stood in the east end of the party's line) // (27 Dec, night) echo: where the Echo stands, at the pool's far rim (it is the pale figure of the picture: the drawn shade no longer stands there); echoArena: the middle of its fight, so the party's line is at the near rim and the pool lies between // (the pool's shelf lies clear of the arch of the way down, which stands between it and the lens further east; the ring hangs clear of the shelf's west end; the party stands to the pool's side, because a party stood before it hides it) // pool: where its near rim lies from the shelf's middle, and its size
 function rgQuietProps() { const Y = RTG.Y[3], P = [], E = rgLine(3).ends, W = (a, r) => rgAtW(a, r), hang = (t, a, r, v, k, top, bob) => { const q = W(a, r); P.push({ t, x: q[0], z: q[1], v, k, lean: 0.04, y: Y + top, bob }); };
   // the great broken ring, hung in the air just off the ledge's middle, the great crystal seen through it
   { const R = RTG_QUIET.ring; hang('quiet_ring', R[0], R[1], 0, R[2], -1.9, [0.1, 0.23, 0]); }
@@ -38808,20 +38841,24 @@ function rgQuietProps() { const Y = RTG.Y[3], P = [], E = rgLine(3).ends, W = (a
   // a splinter of the Aether's lightning and one of the Void's, held still in the air
   hang('quiet_shard', -2.66, 10.0, 0, 0.72, 1.6, [0.12, 0.5, 0.7]); hang('quiet_shard', -3.5, 6.6, 1, 0.72, 1.9, [0.12, 0.44, 2.9]);
   // pillars with gold bands on the ledge's rim
-  for (const [a, v] of [[-2.78, 0], [-3.5, 1]]) { const q = W(a, 11.1); P.push({ t: 'lith_pillar', x: q[0], z: q[1], v, k: 0.9 }); }
+  // (27 Dec, night) the two pillars that stood on the ledge's rim (at -2.78 and -3.5) are gone: one stood where the path's fight now is, the other where the pool's wider shelf is, and between
+  // the fight, the two causeways and the doors the rim has no room left for them. The mirrors' court keeps its pillar.
   // the mirrors' court and the still pool, at the ends of the two side ways
   { const m = E.mirrors.at, pl = E.pool.at; P.push({ t: 'quiet_mirror', x: m[0] - 0.95, z: m[1] - 0.75, v: 0, k: 1 }, { t: 'quiet_mirror', x: m[0] + 1.0, z: m[1] - 0.9, v: 1, k: 0.92 }, { t: 'lith_pillar', x: m[0] - 1.9, z: m[1] + 0.1, v: 1, k: 0.8 });
-    P.push({ t: 'quiet_pool', x: pl[0] + RTG_QUIET.pool[0], z: pl[1] + RTG_QUIET.pool[1], v: 0, k: RTG_QUIET.pool[2], lean: 1.545, y: Y + 0.1, flat: true }, { t: 'quiet_shade', x: pl[0] + RTG_QUIET.shade[0], z: pl[1] + RTG_QUIET.shade[1], v: 0, k: 1 }); }
+    P.push({ t: 'quiet_pool', x: pl[0] + RTG_QUIET.pool[0], z: pl[1] + RTG_QUIET.pool[1], v: 0, k: RTG_QUIET.pool[2], lean: 1.545, y: Y + 0.1, flat: true }); } // (the pale figure at its far rim is the Echo's own figure now: rgPosts)
   return P; }
 // (27 Dec, from V's picture of the roots and the crystals) at the Glass Caverns' east end the three great crystals stand in the roots' grip, and a face cut in the rock watches the way down
 function rgTakenAt() { return { grip: rgAtW(0.08, 21.3), face: rgAtW(0.775, 21.9) }; }
 function rgTakenProps() { const P = [], T = rgTakenAt(); for (const [a, r, v, k] of [[0.08, 21.3, 0, 1.12], [0.29, 21.25, 0, 0.98], [0.46, 21.3, 1, 0.92]]) { const q = rgAtW(a, r); P.push({ t: 'root_grip', x: q[0], z: q[1], v, k, lean: 0.06, yaw: a }); }
   P.push({ t: 'stone_face', x: T.face[0], z: T.face[1], v: 0, k: 0.85, lean: 0.1, yaw: 0.775 }); return P; }
+// (28 Dec) at the Heart: the head of the stair that goes down from it, at the floor's far rim under the great crystal's foot (art56.js: heart_stair). The leader stands before it.
+var RTG_STAIR = [RTG.ax, RTG.az + 3.72];
+function rgHeartProps() { return [{ t: 'heart_stair', x: RTG_STAIR[0], z: RTG_STAIR[1], v: 0, k: 1, lean: 0.04 }]; }
 function rgLayout(lv, add) {
   const F = rgFeatures(), sc = rgScenery(); OBJS.push(...sc.objs); OBST.push(...rgObst(lv));
   for (const l of F.lamps) { const y = rgH0(l[0], l[1]); LAMPS.push({ p: [l[0] + 0.48, y + 1.5, l[1]], col: [1.0, 0.72, 0.36], s: 0.5, ground: [l[0] + 0.48, l[1] + 0.2], ph: LAMPS.length * 1.3, fire: false }); }
   if (lv === 2) for (const [t, x, z, v, k, lean, yaw, hideIf] of rgLithProps()) { add(t, x, z, v, k, lean); if (yaw != null) PLACE[PLACE.length - 1].yaw = yaw; if (hideIf) PLACE[PLACE.length - 1].hideIf = hideIf; } // (27 Dec) the Lithari's own things on their ledge
-  for (const p of lv === 2 ? rgTakenProps() : lv === 3 ? rgQuietProps() : []) { add(p.t, p.x, p.z, p.v || 0, p.k || 1, p.lean); const e = PLACE[PLACE.length - 1]; if (p.yaw != null) e.yaw = p.yaw; if (p.y != null) e.y = p.y; if (p.bob) e.bob = p.bob; if (p.flat) e.flat = true; } // (27 Dec) the roots' grip on the great crystals; what hangs in the Quiet
+  for (const p of lv === 2 ? rgTakenProps() : lv === 3 ? rgQuietProps() : lv === 4 ? rgHeartProps() : []) { add(p.t, p.x, p.z, p.v || 0, p.k || 1, p.lean); const e = PLACE[PLACE.length - 1]; if (p.yaw != null) e.yaw = p.yaw; if (p.y != null) e.y = p.y; if (p.bob) e.bob = p.bob; if (p.flat) e.flat = true; } // (27 Dec) the roots' grip on the great crystals; what hangs in the Quiet
   if (!lv) { // the mountain's great thorns come down through the rock by the gate, and its small growth stands on the rim's shelf beside it
     add('gthorn_arch', 33.2, 83.6, 0, 1.5, 0.05); add('gthorn_spire', 46.9, 83.7, 0, 1.35, 0.05); add('gthorn_tangle', 33.2, 79.0, 1, 1.15, 0.08); add('gthorn_tangle', 47.0, 78.4, 0, 1.2, 0.08); add('gthorn_spire', 31.2, 75.9, 1, 1.05, 0.08); add('gthorn_arch', 49.2, 75.4, 1, 1.2, 0.06);
     for (const [x, z, v, k] of [[35.9, 79.2, 0, 0.8], [44.2, 78.7, 1, 0.9], [34.8, 76.9, 0, 1.0], [45.6, 76.4, 1, 1.0], [30.6, 79.2, 0, 1.2], [49.8, 78.2, 1, 1.2]]) add('stalagmite', x, z, v, k);
@@ -38841,15 +38878,19 @@ var RTG_POST = 3.4, RTG_TRIG = 2.8, RTG_LEAD = 0; // a fight on a path: how far 
 var RTG_PADR = 3.0, RTG_PADIN = 1.1; // a fight's round pad: its radius (room for the party's line, two summons and five foes upright on a phone, with a margin), and how far its middle
 // lies from the middle of the path toward the shaft: the fight is stood on a balcony over the drop, clear of what grows against the cliff behind the path (the Glass Caverns' great crystals)
 var RTG_FIGHT = {}; for (const L of RTG_LV) for (const f of L.fights || []) RTG_FIGHT[f.id] = { lv: L.lv, f };
+// (27 Dec, night) a fight may set its own: how far past its middle its foes wait (post), how far its middle lies toward the shaft (padIn)
+function rgPostD(f) { return f.post != null ? f.post : RTG_POST; }
+function rgPadIn(f) { return f.padIn != null ? f.padIn : RTG_PADIN; }
 function rgPostAt(lv, f, n) { // where a fight's foes stand before it starts: in a row across the path
-  const a = f.a + f.dir * RTG_POST / f.r, row = n <= 1 ? [0] : n === 2 ? [-0.95, 0.95] : [0, -1.45, 1.45], out = []; for (let i = 0; i < n; i++) out.push(i < 3 ? rgAtW(a, f.r + row[i]) : rgAtW(a + f.dir * 1.25 / f.r, f.r + (i % 2 ? 0.8 : -0.8))); return out; }
+  const a = f.a + f.dir * rgPostD(f) / f.r, row = n <= 1 ? [0] : n === 2 ? [-0.95, 0.95] : [0, -1.45, 1.45], out = []; for (let i = 0; i < n; i++) out.push(i < 3 ? rgAtW(a, f.r + row[i]) : rgAtW(a + f.dir * 1.25 / f.r, f.r + (i % 2 ? 0.8 : -0.8))); return out; }
 function rgPosts(lv) { const P = {}, Q = RTG_LV[lv].quest; for (const f of RTG_LV[lv].fights || []) P[f.id] = { get ids() { return deepCrew(f.id); }, get at() { return rgPostAt(lv, f, deepCrew(f.id).length); } };
   if (Q) { // the people of the quest line stand on the map as a place's foes do, but none of them is a fight's post: walking up to them starts nothing by itself (deepquest.js)
     P.gc_dryadfig = { ids: ['chargeddryad'], at: [rgAtW(Q.dryad[0], Q.dryad[1])], when: (G) => !G.flags.rgHoldFallen };
     P.gc_rhalek = { ids: ['rhalek'], at: [rgAtW(Q.rhalek[0], Q.rhalek[1])], when: (G) => !G.done.gc_test && !G.flags.rgHoldFallen && !G.flags.rgHoldAttack };
     P.gc_rhalek2 = { ids: ['rhalek'], at: [rgAtW(Q.rhalekAside[0], Q.rhalekAside[1])], when: (G) => !!G.done.gc_test && !G.flags.rgHoldFallen }; }
+  if (lv === 3) { const pl = rgLine(3).ends.pool.at; P.tq_echofig = { ids: ['echo'], at: [[pl[0] + RTG_QUIET.echo[0], pl[1] + RTG_QUIET.echo[1]]], when: (G) => !G.done.tq_echo }; } // (27 Dec, night) the Echo at the still pool: not a fight's post (walking up to it starts nothing; the pool's own window offers the fight)
   return P; }
-function rgFightSpot(f) { return f.a + f.dir * (RTG_POST - RTG_LEAD) / f.r; } // the angle of the middle of the ground that starts the fight
+function rgFightSpot(f) { return f.a + f.dir * (rgPostD(f) - RTG_LEAD) / f.r; } // the angle of the middle of the ground that starts the fight
 function rgFightBack(F, x, z) { // where a party that backs away from a fight is stood: just outside that ground, on the side it is on
   const f = F.f, aS = rgFightSpot(f); let d = rgPol(x, z)[1] - aS; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
   return rgAtW(aS + (d * f.dir < 0 ? -1 : 1) * f.dir * (RTG_TRIG + 0.4) / f.r, f.r); }
@@ -38859,22 +38900,22 @@ function rgSpots(lv) { // each place's spots: its doors, what there is to look a
     S.push({ id: 'rg_gate', kind: 'scene', scene: 'rgGate', x: RTG.first[0], z: RTG.first[1], r: 1.4, live: (G) => !G.flags.rgSeen }); // (no label: the flight starts by itself the first time the party walks out along the tongue)
     S.push({ id: 'rg_view', kind: 'scene', scene: 'rgView', x: RTG.tip[0], z: RTG.tip[1] + 0.3, r: 1.0, label: 'Look out over the shaft', lx: RTG.tip[0], lz: RTG.tip[1] - 0.6, ly: 1.7 });
     S.push({ id: 'rg_down', kind: 'exit', to: RTG.ids[1], at: rgIn(1, true), x: RTG.down[0], z: RTG.down[1], r: 0.8, label: 'The way down', lx: RTG.down[0] + 1.3, lz: RTG.down[1], ly: 1.5 }); return S; }
-  if (lv === 4) { door('th_up', L.up, L.upR, 3, rgIn(3, false), 'The way up', L.upR + 0.9); return S; }
+  if (lv === 4) { door('th_up', L.up, L.upR, 3, rgIn(3, false), 'The way up', L.upR + 2.3); S[S.length - 1].ly = 0.5; return S; } // (28 Dec: its name lies low on the path behind the party, toward the lens: hung over the spot it lay across whoever stands on the Heart's floor)
   const r0 = L.route[0][1]; door(['', 'rw_up', 'gc_up', 'tq_up'][lv], L.up, r0, lv - 1, lv === 1 ? [RTG.down[0] - 1.0, RTG.down[1] + 0.5] : rgIn(lv - 1, false), 'The way up', lv === 3 ? r0 : r0 + 2.0);
   door(['', 'rw_down', 'gc_down', 'tq_down'][lv], L.down, r0, lv + 1, rgIn(lv + 1, true), 'The way down', lv === 3 ? r0 : r0 + 2.0);
   if (lv === 1) { const E = rgLine(1).ends; // (26 Dec) the side ways' ends: a look-out, and a place where something may one day be found
     S.push({ id: 'rw_reach', kind: 'scene', scene: 'rgReach', x: E.reach.at[0], z: E.reach.at[1] + 0.35, r: 0.9, label: 'Look out from the spur', lx: E.reach.at[0], lz: E.reach.at[1] + 1.2, ly: 1.6 });
     S.push({ id: 'rw_hollow', kind: 'scene', scene: 'rgHollow', x: E.hollow.at[0], z: E.hollow.at[1] - 0.5, r: 0.9, label: 'A hollow behind the roots', lx: E.hollow.at[0], lz: E.hollow.at[1] - 1.2, ly: 2.2 }); }
-  for (const f of L.fights || []) { const q = rgAtW(rgFightSpot(f), f.r), p = rgAtW(f.a + f.dir * RTG_POST / f.r, f.r), c = rgAtW(f.a, f.r - RTG_PADIN); S.push({ id: f.id, kind: 'fight', fight: f.id, x: q[0], z: q[1], r: RTG_TRIG, arena: [c[0], c[1]], label: f.label, lx: p[0], lz: p[1] - 1.2, ly: 2.3, live: (G) => !G.done[f.id] }); } // (27 Dec: live, so a won fight's name no longer hangs over the empty path)
+  for (const f of L.fights || []) { const q = rgAtW(rgFightSpot(f), f.r), p = rgAtW(f.a + f.dir * rgPostD(f) / f.r, f.r), c = rgAtW(f.a, f.r - rgPadIn(f)); S.push({ id: f.id, kind: 'fight', fight: f.id, x: q[0], z: q[1], r: RTG_TRIG, arena: [c[0], c[1]], label: f.label, lx: p[0], lz: p[1] - 1.2, ly: 2.3, live: (G) => !G.done[f.id] }); } // (27 Dec: live, so a won fight's name no longer hangs over the empty path)
   if (lv === 2) { const q = rgAtW(RTG.hold, 20.3), Q = L.quest, /* (26 Dec, night) the door's spot was at 20.85, inside the ground the door and its two stone figures keep the party off: a party coming from above stopped a step short and nothing opened. It is nearer the path now, and wider. */ d = rgAtW(Q.dryadSpot[0], Q.dryadSpot[1]), df = rgAtW(Q.dryad[0], Q.dryad[1] - 0.7), t = rgAtW(Q.test[0], Q.test[1]);
     S.push(Object.assign({ id: 'gc_hold', kind: 'scene', scene: 'rgHold', x: q[0], z: q[1], r: 1.5, label: 'The hold’s door', arena: [t[0], t[1]] }, lab(RTG.hold, 22.0, 3.2)));
     { const e = rgLine(2).ends.camp.at, c = RTG_CAMP; S.push({ id: 'gc_camp', kind: 'scene', scene: 'rgCamp', x: e[0] + c.spot[0], z: e[1] + c.spot[1], r: c.spot[2], label: 'An old camp', lx: e[0] + c.tent[0], lz: e[1] + c.tent[1], ly: 2.3 }); }
     S.push({ id: 'gc_dryads', kind: 'scene', scene: 'rgDryads', x: d[0], z: d[1], r: Q.dryadSpot[2], live: (G) => !G.flags.rgDryadMet }); // (no label: she reaches out to the party as it comes down the path; the ground that starts it spans the path)
     S.push({ id: 'gc_dryad', kind: 'scene', scene: 'rgDryads', x: df[0], z: df[1], r: 0.9, label: 'The dryad', lx: df[0], lz: df[1] - 1.1, ly: 2.2, live: (G) => !!G.flags.rgDryadMet && !G.flags.rgHoldFallen }); }
-  if (lv === 3) { const q = rgAtW(Math.PI, 12.2); S.push({ id: 'tq_view', kind: 'scene', scene: 'rgLook', x: q[0], z: q[1], r: 1.0, label: 'The great crystal', lx: q[0], lz: q[1] - 0.9, ly: 1.7 });
+  if (lv === 3) { const q = rgAtW(Math.PI, 12.2); S.push({ id: 'tq_view', kind: 'scene', scene: 'rgLook', x: q[0], z: q[1], r: 1.0, label: 'The great crystal', lx: q[0], lz: q[1] - 0.9, ly: 1.7, live: (G) => !!G.done.tq1 }); // (27 Dec, night) the look-out is where the Void Elemental stands: it is the party's once that fight is won
     const E = rgLine(3).ends, m = E.mirrors.at, pl = E.pool.at; // (27 Dec) the side ways' ends: looks only
     S.push({ id: 'tq_mirror', kind: 'scene', scene: 'rgMirror', x: m[0] + RTG_QUIET.mirrorSpot[0], z: m[1] + RTG_QUIET.mirrorSpot[1], r: 0.9, label: 'The standing mirrors', lx: m[0], lz: m[1] - 1.0, ly: 3.4 });
-    S.push({ id: 'tq_pool', kind: 'scene', scene: 'rgPool', x: pl[0] + RTG_QUIET.poolSpot[0], z: pl[1] + RTG_QUIET.poolSpot[1], r: 0.9, label: 'The still pool', lx: pl[0] + RTG_QUIET.pool[0], lz: pl[1] - 0.3, ly: 1.3 }); }
+    S.push({ id: 'tq_pool', kind: 'scene', scene: 'rgPool', x: pl[0] + RTG_QUIET.poolSpot[0], z: pl[1] + RTG_QUIET.poolSpot[1], r: 0.9, label: 'The still pool', lx: pl[0] + RTG_QUIET.echo[0], lz: pl[1] + RTG_QUIET.echo[1], ly: 3.1 }); } // (its name hangs over the far rim, above the head of the one who stands there: it lay across that figure before)
   // (27 Dec) the roots' grip and the stone face at the Glass Caverns' east end are scenery and have no spot of their own. Two labelled looks stood on the path there at first:
   // a labelled spot opens when the ground near it is tapped, so a tap to walk along the path, or to the way down beside the face, opened a window. Side areas at dead ends do not have that fault.
   return S;
@@ -38913,12 +38954,12 @@ function rgOut(z) { return sstep(RTG.gate[1] + 1.5, RTG.gate[1] - 8, z); } // at
 // sideways. So near a fight that has not been fought the lens leans toward its foes and draws back, and they are seen before it starts.
 var RTG_LEAN = { from: 11, full: 6, back: 0.35, most: 2.2 }; // it starts to lean this far from the foes, is leaning fully this far from them, draws back by this much, and never puts the party further than `most` from the middle of the picture
 function rgFightLean(lv, x, z) { const G = UI.G; let best = null; if (!G || !lv) return null;
-  for (const f of RTG_LV[lv].fights || []) { if (G.done[f.id]) continue; const p = rgAtW(f.a + f.dir * RTG_POST / f.r, f.r), d = Math.hypot(p[0] - x, p[1] - z); if (d < RTG_LEAN.from && (!best || d < best.d)) best = { d, p }; }
+  for (const f of RTG_LV[lv].fights || []) { if (G.done[f.id]) continue; const p = rgAtW(f.a + f.dir * rgPostD(f) / f.r, f.r), d = Math.hypot(p[0] - x, p[1] - z); if (d < RTG_LEAN.from && (!best || d < best.d)) best = { d, p }; }
   if (best) best.k = sstep(RTG_LEAN.from, RTG_LEAN.full, best.d); return best; }
 var RTG_LOOK3 = { from: 6.5, full: 2.2, north: 2.0, side: 0.3, back: 0.05, pitch: 0.1 }; // (27 Dec) in the Quiet, at the ledge's middle, the view tips up to take in the great ring and the crystal through it. It does not draw back: the Quiet's ledge is on the shaft's south side, so the lens stands in a cut through the rock behind the party, and the cut is no deeper than the place's own view needs
 var RTG_LOOK = { from: 8.5, full: 4.5, north: 1.5, side: 0.25, back: 0.24, pitch: 0.07 }; // (27 Dec) before the hold's great door the view lifts to take it and its keepers in: from this far, fully at this far, eased north by this, drawn back by this, tipped up by this
 function rgMapCam(m, x, z) { const lv = rgLv(), k = lv ? 1 : rgOut(z); let pitch = lv ? RTG_FLY.cam[lv][0] : lerp(RTG_FLY.pitchIn, RTG_FLY.pitch, k); let d = m.dist * (1 + (lv ? RTG_FLY.cam[lv][1] : RTG_FLY.back * k));
-  const F = lv ? rgFightLean(lv, x, z) : null; let cx = x, cz = z; if (F) { const s = Math.min(F.d / 2, RTG_LEAN.most) * F.k / Math.max(0.01, F.d); cx = x + (F.p[0] - x) * s; cz = z + (F.p[1] - z) * s; d *= 1 + RTG_LEAN.back * F.k; }
+  const F = lv ? rgFightLean(lv, x, z) : null; let cx = x, cz = z; if (F) { const s = Math.min(F.d / 2, RTG_LEAN.most) * F.k / Math.max(0.01, F.d); cx = x + (F.p[0] - x) * s; cz = z + (F.p[1] - z) * s; d *= 1 + (lv === 3 ? RTG_LOOK3.back : RTG_LEAN.back) * F.k; } // (in the Quiet the lean draws back no further than the place's own look does: the lens stands in a cut through the rock there, see RTG_LOOK3)
   if (lv === 2 || lv === 3) { const L = lv === 2 ? RTG_LOOK : RTG_LOOK3, q = lv === 2 ? rgAtW(RTG.hold, 21.7) : rgAtW(Math.PI, 12.2), kk = sstep(L.from, L.full, Math.hypot(q[0] - x, q[1] - z)) * (F ? 1 - F.k : 1); if (kk > 0) { cz -= L.north * kk; cx += (q[0] - x) * L.side * kk; d *= 1 + L.back * kk; pitch -= L.pitch * kk; } } // (a live fight's lean has the view first: the door's lift takes what the lean leaves)
   return { tgt: centreOn(cx, hAt(x, z) + 0.3, cz, d, pitch), dist: d, pitch, k: m.k }; }
 function rgEnv(env) { env.xadd = rgBoltPass; env.cave = 0.7; const d = CAM.dist; if (typeof MODE !== 'undefined' && MODE === 'fight') { env.fn = d * 0.9 + 2; env.ff = d + 84; env.far = RTG_FAR; return; } // (26 Dec, night) a fight keeps the place's own far haze: the game's usual fight haze closes in just behind the fighters and washed what stands behind them pale
@@ -39353,7 +39394,7 @@ HUB_FIGHTS.gc_hold2 = { enc: (G) => ({ title: 'The Hold’s Last Guard', terrain
   win: (G, sum, notes) => { G.flags.rgHoldFallen = true; notes.push('The hold has fallen. The Diamond Elder is not among the dead. He went down before the door broke, toward the Heart.'); } };
 // which side the party is on. V's pick, 27 Dec: by what it agreed. It took the Elder's task: with the Lithari. It gave the dryad its word and took no task: with the
 // dryads. Otherwise with neither. Attacking the hold does not choose a side; it only closes the Lithari's (no test after it, so no task).
-function rgSide(G) { const f = (G && G.flags) || {}; return f.rgLithariTask === 'yes' ? 'lithari' : f.rgDryadWord === 'yes' ? 'dryad' : 'none'; }
+function rgSide(G) { const f = (G && G.flags) || {}; if (f.rgSideLock) return f.rgSideLock; /* settled when the party first comes into the Heart (heartfoes.js) */ return f.rgLithariTask === 'yes' ? 'lithari' : f.rgDryadWord === 'yes' ? 'dryad' : 'none'; }
 
 // back on the map after a fight under the Thornspire, the place's standing figures are set again (Rhalek, who barred the door, now stands beside it)
 { const _ef = endFight3; endFight3 = async function () { const r = await _ef.apply(this, arguments); try { if (typeof MODE !== 'undefined' && MODE === 'map' && rgOn()) await syncPosts(); } catch (e) { /* the figures are set at the next change of place anyway */ } return r; }; }
@@ -39414,7 +39455,7 @@ HUB_SCENES.rgCamp = () => infoModal('An Old Camp', `<p class="lede">${esc('A ten
 //   - After an Overload the Cracks close and it starts again from none.
 // Looks: the Quartz Warden's figure for the Hold Warden; the Sentinel's and the Stormcracked's own (art52.js, rebuilt 26 Dec).
 const LITH = { crackMax: 5, roarAt: 3, burst: 4, burstSelf: 8 };
-if (FOE_ART.quartzwarden) FOE_ART.holdwarden = FOE_ART.quartzwarden;
+if (FOE_ART.quartzwarden) FOE_ART.holdwarden = FOE_ART.quartzwarden; VET_CALL.lithari = [{ k: 'mark', name: 'Call the Mark', text: 'Marks a hero: the next enemy hit on it deals +2.' }, 'noPrey']; // (a Veteran Lithari's call: the game's own, without the bandits' wording)
 STATUS.cracks = { name: 'Cracks', icon: 'shock', color: '#ffb46a', kind: 'trait', text: `Each hit it takes adds one, up to ${LITH.crackMax}. Each adds 1 to its Claw Rake. With ${LITH.roarAt} or more it can roar. With ${LITH.crackMax} at the end of a round it bursts.` };
 Object.assign(ENEMIES, {
   holdwarden: { name: 'Hold Warden', tier: 'regular', role: 'Warden', hp: 18, ten: 1, guard: 2, gCap: 3, ward: 1, wCap: 1, fig: 'quartzwarden', faction: 'lithari', xp: 4, gold: 4,
@@ -39524,13 +39565,13 @@ defHub('lithhold', { name: 'The Lithari’s Hold', mapr: [0, 0, 18, 15.4], walk:
   spots: [
     { id: 'hold_out', kind: 'exit', to: 'glasscav', at: rgAtW(RTG.hold - 0.045, 19.5), x: 9, z: 14.3, r: 0.8, label: 'Out to the ledge', lx: 9.8, lz: 14.4, ly: 1.4 },
     { id: 'gc_hold2', kind: 'fight', fight: 'gc_hold2', x: 9, z: 10.45, r: 1.8, arena: [9, 10.6], label: 'The hold’s last guard', lx: 9, lz: 9.5, ly: 2.5, live: (G) => !!G.flags.rgHoldAttack && !G.done.gc_hold2 },
-    { id: 'hold_elder', kind: 'scene', scene: 'rgElder', live: (G) => !LHOLD.war(G), x: LHOLD.elder[0] - 0.15, z: LHOLD.elder[1] + 0.75, r: 1.0, label: 'The Diamond Elder', lx: LHOLD.elder[0], lz: LHOLD.elder[1], ly: 2.15 },
+    { id: 'hold_elder', kind: 'scene', scene: 'rgElder', live: (G) => LHOLD.elderIn(G), x: LHOLD.elder[0] - 0.15, z: LHOLD.elder[1] + 0.75, r: 1.0, label: 'The Diamond Elder', lx: LHOLD.elder[0], lz: LHOLD.elder[1], ly: 2.15 },
     { id: 'hold_forge', kind: 'scene', live: LHOLD.calm, scene: 'rgHoldForge', x: 5.2, z: 8.5, r: 0.85, label: 'The forge', lx: 4.2, lz: 6.4, ly: 2.6 },
     { id: 'hold_tablets', kind: 'scene', live: LHOLD.calm, scene: 'rgHoldTablets', x: 11.4, z: 11.0, r: 0.85, label: 'The tablets', lx: 12.55, lz: 10.4, ly: 1.5 }, // (stood to the table's near corner: the first place for it lay inside the table's own ground and a walk aimed at it stopped short)
     { id: 'hold_wall', kind: 'scene', live: LHOLD.calm, scene: 'rgHoldWall', x: 13.8, z: 9.6, r: 0.85, label: 'The barricade', lx: 15.1, lz: 7.6, ly: 2.0 }, // (far enough from the Elder's ground that a walk aimed at him is never read as a tap on this)
   ],
   // who stands here: the Elder at the foot of the great arch's stair, a warden on either side of it. None of them is a fight's post.
-  posts: { hold_elder: { ids: ['vorran'], at: [LHOLD.elder.slice()], when: (G) => !LHOLD.war(G) }, hold_wardens: { ids: ['quartzwarden', 'quartzwarden'], at: [[11.55, 6.95], [14.75, 6.9]], when: (G) => !LHOLD.war(G) },
+  posts: { hold_elder: { ids: ['vorran'], at: [LHOLD.elder.slice()], when: (G) => LHOLD.elderIn(G) }, hold_wardens: { ids: ['quartzwarden', 'quartzwarden'], at: [[11.55, 6.95], [14.75, 6.9]], when: (G) => !LHOLD.war(G) },
     // (27 Dec, night) a hold whose door has been broken: its last guard stands in the court, about the sign in the paving, until it is beaten
     gc_hold2: { get ids() { return deepCrew('hold2'); }, at: [[9.0, 9.55], [7.85, 9.4], [10.15, 9.4], [8.4, 8.6]], when: (G) => !!G.flags.rgHoldAttack } },
 });
@@ -39547,6 +39588,9 @@ defHub('lithhold', { name: 'The Lithari’s Hold', mapr: [0, 0, 18, 15.4], walk:
     const dist = m.dist * (1 + L.back * k), pitch = m.pitch - L.pitch * k; return Object.assign({}, m, { tgt: centreOn(x, hAt(x, z) + 0.3, z - L.north * k, dist, pitch), dist, pitch }); }; }
 // (27 Dec, night) a party that backs away from the court's guard is stood back toward the door, outside the guard's ground, and that ground is awake again. The game leaves a party
 // that has backed away standing inside a fight's ground with the fight asleep until it has walked well away: a tap on the guard then did nothing (the play-through check caught it).
+// (27 Dec, night) the Elder is in his hold while it stands, until a party that has not taken his task goes down to the Quiet: after that he has gone below himself
+// (he is met at the Heart by a party that gave the dryads its word, and after Orrum by one that gave nobody its word: heartfoes.js). His two wardens keep the court.
+LHOLD.elderIn = (G) => !LHOLD.war(G) && (rgSide(G) === 'lithari' || !(G.flags && G.flags.rgSideLock)); // (28 Dec: he was gone as soon as a party without his task had seen the Quiet, which shut the Lithari's side on a party that only looked ahead. Now he stays until the party's side is settled, on first coming into the Heart.)
 LHOLD.back = [9, 12.75];
 { const _hf = hubFight; hubFight = async function (s) { const r = await _hf.apply(this, arguments);
     if (s && s.fight === 'gc_hold2' && MODE === 'map' && CUR_MAP === 'lithhold' && UI.G && !UI.G.done.gc_hold2) { stopWalk(); regroup(LHOLD.back[0], LHOLD.back[1]); UI.G.pos = { x: LHOLD.back[0], z: LHOLD.back[1] }; delete EX.suppress[s.id]; delete EX.suppress['post:gc_hold2']; }
@@ -39560,6 +39604,374 @@ LHOLD.back = [9, 12.75];
   // the Quiet (my reading of the picture of the lilac void)
   HUB_SCENES.rgMirror = look('The Standing Mirrors', 'Two arches of cut stone, each holding a sheet of crystal as clear as still water. One is whole. The other has lost half its sheet, and the splinters have not fallen: they hang in the air beside it where they broke. Neither shows you standing here.', 'Look only: a side area. What the mirrors are for is not decided.');
   HUB_SCENES.rgPool = look('The Still Pool', 'A ring of cut stones round water that does not move. It gives back a light that is not in the air above it. On its far side stands a pale shape, tall, robed, without a face. It does not turn.', 'Look only: a side area. The pale figure is from the picture; who or what it is, is not decided.'); }
+// ---- voidfoes.js ----
+// ================= THE QUIET'S OWN: THE VOID ELEMENTAL, THE ECHO, THE VOICE (27 Dec, night) =================
+// V, 27 Dec 22:48: "build the quite fights and the voice".
+// The Void Elemental and the Echo are built as the proposal page has them (V has read it and answered on it):
+//   V, 25 Dec: "void I want them to have chaotic lashes of energy and lighting, as well as a strong anti magic thing like can debuff some one ... when they
+//     use magic they take extra damage or are shocked, I also like the idea when first defeat the void one comes back we can also incorporate the silence
+//     mechanic that stops a magic action from happening or strips it if it's a hybrid attack only physical goes through."
+//   V, 25 Dec: "For silence yes heals and buffs count as magic"; V, 26 Dec: "Yes silence stops shouts and songs. Backlash is fine."
+//   The page: Void Elemental, elite Hexer, 36 HP, Ward 2, Tenacity 2. Void Lash (three lashes, each at a random hero, 2 magic, the last Shocks). Null Touch
+//     (2 magic and Backlash, at a hero who used magic on their last turn). Hush (secondary, every other round: Silenced until the end of the hero's next
+//     turn, a Ward blocks it). Veil (+1 Ward, the other rounds). Reforms once at half HP.
+//   The page: Echo, elite, one in the dungeon, 60 HP, Guard 1, Ward 1, Tenacity 2. It uses the last ability any hero used at 1 less (a hit hits a hero, a
+//     heal heals it, a buff lands on it, a debuff lands on a hero). Resonant Blades (4 physical) with nothing to copy. It takes 2 more from the ability
+//     it is holding.
+// MINE, each a PLACEHOLDER to be said to V:
+//   which actions are magic, shouts or neither beyond the page's own list (VOID_MAGIC, VOID_SHOUT below: Draw, Rebind, Beseech, the Seal, Craft a Mold and
+//     eight ultimates are filed as magic; Call of the Wild as a shout);
+//   Backlash's 2 damage cannot be blocked, and its Shock is not stopped by Tenacity (Backlash itself was); Backlash lasts to the end of the next round;
+//   Hush goes for a hero who used magic or a shout on their last turn, if there is one; Null Touch's target is settled when the elemental acts;
+//   the Echo reads an ability by what it did: its biggest hit, or its heal, or the debuffs it put on a foe, or the buffs, Guard and Ward it gave; an
+//     ability that did none of these gives it nothing to copy; "holding" is the ability it copied on its last turn, and the 2 more counts once per use;
+//   where they are met: the Void Elemental on the Quiet's ledge with Stormcracked Lithari beside it from level 4; the Echo is the pale figure at the
+//     still pool, a fight the party chooses;
+//   the voice's two windows are words of mine round V's one word, "Freedom".
+const VOIDX = { lashes: 3, lash: 2, touch: 2, back: 2, reform: 0.5, blades: 4, tune: 2, red: '#ff5a7a' };
+STATUS.backlash = { name: 'Backlash', icon: 'shock', color: '#ff6a8a', kind: 'debuff', text: `Each time this hero uses magic they take ${VOIDX.back} damage and are Shocked. Lasts to the end of the next round. A cleanse removes it.` };
+STATUS.silenced = { name: 'Silenced', icon: 'debuff', color: '#c9b6ff', kind: 'control', text: 'Cannot use magic, and cannot shout or sing, until the end of their next turn. A hybrid hit lands only its physical part.' };
+DEBUFFS.add('backlash'); DEBUFFS.add('silenced'); SEC_ICON.hush = 'debuff';
+
+// ---------- what counts as magic (the page's list, and mine where it is silent) ----------
+const VOID_MAGIC = new Set(['mend', 'boon', 'seeds', 'shapewater', 'barrier', 'weave', 'virtue', 'guardian', // the page's list (with every action the game marks Magic)
+  'draw', 'rebind', 'beseech', 'seal', 'craft', // mine: Draw from a manifestation, the Shaman's two ways of turning a totem, the Seal of Judgment, the Warden's Mold
+  'cataclysm', 'avatar', 'host', 'exaltation', 'dominion', 'spiritwalk', 'invokerealm', 'thornerupt']); // mine: the ultimates that are spells or prayers
+const VOID_SHOUT = new Set(['warcry', 'rally', 'command', 'lastcommand', 'thornsong', 'heartwild']); // the page's five, and Call of the Wild (mine)
+// 'magic': stopped by Silence, sets off Backlash. 'shout': stopped by Silence. 'hybrid': a weapon blow with a magic part on it (Arcane Edge, the
+// Spellsteel Hammer, the Spellforged Host): it sets off Backlash, and under Silence only its physical part lands. null: neither.
+function voidKind(C, u, ab) { if (!ab) return null; if (VOID_SHOUT.has(ab.id)) return 'shout'; if (ab.kind === 'magic' || VOID_MAGIC.has(ab.id)) return 'magic';
+  if ((ab.id === 'attack' || ab.range === 'weapon') && u && u.weapons) { const w = wpn(u); if (w && w.dt === 'magic') return 'magic'; if (w && (w.hybrid || (u.st && u.st.edge) || (C && C.spellforged > 0))) return 'hybrid'; }
+  return null; }
+function voidUsedMagic(C, h) { return h.voidMagicR != null && h.voidMagicR === h.voidTurnR; } // on their last turn
+function voidShouted(C, h) { return h.voidShoutR != null && h.voidShoutR === h.voidTurnR; }
+
+// ---------- a hero's action, watched: what it was (for Silence, Backlash, Null Touch) and what it did (for the Echo) ----------
+const ECHO_HEX = new Set(['burn', 'shock', 'chill', 'poison', 'blight', 'weaken', 'slow', 'cripple', 'frostbite', 'grounded', 'bleeding', 'stun', 'drenched']);
+const ECHO_BUFF = new Set(['strength', 'empower', 'haste', 'regen']);
+const voidRec = (C, src) => { const A = C && C.voidAct; return A && A.open && !A.settled && !A.over && src && src.uid === A.uid ? A.rec : null; };
+{ const _hd = heroDo; heroDo = function (C, uid, abId, targetUid, opt) { const u = C && C.units ? byUid(C, uid) : null, ab = ABIL[abId];
+    C.voidAct = u && ab ? { uid, id: abId, name: abId === 'item' || abId === 'replicate' ? 'an item' : ab.name, kind: voidKind(C, u, ab), rec: { hits: [], heal: 0, st: {}, buff: {}, guard: 0, ward: 0 }, open: false } : null;
+    try { return _hd.apply(this, arguments); } finally { if (C.voidAct && C.voidAct.open && !C.voidAct.settled && !C.result) voidSettle(C); C.voidAct = null; } }; }
+{ const _em = emit; emit = function (C, ev) {
+    if (ev && C) { const A = C.voidAct; if (A) { if (ev.t === 'act' && ev.who === A.uid) A.open = true; else if (A.open && (ev.t === 'eact' || ev.t === 'roundEnd' || ev.t === 'round')) A.over = true; else if (A.open && !A.over && ev.t === 'attack' && ev.who === A.uid && ev.aoe) A.rec.aoe = true; } // the hero's action is over once anyone else moves
+      if (ev.t === 'attack' && !ev.color && !ev.melee && ev.dt === 'magic' && ev.who && C.units) { const u = byUid(C, ev.who); if (u && u.def && u.def.voidBolt) ev.color = VOIDX.red; } } // the Void's lashes are red, as it is drawn
+    return _em(C, ev); }; }
+// the action is done and nobody else has moved yet (the game goes on from here to whoever is next): Backlash, and the Echo takes note
+function voidSettle(C) { const A = C.voidAct; if (!A || !A.open || A.settled) return; A.settled = true; const u = byUid(C, A.uid); if (!u) return;
+  if (A.kind === 'magic' || A.kind === 'hybrid') u.voidMagicR = C.round; if (A.kind === 'shout') u.voidShoutR = C.round;
+  C.echoLast = echoRead(C, A); let any = false; for (const e of enemies(C)) if (e.def && e.def.echo) { e.intent = echoIntent(C, e); any = true; } if (any) emit(C, { t: 'intents' });
+  if (!C.result && up(u) && u.st.backlash && (A.kind === 'magic' || A.kind === 'hybrid')) { emit(C, { t: 'callout', target: u.uid, text: 'Backlash', cls: 'break' }); dealDamage(C, null, u, VOIDX.back, 'true');
+    if (up(u)) { addSt(C, null, u, 'shock', {}); emit(C, { t: 'status', target: u.uid }); } checkEnd(C); } }
+{ const _adv = advance; advance = function (C) { if (C && C.voidAct && C.voidAct.open && !C.voidAct.settled) voidSettle(C); return _adv.apply(this, arguments); }; }
+// the end of a hero's turn: Silence lifts ("until the end of their next turn"), and the turn is noted
+{ const _te = heroTurnEnd; heroTurnEnd = function (C, u, o) { const was = u && u.turnEnded === C.round; const r = _te.apply(this, arguments);
+    if (u && !was) { u.voidTurnR = C.round; if (u.st && u.st.silenced) { delete u.st.silenced; emit(C, { t: 'callout', target: u.uid, text: 'Silence lifts', cls: 'dim' }); emit(C, { t: 'status', target: u.uid }); } }
+    return r; }; }
+// Silence: no magic, no shout, no song
+{ const _ab = abilBlock; abilBlock = function (C, u, ab) { const r = _ab.apply(this, arguments); if (r || !u || !u.st || !u.st.silenced) return r; const k = voidKind(C, u, ab); return k === 'magic' || k === 'shout' ? 'Silenced' : null; }; }
+
+{ const _h = hit; hit = function (C, src, tgt, o) { o = o || {}; const A = C.voidAct, mine = A && !A.over && src && isHero(src) && src.uid === A.uid;
+    // a Silenced hero's blow: its magic part does not land (Arcane Edge and the Spellforged Host are left off the blow; a magic hit that follows a weapon's, like the Spellsteel Hammer's, is not made)
+    let strip = null;
+    if (mine && A.kind === 'hybrid' && src.st.silenced && tgt && isEnemy(tgt)) { // (only a weapon blow with a magic part: an item or a tool that deals magic damage is not magic, and is not touched)
+      if ((o.dt || 'phys') === 'magic' && !o.weapon) { if (A.hushAct !== C.act) { A.hushAct = C.act; emit(C, { t: 'callout', target: src.uid, text: 'Silenced: no magic', cls: 'dim' }); } return { blocked: false, dealt: 0, killed: false, silenced: true }; }
+      strip = { edge: src.st.edge, sf: C.spellforged }; delete src.st.edge; C.spellforged = 0; }
+    // the Echo is out of tune with what it holds
+    if (mine && tgt && isEnemy(tgt) && tgt.def && tgt.def.echo && tgt.held && tgt.held.id === A.id && (o.dmg || 0) > 0 && tgt.tuneAct !== C.act) { tgt.tuneAct = C.act; o = Object.assign({}, o, { bonus: (o.bonus || 0) + VOIDX.tune }); emit(C, { t: 'callout', target: tgt.uid, text: `Out of tune +${VOIDX.tune}`, cls: 'break' }); }
+    // Void Lash: the last lash also Shocks
+    const m = src && isEnemy(src) && src.intent && src.intent.move;
+    if (m && m.tg === 'lashes' && o.attack && !o.arc) { src.lashK = src.lashAct === C.act ? (src.lashK || 0) + 1 : 1; src.lashAct = C.act; if (src.lashK === m.n) o = Object.assign({}, o, { st: (o.st || []).concat([['shock', {}]]) }); }
+    let r; try { r = _h(C, src, tgt, o); } finally { if (strip) { if (strip.edge && !src.st.edge) src.st.edge = strip.edge; C.spellforged = strip.sf; } }
+    const rec = voidRec(C, src); if (rec && tgt && isEnemy(tgt) && (o.dmg || 0) > 0) rec.hits.push({ n: Math.max(o.dmg || 0, (r && r.dealt) || 0), dt: (o.dt || 'phys') === 'magic' ? 'magic' : 'phys', tgt: tgt.uid, melee: !!o.melee });
+    return r; }; }
+{ const _hl = healU; healU = function (C, src, u, v) { const rec = voidRec(C, src); if (rec && u && u.side === 'H' && v > 0) rec.heal = Math.max(rec.heal, v); return _hl.apply(this, arguments); }; }
+{ const _as = addSt; addSt = function (C, src, tgt, k, o) { const rec = voidRec(C, src);
+    if (rec && tgt) { if (isEnemy(tgt) && ECHO_HEX.has(k)) rec.st[k] = Math.max(rec.st[k] || 0, k === 'weaken' ? ((o && o.d) || 2) : ((o && o.n) || 1)); else if (tgt.side === 'H' && ECHO_BUFF.has(k)) rec.buff[k] = Math.max(rec.buff[k] || 0, k === 'regen' ? ((o && o.v) || 1) : 2); }
+    return _as.apply(this, arguments); }; }
+{ const _gg = gainGuard; gainGuard = function (C, u, n, over) { const A = C && C.voidAct; if (A && A.open && !A.settled && !A.over && u && u.side === 'H' && n > 0) A.rec.guard = Math.max(A.rec.guard, n); return _gg.apply(this, arguments); };
+  const _gw = gainWard; gainWard = function (C, u, n, over) { const A = C && C.voidAct; if (A && A.open && !A.settled && !A.over && u && u.side === 'H' && n > 0) A.rec.ward = Math.max(A.rec.ward, n); return _gw.apply(this, arguments); }; }
+
+// ---------- the Void Elemental ----------
+ENEMIES.voidelem = { name: 'Void Elemental', tier: 'elite', role: 'Hexer', hp: 36, ten: 2, ward: 2, wCap: 2, conj: true, fig: 'voidelem', faction: 'void', xp: 8, gold: 12, voidBolt: true, voidReform: true,
+  deepTraits: [(C, u) => ['Reforms', u && u.reformed ? 'It has come back once. It will not again.' : 'The first time it is defeated it comes back at half HP.'],
+    ['Backlash', STATUS.backlash.text], ['Silenced', STATUS.silenced.text + ' A Ward or a Tenacity pip stops the hex.']],
+  moves: [
+    { name: 'Void Lash', kind: 'attack', dt: 'magic', dmg: VOIDX.lash, n: VOIDX.lashes, tg: 'lashes', tell: `${VOIDX.lashes} lashes of ${VOIDX.lash} magic damage, each at a hero picked at random. The last also Shocks.` },
+    { name: 'Null Touch', kind: 'debuff', dt: 'magic', dmg: VOIDX.touch, n: 1, tg: 'usedMagic', st: { backlash: 2 }, tell: `${VOIDX.touch} magic damage to one hero and Backlash. It goes for a hero who used magic on their last turn.` }],
+  brain: [['Null Touch', 'heroUsedMagic']],
+  sec: [{ k: 'hush', name: 'Hush', text: 'One hero is Silenced until the end of their next turn. A Ward blocks it.' }, { k: 'veil', name: 'Veil', text: 'Gains 1 Ward.' }], secBrain: [['hush', 'always']] };
+// its targets: each lash at a hero picked at random (the same hero may be picked again); Null Touch at a hero who used magic on their last turn. Neither is known when
+// the round is planned: both are settled when it acts, and a Taunt turns them as it turns any blow.
+{ const _pt = pickTargets; pickTargets = function (C, e, m, preview) {
+    if (m && m.tg === 'lashes') { if (preview) return []; const P = enemyTargetPool(C, e, m), pool = P.heroes.length ? P.heroes : P.sums, out = []; if (pool.length) for (let i = 0; i < m.n; i++) out.push(pick(pool).uid); return out; }
+    if (m && m.tg === 'usedMagic') { if (preview) return []; const pool = enemyTargetPool(C, e, m).heroes.filter((h) => voidUsedMagic(C, h)); return pool.length ? [pick(pool).uid] : _pt(C, e, Object.assign({}, m, { tg: 'random' }), preview); }
+    return _pt(C, e, m, preview); };
+  const _rt = resolveTargets; resolveTargets = function (C, e) { const it = e && e.intent, m = it && it.move;
+    if (m && m.tg === 'lashes') { let t = pickTargets(C, e, m); const tb = e.st && e.st.taunt ? byUid(C, e.st.taunt.by) : null; if (tb && up(tb)) t = t.map(() => tb.uid); return { tgts: t }; }
+    if (m && m.tg === 'usedMagic' && !(it.targets || []).length) { const t = pickTargets(C, e, m); if (t.length) return _rt(C, Object.assign({}, e, { intent: Object.assign({}, it, { targets: t }) })); }
+    return _rt(C, e); };
+  const _ec = eCond; eCond = function (C, e, c, it) { if (c === 'heroUsedMagic') return heroesUp(C).some((h) => !h.st.hidden && voidUsedMagic(C, h)); return _ec.apply(this, arguments); };
+  const _so = secOk; secOk = function (C, e, s, it) { if (s && s.k === 'hush') return heroesUp(C).some((h) => !h.st.hidden && !h.st.silenced); return _so.apply(this, arguments); };
+  const _ds = doSec; doSec = function (C, e, s, ctx) { if (!s || s.k !== 'hush') return _ds.apply(this, arguments);
+    const H = heroesUp(C).filter((h) => !h.st.hidden && !h.st.silenced), pref = H.filter((h) => voidUsedMagic(C, h) || voidShouted(C, h)), t = pref.length ? pick(pref) : H.length ? pick(H) : null; if (!t) return;
+    emit(C, { t: 'callout', target: e.uid, text: s.name, cls: 'violet' }); if (secHit(C, e, t, 'magic', 'silenced')) emit(C, { t: 'callout', target: t.uid, text: 'Silenced', cls: 'violet' }); }; }
+// it comes back once (the rule the Blade Dancer has; nothing stops this one)
+{ const _sz = saveFromZero; saveFromZero = function (C, u) {
+    if (u && isEnemy(u) && u.def && u.def.voidReform && !u.reformed) { u.reformed = true; u.hp = Math.ceil(u.maxHp * VOIDX.reform); for (const k of Object.keys(u.st)) if (DEBUFFS.has(k)) delete u.st[k];
+      emit(C, { t: 'callout', target: u.uid, text: 'It reforms', cls: 'break' }); emit(C, { t: 'heal', target: u.uid, v: u.hp, hp: u.hp }); emit(C, { t: 'status', target: u.uid }); return true; }
+    return _sz.apply(this, arguments); }; }
+
+// ---------- the Echo ----------
+ENEMIES.echo = { name: 'Echo', tier: 'elite', hp: 60, /* (no role: none of the game's role lines is true of it) */ ten: 2, guard: 1, gCap: 1, ward: 1, wCap: 1, conj: true, fig: 'echo', faction: 'void', xp: 10, gold: 15, echo: true,
+  deepTraits: [['Echo', 'On its turn it uses the last ability any hero used, turned on the party, at 1 less than the hero’s own numbers. A hit hits a hero. A heal heals it. A buff lands on it. A debuff lands on a hero. A basic attack, an item, or an action that does none of these gives it nothing to copy.'],
+    (C, u) => ['Out of tune', u && u.held ? `It is holding ${u.held.name}: it takes ${VOIDX.tune} more from that ability.` : `It takes ${VOIDX.tune} more from the ability it copied last. It is holding nothing now.`]],
+  moves: [{ name: 'Resonant Blades', kind: 'attack', dt: 'phys', dmg: VOIDX.blades, n: 1, tg: 'random', melee: true, tell: `With nothing to copy: ${VOIDX.blades} physical damage to one hero. Melee.` }] };
+// what a hero's action did, as the Echo reads it
+function echoRead(C, A) { const L = { id: A.id, name: A.name, by: A.uid, copy: null }; if (A.id === 'attack' || A.id === 'item' || A.id === 'replicate') return L; const R = A.rec;
+  if (R.hits.length) { const top = R.hits.slice().sort((a, b) => b.n - a.n)[0], all = !!R.aoe || new Set(R.hits.map((h) => h.tgt)).size >= 2; // (an area ability says so itself; one that struck two foes is one too)
+    L.copy = { type: 'hit', n: top.n, dt: top.dt, all, st: Object.assign({}, R.st) }; }
+  else if (R.heal > 0) L.copy = { type: 'heal', n: R.heal };
+  else if (Object.keys(R.st).length) L.copy = { type: 'hex', st: Object.assign({}, R.st) };
+  else if (Object.keys(R.buff).length || R.guard > 0 || R.ward > 0) L.copy = { type: 'buff', buff: Object.assign({}, R.buff), guard: R.guard, ward: R.ward };
+  return L; }
+const echoStNames = (st) => Object.keys(st || {}).map((k) => (STATUS[k] ? STATUS[k].name : k)).join(', ');
+function echoMove(C, e) { const L = C.echoLast, c = L && L.copy; if (!c) return ENEMIES.echo.moves[0]; const less = (n) => Math.max(0, n - 1), base = { name: `Echo: ${L.name}`, echoOf: L.id, echoName: L.name }, st = Object.keys(c.st || {}).length ? c.st : undefined;
+  if (c.type === 'hit' && !less(c.n)) { if (st) return Object.assign(base, { kind: 'debuff', dt: 'magic', dmg: 0, n: 1, tg: 'random', st, echoHex: st, tell: `Copied from ${L.name} at 1 less: no damage, but ${echoStNames(st)} on one hero. A Ward blocks it.` });
+    return Object.assign(base, { kind: 'buff', buff: {}, echoSelf: { buff: {}, guard: 0, ward: 0 }, tell: `Copied from ${L.name} at 1 less: nothing comes of it.` }); } // (a hit of 1, copied at 1 less)
+  if (c.type === 'hit') return Object.assign(base, { kind: 'attack', dt: c.dt, dmg: less(c.n), n: c.all ? 'all' : 1, tg: 'random', melee: c.dt === 'phys' && !c.all, st,
+    tell: `Copied from ${L.name} at 1 less: ${less(c.n)} ${c.dt === 'magic' ? 'magic' : 'physical'} damage to ${c.all ? 'every hero' : 'one hero'}${st ? ' and ' + echoStNames(st) : ''}.` });
+  if (c.type === 'heal') return Object.assign(base, { kind: 'heal', tg: 'self', heal: less(c.n), tell: `Copied from ${L.name} at 1 less: it heals itself ${less(c.n)}.` });
+  if (c.type === 'hex') return Object.assign(base, { kind: 'debuff', dt: 'magic', dmg: 0, n: 1, tg: 'random', st: c.st, echoHex: c.st, tell: `Copied from ${L.name}: ${echoStNames(c.st)} on one hero. A Ward blocks it.` });
+  const g = less(c.guard || 0), w = less(c.ward || 0), bf = Object.assign({}, c.buff); if (bf.regen != null) { bf.regen = less(bf.regen); if (!bf.regen) delete bf.regen; }
+  const got = [echoStNames(bf), g ? `${g} Guard` : '', w ? `${w} Ward` : ''].filter(Boolean).join(', ');
+  return Object.assign(base, { kind: 'buff', buff: bf, echoSelf: { buff: bf, guard: g, ward: w }, tell: `Copied from ${L.name} at 1 less: ${got ? 'it gains ' + got : 'it gains nothing'}.` }); }
+function echoIntent(C, e) { const m = echoMove(C, e), it = { move: m, idx: 0, kind: m.kind, dt: m.dt, n: m.n, dmg: m.dmg || 0, st: m.st, targets: [], sec: null }; if (m.n && (m.kind === 'attack' || m.kind === 'debuff')) it.targets = pickTargets(C, e, m, true); return it; }
+const echoStOpt = (k, v) => ({ d: k === 'weaken' ? v : (k === 'slow' ? 2 : undefined), n: (k === 'poison' || k === 'chill' || k === 'blight') ? v : undefined });
+{ const _ri = rollIntent; rollIntent = function (C, e, fresh) { if (e && e.def && e.def.echo) return echoIntent(C, e); return _ri.apply(this, arguments); };
+  const _ea = enemyAct; enemyAct = function (C, e) { if (!e || !e.def || !e.def.echo) return _ea.apply(this, arguments);
+    const it = echoIntent(C, e), m = it.move, lost = !!(e.st.stun || e.st.cripple);
+    // a hit or a heal is played by the game's own turn; a hex or a gain is played here (the game's turn only names it)
+    const mAct = m.echoHex ? Object.assign({}, m, { kind: 'hex', n: 0 }) : m.echoSelf ? Object.assign({}, m, { buff: {} }) : m; e.intent = Object.assign({}, it, { move: mAct, kind: mAct.kind, targets: m.echoHex ? [] : it.targets });
+    const out = _ea(C, e); if (lost || !up(e) || C.result) return out;
+    if (m.echoHex) { const tb = e.st.taunt ? byUid(C, e.st.taunt.by) : null, t = tb && up(tb) ? tb : heroPick(C, heroesUp(C));
+      if (t) { emit(C, { t: 'cast', who: e.uid, targets: [t.uid] }); if (t.ward > 0) { t.ward -= 1; emit(C, { t: 'block', target: t.uid, kind: 'ward', g: t.guard, w: t.ward }); } else for (const [k, v] of Object.entries(m.echoHex)) { if (!up(t)) break; addSt(C, e, t, k, echoStOpt(k, v)); } } }
+    if (m.echoSelf) { for (const [k, v] of Object.entries(m.echoSelf.buff)) addSt(C, e, e, k, k === 'regen' ? { v, d: 2 } : { d: 2 }); if (m.echoSelf.guard > 0) eGuard(C, e, m.echoSelf.guard); if (m.echoSelf.ward > 0) eWard(C, e, m.echoSelf.ward); }
+    e.held = m.echoOf ? { id: m.echoOf, name: m.echoName } : null; emit(C, { t: 'status', target: e.uid }); checkEnd(C);
+    return out; };
+  const _dm = describeMove; describeMove = function (m, d) { return m && m.tell ? m.tell : _dm.apply(this, arguments); }; }
+
+// ---------- how they look in a fight ----------
+// the Void's lightning is the game's own, in red
+{ const _eo = elemOf; elemOf = function (col) { return col === VOIDX.red ? 'lightning' : _eo(col); };
+  let tint = null; const _eb = elemBurst; elemBurst = function (el, p, g, big, t) { return _eb.call(this, el, p, g, big, t || (el === 'lightning' ? tint : null)); };
+  const _im = impacts; impacts = function (tg, col) { tint = col === VOIDX.red ? VOIDX.red : null; try { return _im.apply(this, arguments); } finally { tint = null; } }; }
+// once it has come back, the Void Elemental wears its broken look (art50: voidelem_f)
+function voidLook(u, v) { const f = figU(u.uid); if (!f || !v.reformed || f.voidAlt || f.voidBusy || u.dead || v.dead || f.mv || f.dying || (FIGHT.ret && FIGHT.ret.has(f))) return; f.voidBusy = true;
+  (async () => { try { const g = await makeFig(foeSpec('voidelem_f'), f.x, f.z); if (FIGHT.figs[u.uid] !== f || f.mv || (FIGHT.ret && FIGHT.ret.has(f))) { g.hidden = true; FIGHT.extra.push(g); return; } // the fight has moved on: the next redraw tries again
+      g.voidAlt = true; FIGHT.extra.push(g); Object.assign(g, { x: f.x, z: f.z, face: f.face, flip: f.flip, hidden: false, down: f.down, downT: f.downT, fold: f.fold, dim: f.dim, dimT: f.dimT }); f.hidden = true; f.voidAlt = true; FIGHT.figs[u.uid] = g; flashGlow(chest(g), VOIDX.red, 0.8); }
+    finally { f.voidBusy = false; } })(); }
+{ const _rl = refreshLabels; refreshLabels = function (uid) { const r = _rl.apply(this, arguments); const C = UI.C;
+    if (C && typeof FIGHT !== 'undefined' && FIGHT.figs) for (const u of C.units) if (u && u.def && u.def.voidReform && isEnemy(u)) voidLook(u, viewU(u));
+    return r; }; }
+
+// ---------- the fights ----------
+// These fights are stood where they are told to stand: their ground was measured by hand (rules_voidfoes.js, rules_heartfoes.js check every place in them). The game
+// otherwise looks for the nearest spot with elbow room on every side, and on these narrow ledges it took the Quiet's fight off to the foot of the pool's causeway.
+const RG_FIXED = new Set(['tq1', 'tq_echo', 'th_boss']);
+{ const _af = arenaFit; arenaFit = function (nE) { if (typeof FIGHT !== 'undefined' && FIGHT.ctx && RG_FIXED.has(FIGHT.ctx.hubFight)) return FIGHT.C; return _af.apply(this, arguments); }; }
+// In the Quiet a fight's lens is kept low. Its ground is on the shaft's south side, so the lens stands in the cut through the rock behind the party, and that cut is
+// only as tall as the place's walking view needs: the game's usual fight view looks down from higher, and at the still pool it put the lens inside the rock (a blank
+// screen). The view is flattened until the lens is no higher than this above the floor; everything it framed is still framed. (The Heart was looked at with the usual
+// view, 28 Dec: it shows whole, so it is left alone.)
+var RTG_FCAM = { 3: 8.4 };
+{ const _fc = fightCam; fightCam = function () { const lv = typeof rgLv === 'function' ? rgLv() : -1, cap = RTG_FCAM[lv]; if (!cap) return _fc.apply(this, arguments); const _ft = fitCam, Y = RTG.Y[lv];
+    try { fitCam = function (pts, pitch, pad) { let c = _ft(pts, pitch, pad); for (let i = 0; i < 6 && camEye(c)[1] - Y > cap; i++) { pitch = Math.max(0.3, pitch - Math.max(0.03, (camEye(c)[1] - Y - cap) / Math.max(4, c.dist) * 0.9)); c = _ft(pts, pitch, pad); } return c; }; return _fc.apply(this, arguments); }
+    finally { fitCam = _ft; } }; }
+// The Void Elemental stands on the Quiet's ledge, before its middle (rootgate.js: RTG_LV[3].fights), with Stormcracked Lithari beside it from level 4 (the elite in the
+// middle of the row). The Echo is alone at the still pool: the party goes to it or leaves it (deeplooks.js had the pale figure there as a thing to look at).
+Object.assign(DEEP_CREWS, { tq1: [['voidelem'], ['stormcracked', 'voidelem'], ['stormcracked', 'voidelem', 'stormcracked']] });
+HUB_FIGHTS.tq1 = { enc: (G) => { const e = deepEnc('tq1', { title: 'A Void Elemental', kind: 'elite' })(G), n = e.enemies.filter((x) => x === 'stormcracked').length; // (its words name whoever stands with it)
+    e.intro = 'Where the ledge widens, a hooked shape of dark shards hangs a hand above the stone. There is nothing in its hood. The air round it has gone thin.' + (n ? (n > 1 ? ' Two of the stone-folk stand with it, split along lines of light. They do not look as if they know where they are.' : ' One of the stone-folk stands with it, split along lines of light. It does not look as if it knows where it is.') : ''); return e; },
+  win: (G, sum, notes) => { notes.push('The shards drop a second time and lie still. The ledge’s middle is clear.'); } };
+HUB_FIGHTS.tq_echo = { enc: (G) => ({ title: 'The Echo', terrain: 'cave', enemies: ['echo'], kind: 'elite', deep: true, noScale: true, intro: 'The pale shape turns. It has no face of its own. It has, for a moment, yours.' }),
+  win: (G, sum, notes) => { notes.push('It thins like breath on glass and is gone. The water of the pool moves once, and is still.'); } };
+function rgEchoAt() { const pl = rgLine(3).ends.pool.at, Q = RTG_QUIET; return { fig: [pl[0] + Q.echo[0], pl[1] + Q.echo[1]], arena: [pl[0] + Q.echoArena[0], pl[1] + Q.echoArena[1]] }; }
+// the still pool: a look, and while the Echo stands there, a choice
+{ const note = (t) => `<p class="dim" style="margin:10px 2px 0">${esc(t)}</p>`;
+  HUB_SCENES.rgPool = async (s) => { const G = UI.G;
+    if (G.done.tq_echo) return infoModal('The Still Pool', `<p class="lede">${esc('A ring of cut stones round water that does not move. It gives back a light that is not in the air above it. Nothing stands at its far side now.')}</p>${note('Look only. Placeholder words.')}`, 'Leave');
+    const v = await pickModal('The Still Pool', esc('A ring of cut stones round water that does not move. It gives back a light that is not in the air above it. On its far side stands a pale shape, tall, robed, without a face. As you come to the rim it moves when you move, a moment late.') + `<br><br><span class="dim">The party is at ${partyAlive(G).map((h) => h.hp + '/' + heroMaxHp(h)).join(', ')} HP.</span>` + note('Placeholder words. A side fight: the party may leave it.'),
+      [{ v: 'go', label: 'Go round the water to it', text: 'A fight with the Echo. It uses your last ability against you.' }, { v: 'back', label: 'Leave it be', text: 'You can come back any time.' }], { noClose: true });
+    if (v !== 'go') return; EX.busy = false; return startFight3(HUB_FIGHTS.tq_echo.enc(G), { hubFight: 'tq_echo', post: EX.posts.tq_echofig, arena: rgEchoAt().arena }); }; }
+
+// ---------- the voice ----------
+// V, 26 Dec: "you hear a voice freedom , same voice when you enter the quite and the heart, voice is inside your head." Heard once in each place, the first time the
+// party comes into it, after the place's first look. The one word is V's; the words round it are mine.
+const RG_VOICE = { 3: 'The air here does not move, and your steps make no sound in it. Then, with no sound at all, a word: “Freedom.” Nobody spoke. It was inside your head.',
+  4: 'It comes again, nearer, as if from under the floor: “Freedom.” The same voice. The same place behind your eyes.' };
+function rgVoice(lv) { return infoModal('A Voice', `<p class="lede">${esc(RG_VOICE[lv])}</p><p class="dim" style="margin:10px 2px 0">${esc('Placeholder words round V’s one word.')}</p>`, 'Go on'); }
+for (const [id, lv] of [['thequiet', 3], ['theheart', 4]]) { const _oe = HUBS[id].onEnter; HUBS[id].onEnter = async function () { const r = _oe ? await _oe.apply(this, arguments) : undefined; const G = UI.G, key = 'rgVoice' + lv;
+    if (G && !G.flags[key]) { G.flags[key] = true; if (typeof save === 'function') save(); await rgVoice(lv); } return r; }; }
+// ---- heartfoes.js ----
+// ================= THE HEART: THE TWO LEADERS (27 Dec, night) =================
+// V, 27 Dec 22:48: "The heart is where you fight the dryad boss drowning on your quest flow ... it is own area where fight dryad boss or lithari leader drowning
+// on quest choices" (drowning: depending). And his pick the same night: which leader, "By what you agreed": the Elder's task taken, the dryads' Matriarch; the
+// dryads' word given and no task, the Lithari's Elder; neither, "One at Heart, one after Orrum".
+// The two leaders are built as the proposal page has them (V has read it):
+//   The Diamond Elder Vorran: boss, 140 HP, Guard 1, Ward 3 (cap 4), Tenacity 4, two Hold Wardens with him. Prism Lance (6 magic to one hero, 2 to each other
+//     hero). Diamond Cage (a hero is shut in crystal and loses their turns until the others break the cage, 10 HP; Tenacity blocks it). Facet (secondary: he or
+//     one Lithari gains 2 Ward). The Last to Remember (while another Lithari stands, every hit on him deals 2 less). Call the Hold (once, at half HP: an
+//     Ironvein Sentinel joins).
+//   Matriarch Syltre: boss, 150 HP, Guard 2, Ward 1, Tenacity 4, two Risen Roots (18 HP each: Root Lash for 4 physical, or it grips a hero by the rule the
+//     dryads' roots already use). She Drinks (at the end of each round she heals 3 for each root standing; a cut root grows back after 3 rounds). Thorn Volley
+//     (3 physical to every hero and Bleeding). Drink the Storm (once, at half HP: Charged, and her next turn is a bolt like the Charged Dryad's, 3 magic to every
+//     hero or 7 to one, shown beforehand).
+// MINE, each a PLACEHOLDER to be said to V:
+//   with neither side taken, WHICH leader is at the Heart: Syltre (her roots are what has taken it); the Elder comes after Orrum;
+//   the party's side is settled when it first comes into the Heart, and from then the Elder is gone from his hold unless the party is on his side (lithhold.js: LHOLD.elderIn);
+//   the cage is a hex (a Ward blocks it, as it blocks the game's other hexes) and he does not cage the last hero standing; one cage at a time;
+//   Facet goes to whichever of them has the fewest Wards; the split of the Prism Lance happens only if the lance itself lands;
+//   a root's grip is the Thornmarch's own: 1 damage, and if its Stun lands a thorn root (5 HP) holds the hero; one hero held at a time;
+//   the roots give no XP (they grow back); Charged answers one hit a round; the Risen Roots wear the Druid's root wall and the cage is drawn here (no picture of
+//     either from V); every word of the meeting.
+const HEARTX = { split: 2, cageHp: 10, facet: 2, remember: 2, drink: 3, regrow: 3, blue: 3, red: 7 };
+STATUS.caged = { name: 'Diamond Cage', icon: 'stun', color: '#cfe0ff', kind: 'mark', text: 'Shut in crystal: Stunned at the start of every round until someone breaks the cage.' };
+FOE_ART.risenroot = { w: 1.3, labY: 20 }; FOE_ART.diamondcage = { w: 1.0, labY: 10 };
+// the cage's drawing: a column of pale crystal with a gold band at its foot, smaller shards beside it
+(() => { const K = V2K, { P, Pn, Sn, Cn, lin, def, U, pup } = K;
+  def(lin('hc56F', [[0, '#f8fbff'], [0.45, '#c2ccf6'], [1, '#6a76c0']], 0, 0, 1, 1), lin('hc56D', [[0, '#b9c4f4'], [1, '#444f92']], 0, 0, 0, 1), lin('hc56G', [[0, '#ffeaa8'], [0.5, '#d0a242'], [1, '#5a3e10']], 0, 0, 1, 1));
+  PUP.e_diamondcage = pup([
+    ['cage', [60, 124], () => { let s = Pn('M30 124 Q60 117 90 124 Z', '#0c0a16', 'opacity=".5"');
+      s += P('M36 122 L38 86 L45 76 L52 88 L52 122 Z', U('hc56D')) + P('M70 122 L70 92 L77 80 L84 92 L84 122 Z', U('hc56D'));
+      s += P('M44 122 L44 44 L60 18 L76 44 L76 122 Z', U('hc56F')) + Pn('M60 18 L76 44 L76 122 L60 122 Z', U('hc56D'), 'opacity=".72"') + Sn('M60 18 L60 122', '#f4f8ff', 1.1, 'opacity=".8"') + Sn('M44 44 L60 54 L76 44', '#f4f8ff', 0.9, 'opacity=".55"');
+      s += Pn('M52 60 Q60 52 68 60 L68 104 Q60 110 52 104 Z', '#1a1a34', 'opacity=".34"'); // the shape of the one shut inside
+      s += P('M42 114 L78 114 L78 122 L42 122 Z', U('hc56G')) + Sn('M48 70 L52 66 M66 84 L71 80 M50 96 L54 93', '#ffffff', 1, 'opacity=".7"') + Cn(60, 70, 20, '#cfe0ff', 'opacity=".12"');
+      return s; }, true],
+  ], { idle: (t) => ({ breathe: Math.sin(t * 1.4) * 0.008 }), attack: () => ({}), hurt: () => ({ lean: 0.06 }), cheer: () => ({}) }, { glows: () => [['cage', 60, 70, '#cfe0ff', 0.03]] });
+  FIG.diamondcage = (o) => PUP.e_diamondcage.parts.map((p) => p.svg(o || {})).join(''); BUST_VB.diamondcage = '30 14 60 62'; if (!FIG.risenroot && FIG.rootwall) { FIG.risenroot = FIG.rootwall; BUST_VB.risenroot = BUST_VB.rootwall; } })();
+
+Object.assign(ENEMIES, {
+  vorran: { name: 'The Diamond Elder Vorran', tier: 'boss', boss: true, role: 'Warden', hp: 140, ten: 4, guard: 1, gCap: 1, ward: 3, wCap: 4, fig: 'vorran', faction: 'lithari', xp: 25, gold: 40, named: true, remembers: HEARTX.remember, callsHold: true, conj: false,
+    deepTraits: [['The Last to Remember', `While another Lithari stands, every hit on him deals ${HEARTX.remember} less.`], ['Diamond Cage', `A hero he cages is Stunned at the start of every round until the cage is broken (${HEARTX.cageHp} HP). A Ward or a Tenacity pip stops it. He cages one hero at a time, and never the last one standing.`],
+      (C, u) => ['Call the Hold', u && u.called ? 'He has called. Nobody else is coming.' : 'Once, at half HP: an Ironvein Sentinel joins.']],
+    moves: [
+      { name: 'Prism Lance', kind: 'attack', dt: 'magic', dmg: 6, n: 1, tg: 'random', split: HEARTX.split, tell: `6 magic damage to one hero. If it lands the light splits: ${HEARTX.split} to each other hero.` },
+      { name: 'Diamond Cage', kind: 'debuff', dt: 'magic', dmg: 0, n: 1, tg: 'highest', cage: true, big: true, when: 'cageOk', tell: `A hero is shut in crystal: Stunned every round until the others break the cage (${HEARTX.cageHp} HP). A Ward or a Tenacity pip stops it.` }],
+    sec: [{ k: 'facet', name: 'Facet', text: `He or one Lithari gains ${HEARTX.facet} Ward.` }], secBrain: [['facet', 'always']] },
+  diamondcage: { name: 'Diamond Cage', tier: 'object', hp: HEARTX.cageHp, fig: 'diamondcage', faction: 'lithari', xp: 0, gold: 0, object: true, cage: true,
+    moves: [{ name: 'Holds', kind: 'cagehold', tell: 'It holds the hero shut inside it. Break it to free them.' }] },
+  syltre: { name: 'Matriarch Syltre', tier: 'boss', boss: true, role: 'Caller', hp: 150, ten: 4, guard: 2, gCap: 2, ward: 1, wCap: 1, fig: 'syltre', faction: 'thorn', xp: 25, gold: 40, named: true, drinks: HEARTX.drink, storm: true,
+    deepTraits: [['She Drinks', `At the end of each round she heals ${HEARTX.drink} for each Risen Root standing. A root that is cut grows back after ${HEARTX.regrow} rounds.`],
+      (C, u) => ['Drink the Storm', u && u.stormed ? 'She has drunk it: she is Charged (once a round, a hero who hits her is Shocked).' : `Once, at half HP: she becomes Charged (once a round, a hero who hits her is Shocked), and her next turn is a bolt of the storm, ${HEARTX.blue} magic to every hero or ${HEARTX.red} to one. Which is shown beforehand.`]],
+    moves: [
+      { name: 'Thorn Volley', kind: 'attack', dt: 'phys', dmg: 3, n: 'all', tg: 'random', st: { bleeding: 2 } },
+      { name: 'Aether Bolt', kind: 'attack', dt: 'magic', dmg: HEARTX.blue, n: 'all', tg: 'random', when: 'stormBlue', big: true, bolt: 'blue' },
+      { name: 'Void Bolt', kind: 'attack', dt: 'magic', dmg: HEARTX.red, n: 1, tg: 'random', when: 'stormRed', big: true, bolt: 'red' }],
+    brain: [['Aether Bolt', 'stormBlue'], ['Void Bolt', 'stormRed']] },
+  risenroot: { name: 'Risen Root', tier: 'regular', hp: 18, fig: 'rootwall', faction: 'thorn', xp: 0, gold: 0, risen: true,
+    deepTraits: [['Risen', `While it stands the Matriarch heals ${HEARTX.drink} at the end of each round. Cut, it grows back after ${HEARTX.regrow} rounds.`]],
+    moves: [
+      { name: 'Root Lash', kind: 'attack', dt: 'phys', dmg: 4, n: 1, tg: 'random', melee: true },
+      { name: 'Root Grip', kind: 'debuff', dt: 'phys', dmg: 1, n: 1, tg: 'highest', st: { stun: 1 }, prison: true, when: 'noneHeld', tell: '1 physical damage and Stun. If the Stun lands, a thorn root holds the hero: Stunned every round until that root is broken.' }],
+    brain: [['Root Grip', 'noneHeld', 0.5]] },
+});
+const heartLith = (C, e) => enemies(C).filter((x) => x !== e && !x.object && x.def && x.def.faction === 'lithari'); // the other Lithari standing
+const heartCage = (C) => C.units.find((u) => u.def && u.def.cage && up(u));
+const heartRoots = (C) => enemies(C).filter((x) => x.def && x.def.risen);
+
+{ const _ec = eCond; eCond = function (C, e, c, it) {
+    if (c === 'cageOk') return !heartCage(C) && heroesUp(C).filter((h) => !h.st.caged).length >= 2;
+    if (c === 'noneHeld') return !heroesUp(C).some((h) => h.st.thornheld || h.st.caged) && heroesUp(C).length >= 2;
+    if (c === 'stormBlue') return e.stormBolt === 'blue'; if (c === 'stormRed') return e.stormBolt === 'red';
+    return _ec.apply(this, arguments); };
+  const _so = secOk; secOk = function (C, e, s, it) { if (s && s.k === 'facet') return true; return _so.apply(this, arguments); };
+  const _ds = doSec; doSec = function (C, e, s, ctx) { if (!s || s.k !== 'facet') return _ds.apply(this, arguments);
+    const t = [e].concat(heartLith(C, e)).filter(up).sort((a, b) => a.ward - b.ward || (a === e ? -1 : 1))[0]; if (!t) return;
+    emit(C, { t: 'callout', target: e.uid, text: s.name, cls: 'ward' }); emit(C, { t: 'cast', who: e.uid, targets: [t.uid] }); if (t === e) gainWard(C, e, HEARTX.facet); else eWard(C, t, HEARTX.facet); }; }
+// Drink the Storm: the first time her plan is made at half HP or less
+{ const _ri = rollIntent; rollIntent = function (C, e, fresh) {
+    if (e && e.def && e.def.storm && !e.stormed && up(e) && e.hp <= e.maxHp / 2) { e.stormed = true; e.st.charged = { d: 99 }; e.stormBolt = R() < 0.5 ? 'blue' : 'red';
+      emit(C, { t: 'callout', target: e.uid, text: 'Drinks the Storm', cls: 'break' }); emit(C, { t: 'status', target: e.uid }); }
+    return _ri.apply(this, arguments); }; }
+{ const _ea = enemyAct; enemyAct = function (C, e) { const d = e && e.def; if (!d) return _ea.apply(this, arguments);
+    if (d.cage) { C.act++; e.actedRound = true; return; } // the cage only holds
+    const it = e.intent, m = it && it.move, lost = !!(e.st.stun || e.st.cripple);
+    // Call the Hold: once, at half HP, as his turn begins
+    if (d.callsHold && !e.called && up(e) && e.hp <= e.maxHp / 2 && !e.st.stun) { e.called = true; const s = spawnEnemy(C, 'ironvein'); if (s) { emit(C, { t: 'callout', target: e.uid, text: 'Call the Hold', cls: 'break' }); emit(C, { t: 'summon', unit: s.uid }); s.actedRound = true; s.intent = rollIntent(C, s, true); emit(C, { t: 'intents' }); } }
+    if (m && m.cage) { // the cage is a hex: the game's own turn only names it
+      e.intent = Object.assign({}, it, { move: Object.assign({}, m, { kind: 'hex', n: 0 }), kind: 'hex', targets: [] }); const out = _ea(C, e); e.intent = it; if (lost || !up(e) || C.result) return out;
+      const tb = e.st.taunt ? byUid(C, e.st.taunt.by) : null, pool = heroesUp(C).filter((h) => !h.st.caged && !h.st.hidden), t = tb && up(tb) && !tb.st.caged ? tb : pool.slice().sort((a, b) => b.hp - a.hp)[0];
+      if (!t || heartCage(C) || heroesUp(C).filter((h) => !h.st.caged).length < 2) { emit(C, { t: 'callout', target: e.uid, text: 'No one to cage', cls: 'dim' }); return out; }
+      if (secHit(C, e, t, 'magic', 'stun')) heartCageOn(C, e, t);
+      return out; }
+    const out = _ea.apply(this, arguments);
+    if (m && m.bolt && !lost) e.stormBolt = null; // the storm's bolt is spent
+    return out; }; }
+function heartCageOn(C, e, h) { const p = spawnEnemy(C, 'diamondcage'); if (!p) return; p.prison = h.uid; p.actedRound = true; emit(C, { t: 'summon', unit: p.uid }); p.intent = rollIntent(C, p, true); emit(C, { t: 'intents' });
+  h.st.caged = { d: 99, by: p.uid }; emit(C, { t: 'callout', target: h.uid, text: 'Diamond Cage', cls: 'break' }); emit(C, { t: 'status', target: h.uid }); }
+{ const _rs = roundStartHooks; roundStartHooks = function (C) { _rs(C); if (C.result) return;
+    // a caged hero is Stunned again while the cage stands
+    for (const p of C.units) { if (!p.def || !p.def.cage || !up(p)) continue; const h = p.prison ? byUid(C, p.prison) : null; if (!h || !up(h)) continue;
+      h.st.stun = { d: 1 }; h.st.caged = { d: 99, by: p.uid }; emit(C, { t: 'callout', target: h.uid, text: 'Held in the cage', cls: 'dim' }); emit(C, { t: 'status', target: h.uid }); }
+    // a cut root grows back
+    if (C.sylRegrow && C.sylRegrow.length) { const syl = enemies(C).find((x) => x.def && x.def.drinks); const due = C.sylRegrow.filter((r) => C.round >= r); C.sylRegrow = C.sylRegrow.filter((r) => C.round < r);
+      if (syl) for (const r of due) { if (heartRoots(C).length >= 2) break; const s = spawnEnemy(C, 'risenroot'); if (!s) break; emit(C, { t: 'summon', unit: s.uid }); emit(C, { t: 'callout', target: s.uid, text: 'A root rises', cls: 'venom' }); s.intent = rollIntent(C, s, true); emit(C, { t: 'intents' }); } } };
+  const _re = roundEndHooks; roundEndHooks = function (C) { _re(C); if (C.result) return;
+    for (const e of enemies(C)) { if (!e.def || !e.def.drinks || !up(e)) continue; const n = heartRoots(C).length; if (n > 0 && e.hp < e.maxHp) { emit(C, { t: 'callout', target: e.uid, text: 'She drinks', cls: 'heal' }); healU(C, e, e, e.def.drinks * n); } } };
+  const _oz = onZero; onZero = function (C, src, u) { const r = _oz.apply(this, arguments);
+    if (u && u.dead && u.def && u.def.cage) { const h = u.prison ? byUid(C, u.prison) : null; if (h && h.st.caged) { delete h.st.caged; delete h.st.stun; if (up(h)) { emit(C, { t: 'callout', target: h.uid, text: 'Free!', cls: 'gold' }); emit(C, { t: 'status', target: h.uid }); } } }
+    if (u && u.dead && u.def && u.def.risen && !C.result) { C.sylRegrow = (C.sylRegrow || []).concat([C.round + HEARTX.regrow]); }
+    if (u && u.dead && u.def && u.def.callsHold) for (const p of C.units) if (p.def && p.def.cage && !p.dead) { const fled = p.fled; p.hp = 0; p.dead = true; if (!fled) emit(C, { t: 'death', target: p.uid }); const h = p.prison ? byUid(C, p.prison) : null; if (h && h.st.caged) { delete h.st.caged; delete h.st.stun; emit(C, { t: 'status', target: h.uid }); } } // his cage falls with him (the game has already sent what was left of his side running)
+    return r; }; }
+{ const _h = hit; hit = function (C, src, tgt, o) { o = o || {};
+    // The Last to Remember
+    if (tgt && isEnemy(tgt) && tgt.def && tgt.def.remembers && src && src.side === 'H' && (o.dmg || 0) > 0 && heartLith(C, tgt).length) { o = Object.assign({}, o, { bonus: (o.bonus || 0) - tgt.def.remembers }); if (tgt.remAct !== C.act) { tgt.remAct = C.act; emit(C, { t: 'callout', target: tgt.uid, text: `The Last to Remember −${tgt.def.remembers}`, cls: 'dim' }); } }
+    const r = _h(C, src, tgt, o);
+    // Prism Lance: the light splits
+    const m = src && isEnemy(src) && src.intent && src.intent.move;
+    if (m && m.split && o.attack && !o.splitHit && tgt && isHero(tgt) && src.splitAct !== C.act && r && !r.missed && !r.blocked && !C.result && up(src)) { src.splitAct = C.act; const rest = heroesUp(C).filter((h) => h !== tgt && !h.st.hidden);
+      if (rest.length) { emit(C, { t: 'attack', who: src.uid, targets: rest.map((h) => h.uid), melee: false, dt: 'magic', aoe: true }); for (const h of rest) { if (!up(h) || C.result) continue; hit(C, src, h, { dmg: m.split, dt: 'magic', melee: false, attack: true, splitHit: true }); } } }
+    // Charged: once a round, a hero who hits her is Shocked
+    if (tgt && isEnemy(tgt) && tgt.st && tgt.st.charged && src && isHero(src) && up(src) && r && !r.missed && tgt.chargedRound !== C.round && !o.plain) { tgt.chargedRound = C.round; emit(C, { t: 'callout', target: src.uid, text: 'Charged', cls: 'ward' }); addSt(C, tgt, src, 'shock', {}); }
+    return r; }; }
+// the storm's bolts wear their colours
+{ const _em = emit; emit = function (C, ev) { if (ev && C && ev.t === 'attack' && !ev.color && ev.who && C.units) { const u = byUid(C, ev.who), m = u && u.intent && u.intent.move; if (m && m.bolt && !ev.melee) ev.color = m.bolt === 'red' ? VOIDX.red : DEEP.blue; } return _em(C, ev); }; }
+
+// In the leader's fight, whoever joins the leader's side stands on the OUTSIDE of the back row (a gripping root, the cage, the Sentinel he calls): the game's usual place for a
+// newcomer is right behind the middle figure, and there its name and bars lay across the leader's own. A root that grows back takes its old place beside her as before.
+{ const _fs = freeSlot; freeSlot = function (side) { const i = _fs.apply(this, arguments); if (side < 0 || FIGHT.wide || !FIGHT.ctx || FIGHT.ctx.hubFight !== 'th_boss' || (i !== 3 && i !== 4)) return i;
+    const used = new Set(Object.entries(FIGHT.slot).filter(([uid]) => { const u = byUid(UI.C, uid); return u && u.side !== 'H' && !u.dead && !u.fled; }).map(([, k]) => k)); for (const k of [5, 6]) if (!used.has(k)) return k; return i; }; }
+
+// ---------- which leader, and where ----------
+// the party's side (deepquest.js: rgSide) is settled when it first comes into the Heart
+function rgHeartBoss(G) { const s = rgSide(G); return s === 'dryad' ? 'vorran' : 'syltre'; } // with the Lithari, or with neither: the Matriarch. With the dryads: the Elder.
+function rgHeartCrew(G) { return rgHeartBoss(G) === 'vorran' ? ['holdwarden', 'vorran', 'holdwarden'] : ['risenroot', 'syltre', 'risenroot']; }
+var RTG_HEART = { arena: [RTG.ax, RTG.az + 6.2], spot: 1.3, down: [RTG.ax + 0.0, RTG.az + 4.45] }; // the fight's middle (the party's line stands where it arrives), the leader's ground, the stair down behind it
+function rgHeartPosts() { const A = RTG_HEART.arena; return [1, 0, 2].map((i) => [A[0] + NSLOTS[i][0], A[1] + NSLOTS[i][1]]); } // the leader between its two (the row as the fight will have it)
+HUB_FIGHTS.th_boss = { enc: (G) => { const b = rgHeartBoss(G);
+    return b === 'vorran' ? { title: 'The Diamond Elder', terrain: 'cave', enemies: rgHeartCrew(G), kind: 'boss', deep: true, noScale: true, heartBoss: 'vorran', intro: 'The Elder lifts the diamond. His wardens lock shields before the stair.' }
+      : { title: 'Matriarch Syltre', terrain: 'cave', enemies: rgHeartCrew(G), kind: 'boss', deep: true, noScale: true, heartBoss: 'syltre', intro: 'The roots at the great crystal’s foot uncoil. The Matriarch does not look away from you.' }; },
+  win: (G, sum, notes) => { const b = rgHeartBoss(G); G.flags.rgHeartWon = b;
+    notes.push(b === 'vorran' ? 'The Elder’s diamond goes dark. Behind where he stood, a stair of cut stone goes down.' : 'Her roots let go of the great crystal’s foot. Behind where she stood, a stair of cut stone goes down.'); } };
+const RG_HEART_SAY = {
+  syltre_lithari: 'At the foot of the great crystal the roots are as thick as walls, and both storms break over them. A dryad crowned with antlers stands among them: the Matriarch. “The stone-folk sent you. They would starve their own home sooner than share what feeds it. Turn back, or feed it yourselves.”',
+  syltre_none: 'At the foot of the great crystal the roots are as thick as walls, and both storms break over them. A dryad crowned with antlers stands among them: the Matriarch. “You gave your word to no one. Then no one will come looking for you. The storm is ours.”',
+  vorran: 'At the foot of the great crystal, before a stair of cut stone, the Diamond Elder stands with two wardens. “You spoke with the roots, and you come here with their word in your mouth. I am the last who remembers what is under this floor. You will not pass me to it.”',
+};
+HUB_SCENES.rgHeartBoss = async (s) => { const G = UI.G; if (G.done.th_boss) return; const b = rgHeartBoss(G), side = rgSide(G), txt = b === 'vorran' ? RG_HEART_SAY.vorran : RG_HEART_SAY['syltre_' + (side === 'lithari' ? 'lithari' : 'none')];
+  const v = await pickModal(b === 'vorran' ? 'The Diamond Elder' : 'Matriarch Syltre', esc(txt) + `<br><br><span class="dim">The party is at ${partyAlive(G).map((h) => h.hp + '/' + heroMaxHp(h)).join(', ')} HP.</span>` + DQ_NOTE('Placeholder words. A boss fight.'),
+    [{ v: 'go', label: 'Fight', text: b === 'vorran' ? 'The Elder and two Hold Wardens.' : 'The Matriarch and her two Risen Roots.' }, { v: 'back', label: 'Step back', text: 'The way up is behind you. You can come back.' }], { noClose: true });
+  if (v !== 'go') return; EX.busy = false; return startFight3(HUB_FIGHTS.th_boss.enc(G), { hubFight: 'th_boss', post: EX.posts.th_leader, arena: RTG_HEART.arena.slice() }); };
+HUB_SCENES.rgStairDown = () => infoModal('The Stair Down', `<p class="lede">${esc('A stair of cut stone, older than the hold, goes down from the Heart into the dark under it. The air that comes up it is cold and tastes of rain.')}</p>${DQ_NOTE('Not built yet: the sealed room below, and the one who is bound there.')}`, 'Leave');
+// the Heart's own spots and figures (rootgate.js builds the place; these are added to it)
+{ const H4 = HUBS.theheart, A = RTG_HEART.arena, B = [A[0], A[1] - 1.15]; // (where the leader stands: the fight's middle slot)
+  H4.spots.push({ id: 'th_boss', kind: 'scene', scene: 'rgHeartBoss', x: B[0], z: B[1], r: RTG_HEART.spot, get label() { return UI.G && rgHeartBoss(UI.G) === 'vorran' ? 'The Diamond Elder' : 'Matriarch Syltre'; }, lx: B[0], lz: B[1] - 1.3, ly: 3.2, live: (G) => !G.done.th_boss });
+  H4.spots.push({ id: 'th_down', kind: 'scene', scene: 'rgStairDown', x: RTG_HEART.down[0], z: RTG_HEART.down[1], r: 0.9, label: 'The stair down', lx: RTG_STAIR[0], lz: RTG_STAIR[1], ly: 3.1, live: (G) => !!G.done.th_boss }); // (its name hangs over the stair-head: rootgate.js, RTG_STAIR)
+  H4.posts = Object.assign(H4.posts || {}, { th_leader: { get ids() { return UI.G ? rgHeartCrew(UI.G) : ['risenroot', 'syltre', 'risenroot']; }, get at() { return rgHeartPosts(); }, when: (G) => !G.done.th_boss } });
+  // the first time the party comes into the Heart: its side is settled, and (after the place's first look and the voice) the leader speaks
+  const _oe = H4.onEnter; H4.onEnter = async function (G) { G = G || UI.G; if (G && !G.flags.rgSideLock) { G.flags.rgSideLock = rgSide(G); if (typeof save === 'function') save(); }
+    const r = _oe ? await _oe.apply(this, arguments) : undefined; if (G && !G.flags.rgHeartMet && !G.done.th_boss) { G.flags.rgHeartMet = true; if (typeof save === 'function') save(); await HUB_SCENES.rgHeartBoss(); } return r; }; }
 // ---- fight3d.js ----
 // ================= FIGHT ON THE MAP: the demo's combat engine, played out by the puppets in the diorama =================
 const KIND_COLOR = { phys: '#ffb38a', magic: '#cfb8ff', buff: '#7fdc8a', heal: '#7fdc8a', debuff: '#ff8a8a', summon: '#c9e86a', execute: '#ff5a4a', ult: '#ffd27a' };
@@ -44414,6 +44826,37 @@ const PREVIEWS = {
         { label: 'The cracks widen', ev: [(C) => { const u = unit(C, J); u.cracks = 3; u.st.cracks = { n: 3 }; return [say(J, 'The cracks widen', 'break'), st(J)]; }], gap: 1.0 },
         { label: 'Storm Roar', ev: [(C) => { const u = unit(C, J); u.cracks = 3; u.st.cracks = { n: 3 }; return [st(J)]; }, [act(J, 'Storm Roar', 'magic'), bolt(J, H, { aoe: true }), ...H.map((h) => dmg(h, 2)), ...H.map((h) => say(h, 'Shock', 'ward'))]], gap: 0.6 },
         { label: 'Overload', ev: [(C) => { const u = unit(C, J); u.cracks = 5; u.st.cracks = { n: 5 }; return [say(J, 'It is coming apart', 'break'), st(J)]; }, [say(J, 'Overload', 'break'), bolt(J, H, { aoe: true }), ...H.map((h) => dmg(h, 4)), dmg(J, 8)], (C) => { const u = unit(C, J); u.cracks = 0; delete u.st.cracks; return [st(J)]; }], gap: 0.8 }] },
+    // (27 Dec, night) the Quiet's own: voidfoes.js
+    voidelem: { title: 'Void Elemental: its moves', party: ['warrior', 'mage', 'rogue'], foe: 'voidelem', spot: 'wd_warrior2', level: 5,
+      moves: (J, H) => { const R = '#ff5a7a', lash = (tg) => ({ t: 'attack', who: J, targets: tg, melee: false, dt: 'magic', color: R }); return [
+        { label: 'Void Lash', ev: [[act(J, 'Void Lash', 'magic'), lash([H[0], H[2] || H[0], H[0]]), dmg(H[0], 2), dmg(H[2] || H[0], 2), dmg(H[0], 2), say(H[0], 'Shock', 'ward')]] },
+        { label: 'Null Touch', ev: [[act(J, 'Null Touch', 'debuff'), lash([H[1] || H[0]]), dmg(H[1] || H[0], 2), say(H[1] || H[0], 'Backlash', 'break')], (C) => { unit(C, H[1] || H[0]).st.backlash = { d: 2 }; return [st(H[1] || H[0])]; }], gap: 0.8 },
+        { label: 'Hush', ev: [[say(J, 'Hush', 'violet'), { t: 'cast', who: J, targets: [H[1] || H[0]] }, say(H[1] || H[0], 'Silenced', 'violet')], (C) => { unit(C, H[1] || H[0]).st.silenced = { d: 2 }; return [st(H[1] || H[0])]; }], gap: 0.9 },
+        { label: 'Silence lifts', ev: [(C) => { const u = unit(C, H[1] || H[0]); delete u.st.silenced; delete u.st.backlash; return [say(H[1] || H[0], 'Silence lifts', 'dim'), st(H[1] || H[0])]; }], gap: 0.7 },
+        { label: 'It reforms', ev: [(C) => { const u = unit(C, J); u.reformed = true; return [say(J, 'It reforms', 'break'), st(J)]; }], gap: 1.2 }]; } },
+    echo: { title: 'Echo: its moves', party: ['warrior', 'mage', 'rogue'], foe: 'echo', spot: 'wd_warrior2', level: 5,
+      moves: (J, H) => [
+        { label: 'Resonant Blades', ev: [[act(J, 'Resonant Blades', 'phys'), { t: 'attack', who: J, targets: [H[0]], melee: true, dt: 'phys' }, dmg(H[0], 4, 'phys')]] },
+        { label: 'Echo: Bolt', ev: [[act(J, 'Echo: Bolt', 'magic'), { t: 'attack', who: J, targets: [H[1] || H[0]], melee: false, dt: 'magic' }, dmg(H[1] || H[0], 3)]] },
+        { label: 'Echo: Nova', ev: [[act(J, 'Echo: Nova', 'magic'), { t: 'attack', who: J, targets: H, melee: false, dt: 'magic', aoe: true }, ...H.map((h) => dmg(h, 3))]] },
+        { label: 'Echo: a heal', ev: [[act(J, 'Echo: Mend', 'heal'), { t: 'cast', who: J, targets: [J], heal: true }, { t: 'heal', target: J, v: 3 }]], gap: 0.8 },
+        { label: 'Out of tune', ev: [[say(J, 'Out of tune +2', 'break'), dmg(J, 7)]], gap: 0.8 }] },
+    // (28 Dec) the Heart's two leaders: heartfoes.js
+    vorran: { title: 'The Diamond Elder Vorran: his moves', party: ['warrior', 'mage', 'rogue'], foe: 'vorran', spot: 'wd_warrior2', level: 5,
+      moves: (J, H) => { const lance = (tg, aoe) => ({ t: 'attack', who: J, targets: tg, melee: false, dt: 'magic', color: '#cfe0ff', aoe: !!aoe }); return [
+        { label: 'Prism Lance', ev: [[act(J, 'Prism Lance', 'magic'), lance([H[0]]), dmg(H[0], 6)], H.length > 1 ? [lance(H.slice(1), true), ...H.slice(1).map((h) => dmg(h, 2))] : []], gap: 0.25 },
+        { label: 'Diamond Cage', ev: [(C) => { if (heartCage(C)) return [say(J, 'One cage at a time', 'dim')]; const k = C.ev.length; emit(C, { t: 'callout', target: J, text: 'Diamond Cage', cls: 'violet' }); emit(C, { t: 'cast', who: J, targets: [H[0]] }); heartCageOn(C, unit(C, J), unit(C, H[0])); return C.ev.splice(k); }], gap: 1.0 },
+        { label: 'The cage breaks', ev: [(C) => { const p = heartCage(C), h = unit(C, H[0]); if (!p) return [say(J, 'No cage stands', 'dim')]; p.hp = 0; p.dead = true; delete h.st.caged; delete h.st.stun; return [{ t: 'death', target: p.uid }, say(H[0], 'Free!', 'gold'), st(H[0])]; }], gap: 0.8 },
+        { label: 'Facet', ev: [(C) => { const u = unit(C, J), k = C.ev.length; u.ward = Math.max(0, u.ward - 2); doSec(C, u, ENEMIES.vorran.sec[0], {}); return C.ev.splice(k); }], gap: 0.8 },
+        { label: 'Call the Hold', ev: [(C) => { const u = unit(C, J); if (u.called) return [say(J, 'He has called', 'dim')]; u.called = true; const k = C.ev.length, s2 = spawnEnemy(C, 'ironvein'); if (!s2) return [say(J, 'Call the Hold', 'break')]; emit(C, { t: 'callout', target: J, text: 'Call the Hold', cls: 'break' }); emit(C, { t: 'summon', unit: s2.uid }); s2.actedRound = true; s2.intent = rollIntent(C, s2, true); emit(C, { t: 'intents' }); return C.ev.splice(k); }], gap: 1.0 }]; } },
+    syltre: { title: 'Matriarch Syltre: her moves', party: ['warrior', 'mage', 'rogue'], foe: 'syltre', spot: 'wd_warrior2', level: 5,
+      moves: (J, H) => [
+        { label: 'Thorn Volley', ev: [[act(J, 'Thorn Volley', 'phys'), { t: 'attack', who: J, targets: H, melee: false, dt: 'phys', aoe: true }, ...H.map((h) => dmg(h, 3, 'phys')), ...H.map((h) => say(h, 'Bleeding', 'break'))]] },
+        { label: 'A root rises', ev: [(C) => { if (heartRoots(C).length >= 2) return [say(J, 'Two roots stand', 'dim')]; const k = C.ev.length, s2 = spawnEnemy(C, 'risenroot'); if (!s2) return [say(J, 'No room', 'dim')]; emit(C, { t: 'summon', unit: s2.uid }); emit(C, { t: 'callout', target: s2.uid, text: 'A root rises', cls: 'venom' }); s2.actedRound = true; s2.intent = rollIntent(C, s2, true); emit(C, { t: 'intents' }); return C.ev.splice(k); }], gap: 1.0 },
+        { label: 'She drinks', ev: [(C) => { const n = Math.max(1, heartRoots(C).length); return [say(J, 'She drinks', 'heal'), { t: 'heal', target: J, v: 3 * n }]; }], gap: 0.8 },
+        { label: 'Drinks the Storm', ev: [(C) => { const u = unit(C, J); u.st.charged = { d: 99 }; return [say(J, 'Drinks the Storm', 'break'), st(J)]; }], gap: 1.0 },
+        { label: 'Aether Bolt', ev: [[act(J, 'Aether Bolt', 'magic'), bolt(J, H, { aoe: true }), ...H.map((h) => dmg(h, 3))]] },
+        { label: 'Void Bolt', ev: [[act(J, 'Void Bolt', 'magic'), bolt(J, [H[0]], { color: '#ff5a7a' }), dmg(H[0], 7)]] }] },
   }); }
 async function previewRun(P) {
   const say = (t) => { const L = $('#load2'); if (L) { L.hidden = false; L.textContent = t; } };
