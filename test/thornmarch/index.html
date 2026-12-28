@@ -40722,6 +40722,224 @@ function rgSideProps(lv) { const Y = RTG.Y[lv], P = [], flat = (t, x, z, k, v, o
     CROSSWAY.stones.forEach((q, i) => lay('storm_stone', q[0], q[1], q[2], i)); lay('storm_ring', CROSSWAY.ring[0], CROSSWAY.ring[1], 1.0, 0); const e = CROSSWAY.end;
     P.push({ t: 'storm_coffer', x: e[0], z: e[1], v: 0, k: 1, lean: 0.04, hideIf: (G) => crossed(G) }, { t: 'storm_coffer', x: e[0], z: e[1], v: 1, k: 1, lean: 0.04, hideIf: (G) => !crossed(G) }); }
   return P; }
+// ---- deeploot.js ----
+// deeploot.js (28 Dec): the first of the Thornspire's loot, and where and how each piece is got.
+// V, 27 Dec 22:48: "Build the puzzles and side challengers and loot pool where and how get can add in more or rest after". The sixth of the six parts of that note.
+// V, 26 Dec: "Would need to also create a hefty loot pool and gear can make some new mechanics. Would also perhaps incorporate some gear like we had with if your spirit is highest
+// then x effect or soemthing, can also create new items that if you have haste for example then this happens or can do this. Items that work of perhaps hp pool or if have this
+// amount then this happens. I want about 30 new sets of gear from this epic dungeon." and (07:21) "Yes let's have new 30 weapons I will add the legendary gear in my self why you
+// suggested is placeholder I'll also add non-class set items that you can get from this dungeon".
+//
+// The proposal page lists 49 pieces. BUILT HERE: nineteen of them, so that every place under the Thornspire gives something: seventeen that need no rule the game lacks (the page's
+// own list, "Already in the game, so no new rule"), and two whose new rule was small (the Mantle of the Quiet: immune to two statuses the Void Elemental already gives; the Aether
+// Palm-Stone, without its pair). The other thirty stay proposals: sixteen need rules that are not written yet (the page lists them), eight need none and can go in next (Thorn &
+// Thunder, Galeglass Stars, Galewoven Cloak, Glasswing Falchion, Gate-Lintel Maul, Quartz Reckoner, Spun-Glass Robes, Heartstone of the Hold), three wait on the Charged Dryad and
+// Naleth, the two legendaries are V's to write, and the Bloodroot Bracer waits on its new effect.
+// Every name, number, requirement and price is a PLACEHOLDER until V's OK. MINE, beyond the page's own lines:
+//   where each is got, and how (DEEP_LOOT below): the page only names a place and a source for each;
+//   "your highest stat" counts ties, as the Urn of the Ravenous Spirit's test does;
+//   "while you are Hasted" means Hasted now, not Haste that starts next round;
+//   Galeglass Blades: "when you defeat an enemy with them" is any kill credited to the hero while they are in hand;
+//   Quartz Greatblade: the one enemy beside the target that takes the 2 is the one with the least HP;
+//   Glass-Sight Crossbow: every shot marks its target, so each later shot at the same enemy has the +1;
+//   Faceted Ward-Stone: its 2 magic is a hit that the attacker's own Ward can stop;
+//   Vorran's Prism: Facet rides on the Prism's own attack, not on Prism Lance; after Prism Lance the Prism's own attack rests a round (Exertion, as the Thorn Arc has it);
+//   the Aether Palm-Stone is built alone: its pair, the Void Palm-Stone, needs Backlash on enemies, which is not written.
+const DLX = { weak: 2, slow: 2, sinew: 1, sight: 1, gale: 1, fistPer: 3, fistCap: 3, singCap: 2, quartz: 2, drink: 1, drinkHeal: 1, drinkCap: 2, facet: 2, lance: 4, lanceSide: 2, lanceCd: 2,
+  lens: 2, hollow: 1, crook: 1, sweep: 2, plateHp: 10, ankHit: 1, wardstone: 2 };
+const DL_PH = ' (Placeholder)';
+const DL_STATS = ['might', 'finesse', 'wits', 'lore', 'spirit'];
+const dlTop = (h, k) => { if (!h) return false; const v = heroSkill(h, k); return DL_STATS.every((s) => heroSkill(h, s) <= v); }; // ties count
+const dlW = (u) => (u && u.weapons ? wpn(u) : null);                 // the weapon in hand
+const dlHasted = (u) => !!(u && u.st && u.st.haste && !u.st.haste.pend);
+const dlOtherElem = (u, t) => { const own = u.elem && ELEMENTS[u.elem] ? ELEMENTS[u.elem].st : null; return !!(t && t.st && Object.values(ELEMENTS).some((e) => e.st !== own && t.st[e.st])); };
+
+Object.assign(ITEMS, {
+  // ---------- the Rootways ----------
+  blowpipe: { slot: 'weapon', name: 'Rootblind Blowpipe', named: true, cat: 'Ranged', dmg: 2, dt: 'phys', range: 'ranged', req: { wits: 5 }, price: 120, dlPipe: true,
+    text: `A hollow root and a pouch of thorn darts. A dart that lands Weakens the target until the end of next round. If Wits is your highest stat: a dart that lands on an enemy already Weakened also Slows it. Tenacity blocks each.` + DL_PH },
+  blindfold: { slot: 'trinket', name: 'Rootblind Blindfold', named: true, price: 130, dlBlind: true,
+    text: 'A strip of living root worn over the eyes; you learn to listen. If Spirit is your highest stat: at the start of each round, the enemy with the most HP shows who it will target.' + DL_PH },
+  sapcrook: { slot: 'weapon', name: 'Sapwood Crook', named: true, cat: 'Staff', dmg: 3, dt: 'phys', range: 'melee', req: { spirit: 5 }, price: 140, dlCrook: true,
+    text: `A crook of green wood that never dried; the sap still moves in it. If Spirit is your highest stat: at the end of each round it heals ${DLX.crook}. At half HP or less it heals you; otherwise, the ally with the least HP.` + DL_PH },
+  eelglaive: { slot: 'weapon', name: 'Eel-Fin Glaive', named: true, cat: 'Heavy', dmg: 4, dt: 'phys', range: 'melee', req: { finesse: 6 }, price: 150, reach: true, dlGlaive: true,
+    text: `A long pole with a blade cut from an arc eel’s back fin. It reaches Out of Reach foes. While you are Hasted, your core attack with it sweeps: ${DLX.sweep} to each enemy beside the target as well.` + DL_PH },
+  sinewbow: { slot: 'weapon', name: 'Arc-Eel Sinew Bow', named: true, cat: 'Ranged', dmg: 3, dt: 'phys', range: 'ranged', req: { finesse: 6 }, price: 140, dlSinew: true,
+    text: `A short bow strung with eel sinew that never stops humming. Your first hit with it each fight Shocks. An arrow that lands on a Shocked enemy also deals ${DLX.sinew} to each enemy beside it. Tenacity blocks the Shock.` + DL_PH },
+  // ---------- the Glass Caverns ----------
+  glasssight: { slot: 'weapon', name: 'Glass-Sight Crossbow', named: true, cat: 'Ranged', dmg: 2, dt: 'phys', range: 'ranged', req: { wits: 5 }, price: 130, dlSight: true,
+    text: `A crossbow with a lens of crawler crystal. If Wits is your highest stat: the enemy you shoot shows who it will target this round, and your next shot at that enemy deals +${DLX.sight}.` + DL_PH },
+  galeglass: { slot: 'weapon', name: 'Galeglass Blades', named: true, cat: 'Dual wield', dmg: 2, dt: 'phys', range: 'melee', req: { finesse: 6 }, price: 150, dlGale: true,
+    text: `Two knives of storm-glass. While you are Hasted, your core attack strikes a second time for ${DLX.gale}. When you defeat an enemy with them, you are Hasted next round.` + DL_PH },
+  anklet: { slot: 'trinket', name: 'Galewind Anklet', named: true, price: 130, dlAnklet: true,
+    text: `When you become Hasted, you gain a Guard. While you are Hasted, your first hit each round deals +${DLX.ankHit}.` + DL_PH },
+  hollowglass: { slot: 'weapon', name: 'Hollow-Glass Staff', named: true, cat: 'Staff', dmg: 3, dt: 'magic', range: 'ranged', req: { lore: 5 }, price: 150, dlHollow: true,
+    text: `Blown glass with nothing inside but a hum. While you are at full HP, its hits deal +${DLX.hollow}. The first time each fight you drop to half HP or less, it sings: you gain a Ward and are Hasted next round.` + DL_PH },
+  collisionlens: { slot: 'weapon', name: 'Collision Lens', named: true, cat: 'Weapon + focus', dmg: 2, dt: 'magic', range: 'ranged', req: { lore: 5 }, price: 160, attuned: true, dlLens: true,
+    text: `Two glasses in one frame, one blue and one red, that will not sit still together. Strikes with your attuned element. Your hits with it deal +${DLX.lens} to an enemy carrying another element’s status: Burn, Chill, Shock, Weaken, Poison, Grounded or Drenched, whichever is not your own element’s.` + DL_PH },
+  // ---------- the Lithari hold ----------
+  holdsinger: { slot: 'weapon', name: 'Hold-Singer’s Staff', named: true, cat: 'Staff', dmg: 3, dt: 'magic', range: 'ranged', req: { lore: 5 }, price: 140, dlSinger: true,
+    text: `A rod of banded stone the Lithari sing through; it hums back. If Lore is your highest stat: your hits with it deal +1 for each ally who holds a Guard or a Ward (up to +${DLX.singCap}).` + DL_PH },
+  quartzblade: { slot: 'weapon', name: 'Quartz Greatblade', named: true, cat: 'Heavy', dmg: 5, dt: 'phys', range: 'melee', req: { might: 6 }, price: 160, exert: true, dlQuartz: true,
+    text: `A slab of quartz with an edge on it. Exertion: its attack rests next round. If Might is your highest stat: its hits also deal ${DLX.quartz} to one enemy beside the target.` + DL_PH },
+  facetplate: { slot: 'gear', name: 'Hold-Warden’s Faceted Plate', named: true, gCap: 4, wCap: 1, g0: 2, w0: 0, req: { might: 6 }, price: 160, dlPlate: true,
+    text: `Unbroken: at the start of each round, if you have ${DLX.plateHp} HP or more, you gain a Guard.` + DL_PH },
+  wardstone: { slot: 'trinket', name: 'Faceted Ward-Stone', named: true, price: 140, dlWardstone: true,
+    text: `If Lore is your highest stat: when one of your Wards blocks a hit, the attacker takes ${DLX.wardstone} magic (once a round).` + DL_PH },
+  // ---------- the Quiet ----------
+  crackfists: { slot: 'weapon', name: 'Stormcracked Fists', named: true, cat: 'Dual wield', dmg: 3, dt: 'phys', range: 'melee', req: { might: 5 }, price: 140, dlFists: true,
+    text: `Stone knuckles split by the storm. Your hits with them deal +1 for every ${DLX.fistPer} HP you are missing (up to +${DLX.fistCap}).` + DL_PH },
+  quietmantle: { slot: 'gear', name: 'Mantle of the Quiet', named: true, gCap: 1, wCap: 3, g0: 0, w0: 2, req: { spirit: 4 }, price: 150, dlMantle: true,
+    text: 'Immune to Silence and to Backlash.' + DL_PH },
+  // ---------- the leaders and Orrum ----------
+  vorranprism: { slot: 'weapon', name: 'Vorran’s Prism', named: true, cat: 'Weapon + focus', dmg: 3, dt: 'magic', range: 'ranged', req: { lore: 6 }, price: 200, dlPrism: true,
+    text: `Facet: when one of your Wards blocks a hit, your next hit with it deals +${DLX.facet}. Prism Lance (main action, Exertion, ${DLX.lanceCd}-round cooldown): ${DLX.lance} magic to one enemy; if you hold a Ward, ${DLX.lanceSide} magic to each enemy beside it as well. The Prism’s own attack rests next round.` + DL_PH },
+  stormdrinker: { slot: 'weapon', name: 'Syltre’s Storm-Drinker', named: true, cat: 'Staff', dmg: 3, dt: 'magic', range: 'ranged', req: { spirit: 6 }, price: 200, dlDrinker: true,
+    text: `Your hits with it deal +${DLX.drink} to a Shocked enemy. Whenever an enemy becomes Shocked, you heal ${DLX.drinkHeal} (up to ${DLX.drinkCap} a round).` + DL_PH },
+  aetherstone: { slot: 'trinket', name: 'Aether Palm-Stone', named: true, price: 200, startHaste: true, dlAether: true,
+    text: 'The blue stone from Orrum’s left palm. Hasted in round 1 of every fight. While you are Hasted, your hits Shock. Tenacity blocks it.' + DL_PH },
+});
+const DEEP_PIECES = ['blowpipe', 'blindfold', 'sapcrook', 'eelglaive', 'sinewbow', 'glasssight', 'galeglass', 'anklet', 'hollowglass', 'collisionlens', 'holdsinger', 'quartzblade', 'facetplate', 'wardstone', 'crackfists', 'quietmantle', 'vorranprism', 'stormdrinker', 'aetherstone'];
+
+// ================= in fights =================
+{
+  // damage bonuses, inside hit()'s modifiers like the other gear's (plain hits get none)
+  const _ib = itemHitBonus; itemHitBonus = function (C, u, t, o) {
+    let d = _ib(C, u, t, o); if (!u || !u.h || !t) return d; const W = dlW(u);
+    if (W && o.weapon) {
+      if (W.dlFists) d += Math.min(DLX.fistCap, Math.floor(Math.max(0, u.maxHp - u.hp) / DLX.fistPer));
+      if (W.dlSinger && dlTop(u.h, 'lore')) d += Math.min(DLX.singCap, heroesUp(C).filter((a) => a !== u && (a.guard > 0 || a.ward > 0)).length);
+      if (W.dlDrinker && t.st && t.st.shock) d += DLX.drink;
+      if (W.dlLens && dlOtherElem(u, t)) d += DLX.lens;
+      if (W.dlHollow && u.hp >= u.maxHp) d += DLX.hollow;
+      if (W.dlSight && t.dlSight === u.uid) d += DLX.sight;
+      if (W.dlPrism && u.dlFacet) d += DLX.facet;
+    }
+    if (u.h.trinket === 'anklet' && dlHasted(u) && u.dlAnkR !== C.round) d += DLX.ankHit;
+    return d;
+  };
+  // around every hit: what was true before it, what a Ward stopped, what the wielder's own hit spends, and the second strike
+  const _h = hit; hit = function (C, src, tgt, o) {
+    o = o || {}; const heroSrc = !!(src && isHero(src) && src.h), W = heroSrc ? dlW(src) : null, n0 = C.ev ? C.ev.length : 0;
+    if (heroSrc && tgt && tgt.st) { o.dlWasShock = !!tgt.st.shock; o.dlWasWeak = !!tgt.st.weaken; }
+    const hadSight = !!(W && W.dlSight && o.weapon && tgt && tgt.dlSight === src.uid), hadFacet = !!(W && W.dlPrism && o.weapon && src.dlFacet), ankNow = heroSrc && src.h.trinket === 'anklet' && !o.plain && dlHasted(src);
+    const r = _h(C, src, tgt, o);
+    if (ankNow) src.dlAnkR = C.round;                                                       // the Anklet's +1 is the round's first hit only
+    if (hadFacet) src.dlFacet = false;                                                      // Facet is spent on the hit it rode
+    if (W && W.dlSight && o.weapon && tgt && isEnemy(tgt) && up(tgt) && dlTop(src.h, 'wits')) { tgt.dlSight = src.uid; if (!tgt.revealed) { revealTargets(C, tgt); emit(C, { t: 'intents' }); } } // every shot marks, and shows the target for the round
+    else if (hadSight && tgt && !up(tgt)) delete tgt.dlSight;
+    // a hero's Ward stopped it: Vorran's Prism is charged, the Ward-Stone answers
+    if (tgt && isHero(tgt) && tgt.h && C.ev && C.ev.slice(n0).some((e) => e && e.t === 'block' && e.target === tgt.uid && e.kind === 'ward')) {
+      const TW = dlW(tgt); if (TW && TW.dlPrism && up(tgt) && !tgt.dlFacet) { tgt.dlFacet = true; emit(C, { t: 'callout', target: tgt.uid, text: 'Facet', cls: 'gold' }); }
+      if (tgt.h.trinket === 'wardstone' && up(tgt) && dlTop(tgt.h, 'lore') && tgt.dlWsR !== C.round && src && isEnemy(src) && up(src) && !C.result) {
+        tgt.dlWsR = C.round; emit(C, { t: 'callout', target: src.uid, text: 'Ward-Stone', cls: 'violet' }); const rr = _h(C, tgt, src, { dmg: DLX.wardstone, dt: 'magic', plain: true, noAmbush: true }); if (rr && rr.killed) heroKill(C, tgt, src, 'wardstone'); } }
+    // the Hollow-Glass Staff sings the first time its wielder is at half HP or less
+    if (tgt && isHero(tgt)) dlSing(C, tgt);
+    // Galeglass Blades: Hasted, the core attack strikes a second time
+    if (W && W.dlGale && o.isCore && !o.dlSecond && dlHasted(src) && tgt && up(tgt) && up(src) && !C.result) {
+      emit(C, { t: 'callout', target: tgt.uid, text: 'Second strike', cls: 'dim' }); const r2 = hit(C, src, tgt, { dmg: DLX.gale, dt: 'phys', attack: true, melee: true, plain: true, noAmbush: true, dlSecond: true }); if (r2 && r2.killed) heroKill(C, src, tgt, 'galeglass'); }
+    return r;
+  };
+  // after a hit that landed
+  const _ah = afterHeroHit; afterHeroHit = function (C, src, tgt, o, res) {
+    _ah(C, src, tgt, o, res); const W = dlW(src); if (!src || !src.h || !tgt || C.result) return;
+    if (W && o.weapon && isEnemy(tgt)) {
+      if (W.dlPipe && up(tgt)) { addSt(C, src, tgt, 'weaken', { d: DLX.weak }); if (o.dlWasWeak && dlTop(src.h, 'wits') && up(tgt)) addSt(C, src, tgt, 'slow', { d: DLX.slow }); }
+      if (W.dlSinew) { if (o.dlWasShock) for (const e of adjacentOf(C, tgt).filter((x) => up(x))) { if (C.result) break; const r = hit(C, src, e, { dmg: DLX.sinew, dt: 'phys', plain: true, noAmbush: true }); if (r && r.killed) heroKill(C, src, e, 'sinewbow'); }
+        if (!src.dlSinewDone) { src.dlSinewDone = true; if (up(tgt)) addSt(C, src, tgt, 'shock', {}); } }
+      if (W.dlQuartz && dlTop(src.h, 'might')) { const e = adjacentOf(C, tgt).filter((x) => up(x)).sort((a, b) => a.hp - b.hp)[0]; if (e && !C.result) { const r = hit(C, src, e, { dmg: DLX.quartz, dt: 'phys', plain: true, noAmbush: true }); if (r && r.killed) heroKill(C, src, e, 'quartzblade'); } }
+      if (W.dlGlaive && o.isCore && dlHasted(src)) for (const e of adjacentOf(C, tgt).filter((x) => up(x))) { if (C.result) break; const r = hit(C, src, e, { dmg: DLX.sweep, dt: 'phys', plain: true, noAmbush: true }); if (r && r.killed) heroKill(C, src, e, 'eelglaive'); }
+    }
+    if (src.h.trinket === 'aetherstone' && !o.plain && dlHasted(src) && isEnemy(tgt) && up(tgt)) addSt(C, src, tgt, 'shock', {});
+  };
+  // Galeglass Blades: a kill while they are in hand, and the wielder is Hasted next round
+  const _hk = heroKill; heroKill = function (C, u, t, src) {
+    const fresh = !!(t && t.dead && !t.killCredited); _hk(C, u, t, src);
+    if (fresh && u && isHero(u) && t.killCredited && dlW(u) && dlW(u).dlGale && up(u) && !C.result) addSt(C, u, u, 'haste', { d: 2 });
+  };
+  // statuses: the Mantle's immunities; the Storm-Drinker's draught; the Anklet's Guard
+  const _as = addSt; addSt = function (C, src, tgt, k, o) {
+    if ((k === 'silenced' || k === 'backlash') && tgt && isHero(tgt) && up(tgt) && tgt.h && tgt.h.gear === 'quietmantle') { emit(C, { t: 'callout', target: tgt.uid, text: 'Immune', cls: 'dim' }); return false; }
+    const wasShock = !!(tgt && tgt.st && tgt.st.shock), wasHaste = !!(tgt && tgt.st && tgt.st.haste);
+    const r = _as(C, src, tgt, k, o);
+    if (r && k === 'shock' && !wasShock && tgt && isEnemy(tgt) && C && !C.result) for (const h of heroesUp(C)) { const W = dlW(h); if (!W || !W.dlDrinker) continue; if (h.dlDrR !== C.round) { h.dlDrR = C.round; h.dlDrN = 0; } if (h.dlDrN < DLX.drinkCap && h.hp < h.maxHp) { h.dlDrN++; healU(C, h, h, DLX.drinkHeal); } }
+    if (r && k === 'haste' && !wasHaste && tgt && isHero(tgt) && tgt.h && tgt.h.trinket === 'anklet' && up(tgt)) gainGuard(C, tgt, 1);
+    return r;
+  };
+  // the fight's start: Haste a hero starts with counts as becoming Hasted (the Anklet)
+  const _f2 = fightStart2; fightStart2 = function (C) { _f2(C); for (const u of heroesUp(C)) if (u.h && u.h.trinket === 'anklet' && u.st.haste) gainGuard(C, u, 1); };
+  // each round's start: the Faceted Plate's Guard; the Blindfold's listening; the Staff may sing for damage that was no hit
+  const _rs = roundStartHooks; roundStartHooks = function (C) {
+    _rs(C); if (C.result) return;
+    for (const u of heroesUp(C)) { if (!u.h) continue;
+      if (u.h.gear === 'facetplate' && u.hp >= DLX.plateHp) gainGuard(C, u, 1);
+      dlSing(C, u);
+      if (u.h.trinket === 'blindfold' && dlTop(u.h, 'spirit')) { const e = enemies(C).filter((x) => x.intent && x.intent.targets && x.intent.targets.length).sort((a, b) => b.hp - a.hp)[0]; if (e && !intentRevealed(C, e)) { revealTargets(C, e); emit(C, { t: 'callout', target: e.uid, text: 'Heard', cls: 'dim' }); emit(C, { t: 'intents' }); } } }
+  };
+  // each round's end: the Sapwood Crook's sap
+  const _re = roundEndHooks; roundEndHooks = function (C) {
+    _re(C); if (C.result) return;
+    for (const u of heroesUp(C)) { const W = dlW(u); if (!W || !W.dlCrook || !u.h || !dlTop(u.h, 'spirit')) continue;
+      const t = u.hp <= u.maxHp / 2 ? u : heroesUp(C).filter((a) => a !== u && a.hp < a.maxHp).sort((a, b) => hpPct(a) - hpPct(b))[0] || (u.hp < u.maxHp ? u : null); if (t) healU(C, u, t, DLX.crook); }
+  };
+}
+function dlSing(C, u) { const W = dlW(u); if (!W || !W.dlHollow || u.dlSung || !up(u) || u.hp > u.maxHp / 2 || C.result) return; u.dlSung = true; emit(C, { t: 'callout', target: u.uid, text: 'It sings', cls: 'gold' }); gainWard(C, u, 1); addSt(C, u, u, 'haste', { d: 2 }); }
+
+// ---------- Vorran's Prism: Prism Lance (the Thorn Arc's pattern for a weapon's own action) ----------
+defAbil('prismlance', { name: 'Prism Lance', act: 'main', cd: DLX.lanceCd, tgt: 'enemy', range: 'weapon', kind: 'magic', wact: true,
+  avail: (C, u) => !!(wpn(u) && wpn(u).dlPrism),
+  text: () => `Exertion, ${DLX.lanceCd}-round cooldown. ${DLX.lance} magic to one enemy; if you hold a Ward, ${DLX.lanceSide} magic to each enemy beside it as well. The Prism’s own attack rests next round.`,
+  use: (C, u, t) => { const side = u.ward > 0 ? adjacentOf(C, t).filter((e) => up(e)) : [];
+    emit(C, { t: 'attack', who: u.uid, targets: [t.uid].concat(side.map((e) => e.uid)), melee: false, dt: 'magic', color: '#cfe0ff' });
+    { const r = hit(C, u, t, { dmg: DLX.lance, dt: 'magic', attack: true, ranged: true }); if (r && r.killed) heroKill(C, u, t, 'prismlance'); }
+    for (const e of side) { if (!up(e) || C.result) continue; const r = hit(C, u, e, { dmg: DLX.lanceSide, dt: 'magic', attack: true, ranged: true }); if (r && r.killed) heroKill(C, u, e, 'prismlance'); }
+    u.exertNext = true; } });
+{ const _hal = heroActionList; heroActionList = function (C, u) { const out = _hal(C, u); const ab = ABIL.prismlance; if (ab && ab.avail(C, u) && !out.includes(ab)) out.push(ab); return out; }; }
+{ const _ab = abilBlock; abilBlock = function (C, u, ab) { if (ab && ab.id === 'attack' && wpn(u) && wpn(u).dlPrism && u.exertRound === C.round && !u.acted.main) return 'Exerted'; return _ab(C, u, ab); }; }
+if (typeof urnActions === 'function') { const _ua = urnActions; urnActions = function (h) { const ids = _ua(h); for (const wn of [h.weapon, h.weapon2]) if (wn && ITEMS[wn] && ITEMS[wn].dlPrism && !ids.includes('prismlance')) ids.push('prismlance'); return ids; }; }
+if (typeof vdWrap === 'function') vdWrap(ABIL.prismlance);
+
+// ================= where each is got, and how =================
+// One piece from each source, once a run. Where a source has more than one piece the run's seed picks; a named piece the party already holds is never given twice.
+//   a fight on the path             one of its own foes' pieces, with the fight's other rewards
+//   Rhalek's test                   one of the hold's four, for passing
+//   the Diamond Elder, task taken   he has two more of the hold's four brought out: the party takes one (it may wait)
+//   the hold taken by force         one of the hold's four, from the court's last guard
+//   Matriarch Syltre                her Storm-Drinker;   the Diamond Elder Vorran   his Prism   (wherever each is fought)
+//   Orrum                           the Aether Palm-Stone
+//   the six off the paths           the nest: the Eel-Fin Glaive; the knot: the Sapwood Crook; the Storm-Table: the Collision Lens; the kept crystal: the Hollow-Glass Staff;
+//                                   the mirror's vault: the Mantle of the Quiet; the storm crossing: nothing yet (its piece, the Current-Runner's Hooks, needs a rule not written)
+const DL_HOLD = ['holdsinger', 'quartzblade', 'facetplate', 'wardstone'];
+const DEEP_LOOT = {
+  rw1: { how: 'On the Rootblind Dryads.', pool: ['blowpipe', 'blindfold'] }, rw2: { how: 'Strung from the Arc Eels.', pool: ['sinewbow'] },
+  gc1: { how: 'Cut from a Glassback’s shell.', pool: ['glasssight'] }, gc2: { how: 'Left where the Lightning Elemental came apart.', pool: ['galeglass', 'anklet'] },
+  tq1: { how: 'Among the shards on the ledge.', pool: ['crackfists'] },
+  gc_test: { how: 'Rhalek’s, for passing his test.', pool: DL_HOLD }, gc_hold2: { how: 'From the hold’s armoury, taken.', pool: DL_HOLD }, elder: { how: 'From the hold’s armoury, given.', pool: DL_HOLD },
+  boss_syltre: { how: 'The Matriarch’s own.', pool: ['stormdrinker'] }, boss_vorran: { how: 'The Diamond Elder’s own.', pool: ['vorranprism'] }, or_boss: { how: 'From Orrum’s left palm.', pool: ['aetherstone'] },
+  pz_nest: { how: 'In the nest.', pool: ['eelglaive'] }, pz_roots: { how: 'Behind the knot.', pool: ['sapcrook'] }, pz_table: { how: 'In the table’s drawer.', pool: ['collisionlens'] },
+  pz_guard: { how: 'At the kept crystal’s foot.', pool: ['hollowglass'] }, pz_runes: { how: 'In the mirror’s vault.', pool: ['quietmantle'] }, pz_cross: { how: '', pool: [] },
+};
+function dlOwned(G) { const S = new Set(); for (const h of G.party || []) for (const k of ['weapon', 'weapon2', 'gear', 'trinket']) if (h[k]) S.add(h[k]); for (const b of G.bag || []) if (b && b.item) S.add(b.item); return S; }
+function dlState(G) { G.deep = G.deep || {}; G.deep.loot = G.deep.loot || {}; return G.deep.loot; }
+const dlSalt = (key) => { let h = 0xD100; for (let i = 0; i < key.length; i++) h = (Math.imul(h, 31) + key.charCodeAt(i)) | 0; return h >>> 0; };
+// what a source could give this party now, in the run's own order (pieces it holds, or has been given from another source, are left out)
+function deepLootPool(G, key) { const src = DEEP_LOOT[key]; if (!src) return []; const L = dlState(G), have = dlOwned(G), given = new Set(Object.values(L)); const P = src.pool.filter((id) => ITEMS[id] && !have.has(id) && !given.has(id));
+  const R = dgRng(G, dlSalt(key)); return P.map((id) => [R(), id]).sort((a, b) => a[0] - b[0]).map((a) => a[1]); }
+// a source's one piece: given once
+function deepLootFor(G, key) { const L = dlState(G); if (L[key] || !DEEP_LOOT[key]) return []; const P = deepLootPool(G, key); if (!P.length) { L[key] = 'none'; return []; } L[key] = P[0]; return [{ item: P[0] }]; }
+// the fights: the piece comes with the fight's other rewards
+{ const hook = (id, keyOf) => { const F = HUB_FIGHTS[id]; if (!F || F.dlHooked) return; F.dlHooked = true; const win0 = F.win;
+    F.win = function (G, sum, notes) { const r = win0 ? win0.apply(this, arguments) : undefined; if (UI.C && UI.C.guardLost) return r; const key = keyOf ? keyOf(G) : id; if (!key) return r;
+      for (const e of deepLootFor(G, key)) { sum.items = sum.items || []; sum.items.push(e); if (notes) notes.push(`${DEEP_LOOT[key].how} (Placeholder: where each piece is got is mine.)`); } return r; }; }; // (the win window names the piece itself, under Loot)
+  for (const id of ['rw1', 'rw2', 'gc1', 'gc2', 'tq1', 'gc_test', 'gc_hold2', 'or_boss']) hook(id);
+  hook('th_boss', (G) => (G.flags.rgHeartWon ? 'boss_' + G.flags.rgHeartWon : null)); hook('or_after', (G) => (G.flags.rgAfterWon ? 'boss_' + G.flags.rgAfterWon : null)); }
+// the Diamond Elder, once his task is taken: two of the hold's pieces are brought out, and the party takes one
+{ const el0 = HUB_SCENES.rgElder; if (el0) HUB_SCENES.rgElder = async function () { const r = await el0.apply(this, arguments); const G = UI.G, L = dlState(G);
+    if (G.flags.rgLithariTask !== 'yes' || L.elder || G.flags.rgEnding) return r; const P = deepLootPool(G, 'elder').slice(0, 2); if (!P.length) { L.elder = 'none'; return r; }
+    const v = await pickModal('From the Armoury', esc('The Elder has a warden bring two things up from the hold’s armoury and lay them on the stone between you. “You go down for us. Take one.”') + `<p class="dim" style="margin:10px 2px 0">${esc('Placeholder: that he gives one of two is mine. The other stays in the hold.')}</p>`,
+      P.map((id) => ({ v: id, label: ITEMS[id].name, text: (typeof itemLine === 'function' ? itemLine(id) : ITEMS[id].text).replace(DL_PH, '') })).concat([{ v: 'wait', label: 'Not yet', text: 'He will keep them out for you.' }]), { noClose: true });
+    if (v && v !== 'wait' && ITEMS[v]) { L.elder = v; addToBag(G, { item: v }); if (typeof save === 'function') save(); if (typeof refreshHud === 'function') refreshHud(); await infoModal('From the Armoury', `<p class="lede">${esc(ITEMS[v].name + ' is yours.')}</p><p>${esc(typeof itemLine === 'function' ? itemLine(v) : ITEMS[v].text)}</p>`, 'Go on'); }
+    return r; }; }
 // ---- fight3d.js ----
 // ================= FIGHT ON THE MAP: the demo's combat engine, played out by the puppets in the diorama =================
 const KIND_COLOR = { phys: '#ffb38a', magic: '#cfb8ff', buff: '#7fdc8a', heal: '#7fdc8a', debuff: '#ff8a8a', summon: '#c9e86a', execute: '#ff5a4a', ult: '#ffd27a' };
