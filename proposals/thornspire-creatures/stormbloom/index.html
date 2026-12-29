@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mantle of Convergence: the Stormbloom, moving</title>
+<meta name="theme-color" content="#1a1316">
+<style>
+  :root { --bg: #1a1316; --card: #231a1e; --line: #3a2c30; --fg: #eee2cb; --muted: #b3a393; --acc: #e8b956; --stage0: #23253b; --stage1: #14162a; --stage2: #0f1120; color-scheme: dark; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--fg); font: 400 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding-block: 18px 60px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); -webkit-text-size-adjust: 100%; }
+  main { max-width: 40em; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 25px; line-height: 1.2; color: var(--acc); text-wrap: balance; }
+  h2 { margin: 30px 0 8px; font-size: 21px; line-height: 1.25; color: var(--acc); border-top: 1px solid var(--line); padding-top: 18px; }
+  p { margin: 0 0 10px; }
+  ul { margin: 0 0 12px; padding-left: 1.25em; }
+  li { margin: 0 0 6px; }
+  a { color: var(--acc); }
+  .muted { color: var(--muted); }
+  .stage { background: radial-gradient(ellipse at 50% 46%, var(--stage0) 0%, var(--stage1) 62%, var(--stage2) 100%); border: 1px solid #5a4f48; border-radius: 12px; overflow: hidden; margin: 12px 0 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .stage svg { display: block; width: 100%; height: auto; }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 0 0 6px; }
+  button { font: inherit; font-weight: 600; color: #1a1316; background: var(--acc); border: 0; border-radius: 9px; padding: 11px 18px; min-height: 46px; }
+  button.quiet { color: var(--fg); background: var(--card); border: 1px solid var(--line); font-weight: 400; }
+  button:active { transform: translateY(1px); }
+  .scrub { display: flex; gap: 12px; align-items: center; margin: 8px 0 2px; }
+  .scrub input { flex: 1; min-width: 0; height: 34px; accent-color: var(--acc); }
+  .scrub output { font-variant-numeric: tabular-nums; min-width: 3.6em; text-align: right; color: var(--muted); }
+  .when { font-size: 15.5px; color: var(--muted); min-height: 1.5em; margin: 0 0 4px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+  figure { margin: 0; }
+  main > figure { margin: 10px 0; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+  figcaption { font-size: 15px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin: 12px 0; }
+  .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+</style>
+</head>
+<body>
+<main>
+<p class="muted" style="margin-bottom:4px"><a href="../#mantle">Thornspire proposals</a> · the Mantle of Convergence</p>
+<h1>The Stormbloom, moving</h1>
+<p>Your drawing, from the file you sent on 28 Dec. It blooms by itself every few seconds. Tap the picture to set it off at once.</p>
+
+<div class="stage" id="fig" role="img" aria-label="The Mantle of Convergence figure: at rest, then in Stormbloom, blue at the left and red at the right"></div>
+<div class="bar"><button id="go" type="button">Stormbloom</button><button id="loop" type="button" class="quiet" aria-pressed="true">Repeat: on</button></div>
+<div class="scrub"><label for="t" class="muted">Step</label><input id="t" type="range" min="0" max="3.45" step="0.01" value="0" aria-label="Step through the Stormbloom"><output id="tv" for="t">0.00 s</output></div>
+<p class="when" id="when">At rest: the shoulder buds closed, two roses on the blade.</p>
+
+<div class="box">
+<p><b>What this is.</b> A drawing test. It is in no build of the game, and the set has no effects built yet.</p>
+<p><b>What I changed in the drawing.</b> The feet only: pointed sabatons in place of the low toe caps. Every other line is as you sent it.</p>
+</div>
+
+<h2>In a fight</h2>
+<p>The game’s own fight view at a phone’s sharpness, with the first hero dressed in the figure by hand. These are stills at the peak: the opening and the fading are not built in the game.</p>
+<figure><img src="../img/mantle-fight-deep-woken.jpg" alt="A fight under the Thornspire against a Void Elemental and a Lightning Elemental: the hero in the Mantle in Stormbloom, blue light at one shoulder and red at the other, flowers at the feet" width="828" height="860" loading="lazy"><figcaption>Under the Thornspire, in Stormbloom: the whole fight view</figcaption></figure>
+<div class="pair">
+<figure><img src="../img/mantle-close-deep-rest.jpg" alt="The hero in the Mantle under the Thornspire, at rest" width="540" height="510" loading="lazy"><figcaption>Thornspire, at rest</figcaption></figure>
+<figure><img src="../img/mantle-close-deep-woken.jpg" alt="The hero in the Mantle under the Thornspire, in Stormbloom" width="540" height="510" loading="lazy"><figcaption>Thornspire, Stormbloom</figcaption></figure>
+<figure><img src="../img/mantle-close-day-rest.jpg" alt="The hero in the Mantle on open ground by day, at rest" width="540" height="510" loading="lazy"><figcaption>By day, at rest</figcaption></figure>
+<figure><img src="../img/mantle-close-day-woken.jpg" alt="The hero in the Mantle on open ground by day, in Stormbloom" width="540" height="510" loading="lazy"><figcaption>By day, Stormbloom</figcaption></figure>
+</div>
+<ul>
+<li><b>Why the fight version differs.</b> The game cuts a figure out hard at its edge, so soft light cannot sit inside the drawing: it would come out as a hard blob with an ink line round it. In a fight the glow, the motes and the wisps are the game’s own lights, placed on the shoulders, the sliver, the blade’s tip and the ground.</li>
+<li><b>Bolder at that size.</b> A figure in a fight is small, as the pictures show. There the shoulder blooms are half as large again and the plates take the storm’s colour far more strongly.</li>
+</ul>
+<p class="muted"><a href="../#mantle">Back to the set’s proposal</a>: its effects and the six things to settle are there.</p>
+</main>
+<script>
+/* Thornmarch • Mantle of Convergence
+ * Epic Forge working copy of V's supplied drawing code (28 Dec 2026): see cv/mk_ef.py for every change made to it.
+ * Hand-drawn in the game's 120-unit local coordinates. No external resources.
+ * Test copy with starting equipment. No new combat bonus. */
+const CVSKIN=(()=>{
+'use strict'
+const ink='#160f1d',gold='#d3a066',iv='#ffedca',blue='#529cff',red='#ff375b'
+const G=(s,t='',a='')=>'<g '+(t?'transform="'+t+'" ':'')+a+'>'+s+'</g>'
+const col=k=>k.startsWith('#')||k==='none'?k:'url(#mc_'+k+')'
+const P=(d,f,s='none',w=.6,o=1)=>'<path d="'+d+'" fill="'+col(f)+'" stroke="'+col(s)+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round" opacity="'+o+'"/>'
+const L=(d,c,w=.6,o=1)=>P(d,'none',c,w,o)
+const E=(x,y,r,h,c,o=1,s='none',w=.6)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+h+'" fill="'+col(c)+'" stroke="'+col(s)+'" stroke-width="'+w+'" opacity="'+o+'"/>'
+const tr=(x,y,a=0,k=1)=>'translate('+x+' '+y+') rotate('+a+') scale('+k+')'
+const mirror=s=>G(s,'translate(120 0) scale(-1 1)')
+const two=s=>s+mirror(s)
+const each=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const stops=a=>a.split(' ').map((v,i,l)=>'<stop offset="'+i/(l.length-1)+'" stop-color="#'+v.split('/')[0]+'" stop-opacity="'+(v.split('/')[1]||1)+'"/>').join('')
+const lin=(id,c,x=.35,y=1)=>'<linearGradient id="mc_'+id+'" x2="'+x+'" y2="'+y+'">'+stops(c)+'</linearGradient>'
+const rad=(id,c)=>'<radialGradient id="mc_'+id+'">'+stops(c)+'</radialGradient>'
+const defs=lin('roseWood','6c344a b06777 57243a 301427 7c3b4b 261021',.44,.88)+
+ lin('hook','ffe1c0 cf7b81 824254 4b2034 311629',.33,.88)+lin('roseRim','edb4aa b76780 f2b5a9',1,.03)+lin('neck','130e1b 2b2030 100b16',.97,.13)+lin('gorget','19121b 4f3a4b 2e2336 170f20 47374e',.32,.88)+
+ lin('shell','473343 241829 170f1d')+lin('maskSteel','150c19 211427 3a2d40 110c18',.07,.98)+lin('mouthShade','100a17 201422 56405c 160f1d',.34,.82)+
+ lin('brow','1a1021 38273b 675169 201623',.04,1)+lin('cheekSteel','1a1221 665167 403049 7d6478 2c2033',1,.07)+
+ lin('cheekLight','967e99 4c3b54 2d1e30 715271',.78,.67)+rad('slitPool','d3aeff e4bbff/.76 a675e6/.42 6d3f92/0')+
+ lin('lowerLinen','735441 e8bd93 aa7350 744631',.86,.32)+lin('binding','855535 d4a879 f7d7aa c49468 684733',.9,.29)+lin('goldCut','733d32 fdd49a a16743 ffe4ad 835138',.51,.94)+lin('goldShade','30111c be744d f6c589 40212a',.3,.85)+
+ lin('amethyst','fdf1ff c491e0 824292 402453')+lin('cane','51192c 351429 96506c 381a2b 190e20',.98,.1)+lin('olive','dac181 857a48 4d4636 28242b')+
+ lin('crystal','fff7ff cab4dd fdf3ff a494bd 573e64',.69,.74)+lin('petal','ee7487 e13658 b21335 590f28',.28,.89)+lin('pearl','fff7fc b0a2c7 fbf2ff d2c6e3 a18eb1 614565',.8,.63)+lin('plum','26152a 472440 754366 47223f 231328',.94,.17)+lin('velvet','170e1a 30182c 190e1d 30192d 190d1d',1,.05)+lin('linen','f6d5ae b68c6c 876855 c7a285',.6,.88)+rad('eye','ffffff efc7ff/.75 be70ff/.43 8533ff/0')+lin('garnet','ffc0cc f26587 ba224a 731435 350f27')+lin('metal','aa9eb3 605670 332f44 191a2a 42334b 1a1722')+
+ lin('iron','3a3242 1c1a26 3d3447 171421',.95,.12)+lin('rim','805433 e6b978 ffe5b8 b98550 7d5338 d1a35f',.8,.4)+
+ lin('quartz','e9e2f2 fbf2ff b9b5d3 827a9b 584765 312537')+lin('flint','534a67 a8a5bf 635677 3d344d 282333')+
+ lin('silk','271b2f 4b2a4d 2b1e38 181323 342039',1,.24)+lin('bark','926374 442536 2b1929 643449 1f1424')+
+ lin('bud','ffdaff bc83cc 763578 351832')+lin('wrap','ffdfb0 b08a72 604535 997b67')+
+ lin('cold','ecffff 78e3ff 4b8eff 342ab8 15185c')+lin('hot','fff2de ff907e ff2a52 ac1343 430c34')+
+ rad('pulse','ffffff f5beff/.8 e68fff/.26 bf5bff/0')+rad('B','c5f7ff 53c9ff/.69 277dff/.32 1648ff/0')+
+ rad('R','ffdfdd ff5058/.73 ff133b/.31 be1240/0')+rad('shade','090411/.85 070410/.43 080515/0')
+function diamond(x,y,w,h,c,edge='rim',sw=.75){
+ return G(P('M0 -10 L7 0 0 10 -7 0Z',c,edge,sw*8/h)+P('M0 -8L-5 0H0Z','#fff9ec','none',0,.47)+P('M0 0H5L0 8Z',ink,'none',0,.43),'translate('+x+' '+y+') scale('+w/7+' '+h/10+')')
+}
+const thorn=(d,w=2.4)=>L(d,ink,w+1.4)+L(d,'bark',w)
+const bud=(x,y,a,z)=>G(P('M0 0Q-6 -3 -1 -10 Q6 -6 0 0Z','bud',ink,1.05)+P('M-1 -9Q-3 -6 .1 -1Q-1 -5 2.1 -6Z','#f6bdea','none',0,.5)+L('M-1 -8Q-2 -5 .1 -1','#eeb2dd',.54,.65)+P('M0 1L-4 -3 -1 -2 3 -4Z','bark',ink,.62),tr(x,y,a,z))
+function blade(x,y,k,a,material){
+ return G(P('M0 -18L5 -8 3 0 0 2 -3 0 -5 -8Z',material,ink,1.12)+P('M0 -17L-4.5 -8 0 -6Z','#fffaff','none',0,.53)+P('M0 -6L4.65 -8 2.8 0 0 1Z',ink,'none',0,.28)+L('M0 0V-16 M-4.4 -8L0 -6 4.2 -8','#fffbfa',.5,.84),tr(x,y,a,k))
+}
+// Head in local portrait units. (303,100) is the crown tip. Rig pivot remains (60,31).
+const fit=s=>G(s,'translate(60 -6) scale(.107) translate(-303 -100)')
+const bilat=s=>s+G(s,'translate(606 0) scale(-1 1)')
+const sideSpike=m=>P('M242 285L220 211 229 165 266 198 282 278Z',m,ink,7)+
+ P('M230 171L223 210 244 215Z','#fff5fc','none',0,.76)+P('M230 171L244 215 263 199Z','#f8d8fe','none',0,.38)+
+ P('M244 215L264 201 280 278 259 276Z','#3e294b','none',0,.33)+
+ L('M230 172L244 215 260 276M224 210L244 215 264 200M230 174L224 206','#fff3ff',3.1,.84)
+const crest=(l,m,r)=>fit(sideSpike(l)+G(sideSpike(r),'translate(606 0) scale(-1 1)')+
+ P('M303 99L271 160 278 264 303 282 328 264 335 160Z',m,ink,7)+
+ P('M303 103L275 159 303 176Z','#fffaff','none',0,.66)+P('M303 103L331 159 303 176Z','#cda2de','none',0,.38)+
+ P('M303 176L331 159 326 256 303 267Z','#492b57','none',0,.35)+
+ P('M276 163L287 169 292 244 281 258Z','#fff8fd','none',0,.31)+
+ L('M303 104V246M275 160L303 176 331 160M275 161L303 104 331 160M280 226L276 165','#fff9ff',2.6,.8))
+// The raised gorget stays on the breastplate as the helmet turns inside it.
+const gorget=fit(P('M214 437L231 396 375 396 392 437 374 493 303 513 232 493Z','neck',ink,9)+
+ P('M239 420Q303 386 367 420L356 459Q344 487 303 495Q262 487 250 459Z','#0c0911')+
+ bilat(P('M211 446Q224 408 243 404Q238 438 267 451L288 464 303 487 303 505 234 475Z','gorget',ink,5)+
+ P('M217 442Q223 435 228 421L271 462 291 484 253 460Z','#947e98','none',0,.32)+
+ L('M229 418Q243 442 274 454C293 462 285 476 303 484','rim',5)+
+ L('M239 436L267 452M282 460L291 474','#ffe4aa',1.7)+
+ P('M219 445Q257 462 303 494L303 513 254 505 225 482Z','gorget',ink,4.6)+
+ L('M222 453Q254 470 291 488','#ae8ba8',2.6,.65)+
+ P('M233 472L294 505 272 521 241 502Z','neck',ink,4.5))+
+ P('M257 538L303 488 349 538 340 542 303 502 266 542Z','rim',ink,3.5))
+const facePlate=P('M218 319L248 264 303 242 358 264 388 319 368 405 345 432 303 449 261 432 238 405Z','shell',ink,8)+
+ P('M224 318Q303 324 382 318L366 380Q334 398 303 401Q270 398 240 380Z','maskSteel',ink,5)+
+ bilat(P('M228 323Q271 333 303 368V397L258 380Z','mouthShade','none',0,.77)+
+ P('M226 326Q268 340 302 367L288 372 234 349Z','#09070f','none',0,.73))+
+ P('M294 356L303 362 313 356 303 389Z','#ab94bb','none',0,.14)
+// Slits have a dark undercut, a violet penumbra and a fine ivory core.
+const slits=bilat(
+ P('M245 341Q275 345 291 364Q260 365 245 341Z','#0e0a17')+
+ G(E(270,354,29,12,'slitPool',.75),'rotate(22 270 354)')+
+ P('M251 346Q275 351 286 361Q263 360 251 346Z','#d4acff')+
+ P('M256 349Q273 352 282 359Q267 358 256 349Z','#fff6ff')+
+ L('M259 355Q267 361 283 363','#9e73cf',1.3,.5))
+const brow=P('M223 324Q265 330 303 361Q341 330 383 324L354 280H252Z','brow',ink,6)+
+ bilat(P('M303 354L303 321 260 302 231 321Q267 326 303 354Z','cheekLight','none',0,.71)+
+ L('M232 322Q271 331 301 354','#f1d8ee',2.7,.62)+
+ P('M243 313L273 304 267 310 229 324Z','#b8a2c5','none',0,.4))
+const linenWrap=P('M232 364Q281 397 364 389L348 425Q332 438 303 446L255 420Z','binding',ink,6)+
+ P('M237 371Q273 390 314 392L274 404 247 392Z','binding')+
+ L('M240 372Q269 389 309 392 M251 387Q268 394 281 396','#ffedc1',3,.77)+
+ P('M255 410Q304 399 363 385L346 423Q324 438 303 443Q276 435 257 419Z','lowerLinen',ink,3.7)+
+ L('M277 429Q319 419 350 399','#ffdaac',2.3,.72)+
+ P('M246 404Q308 399 373 363L363 390Q323 419 267 432L249 421Z','binding',ink,5)+
+ L('M254 406Q309 401 367 369','#fff0c4',3.7,.93)+L('M262 418Q330 398 358 379','#fff0cc',2.1,.65)+
+ P('M261 421Q325 407 363 382L358 393Q315 418 267 428Z','#593728','none',0,.49)
+const cheekGuards=bilat(P('M213 318L232 319Q237 381 265 453L217 414 222 389Z','cheekSteel',ink,7)+
+ P('M223 338L230 328Q236 377 259 445L229 399Z','cheekLight')+
+ P('M223 354L227 400 254 438 221 413Z','#47384e')+
+ P('M228 371L233 409 253 438Z','#a992a3','none',0,.45)+
+ L('M230 329Q234 374 259 446L219 413 224 392','#d5bfd0',3.4,.82)+
+ L('M225 362L229 398 253 438','#e6cddc',1.6,.59)+
+ L('M231 350L236 375','#fff4d9',2.6))
+// Spines on the underside of the coronet grow away from the visor.
+const thornCrown=bilat(P('M148 288Q119 283 108 253Q105 285 130 302Z','hook',ink,5.3)+
+ P('M177 293Q151 301 142 328Q170 311 204 307Z','roseWood',ink,5.5)+
+ P('M226 280Q213 255 220 226Q195 253 208 284Z','hook',ink,4.8)+
+ L('M108 259Q114 281 135 286M145 324Q152 311 167 306M218 232Q203 251 210 271','#f0a898',3,.83))
+const temple=thornCrown+bilat(P('M303 264Q252 294 223 269L230 287Q256 303 303 289Z','bark',ink,5)+
+ P('M287 284C250 295 215 275 208 244Q194 270 211 290C159 260 118 280 119 326Q134 288 176 301L216 305Q200 330 212 358Q221 317 258 310L287 305Z','roseWood',ink,6)+
+ P('M252 298Q194 288 177 257Q190 280 153 271L134 258Q138 280 184 288L222 303Z','bark',ink,4.4)+
+ L('M123 315Q133 268 198 291Q232 302 265 298M210 344Q216 313 251 307M205 253Q202 289 265 292','#df91ab',3.5,.85)+
+ P('M182 276L170 247 189 255 197 281Z','bark',ink,3.4)+
+ L('M182 273L178 256','#df91ab',2.3,.76))
+const shoot=(x,y,k,a)=>G(P('M0 0C-22 -4 -26 -26 -17 -54Q20 -33 9 -8Z','bud',ink,5)+
+ P('M-16 -49Q6 -29 1 -5Q-8 -19 -16 -49Z','#cb6aa9')+
+ L('M-17 -47Q-15 -29 -4 -13 M-13 -46Q9 -30 6 -17','#f6b7df',2.2,.81)+P('M-16 -9Q-4 -3 11 -12L3 2Z','bark',ink,2),tr(x,y,a,k))
+const circlet=fit(temple+shoot(188,255,1.15,-6)+shoot(203,349,.84,-28)+shoot(423,296,1,50)+
+ P('M407 302Q385 321 399 346L389 325 386 304Z','bark',ink,4)+
+ P('M303 231L342 289 303 344 264 289Z','goldCut',ink,7)+
+ P('M303 247L330 289 303 328 276 289Z','iron',ink,3)+
+ P('M303 257L322 289H284Z','quartz')+P('M303 257V289H284Z','#fff3fc')+
+ P('M284 289H303V319Z','#634967')+P('M303 289H322L303 319Z','#2a1f2e')+
+ L('M270 289L303 238 335 289 M276 300L303 337','#ffe4a4',3.2)+L('M285 289H321M303 259V303','#fde6ff',1.7,.71))
+const mask=fit(facePlate+slits+brow+linenWrap+cheekGuards)
+const head=mask+crest('pearl','pearl','pearl')+circlet
+function gem(){
+ return E(60,49,6.6,6.8,'iron',1,ink,1.08)+E(60,49,5.96,5.96,'none',1,'rim',1.14)+
+ two(P('M53 51Q54 55 60 58L56 51 57 48Z','bark',ink,.6)+L('M54 48L55 48M55 45L56 46',gold,.55))+
+ P('M60 41.8L64.5 49 60 57 55.5 49Z','cold',ink,.97)+P('M60 42.6L63.9 49 60 56.3Z','hot')+
+ P('M56 49L60 46 64 49 60 51Z','#fff0ff','none',0,.21)+L('M60 43.7L59.55 48.5 60.5 50 60 55 M59.8 48.5L57.9 49.3 57 48 M60.5 50L62 49 63 50','#fbe7ff',.48)+E(60,49,3.6,3.6,'pulse',.5)
+}
+const stone=G(gem(),'translate(60 44) scale(.825) translate(-60 -49)')
+const ridge=(d,c='rim',w=.82)=>L(d,ink,w+1.03)+L(d,c,w)
+const torso=P('M46 36L54 30 60 34 66 30 74 36 70 63 60 68 50 63Z','iron',ink,1.2)+
+ two(P('M49 44L60 53 60 58.8 51 54.2Z','metal',ink,1)+
+ P('M49 42L60 49 60 55.9 49.5 47Z','pearl',ink,.91)+
+ P('M49 41L60 48.7V55L56 49.5 50 46Z','flint')+ridge('M49.5 47L60 56.5')+
+ P('M49 38L60 44V51.4L50 44.5Z','flint',ink,.9)+
+ P('M49 38L60 44V48.3L52 43Z','pearl')+ridge('M49.5 43.9L60 52.6','rim',.69)+
+ P('M44 36L52 30 60 36.5V40.5L56 43 51.5 41Z','metal',ink,1)+
+ ridge('M45 36L52 31.1 59.9 36.5V39 M59.9 37L54 41.5 50 47.6','rim',.88))+
+ P('M49 54.8Q60 56 71 62L72 66Q57 58 49.8 59Z','linen',ink,.76)+P('M49.5 60L70.8 55.5 70.5 59.1 49.4 64Z','wrap',ink,.8)+
+ P('M49 55Q58 54.4 72 62.9L73 66Q63 60 49.8 58.6Z','linen',ink,.72)+
+ L('M50 55.9Q60 57 70.6 63 M51 60.3L56 59.4 M64 57.5L69 56.9',iv,.49,.64)+
+ diamond(60,64,3.95,4.69,'iron',ink,2.1)+diamond(60,64,2.82,3.49,'metal','rim',1.24)+diamond(60,64,1,1.65,'pearl','none')+gorget+stone
+const cape=P('M41 34Q60 26 79 34L91 112Q83 108 77 116Q68 113 60 117Q49 113 43 116Q34 109 29 112Z','velvet',ink,1.5)+two(
+ P('M49 39Q46 83 43 112L35 111 40 108 30 114Q33 110 32 103Q26 105 24 102Q32 77 41 35Z','plum',ink,1.2)+
+ P('M41 46L38 83 28 106 35 105 30 114 41 110 44 80Z','silk',ink,.89)+
+ P('M41 55Q39 88 34 96Q27 97 24.5 101.5Q33 77 41 55Z','plum',ink,.84)+
+ P('M38 72L34 95 26 99 34 82Z','#d992af','none',0,.15)+
+ P('M40 38L37 46Q32 59 26.5 79L34 75 36 83 39 68Z','plum',ink,1.1)+P('M35 55L27.5 77 34 70Z','#bf799a','none',0,.19)+
+ L('M25 100Q28 96 34 95L36 87 M30 113Q33 109 39 109L41 98 M27.5 77.4L34.2 73.6','rim',.95)+
+ L('M26 98Q28 95 32.6 94L35 86 M31 111Q33 108 38.2 108.2','#daa795',.43,.67))
+const apron=(y,s,m)=>G(P('M-6 0L0 2 6 0 5 12 0 17 -5 12Z',m,ink,1.09)+
+ P('M0 3L4.9 1.2 4.1 11 0 15Z','flint','none',0,.56)+P('M-5 1L0 3 0 15.3 -4 10Z','#ffe9fa','none',0,.2)+
+ L('M-5.1 1L-4.45 11.6 0 16 4.45 11.6 5.1 1','rim',.97)+L('M0 4V15','#fff4fc',.53,.72),tr(60,y,0,s))
+const skirt=two(P('M50 63L43 77 40 93 48 88 60 96V65Z','plum',ink,1.13)+
+ P('M48 74L44 89 51 83 58 75 53 71Z','silk',ink,.9)+L('M41 92L49 85 51 76','rim',1.1)+
+ P('M47 69L44 80 51 77 56 72 56 65Z','flint',ink,1.05)+
+ P('M49 67L45 78 52.4 74 55 66Z','pearl',ink,.7)+P('M46.1 80L48 70 52.5 68 51 74Z','pearl',ink,.69)+
+ ridge('M46 80L51.4 75.3 53 69','rim',.86)+
+ P('M48.5 63L43.8 74.3 56 68 59 64Z','pearl',ink,1.03)+P('M45 73L51 67 57 64 55 68Z','flint')+ridge('M44.1 74L54.8 68.8 58.4 64.5','rim',.84)+
+ P('M48.7 62L45.1 68.6 58 63 58 61Z','linen',ink,.78))+
+ apron(78.7,1.11,'quartz')+apron(68.5,1.09,'pearl')+apron(62.5,.79,'pearl')
+const thigh=P('M45 72Q50 71 57 78L55 99 42 100Z','iron',ink,1.5)+L('M44 88L49 86 55 91 M43 90L49 88 55 92','#635061',.7)
+const shin=P('M42.5 98L55 98 53 115 54 122H41L43.7 114Z','iron',ink,1.25)+
+ diamond(48.8,100,7,6.6,'metal',ink,2)+diamond(48.8,100,5.75,5.6,'metal','rim',.8)+
+ P('M43.8 106L48.7 108 52.9 106 52 113 44.5 113Z','metal',ink,.9)+
+ P('M43.7 112L48.6 109 53.4 112 54.2 118H42Z','iron',ink,1)+
+ ridge('M43.7 112.7L48.6 109.9 53 112.6 M43 116.4L48.5 113.2 53 116.2','rim',.75)+
+ P('M39.5 122L39.9 119.5Q41.2 115.5 47.3 115.2Q52.8 115.4 54.3 119L54.8 122Z','metal',ink,1.12)+
+ P('M47.3 115.6L54 119 54.5 121.6 47.1 121.6Z',ink,'none',0,.3)+
+ L('M40.9 119.3Q47 116.7 53.5 118.8 M47.3 115.9L47.1 121.3','#c3a7bc',.51,.72)+
+ ridge('M42.3 121.5L47.1 118.7 52 121.5','rim',.7)+L('M39.2 122H55.1',ink,1.39)
+// Each projecting shoulder plate tucks under the one above.
+function plate(m){
+ const scale=(x,y,a,k)=>G(P('M1 2Q3 -3 11 -5L14 -1 11 3Q4 5 0 8Z',m,ink,.93)+
+ P('M.6 7.3L6 .5 13 -1 11 2.5Z','flint','none',0,.56)+
+ P('M1.3 5.9L3.4 .3 11 -4.2 6.5 .1Z','#fff8f9','none',0,.46)+
+ L('M.5 7.45Q4 5 10.8 2.8L13.4 -.8','rim',.97)+L('M1.9 3.7L6.6 -.2 10.8 -3.7 M6.6 -.2L8 2.9 M7.4 -.7L11 -.5','#fff9ff',.47,.72),tr(x,y,a,k))
+ return scale(32,52,-14,1.02)+scale(34.1,45,-5,1.01)+scale(34.3,38.4,6,1.1)+
+ P('M41 34L47.5 29.5 53 34.5 49.3 39.3 43.4 37.3Z',m,ink,1.14)+
+ P('M47.5 30L47.6 38.5 51.8 34.3Z','flint','none',0,.5)+P('M42 34L47.4 30.4 45.4 35.3Z','#fff6fe','none',0,.54)+
+ L('M41.7 34.2L47.4 30.3 52.3 34.5 49 38.6 43.6 37.1Z','rim',.77)+L('M42 34.2L46.8 33.1 47.6 30.7 M47.6 33L49 38','#fff7ff',.45,.74)
+}
+// Shoulder vine, drawn in the left pauldron's local coordinates.
+// A riveted socket, a bent stem, two hooked barbs, then one bud at the junction.
+const socket=G(E(0,0,2.55,1.63,'iron',1,ink,.57)+
+ E(0,0,2.06,1.27,'neck',1,'rim',.52),tr(44.15,35.22,-49))
+const stem=P('M45.2 34.5C41 31.1 34.9 29.1 31.6 33.3C28.3 37.2 33.4 40.6 28.3 44.4C35 43.2 32.1 37.2 34.9 35.2C36.8 33.7 40.1 34.2 43.5 36.4Z','roseWood',ink,.73)+
+ P('M44.1 35.9Q36.7 31.4 33.8 35.3C31.9 37.5 34.3 41.2 29.5 43.8Q32.6 43.4 33.6 38.5Q34.3 31.8 43.6 36.3Z','#261121','none',0,.86)
+const barbs=P('M37.1 32C34.1 31.8 31.6 29.4 30.7 25.9C29.7 29.1 30.3 32.8 32.6 34.2Z','hook',ink,.65)+
+ P('M31.2 35.6Q28.2 35.4 25.5 32.2Q26 37.4 31.3 38.7Z','hook',ink,.61)+
+ P('M32.1 39.6Q34.7 39.3 35.9 37.7Q35.4 41 31.6 41.7Z','roseWood',ink,.46)+
+ P('M39.3 33Q41.2 31.4 43.4 29.2Q42.8 32.4 41.8 33.9Z','hook',ink,.59)
+const stemLight=L('M31 36.7C31.4 29.6 39.6 31.1 44.2 34.6M32.7 37.4Q32.6 42.2 29.2 43.9','roseRim',.52)+
+ L('M30.8 27.1Q30.7 30.3 33.2 32.7 M26 33.3Q28 35.9 30.5 36.1M42.9 30.4L41.1 32.2','#e39aa9',.38,.88)+
+ L('M33 34.6Q36.4 30.6 42.6 34.5','#d37d91',.28,.67)
+const shoulderBud=bud(39.6,32.6,-6,.89)+P('M39.8 32.8Q36.9 32.2 36.3 29.4L39.5 31.1 41.9 28.8Q41.7 31.4 39.8 32.8Z','cane',ink,.4)+L('M36.9 30.3L39.6 31.7 41.3 30','#d69099',.26)
+const briar=socket+barbs+stem+stemLight+shoulderBud
+const arm=P('M39 41L48 43 45 61 43 73 35 73 36 56Z','iron',ink,1.15)+
+ P('M37 60L43.1 55.9 45 61.4 43 70 35.7 69.3Z','metal',ink,1.21)+P('M37.6 60.4L42.4 57 40 68.6 37 68Z','flint',ink,.63)+
+ ridge('M36.5 61L42.8 56.9 45 60.5 M35.4 69Q39.2 68 43.7 70.2','rim',1.12)+
+ P('M35.7 70.5Q39 69.1 43 70.8L44 76.2 41.7 80.7 37 80.7 34.4 78.6Z','metal',ink,1.25)+
+ P('M35.4 76L41.6 76 41.2 79.9 37.2 80.3 35 78.8Z','iron',ink,.67)+L('M37.3 76.1V79.8 M39.4 76L39.2 80',ink,.78)+
+ P('M42 72.8Q45.1 73.5 43.5 77.8L41.5 77 40.4 75Z','metal',ink,.86)
+// Blade local origin = centre of the gripping hand. Both states share all mount points.
+const stoneCut=(x,y,k)=>G(P('M0 -6L4.9 0 0 6 -4.9 0Z','goldCut',ink,.65)+
+ P('M0 -4.6L3.65 0 0 4.6 -3.65 0Z','amethyst','#59364c',.32)+
+ P('M0 -4.55L-3.5 0 -.6 -.6Z','#f4cfff')+P('M0 4.45L3.55 0 -.6 -.6Z','#441439','none',0,.64)+
+ P('M-.6 -.6L1.6 -2.35 3.55 0Z','#e393f6')+L('M-3.6 0L-.6 -.6 0 4.5M-.6 -.6L0 -4.5 M-.6 -.6L3.6 0','#fbd9fe',.17,.86)+
+ L('M-4.4 0L0 -5.45 2 -3','#fff2cf',.34),tr(x,y,0,k))
+function rose(x,y,z,a=0){
+ const petal=P('M-4.2 0C-6.6 -2.4 -3.1 -3.9 -2 -4.1Q.9 -7.4 4 -2.5Q5.2 -1.8 4.3 .3Q1 -2.2 -2.5 -.84Z','petal','#580d2a',.33)+L('M-4.45 -2Q-3.95 -3.5 -2 -3.9Q.5 -6.5 2.9 -3.7','#ffb3bd',.32)
+ const whorl=(n,k,r)=>each(n,i=>G(petal,tr(0,0,r+360*i/n,k)))
+ return G(P('M-6 1Q-6 -5 .4 -6Q6 -4.5 6 1Q4 6 .5 6Q-5 5 -6 1Z','garnet',ink,.98)+
+ whorl(4,1.11,30)+whorl(3,.83,77)+whorl(3,.54,45)+
+ E(0,0,2.54,2.25,'petal')+P('M-2.3 .2Q-.8 -2.45 1.26 -.96Q2.8 .1 1.2 1.05Q.45 1.77 -.9 1Q.62 1.17 .87 .18Q-.27 -1 -2.3 .2Z','#7f0830','#fda1af',.29)+
+ L('M-4.7 1Q-3 4.6 1 3.6Q4.8 3.3 5 1.55 M-3.4 -.8Q-2.5 1.9 .75 2.28','#ff93a2',.3),tr(x,y,a,z))
+}
+const leaf=(x,y,z,a)=>G(P('M0 0Q-3.4 -3.1 -1.6 -8.8Q3.6 -6 0 0Z','olive',ink,.58)+P('M-.1 -.3Q.7 -5.5 -1.5 -8.7Q2.7 -5.4 -.1 -.3Z','#302636')+L('M0 -.5Q-.1 -6 -1.5 -8 M-.3 -3L-1.6 -5','#dad19b',.28,.8),tr(x,y,a,z))
+const thornsteel=P('M-4 -10L-5.95 -54 -4.6 -60 0 -72 5.2 -55 5 -10Z','crystal',ink,1.04)+
+ P('M0 -71L4.5 -54 1.1 -48Z','#fffaff')+P('M-5.5 -54L0 -70.9 -1.2 -49Z','pearl')+
+ P('M0 -71L1.1 -48 -1.2 -49Z','#fae8ff')+P('M-5.3 -53.8L-1 -48 0 -19 -4 -14Z','flint','none',0,.68)+
+ P('M4.7 -54.6L1 -48 1 -18 4.4 -13Z','quartz')+P('M-1 -48L4.8 -54.5 1.5 -44 -1.7 -35Z','#ffefff','none',0,.55)+
+ P('M.9 -48L-2.6 -32 1 -37 3.9 -31 4 -47 1.6 -42Z','#b0a0c4','none',0,.51)+
+ P('M0 -19L4.7 -41 4.8 -12Z','pearl')+P('M-3 -12L3 -26 3.6 -14Z','plum','rim',.56)+
+ L('M0 -71L4.75 -54.8 4.52 -14 M-4.85 -54L-1 -48 4.75 -54.8 M-1 -48L.4 -35 3 -38.8 M.4 -35L-2 -31 M1.65 -41L2.2 -37.4','#fff7ff',.47,.92)+L('M-1.8 -54L-.5 -64 M2 -46L3.65 -51 M1 -33L1.4 -31 M2 -30L4 -36','#fffcf5',.26,.8)
+const branch=P('M-5 -8C-14 -14 -1 -20 -5.7 -28C-11 -36 -3 -39 -5 -47Q-7 -53 -3 -58Q-4.1 -54 -2 -50C2 -42 -7 -38 -3.1 -30C3 -20 -9 -15 -3 -10Z','cane',ink,.72)+
+ P('M-5.6 -31Q-11.4 -30 -13 -35.5Q-9.3 -32.1 -5.5 -34.1Z M-4 -28.1Q-2.8 -33.4 1.1 -34.8Q-1.6 -31.5 -2 -27.3Z M-4.5 -45.3Q-6.8 -49.7 -11.7 -49.9Q-7.8 -47.3 -5.8 -43.6Z M-3 -49Q-1 -53 .7 -52L-2 -48Z','hook',ink,.53)+
+ L('M-12.5 -34.8Q-10.5 -32.7 -7.1 -33 M.3 -34Q-2 -32.6 -2.7 -30 M-11 -49.7Q-8 -48.9 -6.8 -47.3','#edb29e',.32)+
+ L('M-6 -11C-10 -16 -.8 -20 -4 -28 C-9 -36 -1 -41 -3.6 -49 M-5 -30Q-7 -34 -6 -36','#dd9caa',.41,.72)
+const vine=branch+leaf(-6,-21,1,-58)+leaf(-5.2,-38,.82,-48)+leaf(-4.5,-50,.65,5)+
+ bud(-4.8,-49,-16,.79)+rose(-5.3,-38,.71,28)+rose(-5,-22,.97,-23)
+const quillon=P('M0 -11Q-7 -9 -14 -17Q-11.6 -12 -14 -8Q-9.2 -11 -4 -7L0 -6Z','goldCut',ink,.83)+
+ P('M-1 -9Q-10 -11 -13 -15.5L-11 -12 -12.8 -9Q-9.7 -11.4 -4 -8Z','goldShade')+
+ P('M-4 -10.2L-9 -12.5 -10.6 -17.4 -6.1 -15.7Z','amethyst','rim',.46)+
+ L('M-10.1 -16.8L-8 -13.7 -4.6 -11 M-12.7 -15.4Q-10.6 -12 -5 -10.6 M-12.7 -9Q-9.5 -11 -4.4 -8.6','#fff2d2',.41)
+const sword=P('M-1.92 -10L-1.78 12H1.78L1.92 -10Z','cane',ink,.84)+
+ each(6,i=>G(L('M-1.97 1Q-1.3 .1 1.96 -.6',ink,1.15)+L('M-1.97 1Q-1.3 .1 1.96 -.6','rim',.81),tr(0,3.25*i-6.8)))+
+ stoneCut(0,12,.74)+thornsteel+quillon+G(quillon,'scale(-1 1)')+vine+stoneCut(0,-9.9,.97)
+const mountSword=tr(98,59,23,.955)
+const held=G(sword,mountSword)
+const rightArm=P('M74 43L81 42 83 49 99 56 96 63 76 57 72 52Z','iron',ink,1.25)+
+ P('M74 53L79 48 83 49 97 55 94 62 78 57Z','metal',ink,1.06)+
+ P('M78 52L82 50 95 55 92 58Z','flint')+ridge('M76 55Q77 50 82 49 M92 61Q92 56 96 54','rim',.85)+
+ P('M94 56L99 55 101 60 96 63 93 61Z','iron',ink,.94)
+const grip=G(P('M-4 -3Q-3 -6 .5 -5L4 -4 4 2 1.6 4 -2 4 -4 2Z','iron',ink,.8)+
+ each(4,j=>G(P('M0 -1Q4.8 -1.6 4.2 .1Q3.8 1.3 0 .92Q-1.15 .3 0 -1Z','metal',ink,.51),tr(-.4,-3+j*1.78)))+
+ P('M-4 1Q-4 -6 -1 -5L1 -4Q2.4 -2 -1 -2L-2 .4Z','metal',ink,.63)+L('M-3.2 -2L-1.8 -4 .4 -3.4','#a797a2',.41),mountSword)
+const slim=b=>G(b,'translate(52 29) scale(.84 .93) translate(-52 -29)')
+const parts=[]
+function part(id,pv,svg,breathe=false,parent){parts.push({id,pv,svg:()=>svg,breathe,parent})}
+part('cape',[60,39],cape)
+part('thighF',[49,77],thigh);part('shinF',[48.8,100],shin,false,'thighF')
+part('thighN',[71,77],mirror(thigh));part('shinN',[71.2,100],mirror(shin),false,'thighN')
+part('skirt',[60,64],skirt)
+part('torso',[60,64],torso,true)
+part('armF',[42,43],arm);part('armN',[78,43],rightArm)
+part('mantle',[60,64],two(slim(plate('pearl')+briar)),true)
+part('head',[60,31],head)
+part('sword',[98,59],held+grip,false,'armN')
+const poses={
+ idle:t=>({breathe:.012*Math.sin(2.6*t),armF:-.018+.018*Math.sin(2*t),armN:.007-.018*Math.sin(2*t),head:.018*Math.sin(t*1.6),cape:.03*Math.sin(1.5*t),skirt:.014*Math.sin(t)}),
+ attack:()=>({lean:-.105,armF:-.28,armN:.22,sword:-1.42,cape:-.12,head:.07,breathe:.028}),
+ hurt:()=>({lean:.17,armF:-.14,armN:-.12,sword:-.08,head:.1,cape:.08,breathe:-.024}),
+ cheer:()=>({armF:-.72,armN:.24,sword:-.24,head:.05,cape:.06,breathe:.035})}
+const rig={parts,poses,rig:{fwd:1,amp:.8,legs:[{t:'thighF',s:'shinF',ph:0,front:false},{t:'thighN',s:'shinN',ph:Math.PI,front:true}]},glows:()=>[['torso',58.6,44,blue,.031,0],['torso',61.4,44,red,.031,0]],tip:()=>['sword',124.86,-4.3]}
+// The geometry below is mounted once. Each tick touches transform, d or opacity only.
+const num=n=>Math.round(n*1000)/1000,clamp=n=>Math.max(0,Math.min(1,n)),smooth=x=>(x=clamp(x),x*x*(3-2*x))
+const gate=(t,start,full,fade,end)=>smooth((t-start)/(full-start))*smooth((end-t)/(end-fade))
+const wave=(t,s=0)=>.9+.1*Math.sin(t*8+s)
+const star=(x,y,w,c)=>G(P('M0 -5L.7 -.8 4 0 .7 .8 0 5 -.7 .8 -4 0 -.7 -.8Z',c),tr(x,y,0,w))
+const glow=(x,y,w,c,a=.8,h=w)=>E(x,y,w,h,c,a)
+const lily=(m,c)=>{
+ let petal=P('M0 0Q-4 -4 -1 -9L0 -11Q5 -5 0 0Z',m,ink,.47)+P('M0 0L-1 -6 0 -10 .5 -6Z','#fff6ff','none',0,.66)
+ return glow(0,-3,15,c,.88)+[-72,72,-36,36,0].map(a=>G(petal,tr(0,0,a,1-Math.abs(a)*.003))).join('')+P('M-4 0Q0 2 4 0L0 2Z','rim',ink,.38)+star(0,-2,.76,'#fff9eb')
+}
+function program(K){
+ let rules=[]
+ function dyn(tag,attr,get,base,body=''){
+  let i=rules.push({attr,get})-1
+  return '<'+tag+' data-mc="'+i+'" '+base+' '+attr+'="@'+i+'@">'+body+'</'+tag+'>'
+ }
+ const mov=(s,f)=>dyn('g','transform',f,'',s),fade=(s,f)=>dyn('g','opacity',t=>num(clamp(f(t))),'',s)
+ const shape=(f,c,w=0,alpha=1)=>dyn('path','d',f,'fill="'+(w?'none':col(c))+'" stroke="'+(w?col(c):'none')+'" stroke-width="'+w+'" opacity="'+alpha+'" stroke-linecap="round" stroke-linejoin="round"')
+ const byPart={}
+ const add=(part,s)=>byPart[part]=(byPart[part]||'')+s
+ for(let k=0;k<2;k++){
+  let s=k?1:-1,c=k?'R':'B',m=k?'hot':'cold',pig=k?red:blue,lt=k?'#ffb5ac':'#b4ecff'
+  const side=z=>k?mirror(z):z
+  const hot=fade(glow(39,38,16,c,.55)+G(plate(m),'','opacity="'+K.tint+'"')+briar,t=>gate(t,.48,.94,2.45,3.34)*wave(t,k))
+  const bloom=mov(lily(m,c),t=>tr(39.5,32.7,-10,num(gate(t,.49,1.16,2.36,3.2)*K.bloom)))
+  const caught=fade(L('M30.8 26.8Q30.6 29.5 32.5 31.6 M25.9 33Q27.1 35.7 29.2 36.1',lt,.47,.86)+glow(31,28,4.6,c,.44)+glow(27,34,4,c,.46),t=>gate(t,.68,1.28,2.2,3.01)*wave(t,k))
+  add('mantle',side(slim(hot+caught+bloom)))
+  add('torso',fade(glow(58,44,10,c,.38)+star(58,44,.7,lt),t=>gate(t,.14,.56,2.44,3.39)*wave(t,k)))
+  // The wisp originates at the outermost petal and stays outside the cloak.
+  let ground=fade(glow(22,122,29,c,.54,5)+L('M60 128Q3 127 6 119Q8 114 32 114',pig,.62,.54)+L('M42 126Q2 123 11 118',lt,.43,.72),t=>gate(t,0,.49,2.4,3.36))
+  for(let j=0;j<5;j++){
+   const x=[8,13,20,28,36][j],y=[118,121,124,125,126][j],z=[4,14,8,6,3][j],d=j*.075
+   const stem=P('M0 0Q-2 -4 0 -'+z+'Q-.65 -5 0 0Z','olive',lt,.22)+leaf(-.4,-2,.66,-51)+leaf(-1,-3,.48,48)
+   const flower=G(lily(m,c),tr(0,-z,[-33,3,18,0,28][j],[.42,.61,.54,.34,.44][j]))
+   ground+=mov(stem+flower,t=>tr(x,y,0,num(gate(t,d,d+.58,2.42,3.34))))
+  }
+  add('ground',side(ground))
+  let aura=''
+  for(let d=0;d<3;d++){
+   const path=(t,w)=>{
+    let a=[],b=[]
+    for(let i=0;i<=40;i++){
+     let u=i/40,y=115-u*(d===1?92:82),phase=t*1.92+u*9+d*.36+k*.32
+     let x=11+u*5+Math.sin(phase)*(6+u*3)+(d-1)*Math.sin(u*6)*2.8
+     if(k)x-=Math.max(0,Math.min(1,(98-y)/40))*17
+     let v=w*Math.sin(u*Math.PI)*(.7+.3*Math.sin(phase*1.6))
+     a.push(num(x-v)+' '+num(y));b.unshift(num(x+v)+' '+num(y))
+    }
+    return 'M'+a.concat(b).join('L')+'Z'
+   }
+   aura+=shape(t=>path(t,4.35),pig,0,.068)+shape(t=>path(t,1.35),pig,0,.21)+shape(t=>path(t,d===0? .35:.17),lt,0,.69)
+  }
+  for(let j=0;j<10;j++){
+    const u=t=>(t*.5+j*.17)%1
+    aura+=mov(fade(glow(0,0,2.3,c,.46)+star(0,0,.28,lt),t=>Math.sin(Math.PI*u(t))),t=>tr(num(10+8*Math.sin(t*2+j*2.4)-(k?15*u(t):0)),num(116-78*u(t)),j*25))
+  }
+  add('cape',side(fade(aura,t=>gate(t,.38,1.21,2.3,3.25))))
+ }
+ const shine=P('M0 -71L4.83 -55 4.47 -15 .4 -26Z','hot','none',0,.74)+P('M0 -71L-5 -54 -2 -16 .4 -26Z','cold','none',0,.74)+
+ L('M0 -70L.1 -47 .4 -27 M.1 -47L4.5 -54 M-3.8 -55L0 -47 M4.6 -38L.4 -29','#fff8f2',.45)+L('M0 -70L4.73 -55 4.5 -16','#ffbbc5',.58)+glow(1,-49,8,'R',.32,26)
+ const crownRose=mov(rose(0,0,1),t=>tr(-5.5,-52,-12,num(.57*gate(t,1.04,1.61,2.45,3.16))))
+ const wake=fade(shine+vine,t=>gate(t,.66,1.3,2.37,3.21)*wave(t))+crownRose+
+ mov((K.game?'':star(0,0,1,'#fffbf8'))+glow(0,0,7,'pulse',.6),t=>tr(0,num(-24-47*clamp((t-.9)/.69)),0,num(gate(t,.89,1.16,1.61,1.92))))
+ add('sword',G(wake,mountSword))
+ add('head',fade(glow(54,6,11,'B',.6)+glow(66,6,11,'R',.6)+G(crest('cold','pearl','hot'),'','opacity=".61"')+P('M60 -6L56.5 4 58 11 60 13Z','cold','none',0,.4)+P('M60 -6L63.5 4 62 11 60 13Z','hot','none',0,.39)+L('M60 -5V11','#fff3ef',.44)+circlet+star(60,4,.69,'#fff'),t=>gate(t,.52,1.06,2.58,3.32)*wave(t,.7)*K.crown))
+ add('torso',fade(glow(60,44,13,'pulse',.57)+star(60,44,1.21,'#ffffff'),t=>gate(t,.21,.61,.79,1.34)+.43*gate(t,1.37,1.92,2.1,2.83)))
+ const staticAt=(body,t)=>body.replace(/@(\d+)@/g,(_,i)=>rules[i].get(t))
+ function mount(root){
+  const attrs=Array.from(root.querySelectorAll('[data-mc]'),el=>[el,rules[el.getAttribute('data-mc')]])
+  return t=>{for(const [el,r] of attrs)el.setAttribute(r.attr,r.get(t))}
+ }
+ return {byPart,staticAt,mount,wake}
+}
+const fx=program({tint:.14,bloom:.77,crown:.39,game:false})
+const tags=(id,s)=>G(s,'','data-layer="'+id+'"')
+function local(p,t,ti){
+ const q=poses.idle(ti==null?t:ti),a=gate(t,.32,1.01,2.31,3.19)
+ let v=q[p.id]||0
+ if(p.id==='armF')v-=a*.052
+ if(p.id==='armN')v+=a*.034
+ if(p.id==='sword')return local(parts.find(p=>p.id==='armN'),t,ti)+' '+tr(98,59,num(1+2*a))+' translate(-98 -59)'
+ if(p.id==='head')v+=.02*a
+ let [x,y]=p.pv
+ return 'translate('+x+' '+y+') rotate('+num(-57.29578*v)+') scale(1 '+num(p.breathe?1+(q.breathe||0):1)+') translate('+(-x)+' '+(-y)+')'
+}
+const prelude='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-52 -28 224 183">'
+function scene(t=0,live=false){
+ const layer=(id,body,tx='')=>G(body,tx,'data-layer="'+id+'"')
+ const grp=parts.map(p=>layer(p.id,p.svg()+(fx.byPart[p.id]||''),local(p,t))).join('')
+ const markup=E(60,122,60,10,'shade')+layer('ground',fx.byPart.ground)+grp
+ return prelude+'<defs>'+defs+'</defs>'+fx.staticAt(markup,t)+'</svg>'
+}
+function play(root){
+ const change=fx.mount(root),els=parts.map(p=>[p,root.querySelector('[data-layer="'+p.id+'"]')])
+ return (t,ti)=>{change(t);for(const [p,el] of els)el.setAttribute('transform',local(p,t,ti))}
+}
+const api={defs,parts,rig,scene,play,fx,local,head,gorget,sword,awakened:sword+fx.staticAt(fx.wake,1.8),gem:gem(),armor:cape+skirt+torso.replace(stone,E(60,44,4.95,4.95,'iron',1,'rim',.85))+two(slim(plate('pearl')+briar))+head}
+api.study={socket,stem,barbs,stemLight,shoulderBud,plate:plate('pearl'),briar,flower:G(lily('cold','B'),tr(39.5,32.7,-10,.77)),slim,crest:crest('pearl','pearl','pearl'),mask,circlet,branch,vine,thornsteel}
+
+
+// ---------- Epic Forge additions (28 Dec 2026). Not part of the supplied drawing. ----------
+// The woken figure for the game's puppet: each part with its Stormbloom layer frozen at time t, and the ground layer behind.
+// The game's figure shader is a cut-out (a pixel under half opacity is dropped), so soft light cannot live in a part's texture:
+// it would come out as a hard-edged blob with an ink line round it. `solid` leaves the lights (the B, R and pulse pools) and the
+// rising wisps out of the textures; the game draws those with its own light sprites and particles, from api.lights().
+const softLight=/<ellipse [^>]*fill="url\(#mc_(?:B|R|pulse)\)"[^>]*\/>/g
+const solidOf=s=>s.replace(softLight,'')
+// At battle size (a figure is about 110 px tall on a phone) the supplied strengths are too quiet to read, and the game inks every
+// silhouette, so thin shapes that stick out turn into black bristles. The game's copy of the program is bolder: the plates take
+// the storm colour outright, the shoulder blooms are larger, the crown is lit harder, and the star at the sword's tip is a light.
+const fxGame=program({tint:.66,bloom:1.15,crown:.8,game:true})
+api.fxGame=fxGame
+api.ground=t=>fx.staticAt(fx.byPart.ground,t)
+api.wokenParts=(t,solid)=>{
+ const X=solid?fxGame:fx,f=s=>X.staticAt(solid?solidOf(s):s,t)
+ return [{id:'ground',pv:[60,122],svg:()=>f(X.byPart.ground),breathe:false}].concat(parts.map(p=>Object.assign({id:p.id,pv:p.pv,svg:()=>f(p.svg()+(solid&&p.id==='cape'?'':(X.byPart[p.id]||''))),breathe:p.breathe},p.parent?{parent:p.parent}:{})))
+}
+api.compose=(ps,t)=>ps.map(p=>p.id==='ground'?p.svg():G(p.svg(),local(p,t))).join('')
+// [part, art x, art y, colour, size, phase] in the game's own form for a figure's lights
+api.lights=woken=>woken?[['torso',60,44,'#f3c8ff',.12,1],['mantle',26,30,blue,.27,0,'#bfeaff','ember'],['mantle',94,30,red,.27,0,'#ffb5ac','ember'],['sword',124.86,-4.3,'#ffeef8',.12,1],['head',54,4,blue,.08,0],['head',66,4,red,.08,0],['ground',14,119,blue,.3,0,'#8fd4ff','wisp'],['ground',106,119,red,.3,0,'#ff8f9c','wisp']]:rig.glows()
+api.figure=t=>fx.staticAt(fx.byPart.ground+parts.map(p=>G(p.svg()+(fx.byPart[p.id]||''),local(p,t))).join(''),t)
+// The pieces on their own, each about a 40-unit tile round 0,0.
+const chainSide=L('M59 41.6Q53.6 39.4 49.4 34.2',ink,2.7)+'<path d="M59 41.6Q53.6 39.4 49.4 34.2" fill="none" stroke="url(#mc_rim)" stroke-width="1.55" stroke-dasharray="2.5 1.25" stroke-linecap="round"/>'
+api.piece={
+ briarshard:G(sword,tr(-11.2,13.3,40,.62)),
+ awakened:G(sword+fx.staticAt(fx.wake,1.8),tr(-11.2,13.3,40,.62)),
+ sliver:G(two(chainSide)+E(60,41.5,1.7,1.7,'iron',1,ink,1)+E(60,41.5,1.25,1.25,'none',1,'rim',.75)+gem(),tr(0,5.5,0,1.95)+' translate(-60 -49)'),
+ mantle:G(G(torso.replace(stone,E(60,44,4.95,4.95,'iron',1,'rim',.85)),'translate(60 64) scale(.96) translate(-60 -64)')+two(slim(plate('pearl')+briar)),'translate(0 1.5) scale(.74) translate(-60 -46)'),
+ diadem:G(crest('pearl','pearl','pearl')+circlet,'translate(0 3) scale(.98) translate(-60 -4)')
+}
+// The three things the set is forged from, drawn in the same hand (Epic Forge; V's sheet of 28 Dec was the model).
+const cut=(d,c,o=1)=>P(d,c,'none',0,o)
+const hookAt=d=>P(d,'hook',ink,.62)
+api.material={
+ // Matriarch's Seed: a closed briar bud held in a hooked cane
+ seed:thorn('M-15.6 -12.2Q-17.6 -1 -12 7.4Q-6 14.6 3 13Q9.4 11.6 12.4 6.2',2.6)+thorn('M-10.4 9.6Q-13.4 15.6 -8.2 18.2Q-3 20 1.6 17',2)+
+  L('M-15.5 -8.6Q-16.3 -.4 -11.5 6.4 M-9.4 15.4Q-6.4 18 -2 17.6','#e9a9b0',.42,.7)+
+  hookAt('M-17.5 -10.4Q-16.7 -15.6 -14.1 -19.6Q-13.5 -14.6 -13.7 -10.2Z')+hookAt('M-16.7 -1.2Q-20.5 -2.6 -22.6 -6.4Q-18.5 -5.8 -15.5 -3.6Z')+
+  hookAt('M11.1 7.6Q14.9 5.6 17.8 1.4Q16.7 7.2 13.3 9.6Z')+hookAt('M.5 16.1Q4.5 16.4 7.6 13.4Q5.7 18.4 1.7 19Z')+hookAt('M-11.4 14.4Q-15.4 15.4 -17.4 19Q-13.4 18.6 -10.6 16.6Z')+
+  P('M-7.2 9.4Q-12.6 -3.4 -.6 -11.4Q7.6 -16.6 15.4 -19.6Q17 -7.6 9.6 2.4Q2.6 11.2 -7.2 9.4Z','bud',ink,1.1)+
+  cut('M-6 8.6Q2.4 1.2 15 -18.8Q15.6 -8 9 1.6Q2.6 9.8 -6 8.6Z','#3b1640',.5)+cut('M-7 7.4Q-10.4 -2.6 -.4 -10.2Q4.6 -13.6 9 -15.6Q-2.6 -8 -7 7.4Z','#ffe6ff',.42)+
+  L('M-5.4 8Q.6 -2.4 14.4 -18.6','#f6bdea',.62,.85)+L('M-.4 1.4Q4 -2.6 9.4 -4.2 M-3 5Q1 2.6 5 2','#eeb2dd',.4,.6)+
+  P('M-9 8.4Q-7.4 2.6 -2 1.6Q-3.4 7.4 -7.8 10.6Z','bark',ink,.7)+P('M-6.6 10.6Q-.8 6.2 4.8 8.4Q.6 12.6 -5.6 12Z','bark',ink,.7)+L('M-8 8Q-6.4 4.4 -3.4 2.8 M-4.6 10.4Q-.6 8 3 8.6','#e9a9b0',.34,.7),
+ // Lithari Quartz: a slab cut for the forge, a hold rune set across the top in gold
+ quartz:P('M-18 1.4L-3.4 -10 17.6 -6.2 16 1.6 3.6 12 -14 6.6Z','flint',ink,1.15)+
+  P('M-18 1.4L-3.4 -10 17.6 -6.2 4.6 5.4Z','pearl',ink,.8)+P('M-18 1.4L4.6 5.4 3.6 12 -14 6.6Z','quartz',ink,.8)+
+  cut('M4.6 5.4L17.6 -6.2 16 1.6 3.6 12Z',ink,.34)+cut('M-18 1.4L-3.4 -10 3 -8.8 -9.6 2.8Z','#ffffff',.3)+cut('M-18 1.4L4.6 5.4 4.3 7.2 -16.6 3.2Z','#ffffff',.34)+
+  L('M-14.6 1.6L-3.6 -7.6 M8.6 1.2L15.4 -4.8 M-9.6 5.2L-8.6 8 M5 7.4L4.4 10.6 M9.6 3.6L9.2 7.2','#fff8ff',.42,.8)+
+  ridge('M-10.4 -.4L-3.4 -2.6 M-3.4 -2.6L.8 -5.6 5.6 -4 1.6 -1Z M5.6 -4L12.6 -6','rim',.82),
+ // Storm Shard: what is left of Orrum, uncut: the blue storm in one half, the red in the other, the seam still live
+ shard:P('M-17.4 -12.6L-14.2 -16.4 -13 -12.2Z','cold',ink,.6)+P('M15.4 14.2L18.6 12.4 17.6 16.8Z','hot',ink,.6)+
+  P('M-2.6 -19L8.8 -15.4 15 -4.2 11.4 11.6 1.8 19 -10.8 13.2 -14.8 -3.6Z',ink,ink,1.5)+
+  P('M-2.6 -19L-14.8 -3.6 -10.8 13.2 1.8 19 1.6 6.4 -1.6 1.2 2.6 -5.2 -.8 -9.4Z','cold')+P('M-2.6 -19L8.8 -15.4 15 -4.2 11.4 11.6 1.8 19 1.6 6.4 -1.6 1.2 2.6 -5.2 -.8 -9.4Z','hot')+
+  cut('M-2.6 -19L-14.8 -3.6 -6.4 -2.4 -.8 -9.4Z','#ffffff',.24)+cut('M-14.8 -3.6L-10.8 13.2 -4.6 8 -6.4 -2.4Z','#0d1050',.4)+cut('M-10.8 13.2L1.8 19 1.6 6.4 -4.6 8Z','#0d1050',.2)+
+  cut('M-2.6 -19L8.8 -15.4 6.4 -6 2.6 -5.2 -.8 -9.4Z','#fff0e6',.24)+cut('M8.8 -15.4L15 -4.2 11.4 11.6 6.2 6.6 6.4 -6Z','#3d0a30',.34)+cut('M11.4 11.6L1.8 19 1.6 6.4 6.2 6.6Z','#3d0a30',.16)+
+  L('M-14.8 -3.6L-6.4 -2.4 -.8 -9.4 M-6.4 -2.4L-4.6 8 -10.8 13.2 M-4.6 8L1.6 6.4 M8.8 -15.4L6.4 -6 2.6 -5.2 M6.4 -6L6.2 6.6 11.4 11.6 M6.2 6.6L1.6 6.4 M6.4 -6L15 -4.2','#fbe7ff',.4,.72)+
+  E(.6,-1.6,6.6,7.6,'pulse',.62)+L('M-2.6 -19L-.8 -9.4 2.6 -5.2 -1.6 1.2 1.6 6.4 1.8 19','#ffffff',.9)+star(.3,-1.8,.62,'#ffffff')+
+  L('M-2.6 -19L8.8 -15.4 15 -4.2 11.4 11.6 1.8 19 -10.8 13.2 -14.8 -3.6Z',ink,1.25)
+}
+
+// Renderer-independent export. Each actor receives its own SVG paint IDs.
+let serial=0
+api.create=function(host,options={}){
+ if(!host||!host.querySelector)throw TypeError('Pass a DOM element to Stormbloom.create')
+ const key='rose'+(++serial)+'_'
+ const mark=scene(0).split('id="mc_').join('id="'+key).split('url(#mc_').join('url(#'+key)
+ host.innerHTML=mark
+ const svg=host.querySelector('svg')
+ svg.setAttribute('viewBox',options.viewBox||'-17 -12 154 148')
+ svg.setAttribute('width','100%');svg.setAttribute('height','100%')
+ const tick=play(svg)
+ let frame=0
+ function halt(){cancelAnimationFrame(frame);frame=0}
+ function pose(t){halt();tick(Math.max(0,Math.min(3.45,t)))}
+ function trigger(){
+  halt()
+  const at=performance.now(),quiet=options.reducedMotion!=null?options.reducedMotion:!!(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  function draw(now){
+   const dt=Math.max(0,(now-at)*.001)
+   if(dt>=3.45){tick(0);frame=0;return}
+   tick(quiet?1.55:dt)
+   frame=requestAnimationFrame(draw)
+  }
+  draw(at)
+ }
+ return {svg,trigger,pose,reset:()=>pose(0),destroy(){halt();svg.remove()}}
+}
+
+
+return api
+})();
+
+</script>
+<script>
+(function () {
+  var C = CVSKIN, host = document.getElementById('fig'), go = document.getElementById('go'), loopB = document.getElementById('loop'), sl = document.getElementById('t'), tv = document.getElementById('tv'), when = document.getElementById('when');
+  host.innerHTML = C.scene(0);
+  var svg = host.querySelector('svg'); svg.setAttribute('viewBox', '-28 -30 178 166'); svg.removeAttribute('width'); svg.removeAttribute('height');
+  var tick = C.play(svg), END = 3.45;
+  var quiet = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var loop = !quiet, blooming = false, bloomAt = 0, nextAt = 0, held = null, started = false;
+  var NOTES = [[0, 'At rest: the shoulder buds closed, two roses on the blade.'], [0.14, 'The sliver pulses.'], [0.38, 'The wisps rise, outside the cloak.'], [0.49, 'The shoulder buds open: blue at the left, red at the right.'], [0.66, 'The blade lights, blue down one edge and red down the other.'], [1.04, 'The top rose unfolds.'], [1.65, 'The hold: the whole figure woken.'], [2.3, 'It fades.'], [3.3, 'At rest again.']];
+  function note(t) { var s = NOTES[0][1]; for (var i = 0; i < NOTES.length; i++) if (t >= NOTES[i][0]) s = NOTES[i][1]; if (when.textContent !== s) when.textContent = s; }
+  function show(t) { sl.value = t; tv.textContent = t.toFixed(2) + ' s'; note(t); }
+  function setLoop(on) { loop = on; loopB.textContent = 'Repeat: ' + (on ? 'on' : 'off'); loopB.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  function trigger(now) { held = null; blooming = true; bloomAt = now; }
+  function frame(now) {
+    if (!started) { started = true; nextAt = now + 1100; }
+    var ti = quiet ? 0 : now * 0.001, tb = 0;
+    if (held != null) tb = held;
+    else if (blooming) { tb = (now - bloomAt) * 0.001; if (tb >= END) { blooming = false; tb = 0; nextAt = now + 1700; } }
+    else if (loop && now >= nextAt) trigger(now);
+    tick(tb, ti); if (held == null) show(tb);
+    window.requestAnimationFrame(frame);
+  }
+  go.addEventListener('click', function () { trigger(window.performance.now()); });
+  host.addEventListener('click', function () { trigger(window.performance.now()); });
+  loopB.addEventListener('click', function () { setLoop(!loop); if (loop) nextAt = window.performance.now() + 600; });
+  sl.addEventListener('input', function () { held = +sl.value; blooming = false; tv.textContent = held.toFixed(2) + ' s'; note(held); if (loop) setLoop(false); });
+  setLoop(loop); if (quiet) { held = 1.65; show(1.65); }
+  window.requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
