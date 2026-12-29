@@ -26135,8 +26135,8 @@ const ROGUE_ART = (() => {
   );
   const BRASS = '#c89a52', VEN = '#9be85f', VIO = '#b48cff';
   const ass = (o) => o.spec === 'assassin', dead = (o) => o.spec === 'deadeye';
-  const WPN_LOOK = ['moonbow', 'gloom', 'sfork', 'shelfcap', 'vigilblade', 'briarbane', 'fathomstaff', 'rimefang', 'tmspear', 'tmskin'];
-  const ARMOR_LOOK = ['demon', 'suncuirass', 'thornhunter', 'fathomplate', 'tmmantle', 'tmskin'];
+  const WPN_LOOK = ['moonbow', 'gloom', 'sfork', 'shelfcap', 'vigilblade', 'briarbane', 'fathomstaff', 'rimefang', 'tmspear', 'tmskin', 'cvblade', 'cvskin']; /* (28 Dec, night) the Briarshard: art57.js */
+  const ARMOR_LOOK = ['demon', 'suncuirass', 'thornhunter', 'fathomplate', 'tmmantle', 'tmskin', 'cvmantle', 'cvskin']; /* (28 Dec, night) the Quartz Mantle: art57.js */
   const wpnLook = (o) => WPN_LOOK.some((k) => o[k]), armorLook = (o) => ARMOR_LOOK.some((k) => o[k]);
   const xbowOn = (o) => !!(o && dead(o) && !wpnLook(o)); // the Deadeye's own crossbow (any legendary weapon takes the hand instead)
   const rng = (seed) => { let s = (Math.imul(seed + 7919, 2654435761)) >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; };
@@ -27714,8 +27714,8 @@ const NEMESIS_ART = (() => {
     lin('n8Trim_' + r, [[0, shade(tr, 0.55)], [0.42, tr], [1, shade(tr, -0.5)]], 0, 0, 1, 1),
     radg('n8Eye_' + r, [[0, '#ffffff', 0.95], [0.3, gc, 0.6], [1, gc, 0]], 0.5, 0.5, 0.5));
   const nem = (o) => o && o.spec === 'nemesis';
-  const WPN_LOOK = ['moonbow', 'gloom', 'sfork', 'shelfcap', 'vigilblade', 'briarbane', 'fathomstaff', 'rimefang', 'tmspear', 'tmskin'];
-  const ARMOR_LOOK = ['demon', 'suncuirass', 'thornhunter', 'fathomplate', 'tmmantle', 'tmskin'];
+  const WPN_LOOK = ['moonbow', 'gloom', 'sfork', 'shelfcap', 'vigilblade', 'briarbane', 'fathomstaff', 'rimefang', 'tmspear', 'tmskin', 'cvblade', 'cvskin']; /* (28 Dec, night) the Briarshard: art57.js */
+  const ARMOR_LOOK = ['demon', 'suncuirass', 'thornhunter', 'fathomplate', 'tmmantle', 'tmskin', 'cvmantle', 'cvskin']; /* (28 Dec, night) the Quartz Mantle: art57.js */
   const wpnLook = (o) => WPN_LOOK.some((k) => o[k]), armorLook = (o) => ARMOR_LOOK.some((k) => o[k]);
   const BLK = U('blk'), BLKD = U('blkD');
   const hi = (d, w, op) => Sn(d, '#ffffff', w || 0.6, `opacity="${op || 0.6}"`);
@@ -28022,8 +28022,8 @@ const PARAGON_ART = (() => {
   const GOLD = U('gold'), STEEL = U('steel'), STEELD = U('steelD'), IVORY = U('zIvory');
   const hi = (d, w, op) => Sn(d, '#ffffff', w || 0.6, `opacity="${op || 0.6}"`);
   const par = (o) => o && o.spec === 'paragon';
-  const WPN_LOOK = ['gloom', 'sfork', 'shelfcap', 'vigilblade', 'briarbane', 'fathomstaff', 'rimefang', 'tmspear', 'tmskin'];
-  const ARMOR_LOOK = ['demon', 'suncuirass', 'thornhunter', 'fathomplate', 'tmmantle', 'tmskin'];
+  const WPN_LOOK = ['gloom', 'sfork', 'shelfcap', 'vigilblade', 'briarbane', 'fathomstaff', 'rimefang', 'tmspear', 'tmskin', 'cvblade', 'cvskin']; /* (28 Dec, night) the Briarshard: art57.js */
+  const ARMOR_LOOK = ['demon', 'suncuirass', 'thornhunter', 'fathomplate', 'tmmantle', 'tmskin', 'cvmantle', 'cvskin']; /* (28 Dec, night) the Quartz Mantle: art57.js */
   const wpnLook = (o) => WPN_LOOK.some((k) => o[k]), armorLook = (o) => ARMOR_LOOK.some((k) => o[k]);
   const plain = (o) => par(o) && !armorLook(o) && !o.p9off; // p9off: the look-test sheet's switch for the old drawing
   // the emblem: an eight-rayed sunburst, long and short rays in turn, round a disc with a gem of the realm's light
@@ -40316,6 +40316,7 @@ Object.assign(FOE_ART, { aetherhand: { w: 2.0, labY: -8 }, voidhand: { w: 2.0, l
 //   an ending gives nothing and changes nothing above yet (V: "changes the region and loot" is his sheet's; what each gives is his to write). It is written down in the
 //     save (rgEnding), with whether all three bosses fell (rgThreeBosses: the condition of V's first legendary, which is his to write);
 //   after an ending the room can still be walked into and out of.
+// (28 Dec, night) A fourth ending, V's: Keep It (see orrFreeOrKeep below). rgEnding is then 'keep'. The room looks as it does after Set It Free.
 Object.assign(LIGHTS, { orrumroom: { name: 'The Sealed Room', sun: [0.46, 0.44, 0.78], sky: [0.2, 0.17, 0.42], gnd: [0.06, 0.05, 0.12], bg: [0.03, 0.028, 0.075], fog: [0.07, 0.06, 0.16], ld: norm([-0.2, -0.85, -0.4]),
   lamps: 1.5, flies: 0, mist: 1.0, mistCol: [0.36, 0.3, 0.62], mistA: 0.09, clouds: 0, expo: 1.06, vig: 0.7 } });
 const ORRM = { in: [10, 14.5], up: [10, 15.75], arena: [10, 8.7], circle: [10, 6.95], look: { from: 15, full: 7.4, north: 2.3, back: 0.34, pitch: 0.13 } }; // (the look reaches the stair's foot: he is in the frame from the first step into the room)
@@ -40359,7 +40360,7 @@ defHub('orrumroom', { name: 'The Sealed Room', mapr: [0, 0, 20, 17.4], walk: [0.
     hang('orr_sliver', c[0], c[1] + 0.1, 0, 0.8, 0.55, [0.06, 1.1, 0]); shown((G) => fell(G) && !end(G));                 // the sliver, crackling, a hand above the circle
     add('orr_sealed', c[0], c[1] + 0.1, 0, 0.8, 0.5); shown((G) => end(G) === 'seal');                                      // sealed: dull, banded, set down
     for (const [px, pz, k] of [[4.6, 8.9, 1.05], [15.3, 9.3, 1.0], [6.6, 5.3, 0.85], [13.2, 5.0, 0.9], [6.3, 11.6, 0.8], [13.8, 11.4, 0.85]]) lie('orr_water', px, pz, 0, k, fell); // the water, in from the walls
-    lie('orr_water', c[0], c[1], 1, 2.2, (G) => end(G) === 'free');                                                             // let go: the water has the circle
+    lie('orr_water', c[0], c[1], 1, 2.2, (G) => end(G) === 'free' || end(G) === 'keep');                                                             // let go: the water has the circle
     add('root_grip', c[0], c[1] + 0.55, 0, 0.62, 0.04); shown((G) => end(G) === 'feed'); add('root_grip', c[0], c[1] - 0.5, 1, 0.5, 0.04); shown((G) => end(G) === 'feed'); }, // fed: roots fill the circle
   spots: [
     { id: 'or_up', kind: 'exit', to: 'theheart', at: [RTG.ax, RTG.az + 5.6], x: ORRM.up[0], z: ORRM.up[1], r: 0.85, label: 'The stair up', lx: ORRM.up[0], lz: ORRM.up[1] + 0.45, ly: 0.45 },
@@ -40400,18 +40401,23 @@ HUB_FIGHTS.or_after = { enc: (G) => (G.flags.rgAfterBoss === 'syltre'
     seal: 'You break the roots where they come through the roof and speak the Lithari’s rite over the sliver. The runes of the circle take light one after another, and the stone goes dull. The water slows, and stops at the circle’s edge. The hold above will stand a while longer.',
     feed: 'You stand aside. The roots come down through the roof like slow rain, find the sliver and close on it. The light goes out of the stone and up into the wood. Somewhere far above, the Thornspire’s thorns are greening.',
     free: 'You let it lie. The water takes the circle, and then the sliver: turns it over once, and carries it down into the dark under the mountain. The voice does not speak again.',
-    after: { seal: 'The circle’s runes still hold a little light. The stone in its middle is dull and quiet. Water stands at the circle’s edge and comes no further.', feed: 'Roots fill the circle from the roof to the floor, and a slow light moves up inside them. Nothing is left of the stone.', free: 'Black water covers the circle to the depth of a hand, and moves, slowly, toward a crack in the floor. Nothing lies in it.' } };
-  const ENDS = { seal: 'Seal It', feed: 'Let It Feed', free: 'Set It Free' };
+    keep: 'You close your hand on it. It is warm, and it hums against the bones of your fingers: blue under one knuckle, red under the next. The water takes the empty circle. The voice does not speak again.',
+    after: { seal: 'The circle’s runes still hold a little light. The stone in its middle is dull and quiet. Water stands at the circle’s edge and comes no further.', feed: 'Roots fill the circle from the roof to the floor, and a slow light moves up inside them. Nothing is left of the stone.', free: 'Black water covers the circle to the depth of a hand, and moves, slowly, toward a crack in the floor. Nothing lies in it.', keep: 'Black water covers the circle to the depth of a hand. Nothing lies in it: what lay there went out with you.' } };
+  const ENDS = { seal: 'Seal It', feed: 'Let It Feed', free: 'Set It Free', keep: 'Keep It' };
   // he hangs there until the party chooses to fight him
   HUB_SCENES.rgOrrum = async () => { const G = UI.G; if (G.done.or_boss) return;
     const v = await pickModal('Orrum the Storm-Vessel', esc(SAY.orrum) + hpLine(G) + note('Placeholder words. The last fight of the dungeon: three phases, his two hands, the storm current.'),
       [{ v: 'go', label: 'Fight', text: 'Orrum, and his two hands.' }, { v: 'back', label: 'Step back', text: 'The stair up is behind you. You can come back.' }], { noClose: true });
     if (v === 'go') return fightAt('or_boss', 'or_orrum'); };
   // an ending: written down, and told
-  async function orrEnding(k) { const G = UI.G; G.flags.rgEnding = k; if (G.done.th_boss && G.done.or_after && G.done.or_boss) G.flags.rgThreeBosses = true; if (typeof save === 'function') save(); if (typeof syncPosts === 'function') await syncPosts(); relabel();
-    const gives = k === 'seal' ? 'The Elder in his hold has thanks to give: go back up to him.' : k === 'feed' ? 'The roots leave something as they draw back.' : 'Set It Free gives nothing of its own: the Sundered Halo came with the third of the three.';
-    await infoModal(ENDS[k], `<p class="lede">${esc(SAY[k])}</p>${G.flags.rgThreeBosses ? note('All three are beaten: Orrum, the Matriarch and the Diamond Elder. That is the condition of the first legendary: the Sundered Halo, a placeholder for the one V will write.') : ''}${note('Placeholder words round V’s. ' + gives + ' What the ending changes in the Thornmarch above is not written.')}`, 'Go on');
+  async function orrEnding(k) { const G = UI.G; G.flags.rgEnding = k; if (G.done.th_boss && G.done.or_after && G.done.or_boss) G.flags.rgThreeBosses = true; if (k === 'keep' && typeof cvKeepShard === 'function') cvKeepShard(G); /* (28 Dec, night) the Storm Shard: convergence.js */ if (typeof save === 'function') save(); if (typeof syncPosts === 'function') await syncPosts(); relabel();
+    const gives = k === 'seal' ? 'The Elder in his hold has thanks to give: go back up to him.' : k === 'feed' ? 'The roots leave something as they draw back.' : k === 'keep' ? 'The Storm Shard is in your Supplies, with what the two leaders left. The Machinist at Firebeard Landing can forge the three.' : 'Set It Free gives nothing of its own: the Sundered Halo came with the third of the three.';
+    await infoModal(ENDS[k], `<p class="lede">${esc(SAY[k])}</p>${G.flags.rgThreeBosses ? note('All three are beaten: Orrum, the Matriarch and the Diamond Elder. The Sundered Halo came with the third: a placeholder of mine. V’s own legendary for this road is the Mantle of Convergence, forged from what is kept.') : ''}${note('Placeholder words round V’s. ' + gives + ' What the ending changes in the Thornmarch above is not written.')}`, 'Go on');
     if (typeof deepEndingGift === 'function') await deepEndingGift(G, k); /* (28 Dec, midday) what an ending gives: deepfinds.js */ }
+  // (28 Dec, night) V: "instead of setting the sliver of energy and stone shard free you keep it". Where it would be set free the party is asked (convergence.js: cvKeepChoice):
+  // set it free, keep it (the Storm Shard, for the Mantle of Convergence), or leave it lying a while longer. MY READING: the choice comes here, once the leader who came
+  // down for it is beaten, so the party that keeps it has beaten both leaders and holds both their things.
+  async function orrFreeOrKeep() { const G = UI.G; if (typeof cvKeepChoice !== 'function') return orrEnding('free'); const k = await cvKeepChoice(G); if (k === 'keep' || k === 'free') return orrEnding(k); relabel(); }
   // the leader who comes down for the sliver: fought at once
   async function orrLeader(text) { const G = UI.G, b = G.flags.rgAfterBoss; if (typeof save === 'function') save(); if (typeof syncPosts === 'function') await syncPosts(); relabel();
     const v = await pickModal(b === 'syltre' ? 'Matriarch Syltre' : 'The Diamond Elder', esc(text) + hpLine(G) + note('Placeholder words. A boss fight, right after his: nothing is healed between.'),
@@ -40426,7 +40432,7 @@ HUB_FIGHTS.or_after = { enc: (G) => (G.flags.rgAfterBoss === 'syltre'
     if (f.rgEnding) return infoModal('The Circle', `<p class="lede">${esc(SAY.after[f.rgEnding])}</p>${note('Look only. ' + ENDS[f.rgEnding] + ' was this party’s ending.')}`, 'Leave');
     if (!f.rgFellSeen) return orrFell();
     if (f.rgAfterBoss && !G.done.or_after) return orrLeader(f.rgAfterBoss === 'syltre' ? SAY.syltreFree : orrSide(G) === 'none' ? (f.rgHoldAttack ? SAY.elderFoe : f.rgNeither && f.rgLithariTask === 'yes' ? SAY.elderLaid : SAY.elderNone) : SAY.elderFree);
-    if (f.rgAfterBoss && G.done.or_after) return orrEnding('free'); // (the fight was won and the telling was missed: a save loaded between)
+    if (f.rgAfterBoss && G.done.or_after) return orrFreeOrKeep(); // (the fight was won and the telling was missed: a save loaded between; or the party said "not yet")
     const side = orrSide(G), L = side === 'lithari';
     const v = await pickModal('The Sliver', esc(L ? SAY.sliverL : SAY.sliverD) + note('Placeholder words round V’s. My reading of “grant the freedom”: it forsakes the side you took, so that side’s leader comes for you at once.'),
       [L ? { v: 'seal', label: 'Seal it', text: 'The Lithari’s rite. The stone is bound again and their home is kept.' } : { v: 'feed', label: 'Let it feed', text: 'Stand aside. The dryads’ roots drink it.' },
@@ -40437,7 +40443,7 @@ HUB_FIGHTS.or_after = { enc: (G) => (G.flags.rgAfterBoss === 'syltre'
   // back on the room's floor after a fight there: what follows it is told at once
   const _ef = endFight3; endFight3 = async function () { const r = await _ef.apply(this, arguments);
     try { const G = UI.G; if (G && typeof MODE !== 'undefined' && MODE === 'map' && CUR_MAP === 'orrumroom' && G.done.or_boss && !G.flags.rgEnding) { if (typeof syncPosts === 'function') await syncPosts();
-        if (G.flags.rgAfterBoss && G.done.or_after) await orrEnding('free'); else if (!G.flags.rgFellSeen) await orrFell(); } } catch (e) { console.warn('orrumroom', e); }
+        if (G.flags.rgAfterBoss && G.done.or_after) await orrFreeOrKeep(); else if (!G.flags.rgFellSeen) await orrFell(); } } catch (e) { console.warn('orrumroom', e); }
     return r; };
   // the first time the party comes down, he is seen at once
   const H = HUBS.orrumroom, _oe = H.onEnter; H.onEnter = async function (G) { G = G || UI.G; const r = _oe ? await _oe.apply(this, arguments) : undefined;
@@ -41018,8 +41024,9 @@ function dlFind(G, key) { const out = []; for (const e of deepLootFor(G, key)) {
 // he named (all three bosses; side exploration and puzzles) are not empty. They are his to replace.
 //
 // THE NEW RULES, as the page's "New rules the loot needs" has them, and MY READINGS where it is silent:
-//   Silence and Backlash on an enemy: Silenced, it cannot use a magic move on its next turn (the move is lost); with Backlash, a magic move costs it 2 and Shocks it. Both last
-//     until the end of its next turn; Tenacity blocks each. MINE: an enemy's magic move is one that deals magic damage, or a heal, a buff or a summon (a hero's heals and buffs
+//   Silence and Backlash on an enemy: Silenced, it cannot use a magic move on its next turn (the move is lost); with Backlash, a magic move costs it 2 and Shocks it. Silence lasts
+//     until the end of its next turn; Backlash to the end of the next round, as on a hero (28 Dec, night, with the Mantle of Convergence: it used to end with that enemy's
+//     next turn, which came before the hero who gave it could strike again). Tenacity blocks each. MINE: an enemy's magic move is one that deals magic damage, or a heal, a buff or a summon (a hero's heals and buffs
 //     count as magic by V's 25 Dec ruling); Backlash's 2 cannot be blocked, as a hero's cannot.
 //   Stances (Warden's Star-Spear and Shield): changed with a secondary action that costs nothing, once a round; it starts each fight in the Spear stance. MINE: the Shield
 //     stance's Ward comes when a Guard of yours stops a hit, once a round.
@@ -41045,7 +41052,7 @@ function dlFind(G, key) { const out = []; for (const e of deepLootFor(G, key)) {
 //   Quartz Reckoner: MINE: the two are weighed as they stood before the blow.
 //   Heartstone of the Hold: the hit is moved to the wearer as plain damage (no Guard or Ward of theirs is spent), and is cut so that it leaves them at 1 HP at the least.
 //   The Sundered Halo: the outer ring is looked at first. The inner ring's answer is a hit of 4 magic on each enemy (a Ward stops it).
-//   The Unfinished Echo: MINE: on a tie it takes the first of Might, Finesse, Wits, Lore, Spirit (the page: "on a tie you choose on the hero sheet"; no chooser is built).
+//   The Flux Echo (V's name for it, 28 Dec night; it was "The Unfinished Echo"): MINE: on a tie it takes the first of Might, Finesse, Wits, Lore, Spirit (the page: "on a tie you choose on the hero sheet"; no chooser is built).
 //     The silver copy strikes an enemy picked at random for half of what the attack dealt.
 const DL2 = { rod: 2, spear: 1, bough: 2, pick: 3, jarCap: 3, shard: 2, hook: 2, wing: 1, knotCap: 2, level: 1, levelHeal: 1, voidHit: 1, robes: 1, robesHp: 10, heartHp: 13, cara: 8, caraHit: 3,
   cloak: 1, back: 2, brCap: 3, haloHit: 4, wrapCap: 2 };
@@ -41061,7 +41068,7 @@ Object.assign(ITEMS, {
   starspear: { slot: 'weapon', name: 'Warden’s Star-Spear and Shield', named: true, cat: 'Standard', shield: true, dmg: 3, dt: 'phys', range: 'melee', req: { might: 5 }, price: 170, dlStar: true,
     text: `Two stances; change once a round, free. Spear: it reaches Out of Reach foes, and hits an enemy with no Guard for +${DL2.spear}. Shield: when your Guard blocks a hit, you gain a Ward (once a round).` + DL_PH },
   nulledge: { slot: 'weapon', name: 'Null Edge', named: true, cat: 'Standard', dmg: 3, dt: 'phys', range: 'melee', req: { finesse: 5 }, price: 160, shatterW: 1, dlNull: true,
-    text: `A blade of dull red glass that drinks spells. Its core attack Shatters 1 Ward first. An enemy it hits has Backlash until the end of its next turn: if it uses a magic move, it takes ${DL2.back} and is Shocked. Tenacity blocks it.` + DL_PH },
+    text: `A blade of dull red glass that drinks spells. Its core attack Shatters 1 Ward first. An enemy it hits has Backlash until the end of the next round: each time it uses a magic move, it takes ${DL2.back} and is Shocked. Tenacity blocks it.` + DL_PH },
   voidrod: { slot: 'weapon', name: 'Void-Glass Rod', named: true, cat: 'Staff', dmg: 3, dt: 'magic', range: 'ranged', req: { lore: 6 }, price: 170, dlVoidRod: true,
     text: 'Void Jump, once a round: when one of your magic hits defeats an enemy, the damage left over jumps to another enemy. A Ward stops it.' + DL_PH },
   twinbough: { slot: 'weapon', name: 'Twin-Storm Bough', named: true, cat: 'Staff', dmg: 2, dt: 'magic', range: 'ranged', req: { spirit: 5 }, price: 170, dlBough: true,
@@ -41117,14 +41124,14 @@ Object.assign(ITEMS, {
   // ---------- the two legendaries: the page's placeholders, V's to write ----------
   halo: { slot: 'trinket', name: 'The Sundered Halo', named: true, legendary: true, price: 0, dlHalo: true,
     text: `Legendary. Pieces of Orrum’s two rings turn behind your head. The outer ring: the first hit each fight that would take you to half HP or lower deals nothing, and you are Hasted next round. The inner ring: the first hit each fight that would down you leaves you at 1 HP, and both storms answer: ${DL2.haloHit} magic to every enemy.` + DL_LEG },
-  unfinished: { slot: 'weapon', name: 'The Unfinished Echo', named: true, legendary: true, cat: 'Standard', dmg: 3, dt: 'phys', range: 'melee', price: 0, dlUnfinished: true,
-    text: 'Legendary. A weapon of silver mist that has not decided what it is. In a fight it takes the shape of your highest stat. Might: a greatsword (Heavy, 5 physical, Shatters 1 Guard). Finesse: twin blades (Dual wield, 3 physical, Ambush +2). Wits: a crossbow (Ranged, 3 physical, and a second bolt for 1). Lore: a staff (4 magic, ranged, strikes with your attuned element). Spirit: a sceptre (Weapon + focus, 3 magic; each hit heals the lowest-HP ally 1). In any shape, once a round: after your weapon attack, a silver copy of it strikes another enemy for half the damage, rounded down. On a tie the first of Might, Finesse, Wits, Lore, Spirit.' + DL_LEG },
+  unfinished: { slot: 'weapon', name: 'Flux Echo', named: true, legendary: true, cat: 'Standard', dmg: 3, dt: 'phys', range: 'melee', price: 0, dlUnfinished: true,
+    text: 'Legendary. A weapon of silver mist that has not decided what it is. In a fight it takes the shape of your highest stat. Might: a greatsword (Heavy, 5 physical, Shatters 1 Guard). Finesse: twin blades (Dual wield, 3 physical, Ambush +2). Wits: a crossbow (Ranged, 3 physical, and a second bolt for 1). Lore: a staff (4 magic, ranged, strikes with your attuned element). Spirit: a sceptre (Weapon + focus, 3 magic; each hit heals the lowest-HP ally 1). In any shape, once a round: after your weapon attack, a silver copy of it strikes another enemy for half the damage, rounded down. On a tie the first of Might, Finesse, Wits, Lore, Spirit.' + DL_PH }, // (28 Dec, night) V: "Unfinished echo we can add it in and call it Flux Echo". It was my placeholder "The Unfinished Echo"; its id stays 'unfinished', so a save that holds one keeps it.
   // (the shapes it takes in a fight: never in the bag)
-  unfinished_might: { slot: 'weapon', name: 'The Unfinished Echo (greatsword)', named: true, legendary: true, cat: 'Heavy', dmg: 5, dt: 'phys', range: 'melee', price: 0, shatter: 1, dlUnfinished: true, dlShapeOf: 'unfinished', text: 'The Unfinished Echo, as a greatsword.' },
-  unfinished_finesse: { slot: 'weapon', name: 'The Unfinished Echo (twin blades)', named: true, legendary: true, cat: 'Dual wield', dmg: 3, dt: 'phys', range: 'melee', price: 0, ambush: 2, dlUnfinished: true, dlShapeOf: 'unfinished', text: 'The Unfinished Echo, as twin blades.' },
-  unfinished_wits: { slot: 'weapon', name: 'The Unfinished Echo (crossbow)', named: true, legendary: true, cat: 'Ranged', dmg: 3, dt: 'phys', range: 'ranged', price: 0, dlBolt2: 1, dlUnfinished: true, dlShapeOf: 'unfinished', text: 'The Unfinished Echo, as a crossbow.' },
-  unfinished_lore: { slot: 'weapon', name: 'The Unfinished Echo (staff)', named: true, legendary: true, cat: 'Staff', dmg: 4, dt: 'magic', range: 'ranged', price: 0, attuned: true, dlUnfinished: true, dlShapeOf: 'unfinished', text: 'The Unfinished Echo, as a staff.' },
-  unfinished_spirit: { slot: 'weapon', name: 'The Unfinished Echo (sceptre)', named: true, legendary: true, cat: 'Weapon + focus', dmg: 3, dt: 'magic', range: 'ranged', price: 0, healOnHit: true, dlUnfinished: true, dlShapeOf: 'unfinished', text: 'The Unfinished Echo, as a sceptre.' },
+  unfinished_might: { slot: 'weapon', name: 'Flux Echo (greatsword)', named: true, legendary: true, cat: 'Heavy', dmg: 5, dt: 'phys', range: 'melee', price: 0, shatter: 1, dlUnfinished: true, dlShapeOf: 'unfinished', text: 'The Flux Echo, as a greatsword.' },
+  unfinished_finesse: { slot: 'weapon', name: 'Flux Echo (twin blades)', named: true, legendary: true, cat: 'Dual wield', dmg: 3, dt: 'phys', range: 'melee', price: 0, ambush: 2, dlUnfinished: true, dlShapeOf: 'unfinished', text: 'The Flux Echo, as twin blades.' },
+  unfinished_wits: { slot: 'weapon', name: 'Flux Echo (crossbow)', named: true, legendary: true, cat: 'Ranged', dmg: 3, dt: 'phys', range: 'ranged', price: 0, dlBolt2: 1, dlUnfinished: true, dlShapeOf: 'unfinished', text: 'The Flux Echo, as a crossbow.' },
+  unfinished_lore: { slot: 'weapon', name: 'Flux Echo (staff)', named: true, legendary: true, cat: 'Staff', dmg: 4, dt: 'magic', range: 'ranged', price: 0, attuned: true, dlUnfinished: true, dlShapeOf: 'unfinished', text: 'The Flux Echo, as a staff.' },
+  unfinished_spirit: { slot: 'weapon', name: 'Flux Echo (sceptre)', named: true, legendary: true, cat: 'Weapon + focus', dmg: 3, dt: 'magic', range: 'ranged', price: 0, healOnHit: true, dlUnfinished: true, dlShapeOf: 'unfinished', text: 'The Flux Echo, as a sceptre.' },
 });
 const DEEP_PIECES2 = ['ironveinmaul', 'starspear', 'nulledge', 'voidrod', 'twinbough', 'rootknot', 'glasswing', 'seampick', 'stormjar', 'shardsling', 'galestars', 'counterweight', 'lintel', 'thornthunder', 'quietknives', 'hooks', 'rootcup',
   'staticbark', 'carapace', 'galecloak', 'stormglassrobes', 'wrappings', 'bloodroot', 'hushbell', 'echoshard', 'levellights', 'heartstone', 'voidstone', 'halo', 'unfinished'];
@@ -41140,8 +41147,8 @@ function dlStanceShow(C, u) { if (!u || !u.st) return; const on = !!(u.weapons &
 // what an enemy means to do: is it a magic move?
 function dlMagicMove(C, e) { const it = e && e.intent, m = it && it.move; if (!m) return false; const M = m.kind === 'charge' && m.charged ? m.charged : m;
   return it.dt === 'magic' || M.dt === 'magic' || (M.magicDmg || 0) > 0 || M.kind === 'heal' || M.kind === 'buff' || M.kind === 'summon'; }
-// put one on an enemy: it lasts until the end of that enemy's next turn (lifted in enemyAct, below)
-function dlEnemyHex(C, src, e, k) { if (!e || !isEnemy(e) || !up(e) || C.result) return false; const ok = addSt(C, src, e, k, { d: 9 }); if (ok) emit(C, { t: 'callout', target: e.uid, text: STATUS[k].name, cls: 'violet' }); return ok; }
+// put one on an enemy. Silence lasts until the end of that enemy's next turn (lifted in enemyAct, below); Backlash to the end of the next round (the round's own countdown ends it)
+function dlEnemyHex(C, src, e, k) { if (!e || !isEnemy(e) || !up(e) || C.result) return false; const ok = addSt(C, src, e, k, { d: k === 'backlash' ? 2 : 9 }); if (ok) emit(C, { t: 'callout', target: e.uid, text: STATUS[k].name, cls: 'violet' }); return ok; }
 { const _ea = enemyAct; enemyAct = function (C, e) {
     if (!e || !e.st || (!e.st.silenced && !e.st.backlash)) return _ea.apply(this, arguments);
     const sil = !!e.st.silenced, back = !!e.st.backlash, it = e.intent, magic = dlMagicMove(C, e), lost = !!(e.st.stun || e.st.cripple), n0 = C.ev ? C.ev.length : 0; let out;
@@ -41152,7 +41159,7 @@ function dlEnemyHex(C, src, e, k) { if (!e || !isEnemy(e) || !up(e) || C.result)
       if (C.ev) for (const ev of C.ev.slice(n0)) if (ev && ev.t === 'callout' && ev.target === e.uid && ev.text === 'Crippled') { ev.text = 'Silenced'; ev.cls = 'violet'; }
     } else { out = _ea.apply(this, arguments);
       if (back && magic && !lost && up(e) && !C.result) { emit(C, { t: 'callout', target: e.uid, text: 'Backlash', cls: 'break' }); dealDamage(C, null, e, DL2.back, 'true'); if (up(e)) addSt(C, null, e, 'shock', {}); checkEnd(C); } }
-    if (e.st) { let ch = false; if (sil && e.st.silenced) { delete e.st.silenced; ch = true; } if (back && e.st.backlash) { delete e.st.backlash; ch = true; } if (ch) { recalcCaps(C, e); emit(C, { t: 'status', target: e.uid }); } }
+    if (e.st) { let ch = false; if (sil && e.st.silenced) { delete e.st.silenced; ch = true; } if (ch) { recalcCaps(C, e); emit(C, { t: 'status', target: e.uid }); } }
     return out; }; }
 
 // ================= in fights =================
@@ -46058,6 +46065,854 @@ const REED_T = { G: null, inside: null };
 // a night at the Abandoned Camp may turn up a map of it
 { const _oc = oldCamp; oldCamp = async function () { const G = UI.G, was = !!(G && G.done.oldcamp); await _oc();
   if (!G || was || !G.done.oldcamp || reedFound(G)) return; if (R() < REED.mapChance) await reedReveal(G, 'map'); }; }
+// ---- convergence.js ----
+// ================= THE MANTLE OF CONVERGENCE (28 Dec, night) =================
+// V's own legendary set, any class. V, 28 Dec 18:38: "The gear set Mantle of Convergence instead of setting the sliver of energy and stone shard free you keep it and can
+// take it to the firebeards to forge a powerful gear set of legendary status you will also need to provide an item you get from the dryad boss and the lithari boss ...
+// if you have haste , an enemy his shock and backlash which some of the new items can apply including this gear set probably the weapon you get some sort powerful effect,
+// also can get an ultimate perhaps set up the lighting currents similar to the boss fight on sides make something powerful like the Thornmarch legendary armor set."
+// V, 28 Dec 23:07, on my proposal of the effects: "shift some of the power from the weapon to the trinket balance them out and then proceed and finalize also create a
+// material and gold cost to craft the armor set."
+// HIS: the set, its three pieces and their names (his art sheets), what it is forged from and where, the line Haste + Shock + Backlash, the currents at the sides.
+// MINE, every number and word a PLACEHOLDER until his OK (the proposal page, "The Mantle of Convergence", has each of these put to him):
+//   Briarshard      Standard, melee, 3 physical, no requirement. Every hit that lands Shocks its target (or keeps its Shock going). On an enemy that was Shocked already it
+//                   also gives Backlash. On an enemy that carried both it is a Stormbloom: +2 magic as a second part (a Ward blocks it), and the Backlash is spent.
+//   Quartz Mantle   Guard cap 3, Ward cap 3; starts 2 and 2. A hit your Guard blocks Shocks the attacker; a hit your Ward blocks gives the attacker Backlash.
+//   Orrum's Sliver  Hasted on every odd round (round 1 as the round-1 trinkets do it; after that it is given at the end of each even round). While you are Hasted, your
+//                   first hit that lands each round deals +2 magic as a second part (a Ward blocks it). With a Stormbloom on the same hit the two parts are one hit of 4.
+//                   (23:07: the blade's bloom was +4 and the Sliver gave Haste only: 2 of the 4 moved to the Sliver, which now works with any weapon.)
+//   2 pieces        Storm Currents, an ultimate on the class's own Momentum charge. A Storm Orb at each side of the enemy line for 3 rounds. At the end of each round the
+//                   enemy furthest to the left of the picture takes 3 magic and is Shocked (Aether), the one furthest to the right takes 3 magic and gets Backlash
+//                   (Void); one enemy alone takes both. A Ward blocks the damage, Tenacity the status. The statuses last the round that follows. The currents stay
+//                   at the sides (the page's other offer, closing in, is not built). "Furthest left and right" are read off the fight screen (cvEnds): the game's
+//                   own list of enemies is not in the order they stand in.
+//   3 pieces        +2 max HP. Full Bloom: a Stormbloom struck while Hasted arcs to every other enemy for 3 magic (a Ward blocks an arc). (The page called this
+//                   "Convergence", my name; the game already says Convergence when a Drenched enemy takes an element, engine.js addSt, so it has a name of its own.)
+//   Backlash        on an enemy now lasts to the end of the next round, as on a hero (deeploot2.js: it ended with that enemy's next turn, before the blade's next hit).
+//   Getting it      Matriarch Syltre leaves the Matriarch's Seed, the Diamond Elder Vorran the Lithari Quartz, wherever each is beaten. Where the sliver would be set free
+//                   the party may keep it instead: the Storm Shard (orrumroom.js asks cvKeepChoice). The Machinist at Firebeard Landing forges all three pieces at once
+//                   for the three, 20 Material and 600 gold. Kept things sit in G.keeps with the Thornmarch's (thornmarch.js), not in the bag.
+// The looks and the fight effects are art57.js (V's own drawing). Events sent from here for it: cvbloom, cvbloomEnd, cvsliver, cvstorm, cvcurrent.
+const CV = { bloom: 2, sliver: 2, arc: 3, hp3: 2, ultRounds: 3, current: 3, mat: 20, gold: 600 };
+const CV_IDS = { gear: 'quartzmantle', weapon: 'briarshard', trinket: 'orrumsliver' };
+const CV_PH = ' (Placeholder)';
+Object.assign(ITEMS, {
+  briarshard: { slot: 'weapon', name: 'Briarshard', named: true, legendary: true, cat: 'Standard', dmg: 3, dt: 'phys', range: 'melee', price: 0, cvBlade: true,
+    text: `Legendary. A blade of Lithari quartz with the Matriarch’s briar grown round it. Every hit that lands Shocks its target, or keeps its Shock going. An enemy that was Shocked already also gets Backlash until the end of the next round. On an enemy that carried both, the roses open: a Stormbloom, +${CV.bloom} magic (a Ward blocks that part), and the Backlash is spent. Tenacity blocks the statuses.` },
+  quartzmantle: { slot: 'gear', name: 'Quartz Mantle', named: true, legendary: true, gCap: 3, wCap: 3, g0: 2, w0: 2, price: 0, cvMantle: true,
+    text: 'Legendary. Quartz plates over briar, under a diadem of the same. A hit your Guard blocks Shocks the attacker. A hit your Ward blocks gives the attacker Backlash until the end of the next round. Tenacity blocks each.' },
+  orrumsliver: { slot: 'trinket', name: 'Orrum’s Sliver', named: true, legendary: true, price: 0, startHaste: true, cvSliver: true,
+    text: `Legendary. Both storms in a ring of his stone, and they take turns. You are Hasted on every odd round. While you are Hasted, your first hit that lands each round deals +${CV.sliver} magic (a Ward blocks that part).` },
+});
+const CV_SET_TEXT = [`2 pieces: Storm Currents, an ultimate on your Momentum charge. A Storm Orb rises at each side of the enemy line for ${CV.ultRounds} rounds. At the end of each round the enemy furthest to the left takes ${CV.current} magic and is Shocked, and the enemy furthest to the right takes ${CV.current} magic and gets Backlash. One enemy alone takes both.`,
+  `3 pieces: +${CV.hp3} max HP. A Stormbloom you strike while Hasted is a Full Bloom: it arcs to every other enemy for ${CV.arc} magic.`];
+for (const id of Object.values(CV_IDS)) ITEMS[id].text += ` Mantle of Convergence: 2 pieces give the Storm Currents ultimate; all 3 give +${CV.hp3} max HP and Full Bloom: a Stormbloom you strike while Hasted arcs to every other enemy for ${CV.arc} magic.` + CV_PH;
+function cvCount(h) { return h ? (h.gear === CV_IDS.gear ? 1 : 0) + (h.weapon === CV_IDS.weapon || h.weapon2 === CV_IDS.weapon ? 1 : 0) + (h.trinket === CV_IDS.trinket ? 1 : 0) : 0; }
+const cvHasted = (u) => !!(u && u.st && u.st.haste && !u.st.haste.pend);
+const cvBladeInHand = (u) => !!(u && u.weapons && wpn(u) && wpn(u).cvBlade);
+const cvFoes = (C) => enemies(C).filter((e) => !e.object); // the enemy line the orbs stand at: things (totems, orbs) are not on it
+// the two ends of that line, as the player sees it: the enemy furthest to the left of the picture (the Aether orb's) and the one furthest to the right (the Void orb's).
+// The fight screen knows where each stands; where no screen is (the rules checks), the line is the list: its first and its last.
+function cvEnds(C) { const L = cvFoes(C); if (!L.length) return null; let xs = null;
+  try { if (typeof UI !== 'undefined' && UI.C === C && typeof MODE !== 'undefined' && MODE === 'fight' && typeof figU === 'function' && typeof CAMV !== 'undefined' && CAMV.r) {
+      const X = L.map((e) => { const f = figU(e.uid); return f ? f.x * CAMV.r[0] + f.z * CAMV.r[2] : null; }); if (X.every((v) => v != null)) xs = X; } } catch (err) { xs = null; } // (a figure keeps its place while another stands in for it)
+  if (!xs) return { a: L[0], v: L[L.length - 1] };
+  let a = 0, v = 0; xs.forEach((x, i) => { if (x < xs[a]) a = i; if (x > xs[v]) v = i; }); return { a: L[a], v: L[v] }; }
+function cvBacklash(C, src, e) { return typeof dlEnemyHex === 'function' ? dlEnemyHex(C, src, e, 'backlash') : addSt(C, src, e, 'backlash', { d: 2 }); }
+
+// ---------- max HP: the full set's +2 ----------
+{ const _hm = heroMaxHp; heroMaxHp = function (h) { let v = _hm(h); if (cvCount(h) >= 3) v += CV.hp3; return v; }; }
+
+// ---------- the blade's three steps, the Sliver's strike, the Mantle's answers ----------
+{ const _h = hit; hit = function (C, src, tgt, o) {
+    o = o || {}; const heroSrc = !!(src && isHero(src) && src.h), n0 = C.ev ? C.ev.length : 0;
+    if (heroSrc && tgt && tgt.st) { o.cvShock0 = !!tgt.st.shock; o.cvBack0 = !!tgt.st.backlash; } // what the target carried before this hit
+    const r = _h(C, src, tgt, o);
+    // the Quartz Mantle: a token of yours stopped an enemy's hit (a hit of two parts can lose one to each)
+    if (src && isEnemy(src) && tgt && isHero(tgt) && tgt.h && tgt.h.gear === CV_IDS.gear && r && !r.missed && !C.result && up(tgt) && C.ev) {
+      const kinds = new Set(C.ev.slice(n0).filter((e) => e && e.t === 'block' && e.target === tgt.uid).map((e) => e.kind));
+      if (kinds.has('guard') && up(src)) { emit(C, { t: 'callout', target: tgt.uid, text: 'Quartz Mantle', cls: 'gold' }); addSt(C, tgt, src, 'shock', {}); }
+      if (kinds.has('ward') && up(src)) { if (!kinds.has('guard')) emit(C, { t: 'callout', target: tgt.uid, text: 'Quartz Mantle', cls: 'gold' }); cvBacklash(C, tgt, src); }
+    }
+    return r; };
+  const _ah = afterHeroHit; afterHeroHit = function (C, src, tgt, o, res) {
+    _ah(C, src, tgt, o, res);
+    if (!src || !src.h || !tgt || C.result || !isEnemy(tgt) || !o || o.cvPart || o.plain || o.dlSecond) return;
+    let mg = 0, bloom = false, sliver = false;
+    if (o.weapon && cvBladeInHand(src) && up(tgt)) {
+      const s0 = !!o.cvShock0, b0 = !!o.cvBack0;
+      addSt(C, src, tgt, 'shock', {});
+      if (s0 && b0) { bloom = true; mg += CV.bloom; } else if (s0 && up(tgt)) cvBacklash(C, src, tgt);
+    }
+    if (src.h.trinket === CV_IDS.trinket && cvHasted(src) && src.cvSlR !== C.round) { src.cvSlR = C.round; sliver = true; mg += CV.sliver; }
+    if (!mg || !up(tgt)) return;
+    const conv = bloom && cvCount(src.h) >= 3 && cvHasted(src), others = conv ? enemies(C).filter((e) => e !== tgt && up(e)) : [];
+    if (bloom) { emit(C, { t: 'cvbloom', who: src.uid, target: tgt.uid, conv, arcs: others.map((e) => e.uid) }); emit(C, { t: 'callout', target: tgt.uid, text: conv ? 'Full Bloom' : 'Stormbloom', cls: 'violet' }); }
+    else { emit(C, { t: 'cvsliver', who: src.uid, target: tgt.uid }); emit(C, { t: 'callout', target: src.uid, text: 'Orrum’s Sliver', cls: 'gold' }); }
+    C.act++;
+    { const r2 = hit(C, src, tgt, { dmg: mg, dt: 'magic', plain: true, noAmbush: true, cvPart: true }); if (r2 && (r2.killed || tgt.dead)) heroKill(C, src, tgt, 'stormbloom'); }
+    if (bloom && up(tgt) && tgt.st && tgt.st.backlash) { delete tgt.st.backlash; recalcCaps(C, tgt); emit(C, { t: 'status', target: tgt.uid }); } // the Backlash is spent
+    for (const e of others) { if (C.result) break; if (!up(e)) continue;
+      const r3 = hit(C, src, e, { dmg: CV.arc, dt: 'magic', plain: true, noAmbush: true, ranged: true, cvPart: true, cvArc: true }); if (r3 && (r3.killed || e.dead)) heroKill(C, src, e, 'fullbloom'); }
+    if (bloom) emit(C, { t: 'cvbloomEnd', who: src.uid });
+  }; }
+
+// ---------- Orrum's Sliver: Hasted on every odd round ----------
+// Round 1 comes with the unit (startHaste, as the Quicksilver Charm). After that the Haste is put on at the very end of each even round: it is pending there, and live
+// from the first moment of the round that follows (engine.js beginRound), for that round only.
+// ---------- 2 pieces: Storm Currents ----------
+// C.cvStorm = { owner, left (ends of rounds still to strike at), born }. The orbs are no units: nothing can strike them, and they stand whether or not the wearer does.
+function cvCurrents(C) {
+  const S = C.cvStorm; if (!S || S.left <= 0 || C.result) return; S.left -= 1; const o = byUid(C, S.owner) || null, E = cvEnds(C); if (!E) return;
+  const ends = [['a', E.a], ['v', E.v]]; C.act++;
+  for (const [k, e] of ends) { if (C.result) return; if (!up(e)) continue;
+    emit(C, { t: 'cvcurrent', k, target: e.uid, owner: S.owner });
+    const r = hit(C, o, e, { dmg: CV.current, dt: 'magic', plain: true, noAmbush: true, ranged: true, cvPart: true }); if (r && (r.killed || e.dead) && o) heroKill(C, o, e, 'stormcurrents');
+    if (up(e)) { if (k === 'a') { if (addSt(C, o, e, 'shock', { d: 1 })) emit(C, { t: 'callout', target: e.uid, text: 'Shock', cls: 'ward' }); } else if (addSt(C, o, e, 'backlash', { d: 1 })) emit(C, { t: 'callout', target: e.uid, text: 'Backlash', cls: 'violet' }); }
+    checkEnd(C); }
+}
+// the orbs' part of a round's end: the currents run, and after the last of them the orbs go down (the preview page plays a round's end with this same call)
+function cvStormRound(C) { if (!C.cvStorm) return; cvCurrents(C); if (C.result) return; if (C.cvStorm.left <= 0) { C.cvStorm = null; emit(C, { t: 'cvstorm', on: false }); } }
+defAbil('stormcurrents', { name: 'Storm Currents', act: 'ult', tgt: 'none', kind: 'ult',
+  avail: (C, u) => cvCount(u.h) >= 2,
+  text: () => `1 Momentum charge (the same one your class ultimate uses). A Storm Orb rises at each side of the enemy line and stands for ${CV.ultRounds} rounds. At the end of each round a current runs in from each: the enemy furthest to the left takes ${CV.current} magic and is Shocked (the Aether orb), the enemy furthest to the right takes ${CV.current} magic and gets Backlash (the Void orb). A Ward blocks the damage. One enemy alone takes both. Ends your turn.`,
+  use: (C, u) => { spendCharge(C); C.cvStorm = { owner: u.uid, left: CV.ultRounds, born: C.round }; emit(C, { t: 'cvstorm', on: true, owner: u.uid, rounds: CV.ultRounds }); } });
+{ const _er = endRound; endRound = function (C) {
+    _er(C); if (C.result) return;
+    cvStormRound(C); if (C.result) return;
+    if ((C.round + 1) % 2 === 1) for (const u of heroesUp(C)) if (u.h && u.h.trinket === CV_IDS.trinket && addSt(C, u, u, 'haste', { d: 1 })) emit(C, { t: 'status', target: u.uid });
+  }; }
+{ const _hal = heroActionList; heroActionList = function (C, u) { const out = _hal(C, u); if (cvCount(u.h) >= 2 && !out.includes(ABIL.stormcurrents)) out.push(ABIL.stormcurrents); return out; }; }
+{ const _ab = abilBlock; abilBlock = function (C, u, ab) { const why = _ab(C, u, ab); if (why) return why; if (ab && ab.id === 'stormcurrents' && C.cvStorm && C.cvStorm.left > 0) return 'The orbs are already up'; return null; }; }
+
+// ================= getting the set =================
+// G.keeps: cvseed, cvquartz, cvshard (one each). G.flags: cvSeed, cvQuartz (given once, also to a save made before this build), cvKept, cvForged.
+const CV_KEEPS = {
+  cvseed: { name: 'The Matriarch’s Seed', text: 'A seed the size of a fist, shut tight, warm as a hand. Syltre’s grove would have grown from it.' },
+  cvquartz: { name: 'Lithari Quartz', text: 'A slab of the hold’s own quartz, a gold rune cut across it. It was cut to hold something in.' },
+  cvshard: { name: 'The Storm Shard', text: 'What is left of Orrum: a sliver of his stone with both storms in it, blue under one face and red under the next. A smith who works with fire and brass might make something of it.' },
+};
+if (typeof TM_KEEPS !== 'undefined') Object.assign(TM_KEEPS, CV_KEEPS);
+const CV_GOT = { cvseed: 'She leaves a seed the size of a fist, shut tight and warm as a hand. (The Matriarch’s Seed is in your Supplies)', cvquartz: 'Where his diamond fell lies a slab of the hold’s quartz, a gold rune cut across it. (Lithari Quartz is in your Supplies)' };
+// each leader's thing: once, whenever that leader has fallen (also in a save that beat them before this build). Returns the keeps given now.
+function cvSync(G) { const out = []; if (!G || !G.flags || typeof tmKeepAdd !== 'function') return out; const f = G.flags, won = (k) => f.rgHeartWon === k || f.rgAfterWon === k;
+  if (won('syltre') && !f.cvSeed) { f.cvSeed = true; tmKeepAdd(G, 'cvseed', 1); out.push('cvseed'); }
+  if (won('vorran') && !f.cvQuartz) { f.cvQuartz = true; tmKeepAdd(G, 'cvquartz', 1); out.push('cvquartz'); }
+  return out; }
+function cvKeepShard(G) { if (!G || !G.flags || G.flags.cvKept || typeof tmKeepAdd !== 'function') return false; cvSync(G); G.flags.cvKept = true; tmKeepAdd(G, 'cvshard', 1); return true; }
+const cvCost = () => ({ mat: CV.mat, gold: CV.gold });
+function cvLack(G) { const c = cvCost(), out = [], k = (id) => (typeof tmKeep === 'function' ? tmKeep(G, id) : 0);
+  for (const id of ['cvseed', 'cvquartz', 'cvshard']) if (k(id) < 1) out.push(CV_KEEPS[id].name);
+  if (k('material') < c.mat) out.push(`${c.mat - k('material')} more Material`);
+  if (G.gold < c.gold) out.push(`${c.gold - G.gold} more gold`);
+  return out; }
+const cvCostText = () => `The Matriarch’s Seed, the Lithari Quartz, the Storm Shard, ${CV.mat} Material and ${CV.gold} gold`;
+function cvForge(G) { // pays and puts the three pieces in the bag; false if something is missing or it was forged before
+  if (!G || G.flags.cvForged || cvLack(G).length) return false;
+  for (const id of ['cvseed', 'cvquartz', 'cvshard']) tmKeepTake(G, id, 1); tmKeepTake(G, 'material', CV.mat); G.gold -= CV.gold;
+  for (const id of [CV_IDS.gear, CV_IDS.weapon, CV_IDS.trinket]) addToBag(G, { item: id });
+  G.flags.cvForged = true; return true; }
+if (typeof GEAR2_WHERE !== 'undefined') { const w = [`Forged, all three pieces at once, by the Machinist at Firebeard Landing, for ${cvCostText()}`,
+    'The Seed: Matriarch Syltre leaves it. The Quartz: the Diamond Elder Vorran. Each wherever they are beaten, under the Thornspire',
+    'The Storm Shard: keep the sliver that is left of Orrum, where it would be set free'];
+  Object.assign(GEAR2_WHERE, { briarshard: w, quartzmantle: w, orrumsliver: w }); }
+
+// ---------- in the page: the two leaders' things, the choice at the sliver, the Machinist ----------
+if (typeof HUB_FIGHTS !== 'undefined') for (const id of ['th_boss', 'or_after']) { const F = HUB_FIGHTS[id]; if (!F || F.cvHooked) continue; F.cvHooked = true; const win0 = F.win;
+  F.win = function (G, sum, notes) { const r = win0 ? win0.apply(this, arguments) : undefined; for (const k of cvSync(G)) if (notes) notes.push(CV_GOT[k]); return r; }; }
+// where the sliver would be set free (orrumroom.js, after the leader who came down for it is beaten): 'free', 'keep', or null for "not yet"
+async function cvKeepChoice(G) { cvSync(G); if (G.flags.cvKept) return 'keep';
+  const v = await pickModal('The Sliver', esc('The sliver lies in the circle, crackling, and the water is rising round it. Nothing stands between them now. The voice again, nearer than your own thoughts: “Freedom.”')
+      + `<p class="dim" style="margin:10px 2px 0">${esc('Placeholder words round V’s. Keeping it is his: “instead of setting the sliver of energy and stone shard free you keep it”. What keeping it does to the mountain and the voice is not written.')}</p>`,
+    [{ v: 'free', label: 'Set it free', text: 'Let it lie. The water takes it down into the dark under the mountain.' },
+      { v: 'keep', label: 'Keep it', pre: '<span class="badge" style="color:#c9a6ff">Legendary set</span>', text: 'Close your hand on it: the Storm Shard. With what the two leaders left, a smith who works with fire and brass might make something of it.' },
+      { v: 'back', label: 'Not yet', text: 'Leave it lying in the circle. You can come back.' }], { noClose: true });
+  return v === 'free' || v === 'keep' ? v : null; }
+const cvForgeShown = (G) => !!(G && G.flags && !G.flags.cvForged && typeof tmKeep === 'function' && tmKeep(G, 'cvshard') > 0);
+async function cvForgeDo(G) { const T = 'The Machinist’s forge', c = cvCost(), k = (id) => tmKeep(G, id); cvSync(G);
+  if (!G.flags.cvShown) { G.flags.cvShown = true; if (typeof save === 'function') save();
+    await infoModal(T, `<p>${esc('The Machinist has the shard in his tongs before it is out of its cloth, and holds it to the forge light. Blue runs up one arm of the tongs and red up the other. “Two storms in one stone, and neither eating the other.”')}</p><p>${esc('He sets the seed and the quartz beside it on the anvil and looks at the three for a long time. “Quartz to hold it. Briar to bind it. I can make these one thing: a blade, a mantle, and the stone itself set to wear. ' + c.mat + ' of good Material and ' + c.gold + ' in gold for the brass and the burning. And you stand well back.”')}</p><p class="dim">${esc('Placeholder words. The cost is a placeholder too.')}</p>`, 'Go on'); }
+  const lack = cvLack(G);
+  const lede = `${esc('“The Mantle of Convergence. The blade, the mantle and the sliver, made as one.”')}<br><br><b>${esc(cvCostText() + '.')}</b><br><span class="dim">${esc('You have ' + k('material') + ' Material and ' + G.gold + ' gold.')}</span>`;
+  const go = await pickModal('Forge the Mantle of Convergence', lede, [{ v: 'go', label: 'Forge the set', off: lack.length ? 'Still needed: ' + lack.join(', ') + '.' : null }, { v: 'back', label: 'Not yet' }]);
+  if (go !== 'go' || !cvForge(G)) return true; if (typeof save === 'function') save(); if (typeof refreshHud === 'function') refreshHud();
+  await infoModal(T, `<p>${esc('He bars the forge and lets nobody near. The Ember Gull’s lamps flicker each time the hammer falls. When the door opens, three things lie on the bench: a blade of quartz with a briar grown round it, a mantle of pale plates under a diadem, and the sliver itself in a ring of gold.')}</p><p>${esc('“Don’t ask me to do it twice,” he says.')}</p><div class="reward"><span>${esc(ITEMS.briarshard.name)}</span><span>${esc(ITEMS.quartzmantle.name)}</span><span>${esc(ITEMS.orrumsliver.name)}</span></div><p class="dim">${esc('Placeholder words. All three are in your bag.')}</p>`, 'Go on');
+  return true; }
+if (typeof HUB_SCENES !== 'undefined' && HUB_SCENES.machinist && !HUB_SCENES.machinist.cvWrapped) { const m0 = HUB_SCENES.machinist;
+  HUB_SCENES.machinist = async function () { const G = UI.G, D = typeof drak === 'function' ? drak(G) : {}; cvSync(G);
+    if (D.locked || !D.met || (typeof isNight === 'function' && isNight(G)) || !cvForgeShown(G)) return m0.apply(this, arguments);
+    const v = await pickModal('Machinist', esc('The forge behind the Machinist is roaring. He wipes his hands and looks at what you carry. “Wares, or work?”'),
+      [{ v: 'cvforge', label: G.flags.cvShown ? 'Forge the Mantle of Convergence' : 'Show him the Storm Shard', pre: '<span class="badge" style="color:#c9a6ff">Legendary set</span>', text: G.flags.cvShown ? esc(cvCostText() + '.') : 'The sliver you kept, and what the two leaders left.' },
+        { v: 'shop', label: 'Look at his wares' }, { v: 'leave', label: 'Back' }]);
+    if (v === 'cvforge') return cvForgeDo(G); if (v === 'shop') return m0.apply(this, arguments); };
+  HUB_SCENES.machinist.cvWrapped = true; }
+if (typeof enterWorld === 'function') { const _ew = enterWorld; enterWorld = async function () { const r = await _ew.apply(this, arguments); try { if (typeof UI !== 'undefined' && UI.G) cvSync(UI.G); } catch (e) { /* a save from before this build */ } return r; }; }
+// ---- art57.js ----
+// art57.js: THE MANTLE OF CONVERGENCE, its looks and its fight effects. BUILT by /home/claude/work/cv/mk_art57.sh: edit art57_glue.js or mk_ef.py, not this file.
+/* Thornmarch • Mantle of Convergence
+ * Epic Forge working copy of V's supplied drawing code (28 Dec 2026): see cv/mk_ef.py for every change made to it.
+ * Hand-drawn in the game's 120-unit local coordinates. No external resources.
+ * Test copy with starting equipment. No new combat bonus. */
+const CVSKIN=(()=>{
+'use strict'
+const ink='#160f1d',gold='#d3a066',iv='#ffedca',blue='#529cff',red='#ff375b'
+const G=(s,t='',a='')=>'<g '+(t?'transform="'+t+'" ':'')+a+'>'+s+'</g>'
+const col=k=>k.startsWith('#')||k==='none'?k:'url(#mc_'+k+')'
+const P=(d,f,s='none',w=.6,o=1)=>'<path d="'+d+'" fill="'+col(f)+'" stroke="'+col(s)+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round" opacity="'+o+'"/>'
+const L=(d,c,w=.6,o=1)=>P(d,'none',c,w,o)
+const E=(x,y,r,h,c,o=1,s='none',w=.6)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+h+'" fill="'+col(c)+'" stroke="'+col(s)+'" stroke-width="'+w+'" opacity="'+o+'"/>'
+const tr=(x,y,a=0,k=1)=>'translate('+x+' '+y+') rotate('+a+') scale('+k+')'
+const mirror=s=>G(s,'translate(120 0) scale(-1 1)')
+const two=s=>s+mirror(s)
+const each=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const stops=a=>a.split(' ').map((v,i,l)=>'<stop offset="'+i/(l.length-1)+'" stop-color="#'+v.split('/')[0]+'" stop-opacity="'+(v.split('/')[1]||1)+'"/>').join('')
+const lin=(id,c,x=.35,y=1)=>'<linearGradient id="mc_'+id+'" x2="'+x+'" y2="'+y+'">'+stops(c)+'</linearGradient>'
+const rad=(id,c)=>'<radialGradient id="mc_'+id+'">'+stops(c)+'</radialGradient>'
+const defs=lin('roseWood','6c344a b06777 57243a 301427 7c3b4b 261021',.44,.88)+
+ lin('hook','ffe1c0 cf7b81 824254 4b2034 311629',.33,.88)+lin('roseRim','edb4aa b76780 f2b5a9',1,.03)+lin('neck','130e1b 2b2030 100b16',.97,.13)+lin('gorget','19121b 4f3a4b 2e2336 170f20 47374e',.32,.88)+
+ lin('shell','473343 241829 170f1d')+lin('maskSteel','150c19 211427 3a2d40 110c18',.07,.98)+lin('mouthShade','100a17 201422 56405c 160f1d',.34,.82)+
+ lin('brow','1a1021 38273b 675169 201623',.04,1)+lin('cheekSteel','1a1221 665167 403049 7d6478 2c2033',1,.07)+
+ lin('cheekLight','967e99 4c3b54 2d1e30 715271',.78,.67)+rad('slitPool','d3aeff e4bbff/.76 a675e6/.42 6d3f92/0')+
+ lin('lowerLinen','735441 e8bd93 aa7350 744631',.86,.32)+lin('binding','855535 d4a879 f7d7aa c49468 684733',.9,.29)+lin('goldCut','733d32 fdd49a a16743 ffe4ad 835138',.51,.94)+lin('goldShade','30111c be744d f6c589 40212a',.3,.85)+
+ lin('amethyst','fdf1ff c491e0 824292 402453')+lin('cane','51192c 351429 96506c 381a2b 190e20',.98,.1)+lin('olive','dac181 857a48 4d4636 28242b')+
+ lin('crystal','fff7ff cab4dd fdf3ff a494bd 573e64',.69,.74)+lin('petal','ee7487 e13658 b21335 590f28',.28,.89)+lin('pearl','fff7fc b0a2c7 fbf2ff d2c6e3 a18eb1 614565',.8,.63)+lin('plum','26152a 472440 754366 47223f 231328',.94,.17)+lin('velvet','170e1a 30182c 190e1d 30192d 190d1d',1,.05)+lin('linen','f6d5ae b68c6c 876855 c7a285',.6,.88)+rad('eye','ffffff efc7ff/.75 be70ff/.43 8533ff/0')+lin('garnet','ffc0cc f26587 ba224a 731435 350f27')+lin('metal','aa9eb3 605670 332f44 191a2a 42334b 1a1722')+
+ lin('iron','3a3242 1c1a26 3d3447 171421',.95,.12)+lin('rim','805433 e6b978 ffe5b8 b98550 7d5338 d1a35f',.8,.4)+
+ lin('quartz','e9e2f2 fbf2ff b9b5d3 827a9b 584765 312537')+lin('flint','534a67 a8a5bf 635677 3d344d 282333')+
+ lin('silk','271b2f 4b2a4d 2b1e38 181323 342039',1,.24)+lin('bark','926374 442536 2b1929 643449 1f1424')+
+ lin('bud','ffdaff bc83cc 763578 351832')+lin('wrap','ffdfb0 b08a72 604535 997b67')+
+ lin('cold','ecffff 78e3ff 4b8eff 342ab8 15185c')+lin('hot','fff2de ff907e ff2a52 ac1343 430c34')+
+ rad('pulse','ffffff f5beff/.8 e68fff/.26 bf5bff/0')+rad('B','c5f7ff 53c9ff/.69 277dff/.32 1648ff/0')+
+ rad('R','ffdfdd ff5058/.73 ff133b/.31 be1240/0')+rad('shade','090411/.85 070410/.43 080515/0')
+function diamond(x,y,w,h,c,edge='rim',sw=.75){
+ return G(P('M0 -10 L7 0 0 10 -7 0Z',c,edge,sw*8/h)+P('M0 -8L-5 0H0Z','#fff9ec','none',0,.47)+P('M0 0H5L0 8Z',ink,'none',0,.43),'translate('+x+' '+y+') scale('+w/7+' '+h/10+')')
+}
+const thorn=(d,w=2.4)=>L(d,ink,w+1.4)+L(d,'bark',w)
+const bud=(x,y,a,z)=>G(P('M0 0Q-6 -3 -1 -10 Q6 -6 0 0Z','bud',ink,1.05)+P('M-1 -9Q-3 -6 .1 -1Q-1 -5 2.1 -6Z','#f6bdea','none',0,.5)+L('M-1 -8Q-2 -5 .1 -1','#eeb2dd',.54,.65)+P('M0 1L-4 -3 -1 -2 3 -4Z','bark',ink,.62),tr(x,y,a,z))
+function blade(x,y,k,a,material){
+ return G(P('M0 -18L5 -8 3 0 0 2 -3 0 -5 -8Z',material,ink,1.12)+P('M0 -17L-4.5 -8 0 -6Z','#fffaff','none',0,.53)+P('M0 -6L4.65 -8 2.8 0 0 1Z',ink,'none',0,.28)+L('M0 0V-16 M-4.4 -8L0 -6 4.2 -8','#fffbfa',.5,.84),tr(x,y,a,k))
+}
+// Head in local portrait units. (303,100) is the crown tip. Rig pivot remains (60,31).
+const fit=s=>G(s,'translate(60 -6) scale(.107) translate(-303 -100)')
+const bilat=s=>s+G(s,'translate(606 0) scale(-1 1)')
+const sideSpike=m=>P('M242 285L220 211 229 165 266 198 282 278Z',m,ink,7)+
+ P('M230 171L223 210 244 215Z','#fff5fc','none',0,.76)+P('M230 171L244 215 263 199Z','#f8d8fe','none',0,.38)+
+ P('M244 215L264 201 280 278 259 276Z','#3e294b','none',0,.33)+
+ L('M230 172L244 215 260 276M224 210L244 215 264 200M230 174L224 206','#fff3ff',3.1,.84)
+const crest=(l,m,r)=>fit(sideSpike(l)+G(sideSpike(r),'translate(606 0) scale(-1 1)')+
+ P('M303 99L271 160 278 264 303 282 328 264 335 160Z',m,ink,7)+
+ P('M303 103L275 159 303 176Z','#fffaff','none',0,.66)+P('M303 103L331 159 303 176Z','#cda2de','none',0,.38)+
+ P('M303 176L331 159 326 256 303 267Z','#492b57','none',0,.35)+
+ P('M276 163L287 169 292 244 281 258Z','#fff8fd','none',0,.31)+
+ L('M303 104V246M275 160L303 176 331 160M275 161L303 104 331 160M280 226L276 165','#fff9ff',2.6,.8))
+// The raised gorget stays on the breastplate as the helmet turns inside it.
+const gorget=fit(P('M214 437L231 396 375 396 392 437 374 493 303 513 232 493Z','neck',ink,9)+
+ P('M239 420Q303 386 367 420L356 459Q344 487 303 495Q262 487 250 459Z','#0c0911')+
+ bilat(P('M211 446Q224 408 243 404Q238 438 267 451L288 464 303 487 303 505 234 475Z','gorget',ink,5)+
+ P('M217 442Q223 435 228 421L271 462 291 484 253 460Z','#947e98','none',0,.32)+
+ L('M229 418Q243 442 274 454C293 462 285 476 303 484','rim',5)+
+ L('M239 436L267 452M282 460L291 474','#ffe4aa',1.7)+
+ P('M219 445Q257 462 303 494L303 513 254 505 225 482Z','gorget',ink,4.6)+
+ L('M222 453Q254 470 291 488','#ae8ba8',2.6,.65)+
+ P('M233 472L294 505 272 521 241 502Z','neck',ink,4.5))+
+ P('M257 538L303 488 349 538 340 542 303 502 266 542Z','rim',ink,3.5))
+const facePlate=P('M218 319L248 264 303 242 358 264 388 319 368 405 345 432 303 449 261 432 238 405Z','shell',ink,8)+
+ P('M224 318Q303 324 382 318L366 380Q334 398 303 401Q270 398 240 380Z','maskSteel',ink,5)+
+ bilat(P('M228 323Q271 333 303 368V397L258 380Z','mouthShade','none',0,.77)+
+ P('M226 326Q268 340 302 367L288 372 234 349Z','#09070f','none',0,.73))+
+ P('M294 356L303 362 313 356 303 389Z','#ab94bb','none',0,.14)
+// Slits have a dark undercut, a violet penumbra and a fine ivory core.
+const slits=bilat(
+ P('M245 341Q275 345 291 364Q260 365 245 341Z','#0e0a17')+
+ G(E(270,354,29,12,'slitPool',.75),'rotate(22 270 354)')+
+ P('M251 346Q275 351 286 361Q263 360 251 346Z','#d4acff')+
+ P('M256 349Q273 352 282 359Q267 358 256 349Z','#fff6ff')+
+ L('M259 355Q267 361 283 363','#9e73cf',1.3,.5))
+const brow=P('M223 324Q265 330 303 361Q341 330 383 324L354 280H252Z','brow',ink,6)+
+ bilat(P('M303 354L303 321 260 302 231 321Q267 326 303 354Z','cheekLight','none',0,.71)+
+ L('M232 322Q271 331 301 354','#f1d8ee',2.7,.62)+
+ P('M243 313L273 304 267 310 229 324Z','#b8a2c5','none',0,.4))
+const linenWrap=P('M232 364Q281 397 364 389L348 425Q332 438 303 446L255 420Z','binding',ink,6)+
+ P('M237 371Q273 390 314 392L274 404 247 392Z','binding')+
+ L('M240 372Q269 389 309 392 M251 387Q268 394 281 396','#ffedc1',3,.77)+
+ P('M255 410Q304 399 363 385L346 423Q324 438 303 443Q276 435 257 419Z','lowerLinen',ink,3.7)+
+ L('M277 429Q319 419 350 399','#ffdaac',2.3,.72)+
+ P('M246 404Q308 399 373 363L363 390Q323 419 267 432L249 421Z','binding',ink,5)+
+ L('M254 406Q309 401 367 369','#fff0c4',3.7,.93)+L('M262 418Q330 398 358 379','#fff0cc',2.1,.65)+
+ P('M261 421Q325 407 363 382L358 393Q315 418 267 428Z','#593728','none',0,.49)
+const cheekGuards=bilat(P('M213 318L232 319Q237 381 265 453L217 414 222 389Z','cheekSteel',ink,7)+
+ P('M223 338L230 328Q236 377 259 445L229 399Z','cheekLight')+
+ P('M223 354L227 400 254 438 221 413Z','#47384e')+
+ P('M228 371L233 409 253 438Z','#a992a3','none',0,.45)+
+ L('M230 329Q234 374 259 446L219 413 224 392','#d5bfd0',3.4,.82)+
+ L('M225 362L229 398 253 438','#e6cddc',1.6,.59)+
+ L('M231 350L236 375','#fff4d9',2.6))
+// Spines on the underside of the coronet grow away from the visor.
+const thornCrown=bilat(P('M148 288Q119 283 108 253Q105 285 130 302Z','hook',ink,5.3)+
+ P('M177 293Q151 301 142 328Q170 311 204 307Z','roseWood',ink,5.5)+
+ P('M226 280Q213 255 220 226Q195 253 208 284Z','hook',ink,4.8)+
+ L('M108 259Q114 281 135 286M145 324Q152 311 167 306M218 232Q203 251 210 271','#f0a898',3,.83))
+const temple=thornCrown+bilat(P('M303 264Q252 294 223 269L230 287Q256 303 303 289Z','bark',ink,5)+
+ P('M287 284C250 295 215 275 208 244Q194 270 211 290C159 260 118 280 119 326Q134 288 176 301L216 305Q200 330 212 358Q221 317 258 310L287 305Z','roseWood',ink,6)+
+ P('M252 298Q194 288 177 257Q190 280 153 271L134 258Q138 280 184 288L222 303Z','bark',ink,4.4)+
+ L('M123 315Q133 268 198 291Q232 302 265 298M210 344Q216 313 251 307M205 253Q202 289 265 292','#df91ab',3.5,.85)+
+ P('M182 276L170 247 189 255 197 281Z','bark',ink,3.4)+
+ L('M182 273L178 256','#df91ab',2.3,.76))
+const shoot=(x,y,k,a)=>G(P('M0 0C-22 -4 -26 -26 -17 -54Q20 -33 9 -8Z','bud',ink,5)+
+ P('M-16 -49Q6 -29 1 -5Q-8 -19 -16 -49Z','#cb6aa9')+
+ L('M-17 -47Q-15 -29 -4 -13 M-13 -46Q9 -30 6 -17','#f6b7df',2.2,.81)+P('M-16 -9Q-4 -3 11 -12L3 2Z','bark',ink,2),tr(x,y,a,k))
+const circlet=fit(temple+shoot(188,255,1.15,-6)+shoot(203,349,.84,-28)+shoot(423,296,1,50)+
+ P('M407 302Q385 321 399 346L389 325 386 304Z','bark',ink,4)+
+ P('M303 231L342 289 303 344 264 289Z','goldCut',ink,7)+
+ P('M303 247L330 289 303 328 276 289Z','iron',ink,3)+
+ P('M303 257L322 289H284Z','quartz')+P('M303 257V289H284Z','#fff3fc')+
+ P('M284 289H303V319Z','#634967')+P('M303 289H322L303 319Z','#2a1f2e')+
+ L('M270 289L303 238 335 289 M276 300L303 337','#ffe4a4',3.2)+L('M285 289H321M303 259V303','#fde6ff',1.7,.71))
+const mask=fit(facePlate+slits+brow+linenWrap+cheekGuards)
+const head=mask+crest('pearl','pearl','pearl')+circlet
+function gem(){
+ return E(60,49,6.6,6.8,'iron',1,ink,1.08)+E(60,49,5.96,5.96,'none',1,'rim',1.14)+
+ two(P('M53 51Q54 55 60 58L56 51 57 48Z','bark',ink,.6)+L('M54 48L55 48M55 45L56 46',gold,.55))+
+ P('M60 41.8L64.5 49 60 57 55.5 49Z','cold',ink,.97)+P('M60 42.6L63.9 49 60 56.3Z','hot')+
+ P('M56 49L60 46 64 49 60 51Z','#fff0ff','none',0,.21)+L('M60 43.7L59.55 48.5 60.5 50 60 55 M59.8 48.5L57.9 49.3 57 48 M60.5 50L62 49 63 50','#fbe7ff',.48)+E(60,49,3.6,3.6,'pulse',.5)
+}
+const stone=G(gem(),'translate(60 44) scale(.825) translate(-60 -49)')
+const ridge=(d,c='rim',w=.82)=>L(d,ink,w+1.03)+L(d,c,w)
+const torso=P('M46 36L54 30 60 34 66 30 74 36 70 63 60 68 50 63Z','iron',ink,1.2)+
+ two(P('M49 44L60 53 60 58.8 51 54.2Z','metal',ink,1)+
+ P('M49 42L60 49 60 55.9 49.5 47Z','pearl',ink,.91)+
+ P('M49 41L60 48.7V55L56 49.5 50 46Z','flint')+ridge('M49.5 47L60 56.5')+
+ P('M49 38L60 44V51.4L50 44.5Z','flint',ink,.9)+
+ P('M49 38L60 44V48.3L52 43Z','pearl')+ridge('M49.5 43.9L60 52.6','rim',.69)+
+ P('M44 36L52 30 60 36.5V40.5L56 43 51.5 41Z','metal',ink,1)+
+ ridge('M45 36L52 31.1 59.9 36.5V39 M59.9 37L54 41.5 50 47.6','rim',.88))+
+ P('M49 54.8Q60 56 71 62L72 66Q57 58 49.8 59Z','linen',ink,.76)+P('M49.5 60L70.8 55.5 70.5 59.1 49.4 64Z','wrap',ink,.8)+
+ P('M49 55Q58 54.4 72 62.9L73 66Q63 60 49.8 58.6Z','linen',ink,.72)+
+ L('M50 55.9Q60 57 70.6 63 M51 60.3L56 59.4 M64 57.5L69 56.9',iv,.49,.64)+
+ diamond(60,64,3.95,4.69,'iron',ink,2.1)+diamond(60,64,2.82,3.49,'metal','rim',1.24)+diamond(60,64,1,1.65,'pearl','none')+gorget+stone
+const cape=P('M41 34Q60 26 79 34L91 112Q83 108 77 116Q68 113 60 117Q49 113 43 116Q34 109 29 112Z','velvet',ink,1.5)+two(
+ P('M49 39Q46 83 43 112L35 111 40 108 30 114Q33 110 32 103Q26 105 24 102Q32 77 41 35Z','plum',ink,1.2)+
+ P('M41 46L38 83 28 106 35 105 30 114 41 110 44 80Z','silk',ink,.89)+
+ P('M41 55Q39 88 34 96Q27 97 24.5 101.5Q33 77 41 55Z','plum',ink,.84)+
+ P('M38 72L34 95 26 99 34 82Z','#d992af','none',0,.15)+
+ P('M40 38L37 46Q32 59 26.5 79L34 75 36 83 39 68Z','plum',ink,1.1)+P('M35 55L27.5 77 34 70Z','#bf799a','none',0,.19)+
+ L('M25 100Q28 96 34 95L36 87 M30 113Q33 109 39 109L41 98 M27.5 77.4L34.2 73.6','rim',.95)+
+ L('M26 98Q28 95 32.6 94L35 86 M31 111Q33 108 38.2 108.2','#daa795',.43,.67))
+const apron=(y,s,m)=>G(P('M-6 0L0 2 6 0 5 12 0 17 -5 12Z',m,ink,1.09)+
+ P('M0 3L4.9 1.2 4.1 11 0 15Z','flint','none',0,.56)+P('M-5 1L0 3 0 15.3 -4 10Z','#ffe9fa','none',0,.2)+
+ L('M-5.1 1L-4.45 11.6 0 16 4.45 11.6 5.1 1','rim',.97)+L('M0 4V15','#fff4fc',.53,.72),tr(60,y,0,s))
+const skirt=two(P('M50 63L43 77 40 93 48 88 60 96V65Z','plum',ink,1.13)+
+ P('M48 74L44 89 51 83 58 75 53 71Z','silk',ink,.9)+L('M41 92L49 85 51 76','rim',1.1)+
+ P('M47 69L44 80 51 77 56 72 56 65Z','flint',ink,1.05)+
+ P('M49 67L45 78 52.4 74 55 66Z','pearl',ink,.7)+P('M46.1 80L48 70 52.5 68 51 74Z','pearl',ink,.69)+
+ ridge('M46 80L51.4 75.3 53 69','rim',.86)+
+ P('M48.5 63L43.8 74.3 56 68 59 64Z','pearl',ink,1.03)+P('M45 73L51 67 57 64 55 68Z','flint')+ridge('M44.1 74L54.8 68.8 58.4 64.5','rim',.84)+
+ P('M48.7 62L45.1 68.6 58 63 58 61Z','linen',ink,.78))+
+ apron(78.7,1.11,'quartz')+apron(68.5,1.09,'pearl')+apron(62.5,.79,'pearl')
+const thigh=P('M45 72Q50 71 57 78L55 99 42 100Z','iron',ink,1.5)+L('M44 88L49 86 55 91 M43 90L49 88 55 92','#635061',.7)
+const shin=P('M42.5 98L55 98 53 115 54 122H41L43.7 114Z','iron',ink,1.25)+
+ diamond(48.8,100,7,6.6,'metal',ink,2)+diamond(48.8,100,5.75,5.6,'metal','rim',.8)+
+ P('M43.8 106L48.7 108 52.9 106 52 113 44.5 113Z','metal',ink,.9)+
+ P('M43.7 112L48.6 109 53.4 112 54.2 118H42Z','iron',ink,1)+
+ ridge('M43.7 112.7L48.6 109.9 53 112.6 M43 116.4L48.5 113.2 53 116.2','rim',.75)+
+ P('M39.5 122L39.9 119.5Q41.2 115.5 47.3 115.2Q52.8 115.4 54.3 119L54.8 122Z','metal',ink,1.12)+
+ P('M47.3 115.6L54 119 54.5 121.6 47.1 121.6Z',ink,'none',0,.3)+
+ L('M40.9 119.3Q47 116.7 53.5 118.8 M47.3 115.9L47.1 121.3','#c3a7bc',.51,.72)+
+ ridge('M42.3 121.5L47.1 118.7 52 121.5','rim',.7)+L('M39.2 122H55.1',ink,1.39)
+// Each projecting shoulder plate tucks under the one above.
+function plate(m){
+ const scale=(x,y,a,k)=>G(P('M1 2Q3 -3 11 -5L14 -1 11 3Q4 5 0 8Z',m,ink,.93)+
+ P('M.6 7.3L6 .5 13 -1 11 2.5Z','flint','none',0,.56)+
+ P('M1.3 5.9L3.4 .3 11 -4.2 6.5 .1Z','#fff8f9','none',0,.46)+
+ L('M.5 7.45Q4 5 10.8 2.8L13.4 -.8','rim',.97)+L('M1.9 3.7L6.6 -.2 10.8 -3.7 M6.6 -.2L8 2.9 M7.4 -.7L11 -.5','#fff9ff',.47,.72),tr(x,y,a,k))
+ return scale(32,52,-14,1.02)+scale(34.1,45,-5,1.01)+scale(34.3,38.4,6,1.1)+
+ P('M41 34L47.5 29.5 53 34.5 49.3 39.3 43.4 37.3Z',m,ink,1.14)+
+ P('M47.5 30L47.6 38.5 51.8 34.3Z','flint','none',0,.5)+P('M42 34L47.4 30.4 45.4 35.3Z','#fff6fe','none',0,.54)+
+ L('M41.7 34.2L47.4 30.3 52.3 34.5 49 38.6 43.6 37.1Z','rim',.77)+L('M42 34.2L46.8 33.1 47.6 30.7 M47.6 33L49 38','#fff7ff',.45,.74)
+}
+// Shoulder vine, drawn in the left pauldron's local coordinates.
+// A riveted socket, a bent stem, two hooked barbs, then one bud at the junction.
+const socket=G(E(0,0,2.55,1.63,'iron',1,ink,.57)+
+ E(0,0,2.06,1.27,'neck',1,'rim',.52),tr(44.15,35.22,-49))
+const stem=P('M45.2 34.5C41 31.1 34.9 29.1 31.6 33.3C28.3 37.2 33.4 40.6 28.3 44.4C35 43.2 32.1 37.2 34.9 35.2C36.8 33.7 40.1 34.2 43.5 36.4Z','roseWood',ink,.73)+
+ P('M44.1 35.9Q36.7 31.4 33.8 35.3C31.9 37.5 34.3 41.2 29.5 43.8Q32.6 43.4 33.6 38.5Q34.3 31.8 43.6 36.3Z','#261121','none',0,.86)
+const barbs=P('M37.1 32C34.1 31.8 31.6 29.4 30.7 25.9C29.7 29.1 30.3 32.8 32.6 34.2Z','hook',ink,.65)+
+ P('M31.2 35.6Q28.2 35.4 25.5 32.2Q26 37.4 31.3 38.7Z','hook',ink,.61)+
+ P('M32.1 39.6Q34.7 39.3 35.9 37.7Q35.4 41 31.6 41.7Z','roseWood',ink,.46)+
+ P('M39.3 33Q41.2 31.4 43.4 29.2Q42.8 32.4 41.8 33.9Z','hook',ink,.59)
+const stemLight=L('M31 36.7C31.4 29.6 39.6 31.1 44.2 34.6M32.7 37.4Q32.6 42.2 29.2 43.9','roseRim',.52)+
+ L('M30.8 27.1Q30.7 30.3 33.2 32.7 M26 33.3Q28 35.9 30.5 36.1M42.9 30.4L41.1 32.2','#e39aa9',.38,.88)+
+ L('M33 34.6Q36.4 30.6 42.6 34.5','#d37d91',.28,.67)
+const shoulderBud=bud(39.6,32.6,-6,.89)+P('M39.8 32.8Q36.9 32.2 36.3 29.4L39.5 31.1 41.9 28.8Q41.7 31.4 39.8 32.8Z','cane',ink,.4)+L('M36.9 30.3L39.6 31.7 41.3 30','#d69099',.26)
+const briar=socket+barbs+stem+stemLight+shoulderBud
+const arm=P('M39 41L48 43 45 61 43 73 35 73 36 56Z','iron',ink,1.15)+
+ P('M37 60L43.1 55.9 45 61.4 43 70 35.7 69.3Z','metal',ink,1.21)+P('M37.6 60.4L42.4 57 40 68.6 37 68Z','flint',ink,.63)+
+ ridge('M36.5 61L42.8 56.9 45 60.5 M35.4 69Q39.2 68 43.7 70.2','rim',1.12)+
+ P('M35.7 70.5Q39 69.1 43 70.8L44 76.2 41.7 80.7 37 80.7 34.4 78.6Z','metal',ink,1.25)+
+ P('M35.4 76L41.6 76 41.2 79.9 37.2 80.3 35 78.8Z','iron',ink,.67)+L('M37.3 76.1V79.8 M39.4 76L39.2 80',ink,.78)+
+ P('M42 72.8Q45.1 73.5 43.5 77.8L41.5 77 40.4 75Z','metal',ink,.86)
+// Blade local origin = centre of the gripping hand. Both states share all mount points.
+const stoneCut=(x,y,k)=>G(P('M0 -6L4.9 0 0 6 -4.9 0Z','goldCut',ink,.65)+
+ P('M0 -4.6L3.65 0 0 4.6 -3.65 0Z','amethyst','#59364c',.32)+
+ P('M0 -4.55L-3.5 0 -.6 -.6Z','#f4cfff')+P('M0 4.45L3.55 0 -.6 -.6Z','#441439','none',0,.64)+
+ P('M-.6 -.6L1.6 -2.35 3.55 0Z','#e393f6')+L('M-3.6 0L-.6 -.6 0 4.5M-.6 -.6L0 -4.5 M-.6 -.6L3.6 0','#fbd9fe',.17,.86)+
+ L('M-4.4 0L0 -5.45 2 -3','#fff2cf',.34),tr(x,y,0,k))
+function rose(x,y,z,a=0){
+ const petal=P('M-4.2 0C-6.6 -2.4 -3.1 -3.9 -2 -4.1Q.9 -7.4 4 -2.5Q5.2 -1.8 4.3 .3Q1 -2.2 -2.5 -.84Z','petal','#580d2a',.33)+L('M-4.45 -2Q-3.95 -3.5 -2 -3.9Q.5 -6.5 2.9 -3.7','#ffb3bd',.32)
+ const whorl=(n,k,r)=>each(n,i=>G(petal,tr(0,0,r+360*i/n,k)))
+ return G(P('M-6 1Q-6 -5 .4 -6Q6 -4.5 6 1Q4 6 .5 6Q-5 5 -6 1Z','garnet',ink,.98)+
+ whorl(4,1.11,30)+whorl(3,.83,77)+whorl(3,.54,45)+
+ E(0,0,2.54,2.25,'petal')+P('M-2.3 .2Q-.8 -2.45 1.26 -.96Q2.8 .1 1.2 1.05Q.45 1.77 -.9 1Q.62 1.17 .87 .18Q-.27 -1 -2.3 .2Z','#7f0830','#fda1af',.29)+
+ L('M-4.7 1Q-3 4.6 1 3.6Q4.8 3.3 5 1.55 M-3.4 -.8Q-2.5 1.9 .75 2.28','#ff93a2',.3),tr(x,y,a,z))
+}
+const leaf=(x,y,z,a)=>G(P('M0 0Q-3.4 -3.1 -1.6 -8.8Q3.6 -6 0 0Z','olive',ink,.58)+P('M-.1 -.3Q.7 -5.5 -1.5 -8.7Q2.7 -5.4 -.1 -.3Z','#302636')+L('M0 -.5Q-.1 -6 -1.5 -8 M-.3 -3L-1.6 -5','#dad19b',.28,.8),tr(x,y,a,z))
+const thornsteel=P('M-4 -10L-5.95 -54 -4.6 -60 0 -72 5.2 -55 5 -10Z','crystal',ink,1.04)+
+ P('M0 -71L4.5 -54 1.1 -48Z','#fffaff')+P('M-5.5 -54L0 -70.9 -1.2 -49Z','pearl')+
+ P('M0 -71L1.1 -48 -1.2 -49Z','#fae8ff')+P('M-5.3 -53.8L-1 -48 0 -19 -4 -14Z','flint','none',0,.68)+
+ P('M4.7 -54.6L1 -48 1 -18 4.4 -13Z','quartz')+P('M-1 -48L4.8 -54.5 1.5 -44 -1.7 -35Z','#ffefff','none',0,.55)+
+ P('M.9 -48L-2.6 -32 1 -37 3.9 -31 4 -47 1.6 -42Z','#b0a0c4','none',0,.51)+
+ P('M0 -19L4.7 -41 4.8 -12Z','pearl')+P('M-3 -12L3 -26 3.6 -14Z','plum','rim',.56)+
+ L('M0 -71L4.75 -54.8 4.52 -14 M-4.85 -54L-1 -48 4.75 -54.8 M-1 -48L.4 -35 3 -38.8 M.4 -35L-2 -31 M1.65 -41L2.2 -37.4','#fff7ff',.47,.92)+L('M-1.8 -54L-.5 -64 M2 -46L3.65 -51 M1 -33L1.4 -31 M2 -30L4 -36','#fffcf5',.26,.8)
+const branch=P('M-5 -8C-14 -14 -1 -20 -5.7 -28C-11 -36 -3 -39 -5 -47Q-7 -53 -3 -58Q-4.1 -54 -2 -50C2 -42 -7 -38 -3.1 -30C3 -20 -9 -15 -3 -10Z','cane',ink,.72)+
+ P('M-5.6 -31Q-11.4 -30 -13 -35.5Q-9.3 -32.1 -5.5 -34.1Z M-4 -28.1Q-2.8 -33.4 1.1 -34.8Q-1.6 -31.5 -2 -27.3Z M-4.5 -45.3Q-6.8 -49.7 -11.7 -49.9Q-7.8 -47.3 -5.8 -43.6Z M-3 -49Q-1 -53 .7 -52L-2 -48Z','hook',ink,.53)+
+ L('M-12.5 -34.8Q-10.5 -32.7 -7.1 -33 M.3 -34Q-2 -32.6 -2.7 -30 M-11 -49.7Q-8 -48.9 -6.8 -47.3','#edb29e',.32)+
+ L('M-6 -11C-10 -16 -.8 -20 -4 -28 C-9 -36 -1 -41 -3.6 -49 M-5 -30Q-7 -34 -6 -36','#dd9caa',.41,.72)
+const vine=branch+leaf(-6,-21,1,-58)+leaf(-5.2,-38,.82,-48)+leaf(-4.5,-50,.65,5)+
+ bud(-4.8,-49,-16,.79)+rose(-5.3,-38,.71,28)+rose(-5,-22,.97,-23)
+const quillon=P('M0 -11Q-7 -9 -14 -17Q-11.6 -12 -14 -8Q-9.2 -11 -4 -7L0 -6Z','goldCut',ink,.83)+
+ P('M-1 -9Q-10 -11 -13 -15.5L-11 -12 -12.8 -9Q-9.7 -11.4 -4 -8Z','goldShade')+
+ P('M-4 -10.2L-9 -12.5 -10.6 -17.4 -6.1 -15.7Z','amethyst','rim',.46)+
+ L('M-10.1 -16.8L-8 -13.7 -4.6 -11 M-12.7 -15.4Q-10.6 -12 -5 -10.6 M-12.7 -9Q-9.5 -11 -4.4 -8.6','#fff2d2',.41)
+const sword=P('M-1.92 -10L-1.78 12H1.78L1.92 -10Z','cane',ink,.84)+
+ each(6,i=>G(L('M-1.97 1Q-1.3 .1 1.96 -.6',ink,1.15)+L('M-1.97 1Q-1.3 .1 1.96 -.6','rim',.81),tr(0,3.25*i-6.8)))+
+ stoneCut(0,12,.74)+thornsteel+quillon+G(quillon,'scale(-1 1)')+vine+stoneCut(0,-9.9,.97)
+const mountSword=tr(98,59,23,.955)
+const held=G(sword,mountSword)
+const rightArm=P('M74 43L81 42 83 49 99 56 96 63 76 57 72 52Z','iron',ink,1.25)+
+ P('M74 53L79 48 83 49 97 55 94 62 78 57Z','metal',ink,1.06)+
+ P('M78 52L82 50 95 55 92 58Z','flint')+ridge('M76 55Q77 50 82 49 M92 61Q92 56 96 54','rim',.85)+
+ P('M94 56L99 55 101 60 96 63 93 61Z','iron',ink,.94)
+const grip=G(P('M-4 -3Q-3 -6 .5 -5L4 -4 4 2 1.6 4 -2 4 -4 2Z','iron',ink,.8)+
+ each(4,j=>G(P('M0 -1Q4.8 -1.6 4.2 .1Q3.8 1.3 0 .92Q-1.15 .3 0 -1Z','metal',ink,.51),tr(-.4,-3+j*1.78)))+
+ P('M-4 1Q-4 -6 -1 -5L1 -4Q2.4 -2 -1 -2L-2 .4Z','metal',ink,.63)+L('M-3.2 -2L-1.8 -4 .4 -3.4','#a797a2',.41),mountSword)
+const slim=b=>G(b,'translate(52 29) scale(.84 .93) translate(-52 -29)')
+const parts=[]
+function part(id,pv,svg,breathe=false,parent){parts.push({id,pv,svg:()=>svg,breathe,parent})}
+part('cape',[60,39],cape)
+part('thighF',[49,77],thigh);part('shinF',[48.8,100],shin,false,'thighF')
+part('thighN',[71,77],mirror(thigh));part('shinN',[71.2,100],mirror(shin),false,'thighN')
+part('skirt',[60,64],skirt)
+part('torso',[60,64],torso,true)
+part('armF',[42,43],arm);part('armN',[78,43],rightArm)
+part('mantle',[60,64],two(slim(plate('pearl')+briar)),true)
+part('head',[60,31],head)
+part('sword',[98,59],held+grip,false,'armN')
+const poses={
+ idle:t=>({breathe:.012*Math.sin(2.6*t),armF:-.018+.018*Math.sin(2*t),armN:.007-.018*Math.sin(2*t),head:.018*Math.sin(t*1.6),cape:.03*Math.sin(1.5*t),skirt:.014*Math.sin(t)}),
+ attack:()=>({lean:-.105,armF:-.28,armN:.22,sword:-1.42,cape:-.12,head:.07,breathe:.028}),
+ hurt:()=>({lean:.17,armF:-.14,armN:-.12,sword:-.08,head:.1,cape:.08,breathe:-.024}),
+ cheer:()=>({armF:-.72,armN:.24,sword:-.24,head:.05,cape:.06,breathe:.035})}
+const rig={parts,poses,rig:{fwd:1,amp:.8,legs:[{t:'thighF',s:'shinF',ph:0,front:false},{t:'thighN',s:'shinN',ph:Math.PI,front:true}]},glows:()=>[['torso',58.6,44,blue,.031,0],['torso',61.4,44,red,.031,0]],tip:()=>['sword',124.86,-4.3]}
+// The geometry below is mounted once. Each tick touches transform, d or opacity only.
+const num=n=>Math.round(n*1000)/1000,clamp=n=>Math.max(0,Math.min(1,n)),smooth=x=>(x=clamp(x),x*x*(3-2*x))
+const gate=(t,start,full,fade,end)=>smooth((t-start)/(full-start))*smooth((end-t)/(end-fade))
+const wave=(t,s=0)=>.9+.1*Math.sin(t*8+s)
+const star=(x,y,w,c)=>G(P('M0 -5L.7 -.8 4 0 .7 .8 0 5 -.7 .8 -4 0 -.7 -.8Z',c),tr(x,y,0,w))
+const glow=(x,y,w,c,a=.8,h=w)=>E(x,y,w,h,c,a)
+const lily=(m,c)=>{
+ let petal=P('M0 0Q-4 -4 -1 -9L0 -11Q5 -5 0 0Z',m,ink,.47)+P('M0 0L-1 -6 0 -10 .5 -6Z','#fff6ff','none',0,.66)
+ return glow(0,-3,15,c,.88)+[-72,72,-36,36,0].map(a=>G(petal,tr(0,0,a,1-Math.abs(a)*.003))).join('')+P('M-4 0Q0 2 4 0L0 2Z','rim',ink,.38)+star(0,-2,.76,'#fff9eb')
+}
+function program(K){
+ let rules=[]
+ function dyn(tag,attr,get,base,body=''){
+  let i=rules.push({attr,get})-1
+  return '<'+tag+' data-mc="'+i+'" '+base+' '+attr+'="@'+i+'@">'+body+'</'+tag+'>'
+ }
+ const mov=(s,f)=>dyn('g','transform',f,'',s),fade=(s,f)=>dyn('g','opacity',t=>num(clamp(f(t))),'',s)
+ const shape=(f,c,w=0,alpha=1)=>dyn('path','d',f,'fill="'+(w?'none':col(c))+'" stroke="'+(w?col(c):'none')+'" stroke-width="'+w+'" opacity="'+alpha+'" stroke-linecap="round" stroke-linejoin="round"')
+ const byPart={}
+ const add=(part,s)=>byPart[part]=(byPart[part]||'')+s
+ for(let k=0;k<2;k++){
+  let s=k?1:-1,c=k?'R':'B',m=k?'hot':'cold',pig=k?red:blue,lt=k?'#ffb5ac':'#b4ecff'
+  const side=z=>k?mirror(z):z
+  const hot=fade(glow(39,38,16,c,.55)+G(plate(m),'','opacity="'+K.tint+'"')+briar,t=>gate(t,.48,.94,2.45,3.34)*wave(t,k))
+  const bloom=mov(lily(m,c),t=>tr(39.5,32.7,-10,num(gate(t,.49,1.16,2.36,3.2)*K.bloom)))
+  const caught=fade(L('M30.8 26.8Q30.6 29.5 32.5 31.6 M25.9 33Q27.1 35.7 29.2 36.1',lt,.47,.86)+glow(31,28,4.6,c,.44)+glow(27,34,4,c,.46),t=>gate(t,.68,1.28,2.2,3.01)*wave(t,k))
+  add('mantle',side(slim(hot+caught+bloom)))
+  add('torso',fade(glow(58,44,10,c,.38)+star(58,44,.7,lt),t=>gate(t,.14,.56,2.44,3.39)*wave(t,k)))
+  // The wisp originates at the outermost petal and stays outside the cloak.
+  let ground=fade(glow(22,122,29,c,.54,5)+L('M60 128Q3 127 6 119Q8 114 32 114',pig,.62,.54)+L('M42 126Q2 123 11 118',lt,.43,.72),t=>gate(t,0,.49,2.4,3.36))
+  for(let j=0;j<5;j++){
+   const x=[8,13,20,28,36][j],y=[118,121,124,125,126][j],z=[4,14,8,6,3][j],d=j*.075
+   const stem=P('M0 0Q-2 -4 0 -'+z+'Q-.65 -5 0 0Z','olive',lt,.22)+leaf(-.4,-2,.66,-51)+leaf(-1,-3,.48,48)
+   const flower=G(lily(m,c),tr(0,-z,[-33,3,18,0,28][j],[.42,.61,.54,.34,.44][j]))
+   ground+=mov(stem+flower,t=>tr(x,y,0,num(gate(t,d,d+.58,2.42,3.34))))
+  }
+  add('ground',side(ground))
+  let aura=''
+  for(let d=0;d<3;d++){
+   const path=(t,w)=>{
+    let a=[],b=[]
+    for(let i=0;i<=40;i++){
+     let u=i/40,y=115-u*(d===1?92:82),phase=t*1.92+u*9+d*.36+k*.32
+     let x=11+u*5+Math.sin(phase)*(6+u*3)+(d-1)*Math.sin(u*6)*2.8
+     if(k)x-=Math.max(0,Math.min(1,(98-y)/40))*17
+     let v=w*Math.sin(u*Math.PI)*(.7+.3*Math.sin(phase*1.6))
+     a.push(num(x-v)+' '+num(y));b.unshift(num(x+v)+' '+num(y))
+    }
+    return 'M'+a.concat(b).join('L')+'Z'
+   }
+   aura+=shape(t=>path(t,4.35),pig,0,.068)+shape(t=>path(t,1.35),pig,0,.21)+shape(t=>path(t,d===0? .35:.17),lt,0,.69)
+  }
+  for(let j=0;j<10;j++){
+    const u=t=>(t*.5+j*.17)%1
+    aura+=mov(fade(glow(0,0,2.3,c,.46)+star(0,0,.28,lt),t=>Math.sin(Math.PI*u(t))),t=>tr(num(10+8*Math.sin(t*2+j*2.4)-(k?15*u(t):0)),num(116-78*u(t)),j*25))
+  }
+  add('cape',side(fade(aura,t=>gate(t,.38,1.21,2.3,3.25))))
+ }
+ const shine=P('M0 -71L4.83 -55 4.47 -15 .4 -26Z','hot','none',0,.74)+P('M0 -71L-5 -54 -2 -16 .4 -26Z','cold','none',0,.74)+
+ L('M0 -70L.1 -47 .4 -27 M.1 -47L4.5 -54 M-3.8 -55L0 -47 M4.6 -38L.4 -29','#fff8f2',.45)+L('M0 -70L4.73 -55 4.5 -16','#ffbbc5',.58)+glow(1,-49,8,'R',.32,26)
+ const crownRose=mov(rose(0,0,1),t=>tr(-5.5,-52,-12,num(.57*gate(t,1.04,1.61,2.45,3.16))))
+ const wake=fade(shine+vine,t=>gate(t,.66,1.3,2.37,3.21)*wave(t))+crownRose+
+ mov((K.game?'':star(0,0,1,'#fffbf8'))+glow(0,0,7,'pulse',.6),t=>tr(0,num(-24-47*clamp((t-.9)/.69)),0,num(gate(t,.89,1.16,1.61,1.92))))
+ add('sword',G(wake,mountSword))
+ add('head',fade(glow(54,6,11,'B',.6)+glow(66,6,11,'R',.6)+G(crest('cold','pearl','hot'),'','opacity=".61"')+P('M60 -6L56.5 4 58 11 60 13Z','cold','none',0,.4)+P('M60 -6L63.5 4 62 11 60 13Z','hot','none',0,.39)+L('M60 -5V11','#fff3ef',.44)+circlet+star(60,4,.69,'#fff'),t=>gate(t,.52,1.06,2.58,3.32)*wave(t,.7)*K.crown))
+ add('torso',fade(glow(60,44,13,'pulse',.57)+star(60,44,1.21,'#ffffff'),t=>gate(t,.21,.61,.79,1.34)+.43*gate(t,1.37,1.92,2.1,2.83)))
+ const staticAt=(body,t)=>body.replace(/@(\d+)@/g,(_,i)=>rules[i].get(t))
+ function mount(root){
+  const attrs=Array.from(root.querySelectorAll('[data-mc]'),el=>[el,rules[el.getAttribute('data-mc')]])
+  return t=>{for(const [el,r] of attrs)el.setAttribute(r.attr,r.get(t))}
+ }
+ return {byPart,staticAt,mount,wake}
+}
+const fx=program({tint:.14,bloom:.77,crown:.39,game:false})
+const tags=(id,s)=>G(s,'','data-layer="'+id+'"')
+function local(p,t,ti){
+ const q=poses.idle(ti==null?t:ti),a=gate(t,.32,1.01,2.31,3.19)
+ let v=q[p.id]||0
+ if(p.id==='armF')v-=a*.052
+ if(p.id==='armN')v+=a*.034
+ if(p.id==='sword')return local(parts.find(p=>p.id==='armN'),t,ti)+' '+tr(98,59,num(1+2*a))+' translate(-98 -59)'
+ if(p.id==='head')v+=.02*a
+ let [x,y]=p.pv
+ return 'translate('+x+' '+y+') rotate('+num(-57.29578*v)+') scale(1 '+num(p.breathe?1+(q.breathe||0):1)+') translate('+(-x)+' '+(-y)+')'
+}
+const prelude='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-52 -28 224 183">'
+function scene(t=0,live=false){
+ const layer=(id,body,tx='')=>G(body,tx,'data-layer="'+id+'"')
+ const grp=parts.map(p=>layer(p.id,p.svg()+(fx.byPart[p.id]||''),local(p,t))).join('')
+ const markup=E(60,122,60,10,'shade')+layer('ground',fx.byPart.ground)+grp
+ return prelude+'<defs>'+defs+'</defs>'+fx.staticAt(markup,t)+'</svg>'
+}
+function play(root){
+ const change=fx.mount(root),els=parts.map(p=>[p,root.querySelector('[data-layer="'+p.id+'"]')])
+ return (t,ti)=>{change(t);for(const [p,el] of els)el.setAttribute('transform',local(p,t,ti))}
+}
+const api={defs,parts,rig,scene,play,fx,local,head,gorget,sword,awakened:sword+fx.staticAt(fx.wake,1.8),gem:gem(),armor:cape+skirt+torso.replace(stone,E(60,44,4.95,4.95,'iron',1,'rim',.85))+two(slim(plate('pearl')+briar))+head}
+api.study={socket,stem,barbs,stemLight,shoulderBud,plate:plate('pearl'),briar,flower:G(lily('cold','B'),tr(39.5,32.7,-10,.77)),slim,crest:crest('pearl','pearl','pearl'),mask,circlet,branch,vine,thornsteel}
+
+
+// ---------- Epic Forge additions (28 Dec 2026). Not part of the supplied drawing. ----------
+// The woken figure for the game's puppet: each part with its Stormbloom layer frozen at time t, and the ground layer behind.
+// The game's figure shader is a cut-out (a pixel under half opacity is dropped), so soft light cannot live in a part's texture:
+// it would come out as a hard-edged blob with an ink line round it. `solid` leaves the lights (the B, R and pulse pools) and the
+// rising wisps out of the textures; the game draws those with its own light sprites and particles, from api.lights().
+const softLight=/<ellipse [^>]*fill="url\(#mc_(?:B|R|pulse)\)"[^>]*\/>/g
+const solidOf=s=>s.replace(softLight,'')
+// At battle size (a figure is about 110 px tall on a phone) the supplied strengths are too quiet to read, and the game inks every
+// silhouette, so thin shapes that stick out turn into black bristles. The game's copy of the program is bolder: the plates take
+// the storm colour outright, the shoulder blooms are larger, the crown is lit harder, and the star at the sword's tip is a light.
+const fxGame=program({tint:.66,bloom:1.15,crown:.8,game:true})
+api.fxGame=fxGame
+api.ground=t=>fx.staticAt(fx.byPart.ground,t)
+api.wokenParts=(t,solid)=>{
+ const X=solid?fxGame:fx,f=s=>X.staticAt(solid?solidOf(s):s,t)
+ return [{id:'ground',pv:[60,122],svg:()=>f(X.byPart.ground),breathe:false}].concat(parts.map(p=>Object.assign({id:p.id,pv:p.pv,svg:()=>f(p.svg()+(solid&&p.id==='cape'?'':(X.byPart[p.id]||''))),breathe:p.breathe},p.parent?{parent:p.parent}:{})))
+}
+api.compose=(ps,t)=>ps.map(p=>p.id==='ground'?p.svg():G(p.svg(),local(p,t))).join('')
+// [part, art x, art y, colour, size, phase] in the game's own form for a figure's lights
+api.lights=woken=>woken?[['torso',60,44,'#f3c8ff',.12,1],['mantle',26,30,blue,.27,0,'#bfeaff','ember'],['mantle',94,30,red,.27,0,'#ffb5ac','ember'],['sword',124.86,-4.3,'#ffeef8',.12,1],['head',54,4,blue,.08,0],['head',66,4,red,.08,0],['ground',14,119,blue,.3,0,'#8fd4ff','wisp'],['ground',106,119,red,.3,0,'#ff8f9c','wisp']]:rig.glows()
+api.figure=t=>fx.staticAt(fx.byPart.ground+parts.map(p=>G(p.svg()+(fx.byPart[p.id]||''),local(p,t))).join(''),t)
+// The pieces on their own, each about a 40-unit tile round 0,0.
+const chainSide=L('M59 41.6Q53.6 39.4 49.4 34.2',ink,2.7)+'<path d="M59 41.6Q53.6 39.4 49.4 34.2" fill="none" stroke="url(#mc_rim)" stroke-width="1.55" stroke-dasharray="2.5 1.25" stroke-linecap="round"/>'
+api.piece={
+ briarshard:G(sword,tr(-11.2,13.3,40,.62)),
+ awakened:G(sword+fx.staticAt(fx.wake,1.8),tr(-11.2,13.3,40,.62)),
+ sliver:G(two(chainSide)+E(60,41.5,1.7,1.7,'iron',1,ink,1)+E(60,41.5,1.25,1.25,'none',1,'rim',.75)+gem(),tr(0,5.5,0,1.95)+' translate(-60 -49)'),
+ mantle:G(G(torso.replace(stone,E(60,44,4.95,4.95,'iron',1,'rim',.85)),'translate(60 64) scale(.96) translate(-60 -64)')+two(slim(plate('pearl')+briar)),'translate(0 1.5) scale(.74) translate(-60 -46)'),
+ diadem:G(crest('pearl','pearl','pearl')+circlet,'translate(0 3) scale(.98) translate(-60 -4)')
+}
+// The figure's pieces for a class's own figure, when the set is not worn whole (art57's glue lays them on): the breast with its socket empty or filled, the
+// tassets, the cloak, one shoulder (the other is its mirror), the pendant for a chest, and the plain blade with its grip at 0,0 pointing up.
+const emptySocket=E(60,44,4.95,4.95,'iron',1,'rim',.85)
+api.part={cape,skirt,torso,torsoBare:torso.replace(stone,emptySocket),shoulderL:slim(plate('pearl')+briar),shoulderR:mirror(slim(plate('pearl')+briar)),
+ pendant:G(two(chainSide)+E(60,41.5,1.7,1.7,'iron',1,ink,1)+E(60,41.5,1.25,1.25,'none',1,'rim',.75)+gem(),'translate(60 46) scale(.74) translate(-60 -49)'),blade:sword,crown:crest('pearl','pearl','pearl')+circlet}
+// The three things the set is forged from, drawn in the same hand (Epic Forge; V's sheet of 28 Dec was the model).
+const cut=(d,c,o=1)=>P(d,c,'none',0,o)
+const hookAt=d=>P(d,'hook',ink,.62)
+api.material={
+ // Matriarch's Seed: a closed briar bud held in a hooked cane
+ seed:thorn('M-15.6 -12.2Q-17.6 -1 -12 7.4Q-6 14.6 3 13Q9.4 11.6 12.4 6.2',2.6)+thorn('M-10.4 9.6Q-13.4 15.6 -8.2 18.2Q-3 20 1.6 17',2)+
+  L('M-15.5 -8.6Q-16.3 -.4 -11.5 6.4 M-9.4 15.4Q-6.4 18 -2 17.6','#e9a9b0',.42,.7)+
+  hookAt('M-17.5 -10.4Q-16.7 -15.6 -14.1 -19.6Q-13.5 -14.6 -13.7 -10.2Z')+hookAt('M-16.7 -1.2Q-20.5 -2.6 -22.6 -6.4Q-18.5 -5.8 -15.5 -3.6Z')+
+  hookAt('M11.1 7.6Q14.9 5.6 17.8 1.4Q16.7 7.2 13.3 9.6Z')+hookAt('M.5 16.1Q4.5 16.4 7.6 13.4Q5.7 18.4 1.7 19Z')+hookAt('M-11.4 14.4Q-15.4 15.4 -17.4 19Q-13.4 18.6 -10.6 16.6Z')+
+  P('M-7.2 9.4Q-12.6 -3.4 -.6 -11.4Q7.6 -16.6 15.4 -19.6Q17 -7.6 9.6 2.4Q2.6 11.2 -7.2 9.4Z','bud',ink,1.1)+
+  cut('M-6 8.6Q2.4 1.2 15 -18.8Q15.6 -8 9 1.6Q2.6 9.8 -6 8.6Z','#3b1640',.5)+cut('M-7 7.4Q-10.4 -2.6 -.4 -10.2Q4.6 -13.6 9 -15.6Q-2.6 -8 -7 7.4Z','#ffe6ff',.42)+
+  L('M-5.4 8Q.6 -2.4 14.4 -18.6','#f6bdea',.62,.85)+L('M-.4 1.4Q4 -2.6 9.4 -4.2 M-3 5Q1 2.6 5 2','#eeb2dd',.4,.6)+
+  P('M-9 8.4Q-7.4 2.6 -2 1.6Q-3.4 7.4 -7.8 10.6Z','bark',ink,.7)+P('M-6.6 10.6Q-.8 6.2 4.8 8.4Q.6 12.6 -5.6 12Z','bark',ink,.7)+L('M-8 8Q-6.4 4.4 -3.4 2.8 M-4.6 10.4Q-.6 8 3 8.6','#e9a9b0',.34,.7),
+ // Lithari Quartz: a slab cut for the forge, a hold rune set across the top in gold
+ quartz:P('M-18 1.4L-3.4 -10 17.6 -6.2 16 1.6 3.6 12 -14 6.6Z','flint',ink,1.15)+
+  P('M-18 1.4L-3.4 -10 17.6 -6.2 4.6 5.4Z','pearl',ink,.8)+P('M-18 1.4L4.6 5.4 3.6 12 -14 6.6Z','quartz',ink,.8)+
+  cut('M4.6 5.4L17.6 -6.2 16 1.6 3.6 12Z',ink,.34)+cut('M-18 1.4L-3.4 -10 3 -8.8 -9.6 2.8Z','#ffffff',.3)+cut('M-18 1.4L4.6 5.4 4.3 7.2 -16.6 3.2Z','#ffffff',.34)+
+  L('M-14.6 1.6L-3.6 -7.6 M8.6 1.2L15.4 -4.8 M-9.6 5.2L-8.6 8 M5 7.4L4.4 10.6 M9.6 3.6L9.2 7.2','#fff8ff',.42,.8)+
+  ridge('M-10.4 -.4L-3.4 -2.6 M-3.4 -2.6L.8 -5.6 5.6 -4 1.6 -1Z M5.6 -4L12.6 -6','rim',.82),
+ // Storm Shard: what is left of Orrum, uncut: the blue storm in one half, the red in the other, the seam still live
+ shard:P('M-17.4 -12.6L-14.2 -16.4 -13 -12.2Z','cold',ink,.6)+P('M15.4 14.2L18.6 12.4 17.6 16.8Z','hot',ink,.6)+
+  P('M-2.6 -19L8.8 -15.4 15 -4.2 11.4 11.6 1.8 19 -10.8 13.2 -14.8 -3.6Z',ink,ink,1.5)+
+  P('M-2.6 -19L-14.8 -3.6 -10.8 13.2 1.8 19 1.6 6.4 -1.6 1.2 2.6 -5.2 -.8 -9.4Z','cold')+P('M-2.6 -19L8.8 -15.4 15 -4.2 11.4 11.6 1.8 19 1.6 6.4 -1.6 1.2 2.6 -5.2 -.8 -9.4Z','hot')+
+  cut('M-2.6 -19L-14.8 -3.6 -6.4 -2.4 -.8 -9.4Z','#ffffff',.24)+cut('M-14.8 -3.6L-10.8 13.2 -4.6 8 -6.4 -2.4Z','#0d1050',.4)+cut('M-10.8 13.2L1.8 19 1.6 6.4 -4.6 8Z','#0d1050',.2)+
+  cut('M-2.6 -19L8.8 -15.4 6.4 -6 2.6 -5.2 -.8 -9.4Z','#fff0e6',.24)+cut('M8.8 -15.4L15 -4.2 11.4 11.6 6.2 6.6 6.4 -6Z','#3d0a30',.34)+cut('M11.4 11.6L1.8 19 1.6 6.4 6.2 6.6Z','#3d0a30',.16)+
+  L('M-14.8 -3.6L-6.4 -2.4 -.8 -9.4 M-6.4 -2.4L-4.6 8 -10.8 13.2 M-4.6 8L1.6 6.4 M8.8 -15.4L6.4 -6 2.6 -5.2 M6.4 -6L6.2 6.6 11.4 11.6 M6.2 6.6L1.6 6.4 M6.4 -6L15 -4.2','#fbe7ff',.4,.72)+
+  E(.6,-1.6,6.6,7.6,'pulse',.62)+L('M-2.6 -19L-.8 -9.4 2.6 -5.2 -1.6 1.2 1.6 6.4 1.8 19','#ffffff',.9)+star(.3,-1.8,.62,'#ffffff')+
+  L('M-2.6 -19L8.8 -15.4 15 -4.2 11.4 11.6 1.8 19 -10.8 13.2 -14.8 -3.6Z',ink,1.25)
+}
+
+// Renderer-independent export. Each actor receives its own SVG paint IDs.
+let serial=0
+api.create=function(host,options={}){
+ if(!host||!host.querySelector)throw TypeError('Pass a DOM element to Stormbloom.create')
+ const key='rose'+(++serial)+'_'
+ const mark=scene(0).split('id="mc_').join('id="'+key).split('url(#mc_').join('url(#'+key)
+ host.innerHTML=mark
+ const svg=host.querySelector('svg')
+ svg.setAttribute('viewBox',options.viewBox||'-17 -12 154 148')
+ svg.setAttribute('width','100%');svg.setAttribute('height','100%')
+ const tick=play(svg)
+ let frame=0
+ function halt(){cancelAnimationFrame(frame);frame=0}
+ function pose(t){halt();tick(Math.max(0,Math.min(3.45,t)))}
+ function trigger(){
+  halt()
+  const at=performance.now(),quiet=options.reducedMotion!=null?options.reducedMotion:!!(typeof window!=='undefined'&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  function draw(now){
+   const dt=Math.max(0,(now-at)*.001)
+   if(dt>=3.45){tick(0);frame=0;return}
+   tick(quiet?1.55:dt)
+   frame=requestAnimationFrame(draw)
+  }
+  draw(at)
+ }
+ return {svg,trigger,pose,reset:()=>pose(0),destroy(){halt();svg.remove()}}
+}
+
+
+return api
+})();
+
+// =====================================================================================================================
+// THE MANTLE OF CONVERGENCE IN THE GAME (28 Dec, night). Everything above this line is V's own drawing (CVSKIN), made from the
+// file he sent by /home/claude/work/cv/mk_ef.py: do not edit it here. Everything below lays that drawing onto the game's heroes
+// and plays its effects in a fight. The rules are convergence.js; nothing here changes a number.
+//   all three pieces    the hero is drawn as V's figure, whatever the class (as the Thornmarch set does it): PUP.convergence, and
+//                       PUP.convergence_w while a Stormbloom is open (solid art only: the light is the game's own, CVSKIN.lights)
+//   the Briarshard      in any hero's near hand (o.cvblade), hooked as art41 hooks the Thornmarch Spear
+//   the Quartz Mantle   over any class's body (o.cvmantle): the breast with its socket, the tassets, a shoulder on each arm that
+//                       draws, V's cloak for the class's own. The diadem shows with the whole set only (a class's own head stays)
+//   Orrum's Sliver      at the chest (o.cvsliver): in the Mantle's socket if that is worn, else on a short chain
+// =====================================================================================================================
+const CONVERGENCE_LOOK = (() => {
+  const K = V2K, S = CVSKIN, { SH, ARM } = K, f2 = (v) => +(+v).toFixed(2), once = (fn) => { let v; return () => (v === undefined ? (v = fn()) : v); };
+  const BLUE = '#529cff', RED = '#ff375b', PALE = '#f3c8ff';
+  K.def(S.defs);
+  // (fight figures read FIGDEFS() when they are cut; the page's own <defs>, for portraits and sheets, was written by boot() before this file ran: gsetlooks.js does the same)
+  { const ref = typeof document !== 'undefined' && document.getElementById && document.getElementById('v_steel'); if (ref && ref.parentNode && ref.parentNode.insertAdjacentHTML) ref.parentNode.insertAdjacentHTML('beforeend', S.defs); }
+  const base = { poses: S.rig.poses, rig: S.rig.rig, tip: () => S.rig.tip() };
+  PUP.convergence = Object.assign({ parts: S.parts, glows: () => S.lights(false) }, base);
+  PUP.convergence_w = Object.assign({ parts: S.wokenParts(1.65, true), glows: () => S.lights(true) }, base);
+
+  // ---------- the look cards (looks.js): which place on a hero each piece takes ----------
+  LOOK_ITEMS.push({ item: 'briarshard', eq: 'weapon', flag: 'cvblade', claims: ['weapon'], needItem: true },
+    { item: 'quartzmantle', eq: 'gear', flag: 'cvmantle', claims: ['shoulders', 'back', 'body', 'colours'], needItem: true },
+    { item: 'orrumsliver', eq: 'trinket', flag: 'cvsliver', claims: ['charm'], needItem: true });
+  { const _fo = heroFigOpts; heroFigOpts = function (h) { const o = _fo(h); if (o) o.cvskin = !!(o.cvblade && o.cvmantle && o.cvsliver); return o; }; }
+  { const _hs = heroSpec; heroSpec = function (h, extra) { const s = _hs(h, extra), o = s.figO || {};
+      if (o.cvskin && PUP.convergence) { const w = !!o.cvwoken; s.pup = w ? 'convergence_w' : 'convergence'; s.key += ':cvskin' + (w ? ':w' : ''); s.glows = PUP[s.pup].glows(o); }
+      else if (o.cvblade || o.cvmantle || o.cvsliver) s.key += (o.cvblade ? ':cvblade' : '') + (o.cvmantle ? ':cvmantle' : '') + (o.cvsliver ? ':cvsliver' : '');
+      return s; }; }
+  { const _ha = heroArt; heroArt = function (cls, o) { return o && o.cvskin && PUP.convergence ? PUP.convergence.parts.map((p) => p.svg(o)).join('') : _ha(cls, o); }; }
+  // the crown stands above a class's own head and the blade's tip beyond its box: the whole figure is shown in a wider frame of the same shape
+  const WIDE = 'viewBox="-9 -15 138 161"', isSkin = (o) => !!(o && o.cvskin && PUP.convergence);
+  { const _hf = heroFigSvg; heroFigSvg = function (cls, o) { const s = _hf(cls, o); return isSkin(o) ? s.replace('viewBox="0 0 120 140"', WIDE) : s; }; }
+  { const _st = heroStandee; heroStandee = function (h) { const s = _st(h); return h && isSkin(heroFigOpts(h)) ? s.replace('viewBox="0 0 120 140"', WIDE) : s; }; }
+  // the hero card's portrait: the crown needs more room than a class's own head
+  { const _hb = heroBust; heroBust = function (h) { const o = h ? heroFigOpts(h) : null; return o && o.cvskin && PUP.convergence ? `<svg viewBox="27 -8 66 66" xmlns="http://www.w3.org/2000/svg">${heroArt(h.cls, o)}</svg>` : _hb(h); }; }
+
+  // ---------- the Briarshard in any hero's near hand ----------
+  const G = ARM.R, F = TMSKIN.HF, DEG = TMSKIN.DEG; // the near hand, and the angle a long weapon stands at in it (the Thornmarch Spear's)
+  const BK = 0.86, U = [Math.cos(DEG / 57.29578), Math.sin(DEG / 57.29578)], TIP = [f2(F[0] + U[0] * 71 * BK), f2(F[1] + U[1] * 71 * BK)];
+  const BLADE = once(() => `<g transform="translate(${f2(F[0])} ${f2(F[1])}) rotate(${f2(DEG + 90)}) scale(${BK})">${S.part.blade}</g>`); // V's blade points up from its grip
+  const bladeArm = (cls, o) => { const N = FATHOM_K.sleeveOf(cls, G, o); if (!N) return ''; const [sl, gl] = N; return A37ARM.dress(cls, o, G, sl, BLADE() + K.grip(F, DEG - 1, gl, 6.8, 5.6)); };
+  const EMPTY = (cls) => (cls === 'zealot' ? ['hammer', 'bow'] : [MOONBOW_LOOK.WPN[cls]]);
+  const MP = PUP.mage.poses, LQ = Object.fromEntries(Object.keys(MP).map((k) => [k, (t) => MP[k](t).staff || 0]));
+  const wrapBlade = (cls) => {
+    const P0 = PUP[cls]; if (!P0 || !MOONBOW_LOOK.NEAR[cls] || P0.parts.some((p) => p.id === 'cvblade')) return;
+    const empty = EMPTY(cls).filter((id) => P0.parts.some((p) => p.id === id)); if (!empty.length) return;
+    for (const id of empty) A21K.rePart(cls, id, (svg, o) => (o.cvblade ? '' : svg(o)));
+    if (cls === 'zealot') A21K.rePart(cls, 'draw', (svg, o) => (o.cvblade && o.spec === 'nemesis' ? FATHOM_K.nemArm(o) : svg(o)));
+    const after = ['tmspear', 'rfang', 'fstaff', 'bbRifle', 'vblade', 'scSpear', 'sfork', 'gloomG', ...empty].find((id) => PUP[cls].parts.some((p) => p.id === id));
+    A21K.addPart(cls, [after], { id: 'cvblade', pv: SH.R, breathe: false, svg: (o) => (o && o.cvblade ? bladeArm(cls, o) : '') });
+    A21K.addPose(cls, 'cvblade', LQ);
+    A21K.reGlows(cls, (g, o) => (o.cvblade ? g.filter((q) => !empty.includes(q[0]) && !(q[0] === 'draw' && o.spec === 'nemesis')) : g));
+    A21K.reTip(cls, (t, o) => (o.cvblade ? ['cvblade', TIP[0], TIP[1]] : t));
+  };
+
+  // ---------- the Quartz Mantle over any class ----------
+  const onC = (o) => !!(o && o.cvmantle);
+  const CHEST = (o) => S.part.skirt + (o.cvsliver ? S.part.torso : S.part.torsoBare); // with the Sliver worn too, it sits in the socket
+  const CLOAK = once(() => S.part.cape);
+  const shift = (s, dx, dy) => `<g transform="translate(${f2(dx)} ${f2(dy)})">${s}</g>`;
+  const SHOULDER = { '-1': once(() => shift(S.part.shoulderL, SH.L[0] - 42, SH.L[1] - 43)), 1: once(() => shift(S.part.shoulderR, SH.R[0] - 78, SH.R[1] - 43)) }; // V's shoulders sit at 42 and 78
+  const CAPES = ['cape', 'cloak', 'cloth'], BODIES = ['torso', 'body'], FLOAT = new Set(['star', 'cheart', 'fheart']);
+  const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+  const sideOf = (p) => (p.parent || FLOAT.has(p.id) ? 0 : same(p.pv, SH.R) ? 1 : same(p.pv, SH.L) ? -1 : 0);
+  const bodyOf = (P) => BODIES.find((id) => P.parts.some((p) => p.id === id));
+  const wrapMantle = (key, cls) => {
+    const P0 = PUP[key]; if (!P0 || P0._cvm) return; const bodyId = bodyOf(P0); if (!bodyId) return;
+    const capeId = CAPES.find((id) => P0.parts.some((p) => p.id === id));
+    const parts = P0.parts.map((p) => {
+      let fn = null;
+      if (p.id === bodyId) fn = (o) => { const s = p.svg(o); return onC(o) ? s + CHEST(o) : s; };
+      else if (p.id === capeId) fn = (o) => (onC(o) ? CLOAK() : p.svg(o));
+      else if (p.id === 'cvblade' || p.id === 'tmspear') fn = null; // a weapon arm of a legendary's own carries no shoulder
+      else if (sideOf(p)) { const sg = sideOf(p); fn = (o) => { const s = p.svg(o); return onC(o) && s ? s + SHOULDER[sg]() : s; }; } // only the arm that draws
+      else if (p.id === 'mantle' && cls === 'spellblade') fn = (o) => (onC(o) && o.spec === 'witchhunter' ? '' : p.svg(o)); // the Witch Hunter's capelet would cover the breast
+      return fn ? Object.assign({}, p, { svg: (o) => fn(o || {}) }) : p;
+    });
+    PUP[key] = Object.assign({}, P0, { parts, _cvm: true });
+  };
+
+  // ---------- Orrum's Sliver at the chest ----------
+  const wrapSliver = (key) => {
+    const P0 = PUP[key]; if (!P0 || P0._cvs) return; const bodyId = bodyOf(P0); if (!bodyId) return;
+    const parts = P0.parts.map((p) => (p.id === bodyId ? Object.assign({}, p, { svg: (o) => { const s = p.svg(o); return o && o.cvsliver && !o.cvmantle ? s + S.part.pendant : s; } }) : p));
+    PUP[key] = Object.assign({}, P0, { parts, _cvs: true,
+      glows: (o) => { const g = P0.glows ? P0.glows(o || {}) : []; if (!o || !o.cvsliver) return g; const y = o.cvmantle ? 44 : 46; return g.concat([[bodyId, 59, y, BLUE, 0.028, 0], [bodyId, 61, y, RED, 0.028, 0]]); } });
+  };
+  const wrap = (cls) => { wrapBlade(cls); for (const key of [cls, cls + '_mb']) { wrapMantle(key, cls); wrapSliver(key); } };
+  return { wrap, BLADE, TIP, CHEST, CLOAK, SHOULDER, BLUE, RED, PALE };
+})();
+for (const cls of Object.keys(CLASSES)) CONVERGENCE_LOOK.wrap(cls);
+
+// =====================================================================================================================
+// FIGHT EFFECTS (the rules send these from convergence.js)
+//   { t: 'cvbloom', who, target, conv, arcs }   a Stormbloom: the wearer's figure wakes (the buds open, the plates take the storms' colours, the
+//                                                blade lights), a twin bolt to the target; conv (Full Bloom): arcs on to every other enemy
+//   { t: 'cvbloomEnd', who }                    the figure rests again
+//   { t: 'cvsliver', who, target }              the Sliver's strike alone: a spark from the chest
+//   { t: 'cvstorm', on, owner, rounds }         Storm Currents: an orb rises beyond each end of the enemy line / both sink away
+//   { t: 'cvcurrent', k, target, owner }        a current runs in from the orb at that end ('a' Aether, 'v' Void)
+// =====================================================================================================================
+const CONVERGENCE_FX = (() => {
+  const { BLUE, RED, PALE } = CONVERGENCE_LOOK;
+  const mine = (e) => !!e && (e.t === 'cvbloom' || e.t === 'cvbloomEnd' || e.t === 'cvsliver' || e.t === 'cvstorm' || e.t === 'cvcurrent');
+  const side = (f, sg, k) => { const r = CAMV.r, c = chest(f); return [c[0] + r[0] * sg * k, c[1] + 0.18, c[2] + r[2] * sg * k]; }; // beside a figure, to the camera's left (-1) or right (1)
+  const petals = (p, col, n) => { for (let i = 0; i < n; i++) pemit({ p: [p[0] + rnd(-0.12, 0.12), p[1] + rnd(-0.05, 0.2), p[2] + 0.04], v: [rnd(-0.5, 0.5), rnd(0.5, 1.5), rnd(-0.2, 0.2)], life: rnd(0.6, 1.1), s: rnd(0.02, 0.034), col: C3(col), a: 1.2, type: 2, g: 1.6, drag: 1.1 }); };
+  const bolt = (a, b, col, o) => zap(a, b, col, Object.assign({ n: 2, jit: 0.07, s: 0.032, life: 0.26, core: 0.45 }, o || {}));
+  // the wearer wakes: the woken figure stands in for the resting one while the bloom lasts (as an Ascended figure does: fight3d.js)
+  async function wake(uid) {
+    const C = UI.C, u = C && byUid(C, uid), f = figU(uid); FIGHT.cvOn = FIGHT.cvOn || {}; FIGHT.cvW = FIGHT.cvW || {};
+    if (!u || !u.h || !f || f.hidden || FIGHT.cvOn[uid] || !f.spec || f.spec.pup !== 'convergence') return false;
+    for (let i = 0; i < 60 && f.mv; i++) await wait(0.03); // a figure that is hidden stops moving (figs.js), so one still stepping back from its blow is waited for
+    let g = FIGHT.cvW[uid];
+    if (!g) { g = await makeFig(heroSpec(u.h, Object.assign({}, f.spec.figO && f.spec.figO.asc ? { asc: true } : {}, { cvwoken: true })), f.x, f.z); if (MODE !== 'fight' || UI.C !== C) { dropFig(g); return false; } g.hidden = true; FIGHT.extra.push(g); FIGHT.cvW[uid] = g; }
+    if (figU(uid) !== f || f.hidden) return false;
+    g.x = f.x; g.z = f.z; g.face = f.face; g.flip = f.flip; g.kx = f.kx; g.lean = f.lean; g.tint = f.tint; g.stTint = f.stTint; g.down = f.down; g.downT = f.downT; g.fold = f.fold; g.hidden = false; f.hidden = true; FIGHT.figs[uid] = g; FIGHT.cvOn[uid] = { f, g };
+    if (typeof refreshLabels === 'function') refreshLabels(uid); return true;
+  }
+  function sleep(uid) { const S = FIGHT.cvOn && FIGHT.cvOn[uid]; if (!S) return; delete FIGHT.cvOn[uid]; const { f, g } = S;
+    if (g.mv && g.mv.res) { const r = g.mv.res; g.x = g.mv.x1; g.z = g.mv.z1; g.mv = null; r(); } // (the same: its move is finished for it before it is hidden)
+    f.x = g.x; f.z = g.z; f.face = g.face; f.flip = g.flip; f.down = g.down; f.downT = g.downT; f.fold = g.fold; f.tint = g.tint; f.stTint = g.stTint; f.hidden = false; g.hidden = true; // (a wearer who fell while woken lies as it fell)
+    if (FIGHT.figs[uid] === g) FIGHT.figs[uid] = f; if (typeof refreshLabels === 'function') refreshLabels(uid); }
+  function sleepAll() { for (const uid of Object.keys((FIGHT && FIGHT.cvOn) || {})) sleep(uid); }
+  // the woken figure is made ahead of the first bloom, so that the first one does not wait for its textures
+  async function prewake() { const C = UI.C; if (!C || MODE !== 'fight' || FIGHT.cvPre === C) return; FIGHT.cvPre = C; FIGHT.cvW = {}; FIGHT.cvOn = {};
+    for (const u of C.units) { if (!isHero(u) || !u.h) continue; const f = figU(u.uid); if (!f || !f.spec || f.spec.pup !== 'convergence') continue;
+      const g = await makeFig(heroSpec(u.h, { cvwoken: true }), f.x, f.z); if (MODE !== 'fight' || UI.C !== C) { dropFig(g); return; } g.hidden = true; FIGHT.extra.push(g); if (!FIGHT.cvW[u.uid]) FIGHT.cvW[u.uid] = g; } }
+  // light and petals round the wearer: blue to the left of the picture, red to the right, as V's sheets have it
+  function burst(f, big) { const c = chest(f), g = hAt(f.x, f.z), L = side(f, -1, 0.3), R = side(f, 1, 0.3);
+    flashGlow(c, PALE, big ? 0.6 : 0.42, 1.2); flashGlow(L, BLUE, big ? 0.5 : 0.36, 1.1); flashGlow(R, RED, big ? 0.5 : 0.36, 1.1);
+    petals([L[0], g + 0.1, L[2]], '#8fd4ff', big ? 12 : 7); petals([R[0], g + 0.1, R[2]], '#ff8f9c', big ? 12 : 7);
+    groundRing([f.x, g, f.z], PALE); if (big) shake(0.05); }
+  function strike(f, t, conv, arcs) { const a = chest(f), b = chest(t); a[1] += 0.25;
+    bolt([a[0] - 0.05, a[1], a[2]], b, BLUE); bolt([a[0] + 0.05, a[1], a[2]], b, RED, { dl: 0.04 }); flashGlow(b, PALE, 0.34, 1.2);
+    if (conv) (arcs || []).forEach((uid, i) => { const x = figU(uid); if (!x || x.hidden) return; const c = chest(x); bolt(b, c, i % 2 ? RED : BLUE, { dl: 0.08 + i * 0.05, s: 0.026 }); flashGlow(c, i % 2 ? RED : BLUE, 0.24, 1.0); }); }
+  function spark(f, t) { const a = chest(f), b = chest(t); flashGlow(a, PALE, 0.2, 1.0); bolt([a[0] - 0.03, a[1], a[2]], b, BLUE, { n: 1, s: 0.02, life: 0.2 }); bolt([a[0] + 0.03, a[1], a[2]], b, RED, { n: 1, s: 0.02, life: 0.2, dl: 0.03 }); flashGlow(b, PALE, 0.2, 0.9); }
+  // Storm Currents: an orb beyond each end of the enemy line while C.cvStorm stands (also after a reload in the middle of a fight)
+  const ORB_OUT = 0.72; // how far beyond the end enemy an orb stands (the view is fitted to take the orbs in: the fightCam wrapper below)
+  const reframe = () => { try { if (MODE === 'fight' && !FIGHT.snap) CAM.want = fightCam(); } catch (err) { /* art only */ } };
+  async function stormSync() {
+    const C = UI.C; if (!C || MODE !== 'fight') return;
+    if (FIGHT.cvC !== C) { FIGHT.cvC = C; FIGHT.cvOrbs = null; FIGHT.cvBusy = false; }
+    const want = !!C.cvStorm && !C.result;
+    if (want && !FIGHT.cvOrbs && FIGHT.cvHold) return; // the ultimate is still being played: the orbs rise at its own moment (play, below), after the wearer has woken
+    if (want && !FIGHT.cvOrbs && !FIGHT.cvBusy) {
+      FIGHT.cvBusy = true; const made = {};
+      try { const E = typeof cvEnds === 'function' ? cvEnds(C) : null, a = E && figU(E.a.uid), b = E && figU(E.v.uid); // the Aether orb beyond the enemy furthest left in the picture, the Void orb beyond the one furthest right
+        if (a && b) { const dx = CAMV.r[0], dz = CAMV.r[2];
+          for (const [k, at, sg] of [['a', a, -1], ['v', b, 1]]) { const x = at.x + dx * sg * ORB_OUT, z = at.z + dz * sg * ORB_OUT, f = await makeFig(foeSpec(k === 'a' ? 'stormorb_a' : 'stormorb_v'), x, z);
+            if (MODE !== 'fight' || FIGHT.cvC !== C) { dropFig(f); break; }
+            FIGHT.extra.push(f); f.lift = -1.4; f.liftT = 0; made[k] = f; const g = hAt(x, z); groundRing([x, g, z], k === 'a' ? BLUE : RED); flashGlow([x, g + 0.5, z], k === 'a' ? BLUE : RED, 0.5, 1.1); } }
+      } finally { if (FIGHT.cvC === C) { FIGHT.cvOrbs = Object.keys(made).length ? made : null; FIGHT.cvBusy = false; } }
+      if (FIGHT.cvOrbs) { shake(0.04); reframe(); }
+    } else if (!want && FIGHT.cvOrbs) { const old = Object.values(FIGHT.cvOrbs); FIGHT.cvOrbs = null; for (const f of old) f.liftT = -1.6; setTimeout(() => old.forEach(dropFig), 700); reframe(); }
+  }
+  function current(e) { const t = figU(e.target); if (!t || t.hidden) return; const col = e.k === 'a' ? BLUE : RED, o = FIGHT.cvOrbs && FIGHT.cvOrbs[e.k], b = chest(t), a = o ? chest(o) : [b[0], b[1] + 1.2, b[2]];
+    bolt(a, b, col, { n: 3, jit: 0.1, s: 0.04, life: 0.3 }); bolt(a, b, '#ffffff', { n: 1, jit: 0.04, s: 0.014, life: 0.22, core: 0.8 }); flashGlow(b, col, 0.4, 1.2); if (o) flashGlow(a, col, 0.34, 1.1); groundRing([t.x, hAt(t.x, t.z), t.z], col); }
+  // the view comes in close on the wearer while it wakes, as it does on a blow (fight3d.js punchCam), and goes back to the field after
+  const near = (f) => { try { FIGHT.snap = true; CAM.want = punchCam(f, f, true); } catch (err) { /* art only */ } };
+  const wide = () => { try { FIGHT.snap = false; CAM.want = fightCam(); } catch (err) { /* art only */ } };
+  async function play(e) {
+    if (!UI.C || MODE !== 'fight') return;
+    if (e.t === 'cvstorm') { if (!e.on) { await stormSync(); return; }
+      const ok = await wake(e.owner), f = figU(e.owner); if (f && !f.hidden) { near(f); burst(f, true); await waitS(0.75); wide(); await waitS(0.25); } // the wearer wakes, seen close; then the field, as the orbs rise
+      FIGHT.cvHold = false; await stormSync(); await waitS(0.8); if (ok) sleep(e.owner); return; }
+    if (e.t === 'cvcurrent') { current(e); await waitS(0.34); return; }
+    if (e.t === 'cvsliver') { const f = figU(e.who), t = figU(e.target); if (f && t && !f.hidden && !t.hidden) spark(f, t); await waitS(0.12); return; }
+    if (e.t === 'cvbloom') { const f0 = figU(e.who), back = f0 && FIGHT.ret ? FIGHT.ret.get(f0) : null; if (back) { try { await back; } catch (err) { /* art only */ } } // the wearer is home from its blow first
+      const ok = await wake(e.who), f = figU(e.who), t = figU(e.target);
+      if (f && !f.hidden) { if (ok) { near(f); burst(f, !!e.conv); await waitS(0.55); wide(); } else burst(f, !!e.conv); // the buds open, seen close; then the field, as the storm goes out
+        if (t && !t.hidden) strike(f, t, !!e.conv, e.arcs); }
+      await waitS(e.conv ? 0.42 : 0.3); return; }
+    if (e.t === 'cvbloomEnd') { await waitS(0.5); sleep(e.who); await waitS(0.08); }
+  }
+  return { mine, play, wake, sleep, sleepAll, prewake, stormSync, burst };
+})();
+// playEvents3 (fight3d.js): the set's own events play in their place in the sequence; the pictures never break a fight
+{ const p0 = playEvents3; playEvents3 = async function (ev) {
+    if (!(ev || []).some(CONVERGENCE_FX.mine)) return p0(ev);
+    const hold = ev.some((e) => e.t === 'cvstorm' && e.on); if (hold) FIGHT.cvHold = true; // (the rules have the storm standing already; its orbs wait for their place in what is played)
+    let seg = [];
+    try { for (const e of ev) { if (CONVERGENCE_FX.mine(e)) { if (seg.length) await p0(seg); seg = []; try { await CONVERGENCE_FX.play(e); } catch (err) { /* art only */ } } else seg.push(e); }
+      if (seg.length) return await p0(seg);
+    } finally { if (hold && FIGHT.cvHold) { FIGHT.cvHold = false; try { await CONVERGENCE_FX.stormSync(); } catch (err) { /* art only */ } } } }; }
+// armSync (fight3d.js) runs after every batch of events: the orbs follow the rules' state, and the woken figure is made ready
+{ const _as = armSync; armSync = async function () { const r = await _as(); try { await CONVERGENCE_FX.stormSync(); await CONVERGENCE_FX.prewake(); } catch (e) { /* art only */ } return r; }; }
+// the fight's view is fitted to the figures that fight (fightCam, fight3d.js); while the two orbs stand they are fitted in too, or one could stand half off a phone's edge
+{ const _fc = fightCam; fightCam = function () { const orbs = typeof FIGHT !== 'undefined' && FIGHT.cvOrbs && MODE === 'fight' ? Object.values(FIGHT.cvOrbs).filter((o) => o && !o.hidden) : [];
+    if (!orbs.length) return _fc.apply(this, arguments);
+    const f0 = fitCam; fitCam = function (pts, pitch, pad) { try { for (const o of orbs) { const g = hAt(o.x, o.z); pts.push([o.x - 0.4, g, o.z], [o.x + 0.4, g, o.z], [o.x, g + 1.0, o.z]); } } catch (err) { /* art only */ } return f0.call(this, pts, pitch, pad); };
+    try { return _fc.apply(this, arguments); } finally { fitCam = f0; } }; }
+// A hero's sheet changes a piece of gear (doEquip, fight3d.js). The game draws the party's figures again for armour and trinkets only, and the party's cards on the map not at all,
+// so a blade with a look of its own did not show on the map, and a card kept its old portrait and hit points, until the next fight or map. Both are drawn again here.
+// (Found with this set, and true of every piece with a look: a fix to the page's drawing, no rule changes.)
+if (typeof doEquip === 'function') { const _de = doEquip; doEquip = async function (i, slot) { const r = await _de.apply(this, arguments);
+    try { if (typeof MODE !== 'undefined' && MODE === 'map' && UI.G) { if (slot === 'weapon' || slot === 'weapon2') await refreshPartyLooks(); const el = document.getElementById('party'); if (el) el.innerHTML = partyCards(); } } catch (err) { /* the sheet itself is right either way */ }
+    return r; }; }
+// in a fight V's figure keeps its face to the enemy when it steps in to strike: its blade is in one hand, and turned about it would point away from what it hits
+// (every hero turns with the step: figs.js. Found, and left as it is for the others: it is the game's own way, and V's to change)
+{ const _mt = moveTo; moveTo = function (u, x, z, dur, o) { if (u && u.spec && (u.spec.pup === 'convergence' || u.spec.pup === 'convergence_w') && typeof MODE !== 'undefined' && MODE === 'fight') o = Object.assign({}, o || {}, { keepFace: true }); return _mt.call(this, u, x, z, dur, o); }; }
+// a fight ends: every wearer is the resting figure again before the field is cleared (the woken ones go with FIGHT.extra)
+{ const _lf = leaveFight; leaveFight = function () { try { CONVERGENCE_FX.sleepAll(); } catch (e) { /* art only */ } return _lf.apply(this, arguments); }; }
 // ---- gsetlooks.js ----
 // ================= GSETLOOKS (11 Dec, V): how the twenty class gear sets look =================
 // V: "I want the gear sets to have artwork or recolors whichever makes more sense but there should be a fair uniqueness to them as well
@@ -46413,11 +47268,49 @@ const PREVIEWS = {
         { label: 'The hands close again', ev: [(C) => { const n = C.ev.length, e = unit(C, J); for (const k of ['a', 'v']) if (!orrHand(C, k)) { const h = spawnEnemy(C, ORR_HAND[k].id); if (h) { emit(C, { t: 'summon', unit: h.uid }); emit(C, { t: 'callout', target: h.uid, text: 'The hand closes again', cls: 'violet' }); h.intent = rollIntent(C, h, true); } } C.orr.back = {}; C.orr.broke = {}; e.orrLose = false; delete e.st.stormsmeet; orrSwellSync(C, e); emit(C, { t: 'status', target: J }); emit(C, { t: 'intents' }); return C.ev.splice(n); }], gap: 1.0 },
         { label: 'Sever', ev: [(C) => { const n = C.ev.length; orrSeverEnd(C); orrSeverPick(C, unit(C, J)); return C.ev.splice(n); }], gap: 1.0 }]; } },
   }); }
+// ---- (29 Dec) the Mantle of Convergence, worn: convergence.js (its rules), art57.js (V's own drawing and its fight effects) ----
+// Unlike the previews above, the first hero here wears the three pieces and every button runs the game's real rules for that moment (the
+// same calls a turn makes), so what plays is what a fight sends. Before each button the enemies are made whole again, with no Guard, Ward
+// or Tenacity, and the statuses the moment needs are put on. Nothing is saved.
+if (typeof CV_IDS !== 'undefined' && typeof cvEnds === 'function') {
+  const say = (u, text, cls) => ({ t: 'callout', target: u, text, cls: cls || 'gold' }), st = (u) => ({ t: 'status', target: u });
+  PREVIEWS.mantle = { title: 'Mantle of Convergence: worn', party: ['warrior', 'mage', 'rogue'], foe: 'voltelem', foes: ['voltelem', 'thug', 'thug', 'voidelem'], spot: 'wd_warrior2', level: 5,
+    note: 'Tap a moment to watch it. The game’s real rules run each time; before each one the enemies are made whole again, with no Guard, Ward or Tenacity. No turns, nothing saved.',
+    setup: (G) => { const h = G.party[0]; h.weapon = CV_IDS.weapon; h.gear = CV_IDS.gear; h.trinket = CV_IDS.trinket; h.hp = heroMaxHp(h); },
+    moves: (J, H) => {
+      const W = (C) => C.units.find((u) => u.uid === H[0]), foes = (C) => C.units.filter((x) => isEnemy(x) && up(x));
+      const quiet = (C, fn) => { const n = C.ev.length; fn(); C.ev.length = n; }; // a set-up step: what it sends is not shown
+      const prep = (C, o) => { const u = W(C); for (const e of foes(C)) { e.maxHp = Math.max(e.maxHp, 20); e.hp = e.maxHp; e.guard = 0; e.ward = 0; e.ten = 0; delete e.st.shock; delete e.st.backlash; } // (20 HP at the least: nothing here should fall to a look at a hit)
+        u.hp = heroMaxHp(u.h); u.guard = Math.min(u.gCap, 2); u.ward = Math.min(u.wCap, 2); u.acted = { main: false, sec: false, done: false }; C.ultThisRound = false; u.cvSlR = null;
+        if (o.haste) u.st.haste = { d: 1 }; else delete u.st.haste;
+        C.tier = paceOf(u); // (after the Haste is set: a Hasted hero acts in an earlier part of the round)
+        const E = cvEnds(C), t = E ? E.a : foes(C)[0]; // the blade goes for the enemy furthest left
+        quiet(C, () => { if (o.shock) addSt(C, u, t, 'shock', { d: 2 }); if (o.back) addSt(C, u, t, 'backlash', { d: 2 }); });
+        return { u, t, pre: foes(C).map((e) => st(e.uid)).concat([st(u.uid)]) }; };
+      const strike = (o) => (C) => { const { u, t, pre } = prep(C, o), n = C.ev.length; const r = heroDo(C, u.uid, 'attack', t.uid); return r && r.err ? pre.concat([say(u.uid, r.err, 'dim')]) : pre.concat(C.ev.splice(n)); };
+      const struck = (id, dt) => (C) => { const { u, pre } = prep(C, {}), e = foes(C).find((x) => x.id === id) || foes(C)[0], n = C.ev.length;
+        hit(C, e, u, { dmg: 3, dt, melee: dt === 'phys', attack: true });
+        return pre.concat([{ t: 'eact', who: e.uid, name: dt === 'phys' ? 'Strike' : 'Bolt', kind: dt === 'phys' ? 'phys' : 'magic' }, Object.assign({ t: 'attack', who: e.uid, targets: [u.uid], melee: dt === 'phys', dt }, dt === 'phys' ? {} : { color: '#ff5a7a' })], C.ev.splice(n)); };
+      return [
+        { label: '1st hit: Shock', ev: [strike({})], gap: 0.5 },
+        { label: '2nd hit: Backlash', ev: [strike({ shock: true })], gap: 0.5 },
+        { label: '3rd hit: Stormbloom', ev: [strike({ shock: true, back: true })], gap: 0.6 },
+        { label: 'Orrum’s Sliver', ev: [strike({ haste: true })], gap: 0.5 },
+        { label: 'Full Bloom', ev: [strike({ haste: true, shock: true, back: true })], gap: 0.6 },
+        { label: 'Storm Currents', ev: [(C) => { const { u, pre } = prep(C, {}), n = C.ev.length; if (C.cvStorm) { C.cvStorm = null; pre.push({ t: 'cvstorm', on: false }); }
+            if (!C.G.momentum) C.G.momentum = { pts: 0, charges: 0, cap: 1 }; C.G.momentum.charges = Math.max(1, C.G.momentum.charges || 0);
+            const r = heroDo(C, u.uid, 'stormcurrents'); return r && r.err ? pre.concat([say(u.uid, r.err, 'dim')]) : pre.concat(C.ev.splice(n)); }], gap: 0.6 },
+        { label: 'A round ends', ev: [(C) => { const u = W(C); if (!C.cvStorm) return [say(u.uid, 'No orbs stand: tap Storm Currents first', 'dim')];
+            const { pre } = prep(C, {}), n = C.ev.length; cvStormRound(C); return pre.concat(C.ev.splice(n)); }], gap: 0.8 },
+        { label: 'A Guard blocks', ev: [struck('thug', 'phys')], gap: 0.6 },
+        { label: 'A Ward blocks', ev: [struck('voidelem', 'magic')], gap: 0.6 }]; } };
+}
 async function previewRun(P) {
   const say = (t) => { const L = $('#load2'); if (L) { L.hidden = false; L.textContent = t; } };
   hideScreen(); say('Opening ' + P.title + '…');
   const seed = 20261220; seedRng(seed); UI.picks = P.party.slice(); UI.cfg = {}; for (const id of UI.picks) UI.cfg[id] = defaultCfg(id);
   const G = UI.G = newRun(seed, UI.picks.map((id) => UI.cfg[id])); G.wander = { scout: -1, shrine: -1, warrior: -1 }; G.level = P.level || 5; G.tod = 'day';
+  if (P.setup) P.setup(G); /* (29 Dec) a preview may dress its heroes before they are drawn: the Mantle of Convergence, worn */
   await enterWorld(); todSync();
   const s = SPOTS.find((x) => x.id === P.spot) || { x: G.pos.x, z: G.pos.z }; stopWalk(); regroup(s.x, s.z + 1.6); fogReveal(s.x, s.z, 10); EX.suppress = {};
   await wait(0.4);
@@ -46430,7 +47323,7 @@ async function previewRun(P) {
 #pvbar button{flex:1 1 30%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid #6a5630;background:#2a2230;color:#f3ead2;font:inherit}
 #pvbar button[disabled]{opacity:.45}#pvbar button.on{background:#e8c46a;color:#1c1620;border-color:#e8c46a}#pvbar p{margin:8px 0 0;font:500 12px/1.35 system-ui,sans-serif;color:#b9b0a0}#pvbar a{color:#e8c46a}</style>`);
   const bar = document.createElement('div'); bar.id = 'pvbar';
-  bar.innerHTML = `<h3>${esc(P.title)}</h3><div class="row">${moves.map((m, i) => `<button data-pv="${i}">${esc(m.label)}</button>`).join('')}<button data-pv="slow">Slow motion: off</button></div><p>Tap a move to watch it. Looks only: no turns, no damage, nothing saved. <a href="../">Back to the test page</a></p>`;
+  bar.innerHTML = `<h3>${esc(P.title)}</h3><div class="row">${moves.map((m, i) => `<button data-pv="${i}">${esc(m.label)}</button>`).join('')}<button data-pv="slow">Slow motion: off</button></div><p>${esc(P.note || 'Tap a move to watch it. Looks only: no turns, no damage, nothing saved.')} <a href="../">Back to the test page</a></p>`;
   document.body.appendChild(bar);
   let playing = false; const set = () => { for (const b of bar.querySelectorAll('button[data-pv]')) if (b.dataset.pv !== 'slow') b.disabled = playing; };
   bar.addEventListener('click', async (e) => { const b = e.target.closest('button[data-pv]'); if (!b) return;
